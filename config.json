@@ -820,6 +820,28 @@
       "descriptionEn": "A 3D WebGL elevator simulator with above-ground and underground floor controls, 6 dispatch algorithms, EN/KR UI, and LG EXAONE AI efficiency optimization. Runs right in your browser — no install.",
       "web": "https://elevator-3d-simulator-exaone.vercel.app/",
       "category": "SimulationApplication"
+    },
+    "beauty-of-algorithms": {
+      "displayName": "알고리즘의 미학",
+      "displayNameEn": "The Beauty of Algorithms",
+      "subtitleEn": "Interactive Visual Exhibition of 12 Iconic Algorithms",
+      "subtitleKo": "세상에서 가장 아름다운 12대 알고리즘 인터랙티브 전시관",
+      "description": "푸리에 원궤적, 보이드 군집, A* 탐색, 튜링 반응-확산 패턴, 정렬의 선율, 보로노이 & 로이드 이완, 만델브로트·줄리아 프랙탈, 콘웨이 생명 게임, 파동 함수 붕괴(WFC), L-시스템, 이중 진자 카오스, 최소 신장 트리까지 12가지 아름다운 알고리즘을 직접 만지고 조절하며 60fps로 체험하는 무의존성 인터랙티브 웹 전시관입니다.",
+      "descriptionEn": "An interactive, zero-dependency 60fps visual exhibition of 12 iconic algorithms — Fourier epicycles, Boids flocking, A* pathfinding, Gray-Scott Turing patterns, Symphony of Sorting, Voronoi & Lloyd relaxation, Mandelbrot/Julia fractals, Conway's Game of Life, Wave Function Collapse, L-systems, RK4 double-pendulum chaos, and Prim/Kruskal MST. Runs right in your browser, no install.",
+      "web": "https://beauty-of-algorithms.vercel.app/",
+      "category": "EducationalApplication",
+      "featuresEn": [
+        "12 interactive algorithm exhibits — Fourier epicycles, Boids, A* pathfinding, Gray-Scott Turing patterns, Sorting with pentatonic audio, Voronoi/Delaunay/Lloyd, Mandelbrot & Julia fractals, Game of Life, Wave Function Collapse, L-systems, RK4 double pendulum, and Prim/Kruskal MST.",
+        "Hands-on manipulation — Draw freehand Fourier curves, drag A* obstacles, paint Turing chemicals, zoom fractals, launch gliders, and collapse WFC tiles in real time.",
+        "Zero-dependency 60fps Canvas — Pure HTML5 Canvas, CSS, and JavaScript with dark/light theme sync and instant URL deep-linking (?tab=fourier, ?tab=wfc, etc.).",
+        "No install — Explore harmony, emergence, geometry, and chaos directly in your desktop or mobile browser."
+      ],
+      "featuresKo": [
+        "12대 알고리즘 전시관 — 푸리에 원궤적, 보이드 군집, A* 탐색 파동, 튜링 반응-확산, 정렬의 선율(펜타토닉 사운드), 보로노이·들로네·로이드, 만델브로트·줄리아, 생명 게임, WFC, L-시스템, 이중 진자 카오스, 최소 신장 트리(프림·크루스칼).",
+        "실시간 직접 조작 — 자유 곡선 그리기(푸리에), 장애물 드래그(A*), 화학 브러시(튜링), 클릭 확대(만델브로트), 글라이더 발사(생명 게임), 수동 붕괴(WFC) 지원.",
+        "무의존성 60fps 렌더링 — 순수 HTML5 Canvas로 구현되었으며 다크/라이트 테마 실시간 동기화와 URL 딥링크(?tab=fourier, ?tab=wfc 등)를 지원합니다.",
+        "설치 없이 바로 실행 — PC와 모바일 브라우저에서 단순한 규칙이 만들어내는 조화·창발·카오스를 즉시 체험할 수 있습니다."
+      ]
     }
   }
 }

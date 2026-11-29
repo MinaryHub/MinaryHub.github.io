@@ -1,0 +1,41 @@
+{
+  "name": "MinaryHub",
+  "short_name": "MinaryHub",
+  "description": "MinaryHub — Free desktop apps, interactive 3D web apps, and Thinks essays",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f7f5",
+  "theme_color": "#2f5bea",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Apps",
+      "short_name": "Apps",
+      "url": "./"
+    },
+    {
+      "name": "Web Apps",
+      "short_name": "Web",
+      "url": "web/"
+    },
+    {
+      "name": "Thinks",
+      "short_name": "Thinks",
+      "url": "thinks/"
+    }
+  ]
+}

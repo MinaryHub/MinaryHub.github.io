@@ -8,6 +8,10 @@
 <link rel="icon" type="image/webp" href="logo.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MinaryHub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -32,8 +36,14 @@
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
 
   header { padding: 56px 0 28px; }
-  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .head-r { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .install-btn { font: inherit; font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); cursor: pointer;
+    white-space: nowrap; transition: background .15s, color .15s; }
+  .install-btn:hover { background: var(--accent); color: var(--accent-ink); }
   .lang-sw { margin-left: auto; display: flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
+  .head-r .lang-sw { margin-left: 0; }
   .lang-sw a { color: var(--muted); font-size: 12px; padding: 3px 10px; border-radius: 999px; text-decoration: none; }
   .lang-sw a[aria-pressed="true"], .lang-sw a[aria-current="page"] { background: var(--text); color: var(--bg); }
   .logo { width: 48px; height: 48px; border-radius: 50%; flex: none; background: var(--logo-bg); padding: var(--logo-pad); }
@@ -239,7 +249,7 @@
 <div class="wrap">
   <header>
     <div class="brand"><img class="logo" src="logo.webp" alt="" width="48" height="48"><h1 id="title">MinaryHub</h1>
-      <nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a></nav></div>
+      <div class="head-r"><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a></nav></div></div>
     <p class="tagline" id="tagline"></p>
     <div class="meta" id="meta"></div>
     <div class="auth" id="auth" hidden></div>
@@ -353,7 +363,7 @@
       thinksSearch: 'Search posts…', thinksAll: 'All',
       thinksEmpty: 'No posts yet.', thinksNoMatch: 'No posts match your search.',
       thinksMeta: (n, agoStr) => `<b>${n}</b> post${n === 1 ? '' : 's'}` + (agoStr ? ` · updated ${agoStr}` : ''),
-      readMin: (m) => `${m} min read`, pages: (n) => `~${Number(n).toLocaleString('en-US')} page${n === 1 ? '' : 's'}`, details: 'Details →',
+      readMin: (m) => `${m} min read`, pages: (n) => `~${Number(n).toLocaleString('en-US')} page${n === 1 ? '' : 's'}`, details: 'Details →', installApp: 'Install app',
     },
     ko: {
       search: '프로젝트 검색…', all: '전체', rel: '다운로드 가능', loading: '불러오는 중…',
@@ -378,7 +388,7 @@
       thinksSearch: '글 검색…', thinksAll: '전체',
       thinksEmpty: '아직 등록된 글이 없습니다.', thinksNoMatch: '조건에 맞는 글이 없습니다.',
       thinksMeta: (n, agoStr) => `글 <b>${n}</b>편` + (agoStr ? ` · 정보 갱신 ${agoStr}` : ''),
-      readMin: (m) => `약 ${m}분`, pages: (n) => `약 ${Number(n).toLocaleString('ko-KR')}쪽`, details: '자세히 →',
+      readMin: (m) => `약 ${m}분`, pages: (n) => `약 ${Number(n).toLocaleString('ko-KR')}쪽`, details: '자세히 →', installApp: '앱 설치',
     },
   };
   const t = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v; };
@@ -942,6 +952,7 @@
     $('#tabAppsLbl').textContent = t('tabApps');
     $('#tabWebLbl').textContent = t('tabWeb');
     $('#tabThinksLbl').textContent = t('tabThinks');
+    const ib = $('#installBtn'); if (ib) ib.textContent = t('installApp');
     $('#q').placeholder = t('search'); $('#q').setAttribute('aria-label', t('search').replace('…', ''));
     $('#tq').placeholder = t('thinksSearch'); $('#tq').setAttribute('aria-label', t('thinksSearch').replace('…', ''));
     document.querySelectorAll('#chips .chip').forEach((c) => (c.textContent = t(c.dataset.f)));
@@ -966,6 +977,31 @@
   });
   applyLang();
   setTab(activeTab, { push: false });
+
+  // PWA 서비스 워커 등록 & 앱 설치 버튼 처리
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+    navigator.serviceWorker.register(new URL('sw.js', ROOT_URL).href).catch(() => {});
+  }
+  let deferredInstall = null;
+  const installBtn = $('#installBtn');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstall = e;
+    if (installBtn) installBtn.hidden = false;
+  });
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!deferredInstall) return;
+      deferredInstall.prompt();
+      await deferredInstall.userChoice.catch(() => {});
+      deferredInstall = null;
+      installBtn.hidden = true;
+    });
+  }
+  window.addEventListener('appinstalled', () => {
+    deferredInstall = null;
+    if (installBtn) installBtn.hidden = true;
+  });
 
   (async () => {
     const dataPromise = loadData();   // 설정·글 목록과 동시에 받는다

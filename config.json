@@ -272,6 +272,29 @@
         "세 가지 실행 방식 — 데스크톱 앱, netscan 명령줄, 백그라운드 서비스 (Windows·macOS·Linux)."
       ]
     },
+    "NetEye": {
+      "subtitleEn": "Passive OT/ICS Network Security Monitor",
+      "subtitleKo": "수동형 OT/ICS 산업 네트워크 보안 모니터",
+      "descriptionEn": "A passive OT/ICS network security monitor written in Rust. Reads switch mirror (SPAN/TAP) traffic or PCAP files for industrial protocol DPI, passive asset & OS identification, real-time topology maps, baseline & process-value anomaly detection, and offline CISA ICS/KEV vulnerability matching.",
+      "descriptionKo": "스위치 미러 포트(SPAN/TAP) 트래픽이나 PCAP 파일을 수동으로 분석하는 Rust 기반 OT/ICS 산업 네트워크 보안 모니터. 산업용 프로토콜 DPI, 자산·OS 수동 식별, 실시간 네트워크 맵, 베이스라인·공정 값·통계 이상 탐지, CISA ICS/KEV 오프라인 취약점 대조를 지원합니다.",
+      "category": "SecurityApplication",
+      "featuresEn": [
+        "Industrial protocol DPI — Parses commands and function codes for S7comm/S7comm-plus, Modbus/TCP, UMAS, EtherNet/IP·CIP, DNP3, IEC 60870-5-104, IEC 61850, PROFINET, SLMP/MC, OPC UA, and more.",
+        "Passive asset & OS discovery — Identifies vendor, model, firmware, serial, and OT role (PLC, RTU/IED, HMI, EWS) plus hostnames and OS from DHCP, NetBIOS, mDNS, HTTP/SSH banners, and TCP fingerprints without active probing.",
+        "Live network topology map — Renders flowing packets and pulses at 130+ fps across 3,000+ assets with Subnet Group, Purdue Layer (L0–L5), and Force layouts.",
+        "Multi-layer anomaly detection — Threat alerts (PLC Stop/Start, program download), baseline learning, register/tag process-value bounds, and traffic/polling-interval statistics.",
+        "Offline vulnerability matching — Matches asset vendors, models, and firmware against CISA ICS advisories (CSAF) and CISA KEV completely offline.",
+        "Fast single binary — Rust sensor (~2.3M packets/sec per core) with embedded BangDB storage, available for Windows, macOS, Linux, and Android."
+      ],
+      "featuresKo": [
+        "산업용 프로토콜 DPI — Siemens S7comm/S7comm-plus, Modbus/TCP, UMAS, EtherNet/IP·CIP, DNP3, IEC 104, IEC 61850, PROFINET, Mitsubishi SLMP/MC, OPC UA 등의 기능 코드와 명령 해석.",
+        "수동형 자산·OS 식별 — 능동 질의 없이 프로토콜 응답과 DHCP·NetBIOS·mDNS·HTTP/SSH 배너·TCP 지문으로 벤더·모델·펌웨어·역할(PLC/RTU/HMI)과 OS 자동 추정.",
+        "실시간 네트워크 맵 — 3,000개 이상 자산에서도 초당 130프레임 이상으로 패킷 흐름을 시각화하며 서브넷 그룹·Purdue 계층(L0–L5)·자유 배치 지원.",
+        "다계층 이상 탐지 — PLC Stop/Start·프로그램 변경 등 위협 경고, 베이스라인 이탈, 레지스터·태그 공정 값 범위 이상, 트래픽·폴링 주기 통계 이상 탐지.",
+        "오프라인 취약점 대조 — 자산의 벤더·모델·주문번호·펌웨어를 CISA ICS 권고문(CSAF) 및 CISA KEV 목록과 오프라인으로 대조해 위험도 평가.",
+        "고성능 단일 실행 파일 — 코어당 초당 약 230만 패킷을 처리하는 Rust 센서와 내장 BangDB 저장소 (Windows·macOS·Linux·Android 지원)."
+      ]
+    },
     "Kite": {
       "icon": "build/png/256.png"
     },

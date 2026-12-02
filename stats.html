@@ -43,11 +43,25 @@
   .panel h2 { font-size: 16px; margin: 0 0 12px; }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
   .two .panel { margin-bottom: 0; }
+  .chart-wrap { position: relative; }
   .chart { width: 100%; height: 200px; display: block; }
-  .chart .bar { fill: var(--accent); }
-  .chart .bar2 { fill: var(--ok); }
-  .chart text { fill: var(--muted); font: 11px "JetBrains Mono", monospace; }
+  .chart .bar { fill: var(--accent); transition: opacity .12s; }
+  .chart .bar2 { fill: var(--ok); transition: opacity .12s; }
+  .chart .col-hi { fill: var(--accent); opacity: 0; pointer-events: none; transition: opacity .12s; }
+  .chart .col.active .col-hi { opacity: .08; }
+  .chart .col-hit { fill: transparent; cursor: pointer; }
+  .chart text { fill: var(--muted); font: 11px "JetBrains Mono", monospace; pointer-events: none; }
   .chart .grid { stroke: var(--border); }
+  .chart-tip {
+    position: absolute; top: 8px; left: 0; z-index: 10; pointer-events: none;
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 11px; font-size: 12px; line-height: 1.5;
+    box-shadow: 0 6px 20px rgba(0,0,0,.14); white-space: nowrap;
+  }
+  .chart-tip .td { font-weight: 600; font-family: "JetBrains Mono", monospace; margin-bottom: 3px; }
+  .chart-tip .tr { display: flex; align-items: center; justify-content: space-between; gap: 14px; color: var(--muted); }
+  .chart-tip .tr b { color: var(--text); font-family: "JetBrains Mono", monospace; font-weight: 600; }
+  .chart-tip .dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 6px; vertical-align: 1px; }
   .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 6px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -148,12 +162,19 @@
       g += `<line class="grid" x1="${L}" x2="${W}" y1="${yy}" y2="${yy}"/><text x="${L - 6}" y="${yy + 4}" text-anchor="end">${v}</text>`; }
     const every = Math.ceil(list.length / 8);
     list.forEach((d, i) => {
-      const x = L + i * step + (step - bw * 2) / 2;
-      g += `<rect class="bar" x="${x}" y="${y(d.visitors)}" width="${bw}" height="${H - B - y(d.visitors)}"><title>${d.d} 방문자 ${d.visitors} · 방문 ${d.visits}</title></rect>`;
-      g += `<rect class="bar2" x="${x + bw}" y="${y(d.downloads)}" width="${bw}" height="${H - B - y(d.downloads)}"><title>${d.d} 다운로드·실행 ${d.downloads}</title></rect>`;
+      const cx = L + i * step;
+      const x = cx + (step - bw * 2) / 2;
+      const hiX = days === 1 ? Math.max(L, x - 20) : cx;
+      const hiW = days === 1 ? bw * 2 + 40 : step;
+      g += `<g class="col" data-d="${d.d}" data-visitors="${d.visitors}" data-visits="${d.visits}" data-downloads="${d.downloads}">` +
+        `<rect class="col-hi" x="${hiX}" y="${T}" width="${hiW}" height="${H - B - T}" rx="4"/>` +
+        `<rect class="bar" x="${x}" y="${y(d.visitors)}" width="${bw}" height="${H - B - y(d.visitors)}"/>` +
+        `<rect class="bar2" x="${x + bw}" y="${y(d.downloads)}" width="${bw}" height="${H - B - y(d.downloads)}"/>` +
+        `<rect class="col-hit" x="${cx}" y="${T}" width="${step}" height="${H - B - T}"/>` +
+        `</g>`;
       if (i % every === 0) g += `<text x="${x + bw}" y="${H - 6}" text-anchor="middle">${d.d.slice(5).replace('-', '/')}</text>`;
     });
-    return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="일별 방문자와 다운로드">${g}</svg>
+    return `<div class="chart-wrap"><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="일별 방문자와 다운로드">${g}</svg><div class="chart-tip" hidden></div></div>
       <div class="legend"><span><i style="background:var(--accent)"></i>방문자</span><span><i style="background:var(--ok)"></i>다운로드·웹 실행 클릭(사이트)</span></div>`;
   }
 
@@ -379,6 +400,36 @@
     const b = e.target.closest('.more'); if (!b) return;
     b.previousElementSibling.querySelector('tbody[hidden]')?.removeAttribute('hidden'); b.remove();
   });
+
+  const hideChartTip = () => {
+    document.querySelectorAll('.chart-tip').forEach((t) => { t.hidden = true; });
+    document.querySelectorAll('.chart .col.active').forEach((c) => c.classList.remove('active'));
+  };
+  const showChartTip = (e) => {
+    const col = e.target.closest('.chart .col');
+    const wrap = e.target.closest('.chart-wrap');
+    if (!col || !wrap) { hideChartTip(); return; }
+    wrap.querySelectorAll('.col.active').forEach((c) => { if (c !== col) c.classList.remove('active'); });
+    col.classList.add('active');
+    const tip = wrap.querySelector('.chart-tip');
+    if (!tip) return;
+    tip.innerHTML = `<div class="td">${esc(col.dataset.d)}</div>` +
+      `<div class="tr"><span><i class="dot" style="background:var(--accent)"></i>방문자</span><b>${num(col.dataset.visitors)}명</b></div>` +
+      `<div class="tr"><span><i class="dot" style="background:var(--muted)"></i>방문 수</span><b>${num(col.dataset.visits)}회</b></div>` +
+      `<div class="tr"><span><i class="dot" style="background:var(--ok)"></i>다운로드·실행</span><b>${num(col.dataset.downloads)}회</b></div>`;
+    tip.hidden = false;
+    const rect = wrap.getBoundingClientRect();
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = e.clientX - rect.left + 12;
+    if (left + tw > rect.width - 4) left = Math.max(4, e.clientX - rect.left - tw - 12);
+    let top = e.clientY - rect.top - th - 10;
+    if (top < 4) top = Math.min(rect.height - th - 4, e.clientY - rect.top + 14);
+    tip.style.left = left + 'px';
+    tip.style.top = Math.max(4, top) + 'px';
+  };
+  $('#main').addEventListener('pointermove', showChartTip);
+  $('#main').addEventListener('pointerdown', showChartTip);
+  $('#main').addEventListener('pointerleave', hideChartTip);
 
   $('#range').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;

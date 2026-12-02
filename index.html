@@ -249,7 +249,7 @@
 <div class="wrap">
   <header>
     <div class="brand"><img class="logo" src="logo.webp" alt="" width="48" height="48"><h1 id="title">MinaryHub</h1>
-      <div class="head-r"><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a></nav></div></div>
+      <div class="head-r"><a class="install-btn" id="settingsBtn" href="settings.html" title="관리자 설정 (Admin Settings)" aria-label="Admin Settings" style="text-decoration:none;padding:0 9px;height:30px;display:inline-flex;align-items:center">⚙️</a><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a></nav></div></div>
     <p class="tagline" id="tagline"></p>
     <div class="meta" id="meta"></div>
     <div class="auth" id="auth" hidden></div>
@@ -295,6 +295,7 @@
   <footer>
     <span><span id="footNote">This page refreshes release info periodically via GitHub Actions.</span></span>
     <span class="foot-r"><button type="button" class="contact-link" data-contact>Contact</button>
+    <a class="contact-link" id="adminFootLink" href="settings.html" rel="nofollow">Admin</a>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
@@ -960,6 +961,8 @@
     const ld = $('#loading'); if (ld) ld.textContent = t('loading');
     const wld = $('#webLoading'); if (wld) wld.textContent = t('loading');
     const tld = $('#thinksLoading'); if (tld) tld.textContent = t('loading');
+    const af = $('#adminFootLink'); if (af) af.textContent = lang === 'ko' ? '관리자' : 'Admin';
+    const sb = $('#settingsBtn'); if (sb) sb.title = lang === 'ko' ? '관리자 설정' : 'Admin Settings';
     document.querySelectorAll('#langSw a').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
     syncLinks();
     lbLabels();

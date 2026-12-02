@@ -105,45 +105,6 @@
         "screenshots/terra-pulse-3d/05.webp"
       ],
       "repo": "knoxxr/terra-pulse-3d"
-    },
-    {
-      "name": "cerebra-3d",
-      "displayName": "CEREBRA 3D",
-      "web": "https://cerebra-sable.vercel.app/",
-      "subtitleEn": "Interactive 3D Human Brain Atlas, Neural Pathways & Emotions",
-      "subtitleKo": "인간 뇌 3D 해부학 · 감각·기억·판단 신경회로 · 희노애락 시각화",
-      "descriptionEn": "Explore the human brain in real-time 3D WebGL: 18 anatomical regions from gyri/sulci to the deep limbic system, millisecond-timed sensory, memory, and decision neural pathways, and emotional visualizations (joy, anger, sorrow, peace, love, awe) with neurotransmitter particle dynamics, EEG oscilloscope, and Web Audio soundscapes. Runs in your browser, no install.",
-      "descriptionKo": "인간 뇌의 18개 핵심 해부학 구조와 감각·기억·의사결정 신경회로, 그리고 인생의 희노애락(喜怒哀樂) 감정이 신경전달물질과 뇌파의 파동으로 피어나는 순간을 실시간 3D WebGL로 탐험하는 인터랙티브 뇌과학 아틀라스 웹 앱. 설치 없이 브라우저에서 바로 실행됩니다.",
-      "featuresEn": [
-        "3D Brain Anatomy Atlas (18 regions) — Procedural gyri/sulci, cerebellum folia, brainstem, corpus callosum, and deep limbic structures (thalamus, hippocampus, amygdala, NAc, ACC, insula) with clickable Brodmann & neuroscience insights.",
-        "Neural Pathway Animations — Real-time action-potential pulses synced to millisecond timelines across vision, touch, auditory/language, memory consolidation (Papez circuit), and rational decision-making.",
-        "Human Emotions (희노애락) — Visualize joy, anger, sorrow, peace, love, and awe with neurotransmitter particle physics (dopamine, norepinephrine, serotonin, oxytocin), live EEG waves, and optional Web Audio soundscapes.",
-        "4 3D Visualization Modes — Switch between Translucent cortex, Hemisphere Split anatomy, 70+ tract Connectome view, and solid Cortex surface right in your browser."
-      ],
-      "featuresKo": [
-        "3D 뇌 해부학 아틀라스 (18개 영역) — 대뇌 이랑·고랑, 소뇌, 뇌간, 뇌량과 심부 변연계(시상·해마·편도체·측좌핵·전대상피질·뇌섬엽)를 클릭해 브로드만 영역과 뇌과학 인사이트 탐구.",
-        "감각·기억·판단 신경전달 애니메이션 — 실제 전도 지연 시간(ms)에 맞춰 시각·촉각·청각/언어·기억 공고화(파페츠 회로)·이성적 의사결정 경로를 활동전위 펄스로 시각화.",
-        "인생의 희노애락(喜怒哀樂) 감정 시각화 — 기쁨·분노·슬픔·평온·사랑·경외를 도파민·세로토닌 등 신경전달물질 입자 역학, 실시간 EEG 뇌파 오실로스코프, Web Audio 사운드스케이프로 체험.",
-        "4가지 3D 시각화 모드 — 투시 피질(Translucent), 반구 절개(Split), 70여 백질 섬유 커넥톰(Connectome), 외피 해부(Cortex) 모드를 설치 없이 브라우저에서 전환."
-      ],
-      "category": "EducationalApplication",
-      "language": "TypeScript",
-      "topics": [
-        "neuroscience",
-        "3d-brain",
-        "threejs",
-        "webgl"
-      ],
-      "icon": "icons/cerebra-3d.webp",
-      "screenshots": [
-        "https://raw.githubusercontent.com/knoxxr/cerebra-3d/main/screenshots/01-vision-pathway.png",
-        "https://raw.githubusercontent.com/knoxxr/cerebra-3d/main/screenshots/02-memory-circuit.png",
-        "https://raw.githubusercontent.com/knoxxr/cerebra-3d/main/screenshots/03-emotion-joy.png",
-        "https://raw.githubusercontent.com/knoxxr/cerebra-3d/main/screenshots/04-emotion-anger.png",
-        "https://raw.githubusercontent.com/knoxxr/cerebra-3d/main/screenshots/05-emotion-sorrow.png",
-        "https://raw.githubusercontent.com/knoxxr/cerebra-3d/main/screenshots/06-split-limbic-anatomy.png"
-      ],
-      "repo": "knoxxr/cerebra-3d"
     }
   ],
   "thinks": {
@@ -903,6 +864,28 @@
         "실시간 직접 조작 — 자유 곡선 그리기(푸리에), 장애물 드래그(A*), 화학 브러시(튜링), 클릭 확대(만델브로트), 글라이더 발사(생명 게임), 수동 붕괴(WFC) 지원.",
         "무의존성 60fps 렌더링 — 순수 HTML5 Canvas로 구현되었으며 다크/라이트 테마 실시간 동기화와 URL 딥링크(?tab=fourier, ?tab=wfc 등)를 지원합니다.",
         "설치 없이 바로 실행 — PC와 모바일 브라우저에서 단순한 규칙이 만들어내는 조화·창발·카오스를 즉시 체험할 수 있습니다."
+      ]
+    },
+    "cerebra": {
+      "displayName": "CEREBRA 3D",
+      "subtitleEn": "Interactive 3D Human Brain Atlas, Neural Pathways & Emotions",
+      "subtitleKo": "인간 뇌 3D 해부학 · 감각·기억·판단 신경회로 · 희노애락 시각화",
+      "description": "인간 뇌의 18개 핵심 해부학 구조와 감각·기억·의사결정 신경회로, 그리고 인생의 희노애락(喜怒哀樂) 감정이 신경전달물질과 뇌파의 파동으로 피어나는 순간을 실시간 3D WebGL로 탐험하는 인터랙티브 뇌과학 아틀라스 웹 앱. 설치 없이 브라우저에서 바로 실행됩니다.",
+      "descriptionEn": "Explore the human brain in real-time 3D WebGL: 18 anatomical regions from gyri/sulci to the deep limbic system, millisecond-timed sensory, memory, and decision neural pathways, and emotional visualizations (joy, anger, sorrow, peace, love, awe) with neurotransmitter particle dynamics, EEG oscilloscope, and Web Audio soundscapes. Runs in your browser, no install.",
+      "web": "https://cerebra-sable.vercel.app/",
+      "icon": "icons/cerebra-3d.webp",
+      "category": "EducationalApplication",
+      "featuresEn": [
+        "3D Brain Anatomy Atlas (18 regions) — Procedural gyri/sulci, cerebellum folia, brainstem, corpus callosum, and deep limbic structures (thalamus, hippocampus, amygdala, NAc, ACC, insula) with clickable Brodmann & neuroscience insights.",
+        "Neural Pathway Animations — Real-time action-potential pulses synced to millisecond timelines across vision, touch, auditory/language, memory consolidation (Papez circuit), and rational decision-making.",
+        "Human Emotions (희노애락) — Visualize joy, anger, sorrow, peace, love, and awe with neurotransmitter particle physics (dopamine, norepinephrine, serotonin, oxytocin), live EEG waves, and optional Web Audio soundscapes.",
+        "4 3D Visualization Modes — Switch between Translucent cortex, Hemisphere Split anatomy, 70+ tract Connectome view, and solid Cortex surface right in your browser."
+      ],
+      "featuresKo": [
+        "3D 뇌 해부학 아틀라스 (18개 영역) — 대뇌 이랑·고랑, 소뇌, 뇌간, 뇌량과 심부 변연계(시상·해마·편도체·측좌핵·전대상피질·뇌섬엽)를 클릭해 브로드만 영역과 뇌과학 인사이트 탐구.",
+        "감각·기억·판단 신경전달 애니메이션 — 실제 전도 지연 시간(ms)에 맞춰 시각·촉각·청각/언어·기억 공고화(파페츠 회로)·이성적 의사결정 경로를 활동전위 펄스로 시각화.",
+        "인생의 희노애락(喜怒哀樂) 감정 시각화 — 기쁨·분노·슬픔·평온·사랑·경외를 도파민·세로토닌 등 신경전달물질 입자 역학, 실시간 EEG 뇌파 오실로스코프, Web Audio 사운드스케이프로 체험.",
+        "4가지 3D 시각화 모드 — 투시 피질(Translucent), 반구 절개(Split), 70여 백질 섬유 커넥톰(Connectome), 외피 해부(Cortex) 모드를 설치 없이 브라우저에서 전환."
       ]
     }
   }

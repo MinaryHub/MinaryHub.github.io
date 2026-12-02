@@ -105,6 +105,44 @@
         "screenshots/terra-pulse-3d/05.webp"
       ],
       "repo": "knoxxr/terra-pulse-3d"
+    },
+    {
+      "name": "cosmic-scale-3d",
+      "displayName": "Cosmic Scale 3D",
+      "web": "https://cosmic-scale-3d.vercel.app/",
+      "subtitleEn": "Interactive 1:1 3D Size Comparison of 31 Known Stars & Planets",
+      "subtitleKo": "알려진 31개 별·행성 1:1 실측 3D 크기 비교",
+      "descriptionEn": "Compare 31 known planets, moons, and giant stars — from Ceres (939 km) to Stephenson 2-18 (2.99 billion km, a 3.2M× scale span) — placed at true 1:1 proportions in a pure WebGL + GLSL 3D stage. Features Lineup & Nested cutaway modes, 6 curated presets, cinematic scale-reveal camera flights, and an auto-tour scale ladder right in your browser. No install.",
+      "descriptionKo": "세레스(939 km)부터 스티븐슨 2-18(29.94억 km)까지 약 320만 배 스케일의 31개 별·행성·위성을 순수 WebGL + GLSL 3D 공간에 1:1 실측 비율로 배치해 비교하는 인터랙티브 우주 스케일 웹 앱. 나란히 비교·겹쳐보기 단면 비교·추천 프리셋 6종·시네마틱 연속 스케일 여행을 설치 없이 브라우저에서 바로 체험할 수 있습니다.",
+      "featuresEn": [
+        "31 celestial bodies (3.2M× range) — Compare moons, rocky planets, gas giants, exoplanets, white dwarfs, and hypergiant stars from Ceres to Stephenson 2-18 at exact 1:1 proportions.",
+        "Lineup & Nested cutaway stage — Place up to 10 bodies side-by-side (base or center aligned) or nest translucent concentric shells to grasp volume and diameter differences, plus 6 presets.",
+        "Cinematic Scale Ladder & Auto Tour — Smooth 3-stage reveal camera sweeps, continuous dolly flight across the entire cosmic scale ladder, milestone jumps, and Theater Mode.",
+        "Pure WebGL + GLSL procedural shaders — Milky Way nebula skybox, Earth night city lights, Saturn & Uranus rings with planet shadows, Jupiter's Great Red Spot, and solar plasma corona."
+      ],
+      "featuresKo": [
+        "31개 천체 1:1 실측 카탈로그 — 세레스(939 km)부터 스티븐슨 2-18(29.94억 km)까지 약 320만 배 스케일의 위성·암석 행성·가스 행성·외계행성·백색왜성·초거성을 실측 비율로 비교.",
+        "나란히 비교 & 겹쳐보기 단면 — 최대 10개 천체를 바닥/중심 정렬로 나란히 두거나 반투명 동심원 껍질로 겹쳐 부피·지름 차이를 직관적으로 확인 (추천 프리셋 6종).",
+        "연속 우주 스케일 여행 & 카메라워킹 — 광각 투샷·정점 스윕·히어로 안착의 3단계 리빌 카메라, 연속 돌리 플라이트, 마일스톤 점프, 집중 보기(Theater Mode) 지원.",
+        "순수 WebGL + GLSL 프로시저럴 셰이더 — 은하수 성운 스카이박스, 지구 야간 도시 불빛, 토성·천왕성 고리 그림자, 목성 대적점, 항성 플라즈마 대류 및 코로나 글로우."
+      ],
+      "category": "EducationalApplication",
+      "language": "JavaScript",
+      "topics": [
+        "astronomy",
+        "space",
+        "3d",
+        "webgl"
+      ],
+      "icon": "icons/cosmic-scale-3d.webp",
+      "screenshots": [
+        "https://raw.githubusercontent.com/knoxxr/cosmic-scale-3d/main/screenshots/01-solar-system.png",
+        "https://raw.githubusercontent.com/knoxxr/cosmic-scale-3d/main/screenshots/02-giant-stars-theater.png",
+        "https://raw.githubusercontent.com/knoxxr/cosmic-scale-3d/main/screenshots/03-nested-comparison.png",
+        "https://raw.githubusercontent.com/knoxxr/cosmic-scale-3d/main/screenshots/04-scale-ladder-flight.png",
+        "https://raw.githubusercontent.com/knoxxr/cosmic-scale-3d/main/screenshots/05-earth-closeup.png"
+      ],
+      "repo": "knoxxr/cosmic-scale-3d"
     }
   ],
   "thinks": {

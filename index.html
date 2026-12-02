@@ -448,49 +448,8 @@
     return loadFromApi();
   }
 
-  // 실시간 보정: repos.json 생성 이후의 새 릴리스·새 공개 저장소를 조직 이벤트로 찾아 해당 저장소만 API로 읽어 반영
-  // (조직 이벤트 1회 + 바뀐 저장소 수만큼 호출, 5분 캐시 → 방문자 IP당 60회 제한에 여유)
-  const relOf = (rel) => rel && { tag: rel.tag_name, name: rel.name || rel.tag_name, url: rel.html_url,
-    publishedAt: rel.published_at, prerelease: rel.prerelease,
-    assets: (rel.assets || []).filter((a) => !/\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab)$|checksums?|sha\d+sums?/i.test(a.name))
-      .map((a) => ({ name: a.name, size: a.size, downloads: a.download_count, url: a.browser_download_url })) };
   const pickLatest = (list) => { list = (list || []).filter((x) => !x.draft)
     .sort((a, b) => new Date(b.published_at) - new Date(a.published_at)); return list.find((x) => !x.prerelease) || list[0] || null; };
-  async function liveReleases(data, cfg) {
-    const KEY = 'mh-live-v2';
-    try { const c = JSON.parse(localStorage.getItem(KEY)); if (c && c.g === data.generatedAt && Date.now() - c.t < 5*60*1000) return c.d; } catch {}
-    const api = (p) => fetch('https://api.github.com' + p, { headers: { Accept: 'application/vnd.github+json' } })
-      .then((r) => r.status === 404 ? null : r.ok ? r.json() : Promise.reject(new Error('GitHub API ' + r.status)));
-    const since = new Date(data.generatedAt);
-    const events = ((await api(`/orgs/${ORG}/events?per_page=100`)) || []).filter((e) => new Date(e.created_at) > since);
-    const names = new Set(data.repos.map((r) => r.name));
-    const hidden = new Set([...(cfg.hide || []), '.github', ORG + '.github.io'].map((x) => x.toLowerCase()));
-    const repoOf = (e) => e.repo.name.split('/')[1];
-    // 기존 저장소: 새 릴리스만 다시 읽음
-    const changed = [...new Set(events.filter((e) => e.type === 'ReleaseEvent').map(repoOf).filter((n) => names.has(n)))];
-    // 새 공개 저장소: 생성(CreateEvent repository)·공개 전환(PublicEvent)·목록에 없는 저장소의 릴리스
-    const fresh = [...new Set(events.filter((e) => e.type === 'PublicEvent' || e.type === 'ReleaseEvent' ||
-      (e.type === 'CreateEvent' && e.payload?.ref_type === 'repository')).map(repoOf)
-      .filter((n) => !names.has(n) && !hidden.has(n.toLowerCase())))];
-    const d = { rel: {}, add: [] };
-    const latest = (n) => api(`/repos/${ORG}/${n}/releases?per_page=30`).then((l) => relOf(pickLatest(l)));
-    await Promise.all([
-      ...changed.map(async (n) => { try { d.rel[n] = await latest(n); } catch {} }),
-      ...fresh.map(async (n) => {
-        try {
-          const r = await api(`/repos/${ORG}/${n}`);
-          if (!r || r.private || r.fork || r.archived) return;
-          const o = (cfg.overrides || {})[r.name] || {};
-          d.add.push({ name: r.name, displayName: o.displayName || r.name, description: o.description ?? r.description ?? '',
-            url: r.html_url, homepage: o.homepage || r.homepage || '', web: o.web || '', language: r.language, topics: r.topics || [],
-            stars: r.stargazers_count, pushedAt: r.pushed_at, icon: o.icon && /^https?:/.test(o.icon) ? o.icon : null, ...i18nFields(o),
-            screenshots: [], release: await latest(r.name).catch(() => null) });
-        } catch {}
-      }),
-    ]);
-    try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), g: data.generatedAt, d })); } catch {}
-    return d;
-  }
 
   async function loadFromApi() {
     const KEY = 'mh-cache-v1';
@@ -522,51 +481,8 @@
       <span class="l">${ICONS[os]}<span class="fname">${esc(label)}</span></span><span class="sz">${fmtSize(a.size)}</span></a>`;
   }
 
-  // 앱 저장소의 screenshots/ 폴더를 방문할 때마다 다시 읽어, 빌드 뒤에 추가·교체한 이미지도 바로 보이게 한다.
-  // 언어 폴더(screenshots/en, screenshots/ko)가 있으면 지금 언어 것을 쓴다. 10분 캐시, 읽지 못하면 빌드 때 목록 그대로
-  let liveShots = {};
-  async function loadRepoShots(list) {
-    const KEY = 'mh-shots-v3', TTL = 10*60*1000, IMG = /\.(png|jpe?g|webp)$/i;
-    let cache = {};
-    try { cache = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
-    // GitHub는 로그인하지 않은 방문자에게 시간당 60번까지만 답한다. 한도에 걸리면 풀리는 시각까지 다시 묻지 않는다
-    const BLOCK = 'mh-gh-block';
-    try { if (Date.now() < Number(localStorage.getItem(BLOCK) || 0)) return cache; } catch {}
-    const api = (p) => fetch('https://api.github.com' + p, { headers: { Accept: 'application/vnd.github+json' } }).then((r) => {
-      if (r.status === 404) return null;
-      if (r.ok) return r.json();
-      if ((r.status === 403 || r.status === 429) && r.headers.get('x-ratelimit-remaining') === '0') {
-        try { localStorage.setItem(BLOCK, String(Number(r.headers.get('x-ratelimit-reset')) * 1000 || Date.now() + 30*60*1000)); } catch {}
-      }
-      return Promise.reject(new Error('GitHub API ' + r.status));
-    });
-    const images = (items) => (Array.isArray(items) ? items : []).filter((f) => f.type === 'file' && IMG.test(f.name) && !/feature-graphic|icon/i.test(f.name))
-      .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })).slice(0, 8).map((f) => f.download_url);
-    await Promise.all(list.filter((r) => (!r.external || r.repo) && !r.shotsFixed).map(async (r) => {
-      if (cache[r.name] && Date.now() - cache[r.name].t < TTL) return;
-      try {
-        const slug = r.repo || `${ORG}/${r.name}`;
-        const ref = r.branch ? '?ref=' + encodeURIComponent(r.branch) : '';
-        const root = await api(`/repos/${slug}/contents/screenshots${ref}`);
-        const v = { t: Date.now(), all: images(root), lang: {} };
-        for (const d of (Array.isArray(root) ? root : []).filter((f) => f.type === 'dir' && /^(en|ko)$/i.test(f.name)))
-          v.lang[d.name.toLowerCase()] = images(await api(`/repos/${slug}/contents/${d.path}${ref}`));
-        cache[r.name] = v;
-      } catch {}
-    }));
-    try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch {}
-    return cache;
-  }
-  // 우선순위: 지금 언어 폴더 → screenshots/ 바로 아래 → 다른 언어 폴더 → 빌드 때 목록
-  function shotsOf(r) {
-    const c = liveShots[r.name];
-    if (c) {
-      const other = Object.values(c.lang).find((l) => l.length);
-      const s = c.lang[lang]?.length ? c.lang[lang] : c.all.length ? c.all : other;
-      if (s && s.length) return s;
-    }
-    return r.screenshotsByLang?.[lang] || r.screenshots || [];
-  }
+  // 모든 방문자가 IP·로그인·새로고침 여부와 무관하게 100% 동일한 화면을 보도록 빌드된 data/repos.json을 단일 소스로 사용
+  const shotsOf = (r) => r.screenshotsByLang?.[lang] || r.screenshots || [];
 
   function shotsHtml(r) {
     const s = shotsOf(r);
@@ -1086,37 +1002,7 @@
       render(0);
       loadCounts();
       rerender = () => { applyHeader(); render(lastLive); renderThinks(); paintAuth(); };
-      const shotsKey = () => JSON.stringify(repos.map(shotsOf));
-      const fetchedTabs = new Set();
-      const syncTabShots = () => {
-        if (activeTab !== 'apps' && activeTab !== 'web') return;
-        if (fetchedTabs.has(activeTab)) return;
-        fetchedTabs.add(activeTab);
-        const subset = repos.filter((r) => (activeTab === 'web' ? isWebApp(r) : !isWebApp(r)));
-        const before = shotsKey();
-        loadRepoShots(subset).then((c) => {
-          liveShots = { ...liveShots, ...c };
-          if (shotsKey() !== before) render(lastLive);
-        }).catch(() => {});
-      };
-      syncTabShots();
-      $('#tabs').addEventListener('click', () => setTimeout(syncTabShots, 0));
-      window.addEventListener('popstate', () => setTimeout(syncTabShots, 0));
       paintAuth(); loadStarState();
-      if (!data.live) liveReleases(data, cfg).then((d) => {
-        let n = 0;
-        for (const r of repos) if (d.rel[r.name] !== undefined) { r.release = d.rel[r.name]; n++; }
-        for (const r of d.add) if (!repos.some((x) => x.name === r.name)) { repos.push(r); n++; }
-        if (!n) return;
-        const cfgOrder = (cfg.order || []).map((x) => x.toLowerCase());
-        repos.sort((a, b) => {
-          const ia = cfgOrder.indexOf(a.name.toLowerCase()), ib = cfgOrder.indexOf(b.name.toLowerCase());
-          if (ia !== -1 || ib !== -1) return (ia === -1 ? 1e9 : ia) - (ib === -1 ? 1e9 : ib);
-          if (!!a.release !== !!b.release) return a.release ? -1 : 1;
-          return new Date(b.release?.publishedAt || b.pushedAt) - new Date(a.release?.publishedAt || a.pushedAt);
-        });
-        render(n);
-      }).catch(() => {});
       $('#q').addEventListener('input', applyFilter);
       $('#chips').addEventListener('click', (e) => {
         const b = e.target.closest('.chip'); if (!b) return;

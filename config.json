@@ -27,7 +27,8 @@
     "DeskCue.Release",
     "VirtualDesktopIndicator",
     "uiwanginside",
-    "FactoryBuilder"
+    "FactoryBuilder",
+    "KOrchestra"
   ],
   "order": [],
   "apps": [
@@ -888,5 +889,6 @@
         "4가지 3D 시각화 모드 — 투시 피질(Translucent), 반구 절개(Split), 70여 백질 섬유 커넥톰(Connectome), 외피 해부(Cortex) 모드를 설치 없이 브라우저에서 전환."
       ]
     }
-  }
+  },
+  "adminPasswordHash": "pbkdf2$100000$43f4b494957928a9d5ab932b7913731f$ff5084f2bb7bb8081f40082d2eb085b3206a042e5440062881181bfc15fff82c"
 }

@@ -97,17 +97,20 @@
       <h1><img src="logo.webp" alt="">MinaryHub 통계</h1>
       <div class="sub" id="sub">불러오는 중…</div>
     </div>
-    <div class="range" id="range">
-      <button data-d="7" aria-pressed="false">7일</button>
-      <button data-d="30" aria-pressed="true">30일</button>
-      <button data-d="90" aria-pressed="false">90일</button>
-      <button data-d="365" aria-pressed="false">1년</button>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <a href="settings.html" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:500">⚙️ 앱 공개 설정</a>
+      <div class="range" id="range">
+        <button data-d="7" aria-pressed="false">7일</button>
+        <button data-d="30" aria-pressed="true">30일</button>
+        <button data-d="90" aria-pressed="false">90일</button>
+        <button data-d="365" aria-pressed="false">1년</button>
+      </div>
     </div>
   </header>
   <main id="main"><div class="state">불러오는 중…</div></main>
   <section class="panel" id="rel" style="margin-top:16px"><h2>앱 버전별 다운로드</h2><div class="state" style="padding:24px 0">불러오는 중…</div></section>
   <section class="panel" id="thinks" style="margin-top:16px" hidden><h2>Thinks 현황</h2></section>
-  <footer>방문자는 브라우저별 익명 ID로 셉니다(IP 미저장). 국가는 접속 IP로 서버가 판별한 값입니다. 다운로드 수는 GitHub 릴리스 파일의 누적 다운로드 기준이라 사이트를 거치지 않은 직접 다운로드와 앱의 자동 업데이트도 포함합니다. "사이트 다운로드 클릭"은 설치 파일 버튼을 누른 횟수, "웹 앱 실행"은 Web 탭 앱의 실행 버튼을 누른 횟수(기간별)이며 일별 추이 막대에는 둘이 함께 표시됩니다. · <a href="./">Apps</a> · <a href="web/">웹</a> · <a href="thinks/">Thinks</a></footer>
+  <footer>방문자는 브라우저별 익명 ID로 셉니다(IP 미저장). 국가는 접속 IP로 서버가 판별한 값입니다. 다운로드 수는 GitHub 릴리스 파일의 누적 다운로드 기준이라 사이트를 거치지 않은 직접 다운로드와 앱의 자동 업데이트도 포함합니다. "사이트 다운로드 클릭"은 설치 파일 버튼을 누른 횟수, "웹 앱 실행"은 Web 탭 앱의 실행 버튼을 누른 횟수(기간별)이며 일별 추이 막대에는 둘이 함께 표시됩니다. · <a href="./">Apps</a> · <a href="web/">웹</a> · <a href="thinks/">Thinks</a> · <a href="settings.html">앱 공개 설정</a></footer>
 </div>
 <script>
 (() => {

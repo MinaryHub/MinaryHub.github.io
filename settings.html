@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<title>MinaryHub 관리자 설정</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --surface: #fff; --border: #e6e6e2; --text: #18181b;
+    --muted: #6b6b73; --accent: #2f5bea; --accent-soft: #eef2ff;
+    --ok: #16a34a; --ok-soft: #dcfce7; --warn: #d97706; --warn-soft: #fef3c7;
+    --danger: #dc2626; --danger-soft: #fee2e2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111113; --surface: #18181b; --border: #27272a; --text: #f4f4f5;
+      --muted: #a1a1aa; --accent: #6b8cff; --accent-soft: #1e253d;
+      --ok: #4ade80; --ok-soft: #143321; --warn: #fbbf24; --warn-soft: #332510;
+      --danger: #f87171; --danger-soft: #3b1717;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    padding-bottom: 92px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 40px; }
+  [hidden] { display: none !important; }
+
+  /* Lock / Setup Gate */
+  .gate-wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px 16px;
+  }
+  .gate-card {
+    width: 100%; max-width: 400px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 16px; padding: 28px 24px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.07);
+  }
+  .gate-brand {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  }
+  .gate-brand img { width: 32px; height: 32px; border-radius: 8px; }
+  .gate-brand h1 { margin: 0; font-size: 18px; }
+  .gate-desc { color: var(--muted); font-size: 13px; margin: 0 0 18px; line-height: 1.55; }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .field label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .field input {
+    width: 100%; padding: 10px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font: inherit; font-size: 14px;
+  }
+  .field input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .gate-err { color: var(--danger); font-size: 12.5px; margin: 0 0 12px; }
+  .gate-foot { margin-top: 16px; text-align: center; font-size: 12.5px; color: var(--muted); }
+
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 20px;
+  }
+  h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+  h1 img { width: 26px; height: 26px; border-radius: 6px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .nav-btn {
+    display: inline-flex; align-items: center; gap: 5px; font: inherit;
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 13px; font-weight: 500;
+    cursor: pointer;
+  }
+  .nav-btn:hover { text-decoration: none; border-color: var(--accent); color: var(--accent); }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px; margin-bottom: 16px;
+  }
+  .panel-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px;
+  }
+  .panel h2 { margin: 0; font-size: 15px; font-weight: 600; }
+
+  .token-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .token-row input {
+    flex: 1 1 280px; min-width: 0; padding: 8px 11px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+  }
+  .btn {
+    font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn.full { width: 100%; padding: 10px 14px; }
+  .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover:not(:disabled) { opacity: .92; color: #fff; }
+  .btn.danger { color: var(--danger); }
+  .btn.danger:hover:not(:disabled) { border-color: var(--danger); background: var(--danger-soft); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.muted { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+  .badge.accent { background: var(--accent-soft); color: var(--accent); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .hint { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; line-height: 1.55; }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px; margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .kpi .l { font-size: 12px; color: var(--muted); }
+  .kpi .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    justify-content: space-between; margin-bottom: 12px;
+  }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    font: inherit; font-size: 12.5px; padding: 5px 11px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--muted); cursor: pointer;
+  }
+  .pill[aria-pressed="true"] {
+    background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600;
+  }
+  .search {
+    padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font: inherit; font-size: 13px;
+    width: 220px; max-width: 100%;
+  }
+
+  .list { display: flex; flex-direction: column; }
+  .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 11px 8px; border-top: 1px solid var(--border);
+    transition: background .12s;
+  }
+  .row:first-child { border-top: 0; }
+  .row.changed { background: var(--accent-soft); border-radius: 8px; margin: 2px -8px; padding: 11px 16px; border-top-color: transparent; }
+  .row.is-hidden .app-title { color: var(--muted); }
+  .row.is-hidden .app-ico { opacity: .45; filter: grayscale(.6); }
+  .app-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+  .app-ico {
+    width: 36px; height: 36px; border-radius: 9px; object-fit: cover; flex-shrink: 0;
+    background: var(--bg); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: var(--muted);
+  }
+  .app-info { min-width: 0; }
+  .app-title-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .app-title { font-weight: 600; font-size: 14px; }
+  .app-meta {
+    font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; max-width: 520px;
+  }
+  .app-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .vis-label { font-size: 12.5px; font-weight: 600; min-width: 38px; text-align: right; }
+  .vis-label.pub { color: var(--ok); }
+  .vis-label.priv { color: var(--muted); }
+
+  .switch {
+    position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; cursor: pointer; border-radius: 999px;
+    background: var(--border); transition: background .18s;
+  }
+  .slider::before {
+    content: ""; position: absolute; left: 3px; top: 3px;
+    width: 18px; height: 18px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,.22); transition: transform .18s;
+  }
+  .switch input:checked + .slider { background: var(--ok); }
+  .switch input:checked + .slider::before { transform: translateX(20px); }
+  .switch input:focus-visible + .slider { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .savebar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: var(--surface); border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 18px rgba(0,0,0,.08);
+    padding: 12px 20px;
+  }
+  .savebar-in {
+    max-width: 960px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .save-summary { font-size: 13.5px; font-weight: 500; }
+  .save-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .toast {
+    padding: 12px 14px; border-radius: 10px; margin-bottom: 14px;
+    font-size: 13px; border: 1px solid var(--border);
+  }
+  .toast.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--text); }
+  .toast.err { background: var(--danger-soft); border-color: var(--danger); color: var(--text); }
+  .state { text-align: center; color: var(--muted); padding: 40px 0; }
+  @media (max-width: 640px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .app-meta { max-width: 190px; }
+    .search { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Password Gate (Setup on first visit / Login thereafter) -->
+<div class="gate-wrap" id="gateWrap">
+  <div class="gate-card">
+    <div class="gate-brand">
+      <img src="logo.webp" alt="">
+      <h1 id="gateTitle">관리자 인증</h1>
+    </div>
+    <p class="gate-desc" id="gateDesc">불러오는 중…</p>
+
+    <form id="setupForm" hidden>
+      <div class="field">
+        <label for="newPw">새 관리자 암호 (4자 이상)</label>
+        <input type="password" id="newPw" autocomplete="new-password" minlength="4" required>
+      </div>
+      <div class="field">
+        <label for="newPw2">암호 확인</label>
+        <input type="password" id="newPw2" autocomplete="new-password" minlength="4" required>
+      </div>
+      <p class="gate-err" id="setupErr" hidden></p>
+      <button type="submit" class="btn primary full" id="setupBtn">암호 설정하고 들어가기</button>
+    </form>
+
+    <form id="loginForm" hidden>
+      <div class="field">
+        <label for="loginPw">관리자 암호</label>
+        <input type="password" id="loginPw" autocomplete="current-password" required>
+      </div>
+      <p class="gate-err" id="loginErr" hidden></p>
+      <button type="submit" class="btn primary full" id="loginBtn">잠금 해제</button>
+    </form>
+
+    <div class="gate-foot"><a href="./">← MinaryHub 홈으로 돌아가기</a></div>
+  </div>
+</div>
+
+<!-- Main Admin Settings App (shown only after unlock) -->
+<div class="wrap" id="appWrap" hidden>
+  <header>
+    <div>
+      <h1><img src="logo.webp" alt="">MinaryHub 관리자 설정</h1>
+      <div class="sub">각 앱의 공개·비공개 여부를 선택하고 저장하면 자동으로 사이트에 반영·배포됩니다.</div>
+    </div>
+    <nav class="nav-links">
+      <a class="nav-btn" href="./">← 홈</a>
+      <a class="nav-btn" href="stats.html">통계</a>
+      <button type="button" class="nav-btn" id="togglePwBtn">🔑 암호 변경</button>
+      <button type="button" class="nav-btn" id="lockBtn">🔒 잠금</button>
+    </nav>
+  </header>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- Password Change Panel -->
+  <section class="panel" id="pwPanel" hidden>
+    <div class="panel-head">
+      <h2>🔑 관리자 암호 변경</h2>
+      <button type="button" class="btn" id="closePwBtn">닫기</button>
+    </div>
+    <form id="changePwForm" class="token-row">
+      <input type="password" id="curPw" placeholder="현재 암호" autocomplete="current-password" required>
+      <input type="password" id="chgPw1" placeholder="새 암호 (4자 이상)" autocomplete="new-password" minlength="4" required>
+      <input type="password" id="chgPw2" placeholder="새 암호 확인" autocomplete="new-password" minlength="4" required>
+      <button type="submit" class="btn primary" id="chgPwBtn">암호 변경</button>
+    </form>
+    <p class="hint">암호는 PBKDF2-SHA256(100,000회) 해시로 안전하게 변환되며, GitHub 토큰이 연결된 상태에서 저장하면 <code>config.json</code>에도 동기화되어 다른 기기에서도 같은 암호로 입장할 수 있습니다.</p>
+  </section>
+
+  <!-- GitHub PAT Panel -->
+  <section class="panel" id="authPanel">
+    <div class="panel-head">
+      <h2>GitHub 연결 (저장 및 자동 배포용)</h2>
+      <span class="badge muted" id="authBadge">미연결</span>
+    </div>
+    <div class="token-row" id="tokenForm">
+      <input type="password" id="tokenInput" placeholder="github_pat_... (MinaryHub.github.io Contents 쓰기 권한)" autocomplete="off">
+      <button type="button" class="btn primary" id="saveTokenBtn">토큰 저장</button>
+    </div>
+    <div class="token-row" id="tokenConnected" hidden>
+      <span class="sub" id="connectedAs">이 브라우저에 토큰이 저장되어 있습니다.</span>
+      <button type="button" class="btn danger" id="clearTokenBtn">토큰 삭제</button>
+    </div>
+    <p class="hint">
+      토큰은 이 브라우저(<code>localStorage</code>)에만 저장되며 GitHub API 외에는 전송되지 않습니다.
+      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained PAT 발급</a> 시
+      Repository access → <b>Only select repositories (MinaryHub.github.io)</b>,
+      Repository permissions → <b>Contents: Read and write</b>만 부여하세요.
+    </p>
+  </section>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">전체 앱</div><div class="v" id="kTotal">-</div></div>
+    <div class="kpi"><div class="l">공개</div><div class="v" id="kPub" style="color:var(--ok)">-</div></div>
+    <div class="kpi"><div class="l">비공개 (숨김)</div><div class="v" id="kPriv" style="color:var(--muted)">-</div></div>
+    <div class="kpi"><div class="l">변경됨</div><div class="v" id="kDirty" style="color:var(--accent)">0</div></div>
+  </div>
+
+  <section class="panel">
+    <div class="toolbar">
+      <div class="pills" id="filters">
+        <button type="button" class="pill" data-f="all" aria-pressed="true">전체</button>
+        <button type="button" class="pill" data-f="app" aria-pressed="false">Apps</button>
+        <button type="button" class="pill" data-f="web" aria-pressed="false">웹 (Web)</button>
+        <button type="button" class="pill" data-f="pub" aria-pressed="false">공개만</button>
+        <button type="button" class="pill" data-f="priv" aria-pressed="false">비공개만</button>
+      </div>
+      <input type="search" class="search" id="search" placeholder="앱 이름 검색…">
+    </div>
+    <div class="list" id="list"><div class="state">앱 목록을 불러오는 중…</div></div>
+  </section>
+</div>
+
+<div class="savebar" id="savebar" hidden>
+  <div class="savebar-in">
+    <div class="save-summary" id="saveSummary"></div>
+    <div class="save-actions">
+      <button type="button" class="btn" id="resetBtn">되돌리기</button>
+      <button type="button" class="btn" id="copyBtn">hide JSON 복사</button>
+      <button type="button" class="btn primary" id="applyBtn">저장 및 자동 배포</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const OWNER = 'MinaryHub';
+  const REPO = 'MinaryHub.github.io';
+  const PAT_KEY = 'mh-admin-pat';
+  const PW_KEY = 'mh-admin-pw-hash';
+  const SESSION_KEY = 'mh-admin-unlocked';
+  const SYSTEM_REPOS = new Set(['.github', `${OWNER}.github.io`.toLowerCase()]);
+
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toB64 = (str) => {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  };
+  const fromB64 = (b64) => {
+    const bin = atob(b64.replace(/\s/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  };
+
+  // PBKDF2-SHA256 password hashing (100,000 iterations + random 16-byte salt)
+  const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  async function derivePbkdf2(password, saltHex, iterations = 100000) {
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: enc.encode(saltHex), iterations, hash: 'SHA-256' },
+      key, 256
+    );
+    return hex(bits);
+  }
+  async function createPasswordHash(password) {
+    const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+    const hash = await derivePbkdf2(password, salt, 100000);
+    return `pbkdf2$100000$${salt}$${hash}`;
+  }
+  async function verifyPassword(password, stored) {
+    const parts = String(stored || '').split('$');
+    if (parts.length !== 4 || parts[0] !== 'pbkdf2') return false;
+    const iters = Number(parts[1]) || 100000;
+    const hash = await derivePbkdf2(password, parts[2], iters);
+    return hash === parts[3];
+  }
+
+  let pat = '';
+  try { pat = localStorage.getItem(PAT_KEY) || ''; } catch {}
+  let activeHash = '';
+  let cfg = null;
+  let apps = [];
+  let origHidden = new Set();
+  let curHidden = new Set();
+  let filter = 'all';
+  let query = '';
+  let saving = false;
+
+  function showToast(html, type = 'ok') {
+    const el = $('#toast');
+    el.className = 'toast ' + type;
+    el.innerHTML = html;
+    el.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function clearToast() { $('#toast').hidden = true; }
+
+  async function ghApi(path, opts = {}) {
+    const headers = {
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(opts.headers || {}),
+    };
+    if (pat) headers.Authorization = 'Bearer ' + pat;
+    const res = await fetch('https://api.github.com' + path, { ...opts, headers });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || `GitHub HTTP ${res.status}`);
+    return data;
+  }
+
+  async function loadConfig() {
+    if (pat) {
+      try {
+        const f = await ghApi(`/repos/${OWNER}/${REPO}/contents/config.json`);
+        return JSON.parse(fromB64(f.content));
+      } catch {}
+    }
+    const r = await fetch('config.json?t=' + Date.now());
+    if (!r.ok) throw new Error('config.json을 불러오지 못했습니다.');
+    return r.json();
+  }
+
+  function unlock() {
+    try { sessionStorage.setItem(SESSION_KEY, activeHash); } catch {}
+    $('#gateWrap').hidden = true;
+    $('#appWrap').hidden = false;
+    verifyPat();
+    loadAll();
+  }
+
+  function lock() {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+    $('#appWrap').hidden = true;
+    $('#savebar').hidden = true;
+    $('#gateWrap').hidden = false;
+    $('#setupForm').hidden = true;
+    $('#loginForm').hidden = false;
+    $('#gateTitle').textContent = '관리자 로그인';
+    $('#gateDesc').textContent = '설정한 관리자 암호를 입력해 잠금을 해제하세요.';
+    $('#loginPw').value = '';
+    $('#loginErr').hidden = true;
+    setTimeout(() => $('#loginPw').focus(), 20);
+  }
+
+  async function initGate() {
+    let remoteHash = '';
+    try {
+      cfg = await loadConfig();
+      remoteHash = cfg.adminPasswordHash || '';
+    } catch {}
+    let localHash = '';
+    try { localHash = localStorage.getItem(PW_KEY) || ''; } catch {}
+    activeHash = remoteHash || localHash;
+
+    if (activeHash) {
+      // Sync local cache with remote hash if present
+      if (remoteHash && remoteHash !== localHash) {
+        try { localStorage.setItem(PW_KEY, remoteHash); } catch {}
+      }
+      let unlocked = '';
+      try { unlocked = sessionStorage.getItem(SESSION_KEY) || ''; } catch {}
+      if (unlocked && unlocked === activeHash) {
+        unlock();
+        return;
+      }
+      $('#gateTitle').textContent = '관리자 로그인';
+      $('#gateDesc').textContent = '설정한 관리자 암호를 입력해 잠금을 해제하세요.';
+      $('#loginForm').hidden = false;
+      setTimeout(() => $('#loginPw').focus(), 20);
+    } else {
+      $('#gateTitle').textContent = '최초 관리자 암호 설정';
+      $('#gateDesc').textContent = '처음 접속하셨습니다. 앞으로 관리자 설정창에 들어올 때 사용할 암호를 직접 설정해 주세요.';
+      $('#setupForm').hidden = false;
+      setTimeout(() => $('#newPw').focus(), 20);
+    }
+  }
+
+  $('#setupForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const p1 = $('#newPw').value, p2 = $('#newPw2').value;
+    const err = $('#setupErr');
+    err.hidden = true;
+    if (p1.length < 4) { err.textContent = '암호는 4자 이상 입력해 주세요.'; err.hidden = false; return; }
+    if (p1 !== p2) { err.textContent = '두 암호가 일치하지 않습니다.'; err.hidden = false; return; }
+    const btn = $('#setupBtn');
+    btn.disabled = true; btn.textContent = '암호 설정 중…';
+    try {
+      activeHash = await createPasswordHash(p1);
+      try { localStorage.setItem(PW_KEY, activeHash); } catch {}
+      unlock();
+      showToast('<b>관리자 암호가 설정되었습니다.</b> 아래에서 GitHub 토큰을 연결하고 저장하면 다른 기기에서도 동일한 암호가 자동 적용됩니다.', 'ok');
+    } catch (ex) {
+      err.textContent = '암호 설정 실패: ' + ex.message;
+      err.hidden = false;
+    } finally {
+      btn.disabled = false; btn.textContent = '암호 설정하고 들어가기';
+    }
+  });
+
+  $('#loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pw = $('#loginPw').value;
+    const err = $('#loginErr');
+    err.hidden = true;
+    const btn = $('#loginBtn');
+    btn.disabled = true; btn.textContent = '확인 중…';
+    try {
+      const ok = await verifyPassword(pw, activeHash);
+      if (!ok) {
+        err.textContent = '암호가 올바르지 않습니다.';
+        err.hidden = false;
+        $('#loginPw').select();
+        return;
+      }
+      unlock();
+    } finally {
+      btn.disabled = false; btn.textContent = '잠금 해제';
+    }
+  });
+
+  $('#lockBtn').onclick = lock;
+  $('#togglePwBtn').onclick = () => { $('#pwPanel').hidden = !$('#pwPanel').hidden; };
+  $('#closePwBtn').onclick = () => { $('#pwPanel').hidden = true; };
+
+  $('#changePwForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const cur = $('#curPw').value, p1 = $('#chgPw1').value, p2 = $('#chgPw2').value;
+    if (p1.length < 4) { showToast('새 암호는 4자 이상 입력해 주세요.', 'err'); return; }
+    if (p1 !== p2) { showToast('새 암호와 확인 암호가 일치하지 않습니다.', 'err'); return; }
+    const btn = $('#chgPwBtn');
+    btn.disabled = true; btn.textContent = '변경 중…';
+    try {
+      const ok = await verifyPassword(cur, activeHash);
+      if (!ok) { showToast('현재 암호가 올바르지 않습니다.', 'err'); return; }
+      const nextHash = await createPasswordHash(p1);
+      activeHash = nextHash;
+      try {
+        localStorage.setItem(PW_KEY, activeHash);
+        sessionStorage.setItem(SESSION_KEY, activeHash);
+      } catch {}
+      $('#curPw').value = ''; $('#chgPw1').value = ''; $('#chgPw2').value = '';
+      $('#pwPanel').hidden = true;
+      if (pat) {
+        try {
+          const latest = await ghApi(`/repos/${OWNER}/${REPO}/contents/config.json`);
+          const latestCfg = JSON.parse(fromB64(latest.content));
+          latestCfg.adminPasswordHash = activeHash;
+          await ghApi(`/repos/${OWNER}/${REPO}/contents/config.json`, {
+            method: 'PUT',
+            body: JSON.stringify({
+              message: 'chore: update admin password hash',
+              content: toB64(JSON.stringify(latestCfg, null, 2) + '\n'),
+              sha: latest.sha,
+            }),
+          });
+          showToast('<b>관리자 암호가 변경되었고</b> GitHub(<code>config.json</code>)에도 동기화되었습니다.', 'ok');
+          return;
+        } catch {}
+      }
+      showToast('<b>관리자 암호가 이 브라우저에 변경되었습니다.</b> GitHub 토큰을 연결해 저장하면 다른 기기에도 동기화됩니다.', 'ok');
+    } finally {
+      btn.disabled = false; btn.textContent = '암호 변경';
+    }
+  });
+
+  function paintAuth(userLogin) {
+    const badge = $('#authBadge');
+    const form = $('#tokenForm');
+    const conn = $('#tokenConnected');
+    if (pat) {
+      badge.className = 'badge ok';
+      badge.textContent = userLogin ? `✓ ${userLogin} 연결됨` : '✓ 연결됨';
+      form.hidden = true;
+      conn.hidden = false;
+      $('#connectedAs').textContent = userLogin
+        ? `GitHub 계정 ${userLogin}으로 연결되어 있습니다. 저장 시 config.json이 바로 업데이트됩니다.`
+        : '이 브라우저에 토큰이 저장되어 있습니다.';
+    } else {
+      badge.className = 'badge muted';
+      badge.textContent = '미연결';
+      form.hidden = false;
+      conn.hidden = true;
+    }
+    paintSaveBar();
+  }
+
+  async function verifyPat() {
+    if (!pat) { paintAuth(null); return; }
+    try {
+      const u = await ghApi('/user');
+      paintAuth(u.login);
+    } catch {
+      paintAuth(null);
+      $('#authBadge').className = 'badge warn';
+      $('#authBadge').textContent = '토큰 확인 필요';
+    }
+  }
+
+  async function loadAll() {
+    $('#list').innerHTML = '<div class="state">앱 목록을 불러오는 중…</div>';
+    try {
+      const [configData, reposJson, orgRepos] = await Promise.all([
+        loadConfig(),
+        fetch('data/repos.json?t=' + Date.now()).then((r) => r.ok ? r.json() : { repos: [] }).catch(() => ({ repos: [] })),
+        ghApi(`/orgs/${OWNER}/repos?type=public&per_page=100&sort=pushed`).catch(() => []),
+      ]);
+      cfg = configData;
+      const liveMap = new Map((reposJson.repos || []).map((r) => [r.name.toLowerCase(), r]));
+      const overrides = cfg.overrides || {};
+      const byKey = new Map();
+
+      for (const r of (Array.isArray(orgRepos) ? orgRepos : [])) {
+        const key = r.name.toLowerCase();
+        if (r.archived || r.fork || SYSTEM_REPOS.has(key)) continue;
+        const live = liveMap.get(key);
+        const ov = overrides[r.name] || {};
+        const hasWeb = !!(ov.web || live?.web);
+        const hasRelease = !!live?.release;
+        byKey.set(key, {
+          name: r.name,
+          displayName: ov.displayName || live?.displayName || r.name,
+          isWeb: hasWeb && !hasRelease,
+          external: false,
+          icon: live?.icon || (ov.icon && /^(https?:|icons\/)/.test(ov.icon) ? ov.icon : null),
+          desc: ov.subtitleKo || ov.descriptionKo || ov.description || live?.description || r.description || '',
+        });
+      }
+
+      for (const live of (reposJson.repos || [])) {
+        const key = live.name.toLowerCase();
+        if (byKey.has(key) || SYSTEM_REPOS.has(key)) continue;
+        byKey.set(key, {
+          name: live.name,
+          displayName: live.displayName || live.name,
+          isWeb: !!live.web && !live.release,
+          external: !!live.external,
+          icon: live.icon || null,
+          desc: live.subtitleKo || live.descriptionKo || live.description || '',
+        });
+      }
+
+      for (const a of (cfg.apps || [])) {
+        if (!a.name) continue;
+        const key = a.name.toLowerCase();
+        if (byKey.has(key)) continue;
+        byKey.set(key, {
+          name: a.name,
+          displayName: a.displayName || a.name,
+          isWeb: !!a.web,
+          external: true,
+          icon: a.icon || null,
+          desc: a.subtitleKo || a.descriptionKo || a.description || '',
+        });
+      }
+
+      for (const h of (cfg.hide || [])) {
+        const key = String(h).toLowerCase();
+        if (byKey.has(key) || SYSTEM_REPOS.has(key)) continue;
+        byKey.set(key, {
+          name: h, displayName: h, isWeb: false, external: false, icon: null, desc: '숨김 목록에 등록된 항목',
+        });
+      }
+
+      origHidden = new Set((cfg.hide || []).map((x) => String(x).toLowerCase()));
+      curHidden = new Set(origHidden);
+      apps = [...byKey.values()].sort((a, b) => {
+        if (a.isWeb !== b.isWeb) return a.isWeb ? 1 : -1;
+        return a.displayName.localeCompare(b.displayName, 'ko');
+      });
+      render();
+    } catch (e) {
+      $('#list').innerHTML = `<div class="state">불러오기 실패: ${esc(e.message)}</div>`;
+    }
+  }
+
+  function getDiff() {
+    const toHide = [], toShow = [];
+    for (const a of apps) {
+      const k = a.name.toLowerCase();
+      const was = origHidden.has(k), now = curHidden.has(k);
+      if (!was && now) toHide.push(a.name);
+      else if (was && !now) toShow.push(a.name);
+    }
+    return { toHide, toShow };
+  }
+
+  function buildHideArray() {
+    const byLower = new Map(apps.map((a) => [a.name.toLowerCase(), a.name]));
+    const origCase = new Map((cfg.hide || []).map((x) => [String(x).toLowerCase(), x]));
+    const out = [];
+    for (const h of (cfg.hide || [])) {
+      const k = String(h).toLowerCase();
+      if (curHidden.has(k) && !out.some((x) => x.toLowerCase() === k)) out.push(h);
+    }
+    for (const k of curHidden) {
+      if (!out.some((x) => x.toLowerCase() === k)) out.push(origCase.get(k) || byLower.get(k) || k);
+    }
+    return out;
+  }
+
+  function paintSaveBar() {
+    const { toHide, toShow } = getDiff();
+    const dirty = toHide.length + toShow.length;
+    $('#kDirty').textContent = String(dirty);
+    const bar = $('#savebar');
+    bar.hidden = dirty === 0;
+    if (!dirty) return;
+    const parts = [];
+    if (toShow.length) parts.push(`공개 전환 ${toShow.length}개`);
+    if (toHide.length) parts.push(`비공개 전환 ${toHide.length}개`);
+    $('#saveSummary').textContent = parts.join(' · ');
+    const applyBtn = $('#applyBtn');
+    applyBtn.disabled = saving || !pat;
+    applyBtn.textContent = saving ? '저장 중…' : (pat ? '저장 및 자동 배포' : 'GitHub 토큰 입력 후 저장 가능');
+  }
+
+  function render() {
+    const pubCount = apps.filter((a) => !curHidden.has(a.name.toLowerCase())).length;
+    const privCount = apps.length - pubCount;
+    $('#kTotal').textContent = String(apps.length);
+    $('#kPub').textContent = String(pubCount);
+    $('#kPriv').textContent = String(privCount);
+    paintSaveBar();
+
+    const q = query.trim().toLowerCase();
+    const visible = apps.filter((a) => {
+      const k = a.name.toLowerCase();
+      const isHid = curHidden.has(k);
+      if (filter === 'app' && a.isWeb) return false;
+      if (filter === 'web' && !a.isWeb) return false;
+      if (filter === 'pub' && isHid) return false;
+      if (filter === 'priv' && !isHid) return false;
+      if (q && !a.name.toLowerCase().includes(q) && !a.displayName.toLowerCase().includes(q) && !a.desc.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    if (!visible.length) {
+      $('#list').innerHTML = '<div class="state">조건에 맞는 앱이 없습니다.</div>';
+      return;
+    }
+
+    $('#list').innerHTML = visible.map((a) => {
+      const k = a.name.toLowerCase();
+      const isPub = !curHidden.has(k);
+      const changed = origHidden.has(k) !== curHidden.has(k);
+      const ico = a.icon
+        ? `<img class="app-ico" src="${esc(a.icon)}" alt="" loading="lazy">`
+        : `<div class="app-ico">${esc((a.displayName || a.name).slice(0, 2).toUpperCase())}</div>`;
+      const typeBadge = a.isWeb
+        ? '<span class="badge accent">웹</span>'
+        : '<span class="badge muted">Apps</span>';
+      const chBadge = changed ? '<span class="badge warn">변경됨</span>' : '';
+      return `<div class="row${isPub ? '' : ' is-hidden'}${changed ? ' changed' : ''}">
+        <div class="app-left">
+          ${ico}
+          <div class="app-info">
+            <div class="app-title-line">
+              <span class="app-title">${esc(a.displayName)}</span>
+              ${a.displayName !== a.name ? `<span class="sub">(${esc(a.name)})</span>` : ''}
+              ${typeBadge}${chBadge}
+            </div>
+            <div class="app-meta">${esc(a.desc || a.name)}</div>
+          </div>
+        </div>
+        <div class="app-right">
+          <span class="vis-label ${isPub ? 'pub' : 'priv'}">${isPub ? '공개' : '비공개'}</span>
+          <label class="switch" title="${isPub ? '비공개로 전환' : '공개로 전환'}">
+            <input type="checkbox" data-app="${esc(k)}" ${isPub ? 'checked' : ''}>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  $('#saveTokenBtn').onclick = async () => {
+    const v = $('#tokenInput').value.trim();
+    if (!v) return;
+    pat = v;
+    try { localStorage.setItem(PAT_KEY, pat); } catch {}
+    $('#tokenInput').value = '';
+    clearToast();
+    await verifyPat();
+    await loadAll();
+  };
+  $('#clearTokenBtn').onclick = () => {
+    pat = '';
+    try { localStorage.removeItem(PAT_KEY); } catch {}
+    paintAuth(null);
+  };
+  $('#filters').addEventListener('click', (e) => {
+    const b = e.target.closest('.pill');
+    if (!b) return;
+    filter = b.dataset.f;
+    $('#filters').querySelectorAll('.pill').forEach((p) => p.setAttribute('aria-pressed', String(p === b)));
+    render();
+  });
+  $('#search').addEventListener('input', (e) => { query = e.target.value; render(); });
+  $('#list').addEventListener('change', (e) => {
+    const cb = e.target.closest('input[data-app]');
+    if (!cb) return;
+    const k = cb.dataset.app;
+    if (cb.checked) curHidden.delete(k); else curHidden.add(k);
+    render();
+  });
+  $('#resetBtn').onclick = () => {
+    curHidden = new Set(origHidden);
+    clearToast();
+    render();
+  };
+  $('#copyBtn').onclick = async () => {
+    const arr = buildHideArray();
+    const txt = JSON.stringify({ hide: arr }, null, 2);
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast('<code>hide</code> JSON이 클립보드에 복사되었습니다.', 'ok');
+    } catch {
+      prompt('아래 JSON을 복사하세요:', txt);
+    }
+  };
+  $('#applyBtn').onclick = async () => {
+    if (!pat || saving) return;
+    const { toHide, toShow } = getDiff();
+    if (!toHide.length && !toShow.length) return;
+    saving = true;
+    paintSaveBar();
+    clearToast();
+    try {
+      const latest = await ghApi(`/repos/${OWNER}/${REPO}/contents/config.json`);
+      const latestCfg = JSON.parse(fromB64(latest.content));
+      latestCfg.hide = buildHideArray();
+      if (activeHash) latestCfg.adminPasswordHash = activeHash;
+      const parts = [];
+      if (toShow.length) parts.push('show: ' + toShow.join(', '));
+      if (toHide.length) parts.push('hide: ' + toHide.join(', '));
+      const message = `chore: update app visibility (${parts.join(' / ')})`;
+      await ghApi(`/repos/${OWNER}/${REPO}/contents/config.json`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          message,
+          content: toB64(JSON.stringify(latestCfg, null, 2) + '\n'),
+          sha: latest.sha,
+        }),
+      });
+      cfg = latestCfg;
+      origHidden = new Set(curHidden);
+      showToast(
+        `<b>저장 완료!</b> <code>config.json</code>에 반영되었습니다. GitHub Actions가 자동으로 사이트를 재빌드·배포합니다 (약 1~2분 소요). · ` +
+        `<a href="https://github.com/${OWNER}/${REPO}/actions" target="_blank" rel="noopener">배포 진행 보기 →</a>`,
+        'ok'
+      );
+    } catch (e) {
+      showToast(`<b>저장 실패:</b> ${esc(e.message)} (토큰에 <code>MinaryHub.github.io</code>의 <code>Contents: Read and write</code> 권한이 있는지 확인해 주세요.)`, 'err');
+    } finally {
+      saving = false;
+      render();
+    }
+  };
+
+  initGate();
+})();
+</script>
+</body>
+</html>

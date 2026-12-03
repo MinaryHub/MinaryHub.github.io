@@ -391,7 +391,7 @@
     ]);
     if (d.status === 'fulfilled') dl = d.value; else dlErr = d.reason;
     if (r.status === 'fulfilled') meta = Object.fromEntries((r.value.repos || []).map((x) =>
-      [x.name, { displayName: x.displayNameKo || x.displayName || x.name, isWeb: !!x.web && !(x.release?.assets?.length) }]));
+      [x.name, { displayName: x.displayNameKo || x.displayName || x.name, isWeb: x.tab === 'web' ? true : x.tab === 'apps' ? false : !!x.web && !(x.release?.assets?.length) }]));
     if (th.status === 'fulfilled') thinks = th.value;
     renderThinks();
     if (cur) renderMain(cur, curDays);   // 표시 이름·웹 앱 목록까지 맞춰 위쪽을 다시 그린다

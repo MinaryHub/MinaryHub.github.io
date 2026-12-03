@@ -168,6 +168,25 @@
     text-overflow: ellipsis; max-width: 520px;
   }
   .app-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .seg {
+    display: inline-flex; border: 1px solid var(--border); border-radius: 8px;
+    overflow: hidden; background: var(--bg); flex-shrink: 0;
+  }
+  .seg button {
+    font: inherit; font-size: 12px; font-weight: 500; padding: 4px 9px;
+    border: 0; background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button[aria-pressed="true"] {
+    background: var(--accent); color: #fff; font-weight: 600;
+  }
+  .web-url-row { margin-top: 6px; display: flex; align-items: center; gap: 6px; }
+  .web-url-input {
+    width: 100%; max-width: 420px; padding: 5px 9px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font: inherit; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .web-url-input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
   .vis-label { font-size: 12.5px; font-weight: 600; min-width: 38px; text-align: right; }
   .vis-label.pub { color: var(--ok); }
   .vis-label.priv { color: var(--muted); }
@@ -211,7 +230,9 @@
   .state { text-align: center; color: var(--muted); padding: 40px 0; }
   @media (max-width: 640px) {
     .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .app-meta { max-width: 190px; }
+    .row { flex-wrap: wrap; }
+    .app-right { width: 100%; justify-content: flex-end; }
+    .app-meta { max-width: 240px; }
     .search { width: 100%; }
   }
 </style>
@@ -258,7 +279,7 @@
   <header>
     <div>
       <h1><a href="./" style="display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none"><img src="logo.webp" alt="">MinaryHub 관리자 설정</a></h1>
-      <div class="sub">각 앱의 공개·비공개 여부를 선택하고 저장하면 자동으로 사이트에 반영·배포됩니다.</div>
+      <div class="sub">각 앱의 공개·비공개 및 Apps·웹 분류를 선택하고 저장하면 자동으로 사이트에 반영·배포됩니다.</div>
     </div>
     <nav class="nav-links">
       <a class="nav-btn" href="./">← 메인페이지로 돌아가기</a>
@@ -334,7 +355,7 @@
     <div class="save-summary" id="saveSummary"></div>
     <div class="save-actions">
       <button type="button" class="btn" id="resetBtn">되돌리기</button>
-      <button type="button" class="btn" id="copyBtn">hide JSON 복사</button>
+      <button type="button" class="btn" id="copyBtn">설정 JSON 복사</button>
       <button type="button" class="btn primary" id="applyBtn">저장 및 자동 배포</button>
     </div>
   </div>
@@ -395,6 +416,10 @@
   let apps = [];
   let origHidden = new Set();
   let curHidden = new Set();
+  let origTab = new Map();
+  let curTab = new Map();
+  let origWeb = new Map();
+  let curWeb = new Map();
   let filter = 'all';
   let query = '';
   let saving = false;
@@ -622,17 +647,23 @@
       const overrides = cfg.overrides || {};
       const byKey = new Map();
 
+      const calcTab = (explicitTab, webUrl, hasRel) =>
+        explicitTab === 'web' ? 'web' : explicitTab === 'apps' ? 'apps' : (webUrl && !hasRel ? 'web' : 'apps');
+
       for (const r of (Array.isArray(orgRepos) ? orgRepos : [])) {
         const key = r.name.toLowerCase();
         if (r.archived || r.fork || SYSTEM_REPOS.has(key)) continue;
         const live = liveMap.get(key);
         const ov = overrides[r.name] || {};
-        const hasWeb = !!(ov.web || live?.web);
-        const hasRelease = !!live?.release;
+        const webUrl = ov.web || live?.web || '';
+        const hasRelease = !!(live?.release?.assets?.length);
+        const tab = calcTab(ov.tab || live?.tab, webUrl, hasRelease);
         byKey.set(key, {
           name: r.name,
           displayName: ov.displayName || live?.displayName || r.name,
-          isWeb: hasWeb && !hasRelease,
+          tab,
+          web: webUrl,
+          homepage: ov.homepage || r.homepage || live?.homepage || '',
           external: false,
           icon: live?.icon || (ov.icon && /^(https?:|icons\/)/.test(ov.icon) ? ov.icon : null),
           desc: ov.subtitleKo || ov.descriptionKo || ov.description || live?.description || r.description || '',
@@ -642,10 +673,14 @@
       for (const live of (reposJson.repos || [])) {
         const key = live.name.toLowerCase();
         if (byKey.has(key) || SYSTEM_REPOS.has(key)) continue;
+        const webUrl = live.web || '';
+        const hasRelease = !!(live.release?.assets?.length);
         byKey.set(key, {
           name: live.name,
           displayName: live.displayName || live.name,
-          isWeb: !!live.web && !live.release,
+          tab: calcTab(live.tab, webUrl, hasRelease),
+          web: webUrl,
+          homepage: live.homepage || '',
           external: !!live.external,
           icon: live.icon || null,
           desc: live.subtitleKo || live.descriptionKo || live.description || '',
@@ -656,10 +691,13 @@
         if (!a.name) continue;
         const key = a.name.toLowerCase();
         if (byKey.has(key)) continue;
+        const webUrl = a.web || '';
         byKey.set(key, {
           name: a.name,
           displayName: a.displayName || a.name,
-          isWeb: !!a.web,
+          tab: calcTab(a.tab, webUrl, false),
+          web: webUrl,
+          homepage: a.homepage || '',
           external: true,
           icon: a.icon || null,
           desc: a.subtitleKo || a.descriptionKo || a.description || '',
@@ -669,17 +707,31 @@
       for (const h of (cfg.hide || [])) {
         const key = String(h).toLowerCase();
         if (byKey.has(key) || SYSTEM_REPOS.has(key)) continue;
+        const ov = overrides[h] || {};
+        const webUrl = ov.web || '';
         byKey.set(key, {
-          name: h, displayName: h, isWeb: false, external: false, icon: null, desc: '숨김 목록에 등록된 항목',
+          name: h, displayName: ov.displayName || h, tab: calcTab(ov.tab, webUrl, false),
+          web: webUrl, homepage: ov.homepage || '', external: false, icon: null, desc: '숨김 목록에 등록된 항목',
         });
       }
 
       origHidden = new Set((cfg.hide || []).map((x) => String(x).toLowerCase()));
       curHidden = new Set(origHidden);
+      origTab = new Map();
+      curTab = new Map();
+      origWeb = new Map();
+      curWeb = new Map();
       apps = [...byKey.values()].sort((a, b) => {
-        if (a.isWeb !== b.isWeb) return a.isWeb ? 1 : -1;
+        if (a.tab !== b.tab) return a.tab === 'web' ? 1 : -1;
         return a.displayName.localeCompare(b.displayName, 'ko');
       });
+      for (const a of apps) {
+        const k = a.name.toLowerCase();
+        origTab.set(k, a.tab);
+        curTab.set(k, a.tab);
+        origWeb.set(k, a.web || '');
+        curWeb.set(k, a.web || '');
+      }
       render();
     } catch (e) {
       $('#list').innerHTML = `<div class="state">불러오기 실패: ${esc(e.message)}</div>`;
@@ -687,14 +739,17 @@
   }
 
   function getDiff() {
-    const toHide = [], toShow = [];
+    const toHide = [], toShow = [], tabChanged = [], webChanged = [];
     for (const a of apps) {
       const k = a.name.toLowerCase();
-      const was = origHidden.has(k), now = curHidden.has(k);
-      if (!was && now) toHide.push(a.name);
-      else if (was && !now) toShow.push(a.name);
+      const wasH = origHidden.has(k), nowH = curHidden.has(k);
+      if (!wasH && nowH) toHide.push(a.name);
+      else if (wasH && !nowH) toShow.push(a.name);
+      if (origTab.get(k) !== curTab.get(k)) tabChanged.push({ name: a.name, external: a.external, tab: curTab.get(k) });
+      const nw = (curWeb.get(k) || '').trim();
+      if ((origWeb.get(k) || '').trim() !== nw) webChanged.push({ name: a.name, external: a.external, web: nw });
     }
-    return { toHide, toShow };
+    return { toHide, toShow, tabChanged, webChanged };
   }
 
   function buildHideArray() {
@@ -712,8 +767,13 @@
   }
 
   function paintSaveBar() {
-    const { toHide, toShow } = getDiff();
-    const dirty = toHide.length + toShow.length;
+    const { toHide, toShow, tabChanged, webChanged } = getDiff();
+    const dirtyNames = new Set([
+      ...toHide, ...toShow,
+      ...tabChanged.map((x) => x.name),
+      ...webChanged.map((x) => x.name),
+    ]);
+    const dirty = dirtyNames.size;
     $('#kDirty').textContent = String(dirty);
     const bar = $('#savebar');
     bar.hidden = dirty === 0;
@@ -721,6 +781,8 @@
     const parts = [];
     if (toShow.length) parts.push(`공개 전환 ${toShow.length}개`);
     if (toHide.length) parts.push(`비공개 전환 ${toHide.length}개`);
+    if (tabChanged.length) parts.push(`분류 변경 ${tabChanged.length}개`);
+    if (webChanged.length) parts.push(`웹 URL 수정 ${webChanged.length}개`);
     $('#saveSummary').textContent = parts.join(' · ');
     const applyBtn = $('#applyBtn');
     applyBtn.disabled = saving || !pat;
@@ -739,8 +801,9 @@
     const visible = apps.filter((a) => {
       const k = a.name.toLowerCase();
       const isHid = curHidden.has(k);
-      if (filter === 'app' && a.isWeb) return false;
-      if (filter === 'web' && !a.isWeb) return false;
+      const isWeb = curTab.get(k) === 'web';
+      if (filter === 'app' && isWeb) return false;
+      if (filter === 'web' && !isWeb) return false;
       if (filter === 'pub' && isHid) return false;
       if (filter === 'priv' && !isHid) return false;
       if (q && !a.name.toLowerCase().includes(q) && !a.displayName.toLowerCase().includes(q) && !a.desc.toLowerCase().includes(q)) return false;
@@ -755,14 +818,20 @@
     $('#list').innerHTML = visible.map((a) => {
       const k = a.name.toLowerCase();
       const isPub = !curHidden.has(k);
-      const changed = origHidden.has(k) !== curHidden.has(k);
+      const tab = curTab.get(k) || 'apps';
+      const isWeb = tab === 'web';
+      const webVal = curWeb.get(k) || '';
+      const changed = origHidden.has(k) !== curHidden.has(k)
+        || origTab.get(k) !== tab
+        || (origWeb.get(k) || '').trim() !== webVal.trim();
       const ico = a.icon
         ? `<img class="app-ico" src="${esc(a.icon)}" alt="" loading="lazy">`
         : `<div class="app-ico">${esc((a.displayName || a.name).slice(0, 2).toUpperCase())}</div>`;
-      const typeBadge = a.isWeb
-        ? '<span class="badge accent">웹</span>'
-        : '<span class="badge muted">Apps</span>';
       const chBadge = changed ? '<span class="badge warn">변경됨</span>' : '';
+      const showWebInput = isWeb && (!origWeb.get(k) || origTab.get(k) !== tab || webVal !== (origWeb.get(k) || ''));
+      const webInputHtml = showWebInput
+        ? `<div class="web-url-row"><input type="url" class="web-url-input" data-web-app="${esc(k)}" value="${esc(webVal)}" placeholder="웹 앱 실행 주소 (예: https://...vercel.app/)"></div>`
+        : '';
       return `<div class="row${isPub ? '' : ' is-hidden'}${changed ? ' changed' : ''}">
         <div class="app-left">
           ${ico}
@@ -770,12 +839,17 @@
             <div class="app-title-line">
               <span class="app-title">${esc(a.displayName)}</span>
               ${a.displayName !== a.name ? `<span class="sub">(${esc(a.name)})</span>` : ''}
-              ${typeBadge}${chBadge}
+              ${chBadge}
             </div>
             <div class="app-meta">${esc(a.desc || a.name)}</div>
+            ${webInputHtml}
           </div>
         </div>
         <div class="app-right">
+          <div class="seg" role="group" aria-label="앱 분류">
+            <button type="button" data-tab-app="${esc(k)}" data-tab="apps" aria-pressed="${!isWeb}">Apps</button>
+            <button type="button" data-tab-app="${esc(k)}" data-tab="web" aria-pressed="${isWeb}">웹</button>
+          </div>
           <span class="vis-label ${isPub ? 'pub' : 'priv'}">${isPub ? '공개' : '비공개'}</span>
           <label class="switch" title="${isPub ? '비공개로 전환' : '공개로 전환'}">
             <input type="checkbox" data-app="${esc(k)}" ${isPub ? 'checked' : ''}>
@@ -809,6 +883,25 @@
     render();
   });
   $('#search').addEventListener('input', (e) => { query = e.target.value; render(); });
+  $('#list').addEventListener('click', (e) => {
+    const tb = e.target.closest('button[data-tab-app]');
+    if (!tb) return;
+    const k = tb.dataset.tabApp;
+    const nextTab = tb.dataset.tab;
+    if (curTab.get(k) === nextTab) return;
+    curTab.set(k, nextTab);
+    if (nextTab === 'web' && !(curWeb.get(k) || '').trim()) {
+      const appObj = apps.find((a) => a.name.toLowerCase() === k);
+      if (appObj?.homepage) curWeb.set(k, appObj.homepage);
+    }
+    render();
+  });
+  $('#list').addEventListener('input', (e) => {
+    const inp = e.target.closest('input[data-web-app]');
+    if (!inp) return;
+    curWeb.set(inp.dataset.webApp, inp.value);
+    paintSaveBar();
+  });
   $('#list').addEventListener('change', (e) => {
     const cb = e.target.closest('input[data-app]');
     if (!cb) return;
@@ -818,23 +911,31 @@
   });
   $('#resetBtn').onclick = () => {
     curHidden = new Set(origHidden);
+    curTab = new Map(origTab);
+    curWeb = new Map(origWeb);
     clearToast();
     render();
   };
   $('#copyBtn').onclick = async () => {
-    const arr = buildHideArray();
-    const txt = JSON.stringify({ hide: arr }, null, 2);
+    const { tabChanged, webChanged } = getDiff();
+    const out = { hide: buildHideArray() };
+    if (tabChanged.length || webChanged.length) {
+      out.overrides = {};
+      for (const t of tabChanged) (out.overrides[t.name] ||= {}).tab = t.tab;
+      for (const w of webChanged) (out.overrides[w.name] ||= {}).web = w.web;
+    }
+    const txt = JSON.stringify(out, null, 2);
     try {
       await navigator.clipboard.writeText(txt);
-      showToast('<code>hide</code> JSON이 클립보드에 복사되었습니다.', 'ok');
+      showToast('변경된 설정 JSON이 클립보드에 복사되었습니다.', 'ok');
     } catch {
       prompt('아래 JSON을 복사하세요:', txt);
     }
   };
   $('#applyBtn').onclick = async () => {
     if (!pat || saving) return;
-    const { toHide, toShow } = getDiff();
-    if (!toHide.length && !toShow.length) return;
+    const { toHide, toShow, tabChanged, webChanged } = getDiff();
+    if (!toHide.length && !toShow.length && !tabChanged.length && !webChanged.length) return;
     saving = true;
     paintSaveBar();
     clearToast();
@@ -842,11 +943,25 @@
       const latest = await ghApi(`/repos/${OWNER}/${REPO}/contents/config.json`);
       const latestCfg = JSON.parse(fromB64(latest.content));
       latestCfg.hide = buildHideArray();
+      latestCfg.overrides ||= {};
+      const applyField = (item, field, val) => {
+        if (item.external && Array.isArray(latestCfg.apps)) {
+          const target = latestCfg.apps.find((x) => x.name?.toLowerCase() === item.name.toLowerCase());
+          if (target) { if (val) target[field] = val; else delete target[field]; return; }
+        }
+        latestCfg.overrides[item.name] ||= {};
+        if (val) latestCfg.overrides[item.name][field] = val;
+        else delete latestCfg.overrides[item.name][field];
+      };
+      for (const t of tabChanged) applyField(t, 'tab', t.tab);
+      for (const w of webChanged) applyField(w, 'web', w.web);
       if (activeHash) latestCfg.adminPasswordHash = activeHash;
       const parts = [];
       if (toShow.length) parts.push('show: ' + toShow.join(', '));
       if (toHide.length) parts.push('hide: ' + toHide.join(', '));
-      const message = `chore: update app visibility (${parts.join(' / ')})`;
+      if (tabChanged.length) parts.push('tab: ' + tabChanged.map((t) => `${t.name}->${t.tab}`).join(', '));
+      if (webChanged.length) parts.push('web: ' + webChanged.map((w) => w.name).join(', '));
+      const message = `chore: update app settings (${parts.join(' / ')})`;
       await ghApi(`/repos/${OWNER}/${REPO}/contents/config.json`, {
         method: 'PUT',
         body: JSON.stringify({
@@ -857,6 +972,9 @@
       });
       cfg = latestCfg;
       origHidden = new Set(curHidden);
+      origTab = new Map(curTab);
+      origWeb = new Map([...curWeb.entries()].map(([k, v]) => [k, (v || '').trim()]));
+      curWeb = new Map(origWeb);
       showToast(
         `<b>저장 완료!</b> <code>config.json</code>에 반영되었습니다. GitHub Actions가 자동으로 사이트를 재빌드·배포합니다 (약 1~2분 소요). · ` +
         `<a href="https://github.com/${OWNER}/${REPO}/actions" target="_blank" rel="noopener">배포 진행 보기 →</a>`,

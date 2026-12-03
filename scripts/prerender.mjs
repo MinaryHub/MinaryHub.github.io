@@ -22,8 +22,8 @@ const siteUrl = (cfg.siteUrl || 'https://minaryhub.github.io').replace(/\/+$/, '
 const title = cfg.title || 'MinaryHub';
 const repos = data.repos || [];
 const posts = thinksFull.posts || [];
-// 설치 파일 없이 웹 링크로만 쓰는 앱은 Web 탭, 나머지(다운로드·소스)는 Apps 탭 (index.html 의 isWebApp 과 동일 규칙)
-const isWebApp = (r) => !!r.web && !(r.release?.assets?.length);
+// 설치 파일 없이 웹 링크로만 쓰는 앱은 Web 탭, 나머지(다운로드·소스)는 Apps 탭 (tab 지정 시 우선)
+const isWebApp = (r) => r.tab === 'web' ? true : r.tab === 'apps' ? false : !!r.web && !(r.release?.assets?.length);
 const dlRepos = repos.filter((r) => !isWebApp(r));
 const webRepos = repos.filter(isWebApp);
 const LANGS = ['en', 'ko'];

@@ -30,7 +30,8 @@
     "FactoryBuilder",
     "KOrchestra",
     "terra-pulse-3d",
-    "flight-tracker-3d"
+    "flight-tracker-3d",
+    "circuitect"
   ],
   "order": [],
   "apps": [
@@ -928,6 +929,14 @@
         "인생의 희노애락(喜怒哀樂) 감정 시각화 — 기쁨·분노·슬픔·평온·사랑·경외를 도파민·세로토닌 등 신경전달물질 입자 역학, 실시간 EEG 뇌파 오실로스코프, Web Audio 사운드스케이프로 체험.",
         "4가지 3D 시각화 모드 — 투시 피질(Translucent), 반구 절개(Split), 70여 백질 섬유 커넥톰(Connectome), 외피 해부(Cortex) 모드를 설치 없이 브라우저에서 전환."
       ]
+    },
+    "terra-pulse-3d": {
+      "tab": "web",
+      "web": "https://terra-pulse-3d.vercel.app"
+    },
+    "uiwanginside": {
+      "tab": "web",
+      "web": "https://uiwanginside-gilt.vercel.app"
     }
   },
   "adminPasswordHash": "pbkdf2$100000$43f4b494957928a9d5ab932b7913731f$ff5084f2bb7bb8081f40082d2eb085b3206a042e5440062881181bfc15fff82c"

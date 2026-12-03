@@ -166,7 +166,8 @@ for (const r of repos) {
     description: o.description ?? r.description ?? '',
     url: r.html_url,
     homepage: o.homepage || r.homepage || '',
-    web: o.web || '',
+    web: o.web || (o.tab === 'web' ? (o.homepage || r.homepage || '') : ''),
+    tab: o.tab || undefined,
     ...i18nFields(o),
     branch,
     category: o.category || undefined,   // schema.org applicationCategory (검색엔진용 앱 소개 페이지)
@@ -214,6 +215,7 @@ for (const a of config.apps || []) {
     url: a.url || a.web || a.homepage || '',
     homepage: a.homepage || a.web || '',
     web: a.web || '',
+    tab: a.tab || undefined,
     ...i18nFields(a),
     repo: a.repo || null,
     category: a.category || undefined,

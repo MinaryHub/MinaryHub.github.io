@@ -974,10 +974,14 @@
       repos = data.repos;
       // 배포 때 앱 소개 페이지(apps/<앱>/)를 만든 앱 — 카드 제목을 그 페이지로 잇는다
       if (prerendered && !data.live) for (const r of repos) r.page = true;
+      const pubSet = Array.isArray(cfg.publish) ? new Set(cfg.publish.map((x) => String(x).toLowerCase())) : null;
+      const isAllowed = (name) => {
+        const k = String(name).toLowerCase();
+        return pubSet ? pubSet.has(k) : !(cfg.hide || []).some((h) => h.toLowerCase() === k);
+      };
       // config.apps(저장소 없이 직접 등록한 앱): repos.json에 이미 들어 있지 않을 때(API 직접 호출 등)만 보충
       for (const a of cfg.apps || []) {
-        if (!a.name || repos.some((r) => r.name.toLowerCase() === a.name.toLowerCase()) ||
-          (cfg.hide || []).some((h) => h.toLowerCase() === a.name.toLowerCase())) continue;
+        if (!a.name || repos.some((r) => r.name.toLowerCase() === a.name.toLowerCase()) || !isAllowed(a.name)) continue;
         repos.push({ name: a.name, displayName: a.displayName || a.name, description: a.description || '',
           url: a.url || a.web || '', homepage: a.homepage || a.web || '', web: a.web || '', tab: a.tab || undefined, language: a.language || null,
           repo: a.repo || null, topics: a.topics || [], stars: null, pushedAt: a.updated || data.generatedAt, external: true,

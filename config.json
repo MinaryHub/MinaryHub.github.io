@@ -53,6 +53,7 @@
     "NetEye",
     "NetworkScanner",
     "origami-3d-studio",
+    "relativity-cosmos",
     "RobotEmulator",
     "satellite-tracker-3d",
     "ScreenDeck",
@@ -994,6 +995,10 @@
     "flight-tracker-3d": {
       "tab": "web",
       "web": "https://minaryhub.github.io/flight-tracker-3d/"
+    },
+    "relativity-cosmos": {
+      "tab": "web",
+      "web": "https://relativity-cosmos.vercel.app"
     }
   },
   "adminPasswordHash": "pbkdf2$100000$43f4b494957928a9d5ab932b7913731f$ff5084f2bb7bb8081f40082d2eb085b3206a042e5440062881181bfc15fff82c"

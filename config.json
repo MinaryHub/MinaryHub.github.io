@@ -38,6 +38,7 @@
     "Dotty",
     "elevator-3d-simulator-exaone",
     "ezBoard",
+    "flight-tracker-3d",
     "global-market-globe",
     "global-ship-tracker-3d",
     "GridDisplay",
@@ -55,6 +56,7 @@
     "RobotEmulator",
     "satellite-tracker-3d",
     "ScreenDeck",
+    "terra-pulse-3d",
     "wind-tunnel-3d"
   ],
   "hide": [],
@@ -305,7 +307,8 @@
         "오프라인 — 업데이트 확인 버튼을 누를 때만 네트워크를 씁니다.",
         "간단한 설치 — 설치 즉시 실행되고 로그인 때 자동 시작하는 Windows 설치 파일."
       ],
-      "descriptionKo": "입력 커서 바로 옆에 한/영·Caps Lock 상태 배지를 띄워 타이핑 전에 현재 입력 모드를 바로 확인할 수 있는 Windows 유틸리티입니다."
+      "descriptionKo": "입력 커서 바로 옆에 한/영·Caps Lock 상태 배지를 띄워 타이핑 전에 현재 입력 모드를 바로 확인할 수 있는 Windows 유틸리티입니다.",
+      "tab": "web"
     },
     "NetworkScanner": {
       "icon": "assets/app.png",
@@ -471,7 +474,8 @@
         "프로그램은 칸 안에 — 최대화·전체 화면을 해도 칸을 벗어나지 못합니다.",
         "기억과 복원 — 각 칸의 프로그램과 웹 주소를 기억해 다시 켜면 그대로 복원합니다.",
         "세트 — 조합을 이름으로 저장하고 Ctrl+1~9로 바로 전환합니다."
-      ]
+      ],
+      "tab": "web"
     },
     "Kynex": {
       "displayName": "KYNEX",
@@ -985,6 +989,10 @@
         "수용액 pH · 중화 · 앙금 실험실 — 투명 비커와 실시간 pH(0~14) 계측, BTB·페놀프탈레인 지시약 색 변화, 산-염기 중화, 황금비 앙금(PbI₂↓), 알칼리 금속 폭발 반응.",
         "에너지 다이어그램 & 교과 미션 12종 — 활성화 에너지(Ea)·반응 엔탈피(ΔH) 그래프(촉매 비교), 한계 반응물 표시, 도감 영구 저장 및 한국어/English 전환."
       ]
+    },
+    "flight-tracker-3d": {
+      "tab": "web",
+      "web": "https://minaryhub.github.io/flight-tracker-3d/"
     }
   },
   "adminPasswordHash": "pbkdf2$100000$43f4b494957928a9d5ab932b7913731f$ff5084f2bb7bb8081f40082d2eb085b3206a042e5440062881181bfc15fff82c"

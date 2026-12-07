@@ -28,6 +28,7 @@
     "beauty-of-algorithms",
     "brickcraft-3d",
     "cerebra",
+    "chemistry-3d-lab",
     "cosmic-scale-3d",
     "cosmos-voyager",
     "Curvo",
@@ -961,6 +962,29 @@
     "uiwanginside": {
       "tab": "web",
       "web": "https://uiwanginside-gilt.vercel.app"
+    },
+    "chemistry-3d-lab": {
+      "displayName": "3D 원소 조합 화학 반응실",
+      "displayNameEn": "Chemistry 3D Lab",
+      "tab": "web",
+      "web": "https://chemistry-3d-lab-eight.vercel.app/",
+      "subtitleEn": "Interactive 3D Molecular & Chemical Reaction Simulator (36 Elements)",
+      "subtitleKo": "36종 원소 조합 · 60+ 화학 반응 3D PBR 분자 시뮬레이터",
+      "description": "Three.js WebGL PBR 3D 엔진으로 36종의 화학 원소를 자유롭게 조합하고 온도·고압·촉매·전기 방전·수용액(pH/지시약) 조건을 조절해 60종 이상의 실제 화학 반응과 3D 분자 구조·결정 격자를 관찰하는 인터랙티브 화학 실험실 웹 앱. 설치 없이 브라우저에서 바로 실행됩니다.",
+      "descriptionEn": "Mix 36 chemical elements in a real-time Three.js WebGL PBR 3D studio. Control temperature, pressure, catalysts, lightning discharge, and aqueous pH indicators to explore 60+ real reactions, crystal lattices, reaction energy diagrams, and 12 interactive chemistry missions right in your browser — no install.",
+      "category": "EducationalApplication",
+      "featuresEn": [
+        "Three.js PBR 3D studio — Ball & Stick, Space-Fill, Orbitals, and Electrostatic Potential (ESP) views with volumetric flames, sparks, bubbles, precipitates, and lightning.",
+        "3D molecular inspector & time control — Click any 3D molecule for molar mass, bond angles, bond lengths, and polarity, with 0.25x slow-motion and PNG snapshot capture.",
+        "Aqueous pH & precipitation lab — Live pH (0–14) meter, BTB & phenolphthalein color indicators, acid-base neutralization, golden-rain PbI₂ and AgCl precipitates, and alkali metal reactions.",
+        "Energy diagrams & 12 guided missions — Activation energy (Ea) and enthalpy (ΔH) curves with catalyst comparison, limiting-reactant stoichiometry, XP encyclopedia, and EN/KO UI."
+      ],
+      "featuresKo": [
+        "Three.js WebGL PBR 3D 스튜디오 — 공-막대·공간채움·전자궤도·정전기 전하분포(ESP) 4종 뷰와 볼류메트릭 불꽃·스파크·기포·앙금·번개 방전 효과.",
+        "3D 분자 인스펙터 & 배속 제어 — 분자를 클릭해 분자량·결합각·결합 길이·극성을 즉시 확인하고 0.25x 슬로모션과 고해상도 PNG 스냅샷 지원.",
+        "수용액 pH · 중화 · 앙금 실험실 — 투명 비커와 실시간 pH(0~14) 계측, BTB·페놀프탈레인 지시약 색 변화, 산-염기 중화, 황금비 앙금(PbI₂↓), 알칼리 금속 폭발 반응.",
+        "에너지 다이어그램 & 교과 미션 12종 — 활성화 에너지(Ea)·반응 엔탈피(ΔH) 그래프(촉매 비교), 한계 반응물 표시, 도감 영구 저장 및 한국어/English 전환."
+      ]
     }
   },
   "adminPasswordHash": "pbkdf2$100000$43f4b494957928a9d5ab932b7913731f$ff5084f2bb7bb8081f40082d2eb085b3206a042e5440062881181bfc15fff82c"

@@ -32,7 +32,11 @@
     "terra-pulse-3d",
     "flight-tracker-3d",
     "circuitect",
-    "panelcraft-ai"
+    "panelcraft-ai",
+    "bim-stress-sim-3d",
+    "chemistry-3d-lab",
+    "KThermo",
+    "KStruct"
   ],
   "order": [],
   "apps": [

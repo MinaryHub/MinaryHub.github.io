@@ -20,6 +20,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 const siteUrl = (cfg.siteUrl || 'https://minaryhub.github.io').replace(/\/+$/, '') + '/';
 const title = cfg.title || 'MinaryHub';
+const sponsorUrl = cfg.sponsorUrl || 'https://github.com/sponsors/MinaryHub';
 const repos = data.repos || [];
 const posts = thinksFull.posts || [];
 // 설치 파일 없이 웹 링크로만 쓰는 앱은 Web 탭, 나머지(다운로드·소스)는 Apps 탭 (tab 지정 시 우선)
@@ -602,7 +603,10 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
       ${webRepos.length ? `<a href="${webHome(lang)}"${webApp ? ' aria-current="section"' : ''}>${esc(t.web)}</a>` : ''}
       <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
     </nav>
-    <nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav>
+    <div class="head-r">
+      <a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+      <nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav>
+    </div>
   </header>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${webApp ? webHome(lang) : (home(lang) || './')}">${esc(webApp ? t.web : t.allApps)}</a> › ${esc(name)}</nav>
   <main class="app">
@@ -618,7 +622,8 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
   </main>
   <footer>
     <span></span>
-    <span class="foot-r"><button type="button" class="contact-link" data-contact data-app="${esc(r.name)}">${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <span class="foot-r"><a class="contact-link" href="${esc(sponsorUrl)}" target="_blank" rel="noopener">${lang === 'ko' ? '후원하기' : 'Sponsor'}</a>
+    <button type="button" class="contact-link" data-contact data-app="${esc(r.name)}">${lang === 'ko' ? '문의하기' : 'Contact'}</button>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
@@ -1074,7 +1079,10 @@ ${extraFontLinks}
       ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
       <a href="${thinksHome(lang)}" aria-current="section">${esc(t.thinks)}</a>
     </nav>
-    <nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav>
+    <div class="head-r">
+      <a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+      <nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav>
+    </div>
   </header>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${thinksHome(lang)}">${esc(t.thinks)}</a> › ${esc(p.title)}</nav>
   <div class="post-layout${hasToc ? ' has-toc' : ''}">
@@ -1109,7 +1117,8 @@ ${extraFontLinks}
   </div>
   <footer>
     <span></span>
-    <span class="foot-r"><button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <span class="foot-r"><a class="contact-link" href="${esc(sponsorUrl)}" target="_blank" rel="noopener">${lang === 'ko' ? '후원하기' : 'Sponsor'}</a>
+    <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>

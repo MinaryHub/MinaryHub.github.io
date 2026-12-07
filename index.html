@@ -42,6 +42,13 @@
     border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); cursor: pointer;
     white-space: nowrap; transition: background .15s, color .15s; }
   .install-btn:hover { background: var(--accent); color: var(--accent-ink); }
+  .sponsor-btn { display: inline-flex; align-items: center; gap: 5px; font: inherit; font-size: 12px; font-weight: 500;
+    padding: 5px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, #db2777 35%, var(--border));
+    background: color-mix(in srgb, #db2777 8%, var(--surface)); color: var(--text); text-decoration: none;
+    white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
+  .sponsor-btn .hrt { color: #db2777; font-size: 12px; line-height: 1; }
+  .sponsor-btn:hover { background: #db2777; border-color: #db2777; color: #fff; }
+  .sponsor-btn:hover .hrt { color: #fff; }
   .lang-sw { margin-left: auto; display: flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
   .head-r .lang-sw { margin-left: 0; }
   .lang-sw a { color: var(--muted); font-size: 12px; padding: 3px 10px; border-radius: 999px; text-decoration: none; }
@@ -249,7 +256,7 @@
 <div class="wrap">
   <header>
     <div class="brand"><img class="logo" src="logo.webp" alt="" width="48" height="48"><h1 id="title">MinaryHub</h1>
-      <div class="head-r"><a class="install-btn" id="settingsBtn" href="settings.html" title="관리자 설정 (Admin Settings)" aria-label="Admin Settings" style="text-decoration:none;padding:0 9px;height:30px;display:inline-flex;align-items:center">⚙️</a><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a></nav></div></div>
+      <div class="head-r"><a class="sponsor-btn" id="sponsorBtn" href="https://github.com/sponsors/MinaryHub" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span class="lbl">Sponsor</span></a><a class="install-btn" id="settingsBtn" href="settings.html" title="관리자 설정 (Admin Settings)" aria-label="Admin Settings" style="text-decoration:none;padding:0 9px;height:30px;display:inline-flex;align-items:center">⚙️</a><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a></nav></div></div>
     <p class="tagline" id="tagline"></p>
     <div class="meta" id="meta"></div>
     <div class="auth" id="auth" hidden></div>
@@ -294,7 +301,8 @@
 
   <footer>
     <span><span id="footNote">This page refreshes release info periodically via GitHub Actions.</span></span>
-    <span class="foot-r"><button type="button" class="contact-link" data-contact>Contact</button>
+    <span class="foot-r"><a class="contact-link" id="sponsorFootLink" href="https://github.com/sponsors/MinaryHub" target="_blank" rel="noopener">Sponsor</a>
+    <button type="button" class="contact-link" data-contact>Contact</button>
     <a class="contact-link" id="adminFootLink" href="settings.html" rel="nofollow">Admin</a>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
@@ -877,6 +885,8 @@
     const ld = $('#loading'); if (ld) ld.textContent = t('loading');
     const wld = $('#webLoading'); if (wld) wld.textContent = t('loading');
     const tld = $('#thinksLoading'); if (tld) tld.textContent = t('loading');
+    const sp = $('#sponsorBtn .lbl'); if (sp) sp.textContent = lang === 'ko' ? '후원하기' : 'Sponsor';
+    const sf = $('#sponsorFootLink'); if (sf) sf.textContent = lang === 'ko' ? '후원하기' : 'Sponsor';
     const af = $('#adminFootLink'); if (af) af.textContent = lang === 'ko' ? '관리자' : 'Admin';
     const sb = $('#settingsBtn'); if (sb) sb.title = lang === 'ko' ? '관리자 설정' : 'Admin Settings';
     document.querySelectorAll('#langSw a').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
@@ -936,6 +946,10 @@
       const title = loc(cfg, 'title') || 'MinaryHub';
       const headline = loc(cfg, 'headline');
       $('#title').textContent = title;
+      if (cfg.sponsorUrl) {
+        const spBtn = $('#sponsorBtn'); if (spBtn) spBtn.href = cfg.sponsorUrl;
+        const spFoot = $('#sponsorFootLink'); if (spFoot) spFoot.href = cfg.sponsorUrl;
+      }
       if (activeTab === 'thinks') {
         document.title = `${title} · ${t('tabThinks')}`;
         $('#tagline').textContent = loc(cfg.thinks, 'tagline') || loc(cfg, 'tagline');

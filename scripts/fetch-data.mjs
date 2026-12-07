@@ -7,7 +7,12 @@ const OUT = process.env.OUT || 'data/repos.json';
 const token = process.env.GITHUB_TOKEN;
 
 const config = JSON.parse(await readFile('config.json', 'utf8').catch(() => '{}'));
-const hidden = new Set((config.hide || []).map((s) => s.toLowerCase()));
+const publish = Array.isArray(config.publish) ? new Set(config.publish.map((s) => String(s).toLowerCase())) : null;
+const hidden = new Set((config.hide || []).map((s) => String(s).toLowerCase()));
+const isVisible = (name) => {
+  const k = String(name).toLowerCase();
+  return publish ? publish.has(k) : !hidden.has(k);
+};
 const overrides = config.overrides || {};
 const order = (config.order || []).map((s) => s.toLowerCase());
 
@@ -127,7 +132,7 @@ const repos = (await listRepos()).filter(
     !r.private &&
     !r.fork &&
     !r.archived &&
-    !hidden.has(r.name.toLowerCase()) &&
+    isVisible(r.name) &&
     r.name.toLowerCase() !== '.github' &&
     r.name.toLowerCase() !== `${ORG.toLowerCase()}.github.io`
 );
@@ -196,7 +201,7 @@ for (const r of repos) {
 
 // config.apps: GitHub 공개 저장소 없이 직접 등록하는 앱 (웹 앱, 비공개 저장소의 앱 등)
 for (const a of config.apps || []) {
-  if (!a.name || hidden.has(a.name.toLowerCase()) || result.some((r) => r.name.toLowerCase() === a.name.toLowerCase())) continue;
+  if (!a.name || !isVisible(a.name) || result.some((r) => r.name.toLowerCase() === a.name.toLowerCase())) continue;
   let extShots = a.screenshots || [];
   if (!extShots.length && a.repo) {
     const items = await gh(`/repos/${a.repo}/contents/screenshots`).catch(() => null);

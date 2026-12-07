@@ -279,7 +279,7 @@
   <header>
     <div>
       <h1><a href="./" style="display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none"><img src="logo.webp" alt="">MinaryHub 관리자 설정</a></h1>
-      <div class="sub">각 앱의 공개·비공개 및 Apps·웹 분류를 선택하고 저장하면 자동으로 사이트에 반영·배포됩니다.</div>
+      <div class="sub">새로 추가되는 저장소는 기본 비공개입니다. 여기서 공개·비공개 및 Apps·웹 분류를 선택하고 저장하면 자동으로 반영·배포됩니다.</div>
     </div>
     <nav class="nav-links">
       <a class="nav-btn" href="./">← 메인페이지로 돌아가기</a>
@@ -414,8 +414,8 @@
   let activeHash = '';
   let cfg = null;
   let apps = [];
-  let origHidden = new Set();
-  let curHidden = new Set();
+  let origPublic = new Set();
+  let curPublic = new Set();
   let origTab = new Map();
   let curTab = new Map();
   let origWeb = new Map();
@@ -704,19 +704,17 @@
         });
       }
 
-      for (const h of (cfg.hide || [])) {
-        const key = String(h).toLowerCase();
+      for (const p of (cfg.publish || [])) {
+        const key = String(p).toLowerCase();
         if (byKey.has(key) || SYSTEM_REPOS.has(key)) continue;
-        const ov = overrides[h] || {};
+        const ov = overrides[p] || {};
         const webUrl = ov.web || '';
         byKey.set(key, {
-          name: h, displayName: ov.displayName || h, tab: calcTab(ov.tab, webUrl, false),
-          web: webUrl, homepage: ov.homepage || '', external: false, icon: null, desc: '숨김 목록에 등록된 항목',
+          name: p, displayName: ov.displayName || p, tab: calcTab(ov.tab, webUrl, false),
+          web: webUrl, homepage: ov.homepage || '', external: false, icon: null, desc: ov.subtitleKo || ov.description || '공개 목록에 등록된 항목',
         });
       }
 
-      origHidden = new Set((cfg.hide || []).map((x) => String(x).toLowerCase()));
-      curHidden = new Set(origHidden);
       origTab = new Map();
       curTab = new Map();
       origWeb = new Map();
@@ -725,6 +723,13 @@
         if (a.tab !== b.tab) return a.tab === 'web' ? 1 : -1;
         return a.displayName.localeCompare(b.displayName, 'ko');
       });
+      if (Array.isArray(cfg.publish)) {
+        origPublic = new Set(cfg.publish.map((x) => String(x).toLowerCase()));
+      } else {
+        const hid = new Set((cfg.hide || []).map((x) => String(x).toLowerCase()));
+        origPublic = new Set(apps.map((a) => a.name.toLowerCase()).filter((k) => !hid.has(k)));
+      }
+      curPublic = new Set(origPublic);
       for (const a of apps) {
         const k = a.name.toLowerCase();
         origTab.set(k, a.tab);
@@ -742,9 +747,9 @@
     const toHide = [], toShow = [], tabChanged = [], webChanged = [];
     for (const a of apps) {
       const k = a.name.toLowerCase();
-      const wasH = origHidden.has(k), nowH = curHidden.has(k);
-      if (!wasH && nowH) toHide.push(a.name);
-      else if (wasH && !nowH) toShow.push(a.name);
+      const wasP = origPublic.has(k), nowP = curPublic.has(k);
+      if (wasP && !nowP) toHide.push(a.name);
+      else if (!wasP && nowP) toShow.push(a.name);
       if (origTab.get(k) !== curTab.get(k)) tabChanged.push({ name: a.name, external: a.external, tab: curTab.get(k) });
       const nw = (curWeb.get(k) || '').trim();
       if ((origWeb.get(k) || '').trim() !== nw) webChanged.push({ name: a.name, external: a.external, web: nw });
@@ -752,18 +757,17 @@
     return { toHide, toShow, tabChanged, webChanged };
   }
 
-  function buildHideArray() {
+  function buildPublishArray() {
     const byLower = new Map(apps.map((a) => [a.name.toLowerCase(), a.name]));
-    const origCase = new Map((cfg.hide || []).map((x) => [String(x).toLowerCase(), x]));
+    const origCase = new Map((cfg.publish || []).map((x) => [String(x).toLowerCase(), x]));
+    const seen = new Set();
     const out = [];
-    for (const h of (cfg.hide || [])) {
-      const k = String(h).toLowerCase();
-      if (curHidden.has(k) && !out.some((x) => x.toLowerCase() === k)) out.push(h);
+    for (const k of curPublic) {
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push(byLower.get(k) || origCase.get(k) || k);
     }
-    for (const k of curHidden) {
-      if (!out.some((x) => x.toLowerCase() === k)) out.push(origCase.get(k) || byLower.get(k) || k);
-    }
-    return out;
+    return out.sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
   }
 
   function paintSaveBar() {
@@ -790,7 +794,7 @@
   }
 
   function render() {
-    const pubCount = apps.filter((a) => !curHidden.has(a.name.toLowerCase())).length;
+    const pubCount = apps.filter((a) => curPublic.has(a.name.toLowerCase())).length;
     const privCount = apps.length - pubCount;
     $('#kTotal').textContent = String(apps.length);
     $('#kPub').textContent = String(pubCount);
@@ -800,12 +804,12 @@
     const q = query.trim().toLowerCase();
     const visible = apps.filter((a) => {
       const k = a.name.toLowerCase();
-      const isHid = curHidden.has(k);
+      const isPub = curPublic.has(k);
       const isWeb = curTab.get(k) === 'web';
       if (filter === 'app' && isWeb) return false;
       if (filter === 'web' && !isWeb) return false;
-      if (filter === 'pub' && isHid) return false;
-      if (filter === 'priv' && !isHid) return false;
+      if (filter === 'pub' && !isPub) return false;
+      if (filter === 'priv' && isPub) return false;
       if (q && !a.name.toLowerCase().includes(q) && !a.displayName.toLowerCase().includes(q) && !a.desc.toLowerCase().includes(q)) return false;
       return true;
     });
@@ -817,11 +821,11 @@
 
     $('#list').innerHTML = visible.map((a) => {
       const k = a.name.toLowerCase();
-      const isPub = !curHidden.has(k);
+      const isPub = curPublic.has(k);
       const tab = curTab.get(k) || 'apps';
       const isWeb = tab === 'web';
       const webVal = curWeb.get(k) || '';
-      const changed = origHidden.has(k) !== curHidden.has(k)
+      const changed = origPublic.has(k) !== isPub
         || origTab.get(k) !== tab
         || (origWeb.get(k) || '').trim() !== webVal.trim();
       const ico = a.icon
@@ -906,11 +910,11 @@
     const cb = e.target.closest('input[data-app]');
     if (!cb) return;
     const k = cb.dataset.app;
-    if (cb.checked) curHidden.delete(k); else curHidden.add(k);
+    if (cb.checked) curPublic.add(k); else curPublic.delete(k);
     render();
   });
   $('#resetBtn').onclick = () => {
-    curHidden = new Set(origHidden);
+    curPublic = new Set(origPublic);
     curTab = new Map(origTab);
     curWeb = new Map(origWeb);
     clearToast();
@@ -918,7 +922,7 @@
   };
   $('#copyBtn').onclick = async () => {
     const { tabChanged, webChanged } = getDiff();
-    const out = { hide: buildHideArray() };
+    const out = { publish: buildPublishArray() };
     if (tabChanged.length || webChanged.length) {
       out.overrides = {};
       for (const t of tabChanged) (out.overrides[t.name] ||= {}).tab = t.tab;
@@ -942,7 +946,8 @@
     try {
       const latest = await ghApi(`/repos/${OWNER}/${REPO}/contents/config.json`);
       const latestCfg = JSON.parse(fromB64(latest.content));
-      latestCfg.hide = buildHideArray();
+      latestCfg.publish = buildPublishArray();
+      latestCfg.hide = [];
       latestCfg.overrides ||= {};
       const applyField = (item, field, val) => {
         if (item.external && Array.isArray(latestCfg.apps)) {
@@ -957,8 +962,8 @@
       for (const w of webChanged) applyField(w, 'web', w.web);
       if (activeHash) latestCfg.adminPasswordHash = activeHash;
       const parts = [];
-      if (toShow.length) parts.push('show: ' + toShow.join(', '));
-      if (toHide.length) parts.push('hide: ' + toHide.join(', '));
+      if (toShow.length) parts.push('publish: ' + toShow.join(', '));
+      if (toHide.length) parts.push('unpublish: ' + toHide.join(', '));
       if (tabChanged.length) parts.push('tab: ' + tabChanged.map((t) => `${t.name}->${t.tab}`).join(', '));
       if (webChanged.length) parts.push('web: ' + webChanged.map((w) => w.name).join(', '));
       const message = `chore: update app settings (${parts.join(' / ')})`;
@@ -971,7 +976,7 @@
         }),
       });
       cfg = latestCfg;
-      origHidden = new Set(curHidden);
+      origPublic = new Set(curPublic);
       origTab = new Map(curTab);
       origWeb = new Map([...curWeb.entries()].map(([k, v]) => [k, (v || '').trim()]));
       curWeb = new Map(origWeb);

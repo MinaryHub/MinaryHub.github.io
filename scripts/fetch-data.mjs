@@ -45,7 +45,7 @@ const SKIP_ASSET = /\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab)$|c
 // 아이콘·스크린샷: config.overrides → 이 사이트의 screenshots/<저장소>/ → 앱 저장소의 screenshots/, docs/images/ 등
 const IMG = /\.(png|jpe?g|webp|gif)$/i;
 const SHOT_PATH = /(^|\/)(screenshots?|docs\/(images|img|screenshots?)|\.github\/screenshots?)\/[^/]+$|(^|\/)screenshot[^/]*$/i;
-const ICON_GUESS = [/(^|\/)(app[_-]?)?icon(-?(512|256))?\.png$/i, /(^|\/)logo\.png$/i, /targetsize-256_altform-unplated\.png$/i, /Square310x310Logo\.png$/i, /(^|\/)apple-touch-icon\.png$/i, /mipmap-xxxhdpi\/ic_launcher\.png$/i];
+const ICON_GUESS = [/(^|\/)(app[_-]?)?icon(-?(512|256)(x(512|256))?)?\.png$/i, /(^|\/)[\w-]+-icon-(512|256)\.png$/i, /(^|\/)logo\.png$/i, /targetsize-256_altform-unplated\.png$/i, /Square310x310Logo\.png$/i, /(^|\/)apple-touch-icon\.png$/i, /mipmap-xxxhdpi\/ic_launcher\.png$/i];
 // 언어별 표시 이름·부제·설명 (displayNameEn, subtitleKo, descriptionKo …) — 페이지의 한/영 전환 및 SEO에서 사용
 // (featuresEn / featuresKo: 앱 소개 페이지의 '주요 기능' 목록, faqEn / faqKo: 자주 묻는 질문)
 const i18nFields = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => /^(displayName|subtitle|description|features|faq)(En|Ko)$/.test(k)));
@@ -84,14 +84,18 @@ async function repoMedia(r, o) {
   // 저장소의 언어별 폴더 screenshots/en/, screenshots/ko/ — 페이지가 화면 언어에 맞는 쪽을 쓴다
   const byLang = {};
   const NUM = (a, b) => a.localeCompare(b, 'en', { numeric: true });
-  // 폴더 안에 하위 폴더(desktop-1920x1080/, android-phone-…/)로 나뉜 경우: 데스크톱 1920x1080 → 데스크톱 → 가장 많은 묶음 순으로 한 묶음만 쓴다
+  // 폴더 안에 하위 폴더(desktop-1920x1080/, tablet/, android-phone-…/)로 나뉜 경우: 데스크톱 1920x1080 → 데스크톱 → 태블릿 → 가장 많은 묶음 순으로 한 묶음만 쓴다
   const pickSet = (paths) => {
     const flat = paths.filter((p) => !p.includes('/')).filter((p) => !/feature-graphic|icon/i.test(p));
     if (flat.length) return flat.sort(NUM);
     const groups = {};
     for (const p of paths) { const g = p.split('/')[0]; (groups[g] ||= []).push(p); }
     const names = Object.keys(groups).filter((g) => groups[g].some((p) => !/feature-graphic|icon/i.test(p)));
-    const best = names.find((g) => /1920x1080/.test(g)) || names.find((g) => /desktop/i.test(g)) || names.sort((a, b) => groups[b].length - groups[a].length)[0];
+    const best = names.find((g) => /1920x1080/.test(g))
+      || names.find((g) => /desktop/i.test(g))
+      || names.find((g) => /tablet/i.test(g))
+      || names.filter((g) => !/store[_-]?assets/i.test(g)).sort((a, b) => groups[b].length - groups[a].length)[0]
+      || names.sort((a, b) => groups[b].length - groups[a].length)[0];
     return best ? groups[best].sort(NUM) : [];
   };
   if (!screenshots.length) {

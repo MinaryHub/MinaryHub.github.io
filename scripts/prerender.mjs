@@ -77,12 +77,13 @@ const T = {
     postUpdated: (d) => `Updated ${d}`, prevPost: 'Previous', nextPost: 'Next', morePosts: 'More posts',
     backToThinks: '← Back to Thinks', toc: 'Contents',
     changelog: 'Release notes', latestBadge: 'Latest', olderReleases: (n) => `Show ${n} older release${n === 1 ? '' : 's'}`,
+    faq: 'Frequently Asked Questions',
   },
   ko: {
     headline: loc(cfg, 'headline', 'ko') || '무료 데스크톱·웹 앱',
     projects: '프로젝트', allApps: '전체 앱', run: '웹에서 바로 실행', noInstall: '설치 없음',
     features: '주요 기능', shots: '스크린샷', downloads: '다운로드', noBuild: '아직 공개된 빌드가 없습니다.',
-    latest: (tag, d) => `최신 릴리스 ${tag} · ${d}`, updated: (d) => `최근 업데이트 ${d}`, more: '다른 앱',
+    latest: (tag, d) => `최신 릴리스 ${tag} · ${d}`, updated: (d) => `최근 업데이트 ${d}`, more: '관련 앱',
     platforms: '지원 환경', shotAlt: (n, i) => `${n} 스크린샷 ${i}`, dl: (v) => `${v} 다운로드`,
     kind: (r) => (r.category === 'GameApplication' ? (r.web ? '무료 웹 게임' : '무료 게임')
       : r.release?.assets?.length ? `${osList(r).filter((o) => o !== 'Web').join('·')} 무료 다운로드` : r.web ? '무료 웹 앱' : '오픈소스 앱'),
@@ -91,6 +92,7 @@ const T = {
     postUpdated: (d) => `${d} 수정`, prevPost: '이전 글', nextPost: '다음 글', morePosts: '다른 글',
     backToThinks: '← Thinks 목록으로', toc: '목차',
     changelog: '버전 변경 내용', latestBadge: '최신', olderReleases: (n) => `이전 버전 ${n}개 더 보기`,
+    faq: '자주 묻는 질문',
   },
 };
 
@@ -194,31 +196,54 @@ const pages = [];   // sitemap: { alt: {en, ko}, singleLang?, lastmod, priority,
 const ogImage = siteUrl + (cfg.ogImage || 'og.png');
 const generated = (data.generatedAt || new Date().toISOString()).slice(0, 10);
 const thinksGenerated = (thinksFull.generatedAt || data.generatedAt || new Date().toISOString()).slice(0, 10);
+const maxDate = (dates, fallback) => {
+  const valid = dates.filter(Boolean).map((d) => String(d).slice(0, 10)).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  return valid.length ? valid[valid.length - 1] : fallback;
+};
+const appsLastmod = maxDate(dlRepos.map((r) => r.release?.publishedAt || r.pushedAt), generated);
+const webLastmod = maxDate(webRepos.map((r) => r.release?.publishedAt || r.pushedAt), generated);
+const thinksLastmod = maxDate(posts.map((p) => p.updatedAt || p.publishedAt), thinksGenerated);
 const siteKeywords = Array.isArray(cfg.keywords) ? cfg.keywords.join(', ') : '';
 const commentsApi = (process.env.THINKS_COMMENTS_URL || cfg.thinks?.commentsApi || '').trim();
 // 배포마다 바뀌는 버전 — 브라우저가 예전 contact.js를 캐시에서 쓰지 않게
 const ver = Date.now().toString(36);
 
-const appsStaticList = (lang, items = dlRepos, heading = T[lang].projects, loadingId = 'loading') => {
+const tabPathFor = (lang, tab) => (tab === 'thinks' ? thinksHome(lang) : tab === 'web' ? webHome(lang) : home(lang)) || './';
+// 크롤러(JS 미실행)도 현재 언어·탭에 맞는 정확한 내부 링크를 따라가도록 정적 네비게이션 주소 보정
+function syncHubChrome(html, lang, tab) {
+  return html
+    .replace('href="./" role="tab" id="tabApps"', `href="${esc(home(lang) || './')}" role="tab" id="tabApps"`)
+    .replace('href="web/" role="tab" id="tabWeb"', `href="${esc(webHome(lang))}" role="tab" id="tabWeb"`)
+    .replace('href="thinks/" role="tab" id="tabThinks"', `href="${esc(thinksHome(lang))}" role="tab" id="tabThinks"`)
+    .replace('<span id="tabWebLbl">Web</span>', `<span id="tabWebLbl">${esc(T[lang].web)}</span>`)
+    .replace(
+      /<nav class="lang-sw" id="langSw" aria-label="Language">[\s\S]*?<\/nav>/,
+      `<nav class="lang-sw" id="langSw" aria-label="Language"><a href="${esc(tabPathFor('en', tab))}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${esc(tabPathFor('ko', tab))}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav>`
+    );
+}
+
+const appsStaticList = (lang, items = dlRepos, heading = '', loadingId = 'loading') => {
   if (!items.length) return '';
-  const t = T[lang];
   const list = items.map((r) => {
+    const sub = loc(r, 'subtitle', lang);
     const d = loc(r, 'description', lang);
-    return `<li><a href="${esc(appPath(r, lang))}"><strong>${esc(nameOf(r, lang))}</strong></a>${d ? ` — ${esc(d)}` : ''}</li>`;
+    const tail = [sub, d].filter(Boolean).join(': ');
+    return `<li><a href="${esc(appPath(r, lang))}"><strong>${esc(nameOf(r, lang))}</strong></a>${tail ? ` — ${esc(tail)}` : ''}</li>`;
   }).join('');
-  return `<div class="state" id="${loadingId}"><h2 style="font-size:16px;margin:0 0 8px">${esc(title)} ${heading}</h2><ul style="text-align:left;margin:0;padding-left:20px">${list}</ul></div>`;
+  const h2 = heading || (lang === 'ko' ? `${title} 무료 데스크톱 프로그램 · 프로젝트` : `${title} Free Desktop Software & Projects`);
+  return `<div class="state" id="${loadingId}"><h2 style="font-size:16px;margin:0 0 8px">${esc(h2)}</h2><ul style="text-align:left;margin:0;padding-left:20px">${list}</ul></div>`;
 };
 
 const thinksStaticList = (lang) => {
   if (!posts.length) return '';
-  const t = T[lang];
   const list = posts.map((p) =>
     `<li><a href="${esc(postCanonicalPath(p))}"><strong>${esc(p.title)}</strong></a>${p.excerpt ? ` — ${esc(p.excerpt)}` : ''}</li>`
   ).join('');
-  return `<div class="state" id="thinksLoading"><h2 style="font-size:16px;margin:0 0 8px">${esc(title)} ${t.thinks}</h2><ul style="text-align:left;margin:0;padding-left:20px">${list}</ul></div>`;
+  const h2 = lang === 'ko' ? `${title} Thinks — 기술 에세이 · 단행본 아카이브` : `${title} Thinks — Essays, Technical Notes & Books`;
+  return `<div class="state" id="thinksLoading"><h2 style="font-size:16px;margin:0 0 8px">${esc(h2)}</h2><ul style="text-align:left;margin:0;padding-left:20px">${list}</ul></div>`;
 };
 
-// ── 첫 페이지 (영어 /, 한국어 /ko/) — Apps 탭 기본 ──
+// ── 첫 페이지 (영어 /, 한국어 /ko/) — Apps 탭 기본 (타 탭 정적 덤프 제거로 중복·자기잠식 방지) ──
 for (const lang of LANGS) {
   const t = T[lang], path = home(lang);
   const tagline = loc(cfg, 'tagline', lang);
@@ -237,13 +262,15 @@ for (const lang of LANGS) {
     .replace('<script src="contact.js" defer>', `<script src="contact.js?v=${ver}" defer>`)
     .replace(/(<h1 id="title">)[\s\S]*?(<\/h1>)/, `$1${esc(title)}$2`)
     .replace(/(<p class="tagline" id="tagline">)[\s\S]*?(<\/p>)/, `$1${esc(tagline)}$2`);
-  if (dlRepos.length) html = html.replace(/<div class="state" id="loading">[^<]*<\/div>/, appsStaticList(lang));
-  if (webRepos.length) html = html.replace(/<div class="state" id="webLoading">[^<]*<\/div>/, appsStaticList(lang, webRepos, T[lang].web, 'webLoading'));
-  if (posts.length) html = html.replace(/<div class="state" id="thinksLoading">[^<]*<\/div>/, thinksStaticList(lang));
+  html = syncHubChrome(html, lang, 'apps');
+  const appsH2 = lang === 'ko'
+    ? '무료 데스크톱 프로그램 · CAD/CAE · 유틸리티 다운로드 — MinaryHub'
+    : 'Free Desktop Software, CAD/CAE & Engineering Tools — MinaryHub';
+  if (dlRepos.length) html = html.replace(/<div class="state" id="loading">[^<]*<\/div>/, appsStaticList(lang, dlRepos, appsH2, 'loading'));
   await mkdir(`${SITE_DIR}/${path}`, { recursive: true });
   await writeFile(`${SITE_DIR}/${path}index.html`, html);
 }
-pages.push({ alt: { en: home('en'), ko: home('ko') }, lastmod: generated, priority: '1.0' });
+pages.push({ alt: { en: home('en'), ko: home('ko') }, lastmod: appsLastmod, priority: '1.0' });
 
 // ── Thinks 탭 첫 페이지 (영어 /thinks/, 한국어 /ko/thinks/) ──
 for (const lang of LANGS) {
@@ -281,13 +308,12 @@ for (const lang of LANGS) {
       '<section id="panelApps" role="tabpanel" aria-labelledby="tabApps" hidden>')
     .replace('<section id="panelThinks" role="tabpanel" aria-labelledby="tabThinks" hidden>',
       '<section id="panelThinks" role="tabpanel" aria-labelledby="tabThinks">');
-  if (dlRepos.length) html = html.replace(/<div class="state" id="loading">[^<]*<\/div>/, appsStaticList(lang));
-  if (webRepos.length) html = html.replace(/<div class="state" id="webLoading">[^<]*<\/div>/, appsStaticList(lang, webRepos, T[lang].web, 'webLoading'));
+  html = syncHubChrome(html, lang, 'thinks');
   if (posts.length) html = html.replace(/<div class="state" id="thinksLoading">[^<]*<\/div>/, thinksStaticList(lang));
   await mkdir(`${SITE_DIR}/${path}`, { recursive: true });
   await writeFile(`${SITE_DIR}/${path}index.html`, html);
 }
-pages.push({ alt: { en: thinksHome('en'), ko: thinksHome('ko') }, lastmod: thinksGenerated, priority: '0.9' });
+pages.push({ alt: { en: thinksHome('en'), ko: thinksHome('ko') }, lastmod: thinksLastmod, priority: '0.9' });
 
 // ── Web 탭 첫 페이지 (영어 /web/, 한국어 /ko/web/) ──
 for (const lang of LANGS) {
@@ -326,13 +352,15 @@ for (const lang of LANGS) {
       '<section id="panelApps" role="tabpanel" aria-labelledby="tabApps" hidden>')
     .replace('<section id="panelWeb" role="tabpanel" aria-labelledby="tabWeb" hidden>',
       '<section id="panelWeb" role="tabpanel" aria-labelledby="tabWeb">');
-  if (dlRepos.length) html = html.replace(/<div class="state" id="loading">[^<]*<\/div>/, appsStaticList(lang));
-  if (webRepos.length) html = html.replace(/<div class="state" id="webLoading">[^<]*<\/div>/, appsStaticList(lang, webRepos, t.web, 'webLoading'));
-  if (posts.length) html = html.replace(/<div class="state" id="thinksLoading">[^<]*<\/div>/, thinksStaticList(lang));
+  html = syncHubChrome(html, lang, 'web');
+  const webH2 = lang === 'ko'
+    ? '설치 없이 바로 실행하는 무료 3D 웹 앱 · 시뮬레이터'
+    : 'Free No-Install 3D Web Apps & Interactive Simulations';
+  if (webRepos.length) html = html.replace(/<div class="state" id="webLoading">[^<]*<\/div>/, appsStaticList(lang, webRepos, webH2, 'webLoading'));
   await mkdir(`${SITE_DIR}/${path}`, { recursive: true });
   await writeFile(`${SITE_DIR}/${path}index.html`, html);
 }
-if (webRepos.length) pages.push({ alt: { en: webHome('en'), ko: webHome('ko') }, lastmod: generated, priority: '0.9' });
+if (webRepos.length) pages.push({ alt: { en: webHome('en'), ko: webHome('ko') }, lastmod: webLastmod, priority: '0.9' });
 
 // ── 앱 소개 페이지 ──
 const style = (indexSrc.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
@@ -522,7 +550,85 @@ function changelogHtml(r, lang) {
   return `<h2 id="changelog">${esc(t.changelog)}</h2><div class="changelog">${head}${more}</div>`;
 }
 
-function appPage(r, lang) {
+function faqItemsFor(r, lang) {
+  const name = nameOf(r, lang);
+  const ov = cfg.overrides?.[r.name] || (cfg.apps || []).find((a) => a.name === r.name) || {};
+  const custom = (lang === 'en' ? r.faqEn || ov.faqEn : r.faqKo || ov.faqKo) || [];
+  const list = custom
+    .filter((x) => x && x.q && x.a)
+    .map((x) => ({ q: String(x.q).trim(), a: String(x.a).trim() }));
+  const platforms = osList(r);
+  const webApp = isWebApp(r);
+  const rel = r.release;
+  const firstAsset = rel?.assets?.[0];
+  if (lang === 'ko') {
+    list.push({
+      q: `${name}은(는) 무료로 사용할 수 있나요?`,
+      a: `네. ${name}은(는) MinaryHub에서 제공하는 무료 ${webApp ? '웹 앱' : '소프트웨어'}으로, 별도의 유료 구독이나 회원가입 없이 바로 ${webApp ? '브라우저에서 실행' : '다운로드해 사용'}할 수 있습니다.`,
+    });
+    if (platforms.length) {
+      const envText = webApp
+        ? `PC와 모바일 웹 브라우저(${platforms.join(', ')})에서 설치 없이 바로 실행할 수 있습니다.`
+        : `${platforms.join(', ')} 환경을 지원합니다.${rel?.tag ? ` 최신 버전은 ${rel.tag}${firstAsset?.size ? ` (약 ${fmtSize(firstAsset.size)})` : ''}이며 위 다운로드 섹션에서 운영체제에 맞는 설치 파일을 바로 받을 수 있습니다.` : ''}`;
+      list.push({ q: `${name}은(는) 어떤 기기나 운영체제에서 사용할 수 있나요?`, a: envText });
+    }
+    if (!custom.length) {
+      const feats = featuresFor(r, 'ko').slice(0, 3).map((f) => String(f).split(' — ')[0]).filter(Boolean);
+      const summary = loc(r, 'subtitle', 'ko') || loc(r, 'description', 'ko');
+      if (feats.length || summary) {
+        list.push({
+          q: `${name}의 주요 기능은 무엇인가요?`,
+          a: feats.length
+            ? `${summary ? summary + ' — ' : ''}주요 기능으로 ${feats.join(', ')} 등을 제공합니다.`
+            : summary,
+        });
+      }
+    }
+  } else {
+    list.push({
+      q: `Is ${name} free to use?`,
+      a: `Yes. ${name} is completely free from MinaryHub with no paid subscription or account required${webApp ? ' — just open it in your browser' : ' — download the latest build directly from this page'}.`,
+    });
+    if (platforms.length) {
+      const envText = webApp
+        ? `${name} runs directly in modern desktop and mobile web browsers (${platforms.join(', ')}) with no installation required.`
+        : `${name} supports ${platforms.join(', ')}.${rel?.tag ? ` The latest build is ${rel.tag}${firstAsset?.size ? ` (${fmtSize(firstAsset.size)})` : ''}, available in the Downloads section above.` : ''}`;
+      list.push({ q: `What platforms does ${name} support?`, a: envText });
+    }
+    if (!custom.length) {
+      const feats = featuresFor(r, 'en').slice(0, 3).map((f) => String(f).split(' — ')[0]).filter(Boolean);
+      const summary = loc(r, 'subtitle', 'en') || loc(r, 'description', 'en');
+      if (feats.length || summary) {
+        list.push({
+          q: `What are the main features of ${name}?`,
+          a: feats.length
+            ? `${summary ? summary + ' — ' : ''}Key highlights include ${feats.join(', ')}.`
+            : summary,
+        });
+      }
+    }
+  }
+  return list.slice(0, 4);
+}
+
+// 앱당 관련 앱 12개만 집중 연결 (같은 탭·카테고리 우선 + 순환 이웃 포함으로 내부 링크 그래프 100% 연결 유지, 보일러플레이트 중복 축소)
+function relatedReposFor(r, idx, limit = 12) {
+  const sameTab = isWebApp(r);
+  const scored = repos
+    .map((x, i) => ({ x, i }))
+    .filter(({ x }) => x !== r)
+    .sort((a, b) => {
+      const sA = (isWebApp(a.x) === sameTab ? 4 : 0) + (a.x.category && a.x.category === r.category ? 2 : 0);
+      const sB = (isWebApp(b.x) === sameTab ? 4 : 0) + (b.x.category && b.x.category === r.category ? 2 : 0);
+      if (sA !== sB) return sB - sA;
+      const dA = (a.i - idx + repos.length) % repos.length;
+      const dB = (b.i - idx + repos.length) % repos.length;
+      return dA - dB;
+    });
+  return scored.slice(0, limit).map(({ x }) => x);
+}
+
+function appPage(r, lang, idx = 0) {
   const t = T[lang], path = appPath(r, lang), name = nameOf(r, lang);
   const desc = loc(r, 'description', lang);
   const subtitle = loc(r, 'subtitle', lang);
@@ -561,7 +667,13 @@ function appPage(r, lang) {
     ? `<h2>${esc(t.features)}</h2><ul class="features">${featureItems.join('')}</ul>` : '';
   const gallery = shots.length ? `<h2>${esc(t.shots)}</h2><div class="gallery">${shots.map((s, i) =>
     `<a href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="${esc(t.shotAlt(name, i + 1))}" loading="${i ? 'lazy' : 'eager'}"></a>`).join('')}</div>` : '';
-  const others = repos.filter((x) => x !== r).map((x) => `<li><a href="${esc(appPath(x, lang))}">${x.icon ? `<img src="${esc(x.icon)}" alt="" loading="lazy">` : ''}${esc(nameOf(x, lang))}</a></li>`).join('');
+  const faqs = faqItemsFor(r, lang);
+  const faqHtml = faqs.length
+    ? `<section class="faq"><h2 id="faq">${esc(t.faq)}</h2><div class="changelog">${faqs.map((f) =>
+        `<details class="rel-note" open><summary><span class="rel-tag">${esc(f.q)}</span></summary><div class="rel-note-body"><p>${esc(f.a)}</p></div></details>`
+      ).join('')}</div></section>`
+    : '';
+  const others = relatedReposFor(r, idx).map((x) => `<li><a href="${esc(appPath(x, lang))}">${x.icon ? `<img src="${esc(x.icon)}" alt="" loading="lazy">` : ''}${esc(nameOf(x, lang))}</a></li>`).join('');
   const webApp = isWebApp(r);
   const crumbsLd = webApp
     ? [
@@ -573,7 +685,20 @@ function appPage(r, lang) {
         { '@type': 'ListItem', position: 1, name: title, item: siteUrl + home(lang) },
         { '@type': 'ListItem', position: 2, name, item: siteUrl + path },
       ];
-  const graph = [org, website, appLd(r, lang), { '@type': 'BreadcrumbList', itemListElement: crumbsLd }];
+  const graph = [
+    org,
+    website,
+    appLd(r, lang),
+    { '@type': 'BreadcrumbList', itemListElement: crumbsLd },
+    ...(faqs.length ? [{
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    }] : []),
+  ];
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -615,6 +740,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
     ${gallery}
     ${files}
     ${changelog}
+    ${faqHtml}
     ${others ? `<h2>${esc(t.more)}</h2><ul class="others">${others}</ul>` : ''}
   </main>
   <footer>
@@ -631,11 +757,12 @@ ${appScript(lang, alt)}
 `;
 }
 
-for (const r of repos) {
+for (let i = 0; i < repos.length; i++) {
+  const r = repos[i];
   for (const lang of LANGS) {
     const path = appPath(r, lang);
     await mkdir(`${SITE_DIR}/${path}`, { recursive: true });
-    await writeFile(`${SITE_DIR}/${path}index.html`, appPage(r, lang));
+    await writeFile(`${SITE_DIR}/${path}index.html`, appPage(r, lang, i));
   }
   pages.push({
     alt: { en: appPath(r, 'en'), ko: appPath(r, 'ko') },
@@ -752,6 +879,16 @@ const POST_CSS = `
   .read-resume .x { font: inherit; font-size: 16px; line-height: 1; padding: 4px 8px; border: 0;
     background: none; color: var(--muted); cursor: pointer; }
   .article-wrap .prose { font-size: calc(16px * var(--read-scale, 1)); }
+  .ch-start { margin: 20px 0 24px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .ch-head { font-size: 18px; margin: 28px 0 12px; }
+  .ch-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .ch-card { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--surface); text-decoration: none; transition: border-color .18s, background .18s; }
+  .ch-card:hover { border-color: var(--accent); background: var(--surface-2); }
+  .ch-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .ch-ttl { font-size: 15.5px; font-weight: 600; color: var(--text); line-height: 1.4; }
+  .ch-meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .ch-exc { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
 `;
 
 const decodeEntities = (s) =>
@@ -1127,24 +1264,424 @@ ${commentsApi ? `<script src="comments.js?v=${ver}" defer></script>` : ''}
 `;
 }
 
+const CHAPTER_RE = /^(서론|결론|에필로그|프롤로그|제\s*\d+\s*장|부록\s*[A-Za-z0-9]|Chapter\s+\d+|Part\s+\d+|Appendix\s+[A-Za-z0-9])/i;
+const chapterPathDisk = (p, ch, lang) => `${postPathDisk(p, lang)}${ch.slug}/`;
+const chapterPathUrl = (p, ch, lang) => `${postPathUrl(p, lang)}${ch.slug}/`;
+
+// 장(Chapter)이 4개 이상인 단행본은 목차 허브(/thinks/<slug>/) + 장별 개별 페이지(/thinks/<slug>/ch-01/…)로 분할
+function splitPostChapters(rawHtml) {
+  const html = String(rawHtml || '');
+  const matches = [];
+  const h2Re = /<h2\b[^>]*>([\s\S]*?)<\/h2>/gi;
+  let m;
+  while ((m = h2Re.exec(html)) !== null) {
+    const text = decodeEntities(m[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+    if (CHAPTER_RE.test(text)) {
+      matches.push({ index: m.index, end: m.index + m[0].length, title: text });
+    }
+  }
+  if (matches.length < 4) return null;
+
+  let preamble = html.slice(0, matches[0].index).trim();
+  // 원문 앞부분에 단순 텍스트 '차례' 블록이 있으면 중복 목차를 피하기 위해 그 이전(표지/부제)만 남김
+  const tocMark = preamble.search(/<p[^>]*>\s*(?:<span[^>]*>\s*)?(?:<strong[^>]*>\s*)?차례\s*(?:<\/strong>\s*)?(?:<\/span>\s*)?<\/p>/i);
+  if (tocMark !== -1) preamble = preamble.slice(0, tocMark).trim();
+
+  const chapters = matches.map((cur, i) => {
+    const nextStart = i + 1 < matches.length ? matches[i + 1].index : html.length;
+    const body = html.slice(cur.end, nextStart).trim();
+    const paras = [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)]
+      .map((pm) => decodeEntities(pm[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim())
+      .filter((t) => t.length >= 12);
+    const plain = decodeEntities(body.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+    const excerpt = clip(paras.slice(0, 2).join(' ') || plain, 155);
+    const readMin = Math.max(1, Math.round(plain.length / 500));
+    return {
+      num: i + 1,
+      slug: `ch-${String(i + 1).padStart(2, '0')}`,
+      title: cur.title,
+      excerpt,
+      readMin,
+      html: body,
+    };
+  });
+  return { preamble, chapters };
+}
+
+function bookHubPage(p, idx, lang, book) {
+  const t = T[lang];
+  const pathUrl = postPathUrl(p, lang);
+  const pathDisk = postPathDisk(p, lang);
+  const alt = { en: postPathUrl(p, 'en'), ko: postPathUrl(p, 'ko') };
+  const pageTitle = `${p.title} · ${t.thinks} | ${title}`;
+  const desc = clip(p.excerpt || `${p.title} — ${book.chapters.map((c) => c.title).slice(0, 3).join(', ')}`);
+  const imgOk = (u) => /\.(png|jpe?g|gif|webp)(\?|$)/i.test(u || '');
+  const image = (imgOk(p.cover) ? abs(p.cover) : '') || ogImage;
+  const extraMeta = [
+    p.publishedAt && `<meta property="article:published_time" content="${esc(p.publishedAt)}">`,
+    p.updatedAt && `<meta property="article:modified_time" content="${esc(p.updatedAt)}">`,
+  ].filter(Boolean);
+
+  const pubDay = p.publishedAt ? p.publishedAt.slice(0, 10) : '';
+  const updDay = p.updatedAt ? p.updatedAt.slice(0, 10) : '';
+  const chCountLabel = lang === 'ko' ? `총 ${book.chapters.length}장` : `${book.chapters.length} chapters`;
+  const metaParts = [
+    p.publishedAt && `<time datetime="${esc(p.publishedAt)}">${esc(fmtDate(p.publishedAt, lang))}</time>`,
+    updDay && pubDay && updDay > pubDay && `<span>${esc(t.postUpdated(fmtDate(p.updatedAt, lang)))}</span>`,
+    `<span>${esc(chCountLabel)}</span>`,
+    p.pageCount && `<span>${esc(t.pages(p.pageCount))}</span>`,
+    p.readingMinutes && `<span>${esc(t.readMin(p.readingMinutes))}</span>`,
+  ].filter(Boolean).join(' · ');
+
+  const tagsHtml = (p.tags || []).length
+    ? `<div class="article-tags">${p.tags.map((tg) => `<span class="tag">${esc(tg)}</span>`).join('')}</div>`
+    : '';
+
+  const postLang = postLangOf(p);
+  const canonicalPath = postPathUrl(p, postLang);
+  const isCanonical = lang === postLang;
+  const robots = isCanonical ? 'index, follow, max-image-preview:large' : 'noindex, follow';
+  const fontStack = postFontStack(p.font);
+  const extraFontLinks = postFontLinks([p.font, ...(p.fonts || [])]);
+  const fontCss = fontStack
+    ? `\n  .article-wrap article { --post-font: ${fontStack}; }\n  .article-wrap article .article-head h1, .article-wrap article .prose { font-family: var(--post-font); }`
+    : '';
+
+  const firstChUrl = chapterPathUrl(p, book.chapters[0], lang);
+  const chaptersHtml = book.chapters.map((ch) => `<li>
+    <a class="ch-card" href="${esc(chapterPathUrl(p, ch, lang))}">
+      <div class="ch-top">
+        <span class="ch-ttl">${esc(ch.title)}</span>
+        <span class="ch-meta">${esc(t.readMin(ch.readMin))}</span>
+      </div>
+      ${ch.excerpt ? `<p class="ch-exc">${esc(ch.excerpt)}</p>` : ''}
+    </a>
+  </li>`).join('\n');
+
+  const prev = posts[idx + 1] || null;
+  const next = posts[idx - 1] || null;
+  const navHtml = (prev || next)
+    ? `<nav class="post-nav" aria-label="Post navigation">
+        ${prev ? `<a href="${esc(postPathUrl(prev, lang))}"><span class="pn-lbl">← ${esc(t.prevPost)}</span><span class="pn-ttl">${esc(prev.title)}</span></a>` : '<span></span>'}
+        ${next ? `<a class="pn-next" href="${esc(postPathUrl(next, lang))}"><span class="pn-lbl">${esc(t.nextPost)} →</span><span class="pn-ttl">${esc(next.title)}</span></a>` : ''}
+      </nav>`
+    : '';
+
+  const bookLd = {
+    '@type': 'Book',
+    '@id': siteUrl + canonicalPath + '#book',
+    name: p.title,
+    description: desc,
+    url: siteUrl + canonicalPath,
+    datePublished: p.publishedAt || undefined,
+    dateModified: p.updatedAt || p.publishedAt || undefined,
+    image,
+    numberOfPages: p.pageCount || undefined,
+    inLanguage: postLang,
+    author: { '@id': siteUrl + '#org' },
+    publisher: { '@id': siteUrl + '#org' },
+    hasPart: book.chapters.map((ch) => ({
+      '@type': 'Chapter',
+      position: ch.num,
+      name: ch.title,
+      url: siteUrl + chapterPathUrl(p, ch, postLang),
+    })),
+  };
+  const graph = [org, website, bookLd, {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: title, item: siteUrl + home(lang) },
+      { '@type': 'ListItem', position: 2, name: t.thinks, item: siteUrl + thinksHome(lang) },
+      { '@type': 'ListItem', position: 3, name: p.title, item: siteUrl + canonicalPath },
+    ],
+  }];
+
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<base href="${baseFor(pathDisk)}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+${headTags({
+    lang: postLang, path: pathUrl, canonicalPath, pageTitle, desc, image, type: 'article', alt,
+    robots, includeHreflang: false, keywords: (p.tags || []).join(', '), extraMeta,
+  })}
+${ld({ '@context': 'https://schema.org', '@graph': graph })}
+<link rel="icon" type="image/webp" href="logo.webp">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MinaryHub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${extraFontLinks}
+<style>${style}${APP_CSS}${POST_CSS}${fontCss}</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="home" href="${home(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
+    <nav class="top-nav" aria-label="Sections">
+      <a href="${home(lang) || './'}">Apps</a>
+      ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
+      <a href="${thinksHome(lang)}" aria-current="section">${esc(t.thinks)}</a>
+    </nav>
+    <nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav>
+  </header>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${thinksHome(lang)}">${esc(t.thinks)}</a> › ${esc(p.title)}</nav>
+  <div class="post-layout">
+    <main class="article-wrap">
+      <article lang="${postLang}">
+        <div class="article-head">
+          <h1>${esc(p.title)}</h1>
+          ${metaParts ? `<div class="article-meta">${metaParts}</div>` : ''}
+          ${tagsHtml}
+        </div>
+        ${book.preamble ? `<div class="prose">${book.preamble}</div>` : ''}
+        <div class="ch-start">
+          <a class="btn primary" href="${esc(firstChUrl)}"><span class="l">${lang === 'ko' ? '처음부터 읽기 →' : 'Start reading →'}</span><span class="sz">${esc(book.chapters[0].title)}</span></a>
+        </div>
+        <h2 class="ch-head">${lang === 'ko' ? `장별 목차 (${book.chapters.length})` : `Chapters (${book.chapters.length})`}</h2>
+        <ol class="ch-list">${chaptersHtml}</ol>
+      </article>
+      ${commentsApi ? `<section class="comments" id="comments" data-api="${esc(commentsApi)}" data-slug="${esc(p.slug)}" data-title="${esc(p.title)}"></section>` : ''}
+      ${navHtml}
+      <a class="back-link" href="${thinksHome(lang)}">${esc(t.backToThinks)}</a>
+    </main>
+  </div>
+  <footer>
+    <span></span>
+    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
+  </footer>
+</div>
+${appScript(lang, alt)}
+${postLightboxScript(lang === 'ko' ? '닫기' : 'Close')}
+${commentsApi ? `<script src="comments.js?v=${ver}" defer></script>` : ''}
+<script src="contact.js?v=${ver}" defer></script>
+</body>
+</html>
+`;
+}
+
+function chapterPage(p, book, chIdx, lang, prepared) {
+  const t = T[lang];
+  const ch = book.chapters[chIdx];
+  const pathUrl = chapterPathUrl(p, ch, lang);
+  const pathDisk = chapterPathDisk(p, ch, lang);
+  const alt = { en: chapterPathUrl(p, ch, 'en'), ko: chapterPathUrl(p, ch, 'ko') };
+  const pageTitle = `${ch.title} — ${p.title} | ${title}`;
+  const desc = clip(ch.excerpt || `${p.title} · ${ch.title}`);
+  const imgOk = (u) => /\.(png|jpe?g|gif|webp)(\?|$)/i.test(u || '');
+  const image = (imgOk(p.cover) ? abs(p.cover) : '') || ogImage;
+  const extraMeta = [
+    p.publishedAt && `<meta property="article:published_time" content="${esc(p.publishedAt)}">`,
+    p.updatedAt && `<meta property="article:modified_time" content="${esc(p.updatedAt)}">`,
+  ].filter(Boolean);
+
+  const metaParts = [
+    `<span>${esc(`${ch.num} / ${book.chapters.length}`)}</span>`,
+    `<span>${esc(t.readMin(ch.readMin))}</span>`,
+    p.publishedAt && `<time datetime="${esc(p.publishedAt)}">${esc(fmtDate(p.publishedAt, lang))}</time>`,
+  ].filter(Boolean).join(' · ');
+
+  const { html: bodyHtml, toc } = prepared;
+  const hasToc = toc.length > 0;
+  const tocItemsHtml = toc
+    .map((item) => `<li class="toc-d${item.depth}"><a class="toc-link" href="${esc(pathUrl)}#${item.id}" data-id="${item.id}">${esc(item.text)}</a></li>`)
+    .join('');
+  const tocMobileHtml = hasToc
+    ? `<details class="toc-mobile"${toc.length <= 8 ? ' open' : ''}><summary>${esc(t.toc)} (${toc.length})</summary><ul class="toc-list">${tocItemsHtml}</ul></details>`
+    : '';
+  const tocSideHtml = hasToc
+    ? `<aside class="toc-side" aria-label="${esc(t.toc)}"><p class="toc-head">${esc(t.toc)}</p><ul class="toc-list">${tocItemsHtml}</ul></aside>`
+    : '';
+
+  const prevCh = book.chapters[chIdx - 1] || null;
+  const nextCh = book.chapters[chIdx + 1] || null;
+  const navHtml = `<nav class="post-nav" aria-label="Chapter navigation">
+    ${prevCh ? `<a href="${esc(chapterPathUrl(p, prevCh, lang))}"><span class="pn-lbl">← ${lang === 'ko' ? '이전 장' : 'Previous chapter'}</span><span class="pn-ttl">${esc(prevCh.title)}</span></a>` : `<a href="${esc(postPathUrl(p, lang))}"><span class="pn-lbl">← ${lang === 'ko' ? '책 목차' : 'Book contents'}</span><span class="pn-ttl">${esc(p.title)}</span></a>`}
+    ${nextCh ? `<a class="pn-next" href="${esc(chapterPathUrl(p, nextCh, lang))}"><span class="pn-lbl">${lang === 'ko' ? '다음 장' : 'Next chapter'} →</span><span class="pn-ttl">${esc(nextCh.title)}</span></a>` : `<a class="pn-next" href="${esc(postPathUrl(p, lang))}"><span class="pn-lbl">${lang === 'ko' ? '전체 목차로' : 'All chapters'} →</span><span class="pn-ttl">${esc(p.title)}</span></a>`}
+  </nav>`;
+
+  const postLang = postLangOf(p);
+  const canonicalPath = chapterPathUrl(p, ch, postLang);
+  const bookCanonical = postPathUrl(p, postLang);
+  const isCanonical = lang === postLang;
+  const robots = isCanonical ? 'index, follow, max-image-preview:large' : 'noindex, follow';
+  const fontStack = postFontStack(p.font);
+  const extraFontLinks = postFontLinks([p.font, ...(p.fonts || [])]);
+  const fontCss = fontStack
+    ? `\n  .article-wrap article { --post-font: ${fontStack}; }\n  .article-wrap article .article-head h1, .article-wrap article .prose { font-family: var(--post-font); }`
+    : '';
+
+  const chLd = {
+    '@type': 'Article',
+    '@id': siteUrl + canonicalPath + '#chapter',
+    headline: ch.title,
+    description: desc,
+    url: siteUrl + canonicalPath,
+    mainEntityOfPage: siteUrl + canonicalPath,
+    datePublished: p.publishedAt || undefined,
+    dateModified: p.updatedAt || p.publishedAt || undefined,
+    image,
+    timeRequired: `PT${ch.readMin}M`,
+    inLanguage: postLang,
+    author: { '@id': siteUrl + '#org' },
+    publisher: { '@id': siteUrl + '#org' },
+    isPartOf: { '@type': 'Book', '@id': siteUrl + bookCanonical + '#book', name: p.title, url: siteUrl + bookCanonical },
+  };
+  const graph = [org, website, chLd, {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: title, item: siteUrl + home(lang) },
+      { '@type': 'ListItem', position: 2, name: t.thinks, item: siteUrl + thinksHome(lang) },
+      { '@type': 'ListItem', position: 3, name: p.title, item: siteUrl + bookCanonical },
+      { '@type': 'ListItem', position: 4, name: ch.title, item: siteUrl + canonicalPath },
+    ],
+  }];
+
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<base href="${baseFor(pathDisk)}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+${headTags({
+    lang: postLang, path: pathUrl, canonicalPath, pageTitle, desc, image, type: 'article', alt,
+    robots, includeHreflang: false, keywords: [p.title, ch.title, ...(p.tags || [])].join(', '), extraMeta,
+  })}
+${ld({ '@context': 'https://schema.org', '@graph': graph })}
+<link rel="icon" type="image/webp" href="logo.webp">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MinaryHub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${extraFontLinks}
+<style>${style}${APP_CSS}${POST_CSS}${fontCss}</style>
+</head>
+<body>
+<div class="read-prog" id="readProg" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="top">
+    <a class="home" href="${home(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
+    <nav class="top-nav" aria-label="Sections">
+      <a href="${home(lang) || './'}">Apps</a>
+      ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
+      <a href="${thinksHome(lang)}" aria-current="section">${esc(t.thinks)}</a>
+    </nav>
+    <nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav>
+  </header>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${thinksHome(lang)}">${esc(t.thinks)}</a> › <a href="${esc(postPathUrl(p, lang))}">${esc(p.title)}</a> › ${esc(ch.title)}</nav>
+  <div class="post-layout${hasToc ? ' has-toc' : ''}">
+    <main class="article-wrap">
+      <article lang="${postLang}">
+        <div class="article-head">
+          <h1>${esc(ch.title)}</h1>
+          <div class="article-meta">${metaParts}</div>
+          <div class="read-tools" aria-label="${lang === 'ko' ? '읽기 도구' : 'Reading tools'}">
+            <button type="button" class="read-btn" id="fsDec" aria-label="${lang === 'ko' ? '글자 작게' : 'Decrease font size'}">${lang === 'ko' ? '가-' : 'A-'}</button>
+            <button type="button" class="read-btn" id="fsRst" aria-label="${lang === 'ko' ? '기본 글자 크기' : 'Reset font size'}">100%</button>
+            <button type="button" class="read-btn" id="fsInc" aria-label="${lang === 'ko' ? '글자 크게' : 'Increase font size'}">${lang === 'ko' ? '가+' : 'A+'}</button>
+            <span class="read-pct" id="readPct" aria-label="${lang === 'ko' ? '읽기 진행률' : 'Reading progress'}">0%</span>
+          </div>
+        </div>
+        <div class="read-resume" id="readResume" hidden>
+          <span class="rr-txt"></span>
+          <span class="read-resume-acts">
+            <button type="button" class="go">${lang === 'ko' ? '이어보기' : 'Resume'}</button>
+            <button type="button" class="x" aria-label="${lang === 'ko' ? '닫기' : 'Dismiss'}">×</button>
+          </span>
+        </div>
+        ${tocMobileHtml}
+        <div class="prose">${bodyHtml}</div>
+      </article>
+      ${navHtml}
+      <a class="back-link" href="${esc(postPathUrl(p, lang))}">← ${esc(p.title)} (${lang === 'ko' ? '전체 목차' : 'All chapters'})</a>
+    </main>
+    ${tocSideHtml}
+  </div>
+  <footer>
+    <span></span>
+    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
+  </footer>
+</div>
+${appScript(lang, alt)}
+${hasToc ? postTocScript() : ''}
+${postLightboxScript(lang === 'ko' ? '닫기' : 'Close')}
+${postReaderScript(`${p.slug}/${ch.slug}`, lang)}
+<script src="contact.js?v=${ver}" defer></script>
+</body>
+</html>
+`;
+}
+
 let totalTocHeadings = 0;
+let totalChapters = 0;
+const postChaptersMap = new Map();
 for (let i = 0; i < posts.length; i++) {
   const p = posts[i];
-  const prepared = extractToc(p.html || '');
-  totalTocHeadings += prepared.toc.length;
-  for (const lang of LANGS) {
-    const dirPath = postPathDisk(p, lang);
-    await mkdir(`${SITE_DIR}/${dirPath}`, { recursive: true });
-    await writeFile(`${SITE_DIR}/${dirPath}index.html`, postPage(p, i, lang, prepared));
-  }
   const pLang = postLangOf(p);
-  pages.push({
-    singleLang: pLang,
-    loc: postPathUrl(p, pLang),
-    lastmod: (p.updatedAt || p.publishedAt || thinksGenerated).slice(0, 10),
-    priority: '0.8',
-    images: p.cover ? { [pLang]: [abs(p.cover)] } : undefined,
-  });
+  const lastmod = (p.updatedAt || p.publishedAt || thinksGenerated).slice(0, 10);
+  const book = splitPostChapters(p.html || '');
+  if (book) {
+    postChaptersMap.set(p.slug, book.chapters);
+    totalChapters += book.chapters.length;
+    for (const lang of LANGS) {
+      const dirPath = postPathDisk(p, lang);
+      await mkdir(`${SITE_DIR}/${dirPath}`, { recursive: true });
+      await writeFile(`${SITE_DIR}/${dirPath}index.html`, bookHubPage(p, i, lang, book));
+    }
+    pages.push({
+      singleLang: pLang,
+      loc: postPathUrl(p, pLang),
+      lastmod,
+      priority: '0.8',
+      images: p.cover ? { [pLang]: [abs(p.cover)] } : undefined,
+    });
+    for (let c = 0; c < book.chapters.length; c++) {
+      const ch = book.chapters[c];
+      const chPrepared = extractToc(ch.html);
+      totalTocHeadings += chPrepared.toc.length;
+      for (const lang of LANGS) {
+        const chDir = chapterPathDisk(p, ch, lang);
+        await mkdir(`${SITE_DIR}/${chDir}`, { recursive: true });
+        await writeFile(`${SITE_DIR}/${chDir}index.html`, chapterPage(p, book, c, lang, chPrepared));
+      }
+      pages.push({
+        singleLang: pLang,
+        loc: chapterPathUrl(p, ch, pLang),
+        lastmod,
+        priority: '0.7',
+      });
+    }
+  } else {
+    const prepared = extractToc(p.html || '');
+    totalTocHeadings += prepared.toc.length;
+    for (const lang of LANGS) {
+      const dirPath = postPathDisk(p, lang);
+      await mkdir(`${SITE_DIR}/${dirPath}`, { recursive: true });
+      await writeFile(`${SITE_DIR}/${dirPath}index.html`, postPage(p, i, lang, prepared));
+    }
+    pages.push({
+      singleLang: pLang,
+      loc: postPathUrl(p, pLang),
+      lastmod,
+      priority: '0.8',
+      images: p.cover ? { [pLang]: [abs(p.cover)] } : undefined,
+    });
+  }
 }
 
 // ── sitemap.xml (다국어 페이지는 hreflang 묶음, 단일 언어 글은 대표 URL 1개만) / robots.txt ──
@@ -1248,10 +1785,13 @@ const llmsLines = [
     '## Thinks (Essays & Books)',
     '',
     ...posts.map((p) => {
+      const pLang = postLangOf(p);
       const url = siteUrl + postCanonicalPath(p);
+      const chs = postChaptersMap.get(p.slug) || [];
       return [
         `- [${p.title}](${url})${p.tags?.length ? ` [${p.tags.join(', ')}]` : ''}`,
         p.excerpt ? `  ${p.excerpt}` : '',
+        ...chs.map((ch) => `  - [${ch.title}](${siteUrl}${chapterPathUrl(p, ch, pLang)})`),
       ].filter(Boolean).join('\n');
     }),
     '',
@@ -1286,4 +1826,4 @@ await writeFile(`${SITE_DIR}/404.html`, `<!doctype html>
 </html>
 `);
 
-console.log(`✓ prerender: ${repos.length} apps + ${posts.length} thinks posts (toc headings: ${totalTocHeadings}), ${urlEntries.length} sitemap URLs, rss.xml (${rssItems.length} items), llms.txt, canonical ${siteUrl}`);
+console.log(`✓ prerender: ${repos.length} apps + ${posts.length} thinks posts (${totalChapters} chapters, ${totalTocHeadings} toc headings), ${urlEntries.length} sitemap URLs, rss.xml (${rssItems.length} items), llms.txt, canonical ${siteUrl}`);

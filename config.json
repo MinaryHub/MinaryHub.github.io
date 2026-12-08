@@ -2,7 +2,7 @@
   "title": "MinaryHub",
   "headline": "무료 데스크톱 프로그램·3D 웹 앱 다운로드",
   "headlineEn": "Free Desktop Tools, CAD/CAE & 3D Web Apps",
-  "siteUrl": "https://minaryhub.github.io",
+  "siteUrl": "https://minary.studio",
   "sponsorUrl": "https://github.com/sponsors/MinaryHub",
   "alternateNames": [
     "MinaryHub 공작소",
@@ -799,7 +799,7 @@
       "subtitleEn": "Live Global AIS Ship Tracker on a 3D Globe",
       "subtitleKo": "전 세계 실시간 선박 추적 3D 지구본",
       "descriptionEn": "Watch real vessel positions from the global AIS network on an interactive 3D globe — live data only, no simulation. Click a ship to see its registered details and 24-hour track. Runs in your browser, no install.",
-      "web": "https://minaryhub.github.io/global-ship-tracker-3d/",
+      "web": "https://minary.studio/global-ship-tracker-3d/",
       "icon": "icons/global-ship-tracker-3d.webp",
       "category": "UtilitiesApplication",
       "featuresEn": [
@@ -823,7 +823,7 @@
       "subtitleEn": "Hourly Mobile Traffic Change Map of Korea",
       "subtitleKo": "전국 행정동별 모바일 트래픽 변화 지도",
       "descriptionEn": "An interactive map that visualizes how mobile network traffic changes by time of day across Korean administrative districts and hexagonal cells, rendered with WebGL2. Works on desktop and phones, no install.",
-      "web": "https://minaryhub.github.io/korea-mobile-traffic-map/",
+      "web": "https://minary.studio/korea-mobile-traffic-map/",
       "icon": "icons/gyeonggi-traffic-map.webp",
       "category": "UtilitiesApplication",
       "featuresEn": [
@@ -845,7 +845,7 @@
       "subtitleEn": "Real-Time Satellite Tracker on a 3D Globe",
       "subtitleKo": "실시간 인공위성 3D 추적기",
       "descriptionEn": "Track real satellites — ISS, Tiangong, Hubble, Korean Arirang and GK-2A, GPS, Starlink and more — live on a 3D globe using CelesTrak orbital data and SGP4. Zoom in for 3D satellite models and see upcoming passes. Runs in your browser, no install.",
-      "web": "https://minaryhub.github.io/satellite-tracker-3d/",
+      "web": "https://minary.studio/satellite-tracker-3d/",
       "icon": "icons/satellite-tracker-3d.webp",
       "category": "UtilitiesApplication",
       "featuresEn": [
@@ -1159,7 +1159,7 @@
     },
     "flight-tracker-3d": {
       "tab": "web",
-      "web": "https://minaryhub.github.io/flight-tracker-3d/",
+      "web": "https://minary.studio/flight-tracker-3d/",
       "displayName": "AeroGlobe 3D · 실시간 항공기 추적",
       "displayNameEn": "AeroGlobe 3D",
       "subtitleKo": "전 세계 실시간 ADS-B 항공기 추적 · 공항 METAR 기상 3D 지구본",
@@ -1341,7 +1341,7 @@
       "displayName": "C. elegans 커넥톰 3D",
       "displayNameEn": "C. elegans Connectome 3D",
       "tab": "web",
-      "web": "https://minaryhub.github.io/celegans-connectome-3d/",
+      "web": "https://minary.studio/celegans-connectome-3d/",
       "subtitleKo": "예쁜 꼬마선충 302-뉴런 3D 커넥톰 · 실시간 신경 신호 시뮬레이터",
       "subtitleEn": "302-Neuron C. elegans 3D Connectome & Real-Time Signal Simulator",
       "description": "예쁜 꼬마선충(C. elegans)의 전체 신경망(뉴런 302개, 체벽 근육 95개, 화학 시냅스 3,638개, 갭 정션 1,080개)을 OpenWorm 공개 데이터로 디지털화해 3D WebGL로 실시간 신호 전파와 체형 굽힘 운동까지 시뮬레이션하는 무료 웹 앱입니다.",

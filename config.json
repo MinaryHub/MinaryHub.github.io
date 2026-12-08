@@ -1108,7 +1108,8 @@
         "Global weather & ocean +24h forecast — 72 major cities, animated wind vectors, 24-hour forecast scrubbing, and 48 ocean wave/current zones.",
         "Korea AirKorea & 17,000+ global sensors — Full 6-pollutant air quality inspector (PM2.5, PM10, O₃, NO₂, CO, SO₂) and Sensor.Community network.",
         "GPS briefing, alerts & 3D snapshots — Nearby M4.0+ quake and PM2.5 alerts, watermarked PNG export, deep-link sharing, and mobile PWA support."
-      ]
+      ],
+      "icon": "icons/terra-pulse-3d.svg"
     },
     "uiwanginside": {
       "tab": "web",
@@ -1270,7 +1271,8 @@
           "q": "Does KThermo support electronics cooling and JEDEC thermal reports?",
           "a": "Yes. It includes heat-pipe, vapor-chamber, PCM, 4-layer PCB, and TIM contact-resistance models alongside automated JEDEC JESD51 (θJA, θJC, ΨJT) reports and Foster/Cauer SPICE netlist export."
         }
-      ]
+      ],
+      "icon": "https://raw.githubusercontent.com/MinaryHub/KThermo/main/screenshots/store_assets/app_icon_512x512.png"
     },
     "bim-stress-sim-3d": {
       "displayName": "BIM StressSim 3D",
@@ -1335,7 +1337,8 @@
           "q": "What CFD simulations are included out of the box?",
           "a": "Six one-click presets are built in: external aerodynamic wind tunnel (Cd/Cl), axial-fan porous duct, 3D VOF dam-break tank, room CO₂/ACH ventilation, pipe manifold, and urban wind."
         }
-      ]
+      ],
+      "icon": "assets/icons/kflow-icon-512.png"
     },
     "celegans-connectome-3d": {
       "displayName": "C. elegans 커넥톰 3D",

@@ -2,7 +2,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 
 const cfg = JSON.parse(await readFile('config.json', 'utf8').catch(() => '{}'));
-const siteUrl = (cfg.siteUrl || 'https://minaryhub.github.io').replace(/\/+$/, '') + '/';
+const siteUrl = (cfg.siteUrl || 'https://minary.studio').replace(/\/+$/, '') + '/';
 const host = new URL(siteUrl).host;
 
 // 저장소 루트의 32자리 16진수 IndexNow 키 파일 탐색

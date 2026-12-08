@@ -45,6 +45,7 @@ jobs:
           if [ -d screenshots ]; then cp -r screenshots _site/; fi
           if [ -d icons ]; then cp -r icons _site/; fi
           if [ -f og.png ]; then cp og.png _site/; fi
+          if [ -f CNAME ]; then cp CNAME _site/; fi
           # search-engine ownership & IndexNow key files
           for f in google*.html naver*.html BingSiteAuth.xml; do if [ -f "$f" ]; then cp "$f" _site/; fi; done
           for f in *.txt; do if [[ "$f" =~ ^[0-9a-fA-F]{32}\.txt$ ]]; then cp "$f" _site/; fi; done

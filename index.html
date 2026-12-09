@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MinaryHub</title>
-<meta name="description" content="MinaryHub open-source projects and their latest builds">
+<title>Minary Studio</title>
+<meta name="description" content="Minary Studio open-source projects and their latest builds">
 <link rel="icon" type="image/webp" href="logo.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MinaryHub">
+<meta name="apple-mobile-web-app-title" content="Minary Studio">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -255,7 +255,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><img class="logo" src="logo.webp" alt="" width="48" height="48"><h1 id="title">MinaryHub</h1>
+    <div class="brand"><img class="logo" src="logo.webp" alt="" width="48" height="48"><h1 id="title">Minary Studio</h1>
       <div class="head-r"><a class="install-btn" id="settingsBtn" href="settings.html" title="관리자 설정 (Admin Settings)" aria-label="Admin Settings" style="text-decoration:none;padding:0 9px;height:30px;display:inline-flex;align-items:center">⚙️</a><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a></nav></div></div>
     <p class="tagline" id="tagline"></p>
     <div class="meta" id="meta"></div>
@@ -678,7 +678,8 @@
       vid = localStorage.getItem('mh-vid');
       if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem('mh-vid', vid); }
     } catch {}
-    if (navigator.webdriver) off = true;
+    const BOT_UA = /\b(bot|crawler|spider|slurp|yeti|daumoa|lighthouse|headlesschrome|phantomjs|playwright|puppeteer|bingpreview|google-inspectiontool|googleother|facebookexternalhit|kakaotalk-scrap|whatsapp|telegrambot|slackbot|discordbot|bytespider|gptbot|claudebot|perplexitybot|applebot|semrushbot|ahrefsbot|dotbot|petalbot|yandexbot|bingbot|googlebot)\b|googlebot|bingbot|yandex|headless/i;
+    if (navigator.webdriver || BOT_UA.test(navigator.userAgent || '')) off = true;
     return (ev) => {
       if (off) return;
       const body = JSON.stringify({ ...ev, vid });
@@ -942,7 +943,7 @@
     let repos = null, repoData = null, lastLive = 0;
 
     const applyHeader = () => {
-      const title = loc(cfg, 'title') || 'MinaryHub';
+      const title = loc(cfg, 'title') || 'Minary Studio';
       const headline = loc(cfg, 'headline');
       $('#title').textContent = title;
       if (cfg.sponsorUrl) {

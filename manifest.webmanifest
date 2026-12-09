@@ -1,7 +1,7 @@
 {
-  "name": "MinaryHub",
-  "short_name": "MinaryHub",
-  "description": "MinaryHub — Free desktop apps, interactive 3D web apps, and Thinks essays",
+  "name": "Minary Studio",
+  "short_name": "Minary Studio",
+  "description": "Minary Studio — Free desktop apps, interactive 3D web apps, and Thinks essays",
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",

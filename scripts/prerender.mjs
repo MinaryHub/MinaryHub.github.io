@@ -19,7 +19,7 @@ const indexSrc = await readFile(`${SITE_DIR}/index.html`, 'utf8');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 const siteUrl = (cfg.siteUrl || 'https://minary.studio').replace(/\/+$/, '') + '/';
-const title = cfg.title || 'MinaryHub';
+const title = cfg.title || 'Minary Studio';
 const sponsorUrl = cfg.sponsorUrl || 'https://github.com/sponsors/MinaryHub';
 const repos = data.repos || [];
 const posts = thinksFull.posts || [];
@@ -97,7 +97,7 @@ const T = {
 };
 
 // Google asks for an organization logo of at least 112 px: logo.webp is 96 px, so the 180 px icon stands in
-const org = { '@type': 'Organization', '@id': siteUrl + '#org', name: 'MinaryHub', alternateName: cfg.alternateNames || undefined, url: siteUrl, logo: siteUrl + 'apple-touch-icon.png', sameAs: ['https://github.com/MinaryHub'] };
+const org = { '@type': 'Organization', '@id': siteUrl + '#org', name: title, alternateName: cfg.alternateNames || undefined, url: siteUrl, logo: siteUrl + 'apple-touch-icon.png', sameAs: ['https://github.com/MinaryHub'] };
 // name / alternateName feed the "site name" Google shows above the result
 const website = { '@type': 'WebSite', '@id': siteUrl + '#website', name: title, alternateName: cfg.alternateNames || undefined, url: siteUrl, inLanguage: LANGS, publisher: { '@id': siteUrl + '#org' } };
 
@@ -264,8 +264,8 @@ for (const lang of LANGS) {
     .replace(/(<p class="tagline" id="tagline">)[\s\S]*?(<\/p>)/, `$1${esc(tagline)}$2`);
   html = syncHubChrome(html, lang, 'apps');
   const appsH2 = lang === 'ko'
-    ? '무료 데스크톱 프로그램 · CAD/CAE · 유틸리티 다운로드 — MinaryHub'
-    : 'Free Desktop Software, CAD/CAE & Engineering Tools — MinaryHub';
+    ? `무료 데스크톱 프로그램 · CAD/CAE · 유틸리티 다운로드 — ${title}`
+    : `Free Desktop Software, CAD/CAE & Engineering Tools — ${title}`;
   if (dlRepos.length) html = html.replace(/<div class="state" id="loading">[^<]*<\/div>/, appsStaticList(lang, dlRepos, appsH2, 'loading'));
   await mkdir(`${SITE_DIR}/${path}`, { recursive: true });
   await writeFile(`${SITE_DIR}/${path}index.html`, html);
@@ -285,8 +285,8 @@ for (const lang of LANGS) {
       : `${tagline ? tagline + ' — ' : ''}Read essays, technical notes, and long-form books on AI and software directly in the browser on ${title} Thinks.`,
   );
   const thinksKeywords = lang === 'ko'
-    ? 'MinaryHub, Thinks, 기술 에세이, AI, 단행본, 소프트웨어 개발, 아카이브'
-    : 'MinaryHub, Thinks, essays, AI, books, software engineering, archive';
+    ? `${title}, MinaryHub, Thinks, 기술 에세이, AI, 단행본, 소프트웨어 개발, 아카이브`
+    : `${title}, MinaryHub, Thinks, essays, AI, books, software engineering, archive`;
   const graph = [org, website, {
     '@type': 'CollectionPage', '@id': siteUrl + path + '#page', url: siteUrl + path, name: pageTitle, description: desc, inLanguage: lang,
     isPartOf: { '@id': siteUrl + '#website' },
@@ -329,8 +329,8 @@ for (const lang of LANGS) {
       : `Free interactive web apps and 3D simulations you can run right in your browser with no install${webNames ? ` — including ${webNames}` : ''}.`,
   );
   const webKeywords = lang === 'ko'
-    ? 'MinaryHub, 무료 웹 앱, 3D 시뮬레이션, 풍동 실험, 실시간 지구본, 브라우저 앱, 설치 없음'
-    : 'MinaryHub, free web apps, 3D simulations, wind tunnel CFD, live 3D globe, browser apps, no install';
+    ? `${title}, MinaryHub, 무료 웹 앱, 3D 시뮬레이션, 풍동 실험, 실시간 지구본, 브라우저 앱, 설치 없음`
+    : `${title}, MinaryHub, free web apps, 3D simulations, wind tunnel CFD, live 3D globe, browser apps, no install`;
   const graph = [org, website, {
     '@type': 'CollectionPage', '@id': siteUrl + path + '#page', url: siteUrl + path, name: pageTitle, description: desc, inLanguage: lang,
     isPartOf: { '@id': siteUrl + '#website' },
@@ -428,8 +428,12 @@ const appScript = (lang, alt) => `<script>
     if (saved && saved !== '${lang}' && !/[?&]lang=/.test(location.search)) { location.replace(new URL(saved === 'ko' ? '${alt.ko}' : '${alt.en}' || './', document.baseURI).href); return; }
   } catch {}
   document.querySelectorAll('.lang-sw a').forEach((a) => a.addEventListener('click', () => { try { localStorage.setItem('mh-lang', a.dataset.lang); } catch {} }));
-  let vid = null, off = !!navigator.webdriver;
-  try { off = off || localStorage.getItem('mh-notrack') === '1'; vid = localStorage.getItem('mh-vid');
+  const BOT_UA = /\\b(bot|crawler|spider|slurp|yeti|daumoa|lighthouse|headlesschrome|phantomjs|playwright|puppeteer|bingpreview|google-inspectiontool|googleother|facebookexternalhit|kakaotalk-scrap|whatsapp|telegrambot|slackbot|discordbot|bytespider|gptbot|claudebot|perplexitybot|applebot|semrushbot|ahrefsbot|dotbot|petalbot|yandexbot|bingbot|googlebot)\\b|googlebot|bingbot|yandex|headless/i;
+  let vid = null, off = !!navigator.webdriver || BOT_UA.test(navigator.userAgent || '');
+  try {
+    const nt = new URLSearchParams(location.search).get('notrack');
+    if (nt === '1') localStorage.setItem('mh-notrack', '1'); else if (nt === '0') localStorage.removeItem('mh-notrack');
+    off = off || localStorage.getItem('mh-notrack') === '1'; vid = localStorage.getItem('mh-vid');
     if (!vid) { vid = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); localStorage.setItem('mh-vid', vid); } } catch {}
   const track = (ev) => { if (off) return; const b = JSON.stringify({ ...ev, vid });
     try { if (navigator.sendBeacon && navigator.sendBeacon(S, new Blob([b], { type: 'text/plain' }))) return; } catch {}
@@ -564,7 +568,7 @@ function faqItemsFor(r, lang) {
   if (lang === 'ko') {
     list.push({
       q: `${name}은(는) 무료로 사용할 수 있나요?`,
-      a: `네. ${name}은(는) MinaryHub에서 제공하는 무료 ${webApp ? '웹 앱' : '소프트웨어'}으로, 별도의 유료 구독이나 회원가입 없이 바로 ${webApp ? '브라우저에서 실행' : '다운로드해 사용'}할 수 있습니다.`,
+      a: `네. ${name}은(는) ${title}에서 제공하는 무료 ${webApp ? '웹 앱' : '소프트웨어'}으로, 별도의 유료 구독이나 회원가입 없이 바로 ${webApp ? '브라우저에서 실행' : '다운로드해 사용'}할 수 있습니다.`,
     });
     if (platforms.length) {
       const envText = webApp
@@ -587,7 +591,7 @@ function faqItemsFor(r, lang) {
   } else {
     list.push({
       q: `Is ${name} free to use?`,
-      a: `Yes. ${name} is completely free from MinaryHub with no paid subscription or account required${webApp ? ' — just open it in your browser' : ' — download the latest build directly from this page'}.`,
+      a: `Yes. ${name} is completely free from ${title} with no paid subscription or account required${webApp ? ' — just open it in your browser' : ' — download the latest build directly from this page'}.`,
     });
     if (platforms.length) {
       const envText = webApp
@@ -712,7 +716,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MinaryHub">
+<meta name="apple-mobile-web-app-title" content="${esc(title)}">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1195,7 +1199,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MinaryHub">
+<meta name="apple-mobile-web-app-title" content="${esc(title)}">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1412,7 +1416,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MinaryHub">
+<meta name="apple-mobile-web-app-title" content="${esc(title)}">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1561,7 +1565,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MinaryHub">
+<meta name="apple-mobile-web-app-title" content="${esc(title)}">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

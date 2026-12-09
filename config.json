@@ -1,16 +1,20 @@
 {
-  "title": "MinaryHub",
+  "title": "Minary Studio",
   "headline": "무료 데스크톱 프로그램·3D 웹 앱 다운로드",
   "headlineEn": "Free Desktop Tools, CAD/CAE & 3D Web Apps",
   "siteUrl": "https://minary.studio",
   "sponsorUrl": "https://github.com/sponsors/MinaryHub",
   "alternateNames": [
+    "미나리 스튜디오",
+    "MinaryHub",
     "MinaryHub 공작소",
     "미나리허브"
   ],
-  "tagline": "한글(HWP) 편집기·3D 모델링·AI PCB 설계·엔지니어링 시뮬레이터·무료 웹 앱까지, MinaryHub 공작소가 만든 도구를 설치 없이 체험하거나 최신 빌드를 바로 내려받을 수 있습니다.",
-  "taglineEn": "Free desktop tools and no-install 3D web simulations from MinaryHub — HWP editor, 3D modeling, AI PCB design, CFD/FEA simulators, and interactive science labs.",
+  "tagline": "한글(HWP) 편집기·3D 모델링·AI PCB 설계·엔지니어링 시뮬레이터·무료 웹 앱까지, Minary Studio가 만든 도구를 설치 없이 체험하거나 최신 빌드를 바로 내려받을 수 있습니다.",
+  "taglineEn": "Free desktop tools and no-install 3D web simulations from Minary Studio — HWP editor, 3D modeling, AI PCB design, CFD/FEA simulators, and interactive science labs.",
   "keywords": [
+    "Minary Studio",
+    "미나리 스튜디오",
     "MinaryHub",
     "무료 프로그램",
     "윈도우 프로그램 다운로드",
@@ -24,7 +28,8 @@
     "naver": [
       "6be2ac72dbce18e778cc2b354c0df2f79ac3b6ea",
       "14c90bf204a786fb41e39207403f7044824c646f"
-    ]
+    ],
+    "bing": "9A839D379F4CB9926641902C7745A77D"
   },
   "publish": [
     "BangDB",
@@ -189,7 +194,7 @@
   "thinks": {
     "feedUrl": "",
     "tagline": "도구를 만들며 떠올린 생각과 기록을 정리해 두는 공간입니다.",
-    "taglineEn": "Notes, essays, and thoughts written while building tools at MinaryHub.",
+    "taglineEn": "Notes, essays, and thoughts written while building tools at Minary Studio.",
     "posts": []
   },
   "overrides": {

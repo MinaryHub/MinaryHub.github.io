@@ -428,8 +428,12 @@ const appScript = (lang, alt) => `<script>
     if (saved && saved !== '${lang}' && !/[?&]lang=/.test(location.search)) { location.replace(new URL(saved === 'ko' ? '${alt.ko}' : '${alt.en}' || './', document.baseURI).href); return; }
   } catch {}
   document.querySelectorAll('.lang-sw a').forEach((a) => a.addEventListener('click', () => { try { localStorage.setItem('mh-lang', a.dataset.lang); } catch {} }));
-  let vid = null, off = !!navigator.webdriver;
-  try { off = off || localStorage.getItem('mh-notrack') === '1'; vid = localStorage.getItem('mh-vid');
+  const BOT_UA = /\\b(bot|crawler|spider|slurp|yeti|daumoa|lighthouse|headlesschrome|phantomjs|playwright|puppeteer|bingpreview|google-inspectiontool|googleother|facebookexternalhit|kakaotalk-scrap|whatsapp|telegrambot|slackbot|discordbot|bytespider|gptbot|claudebot|perplexitybot|applebot|semrushbot|ahrefsbot|dotbot|petalbot|yandexbot|bingbot|googlebot)\\b|googlebot|bingbot|yandex|headless/i;
+  let vid = null, off = !!navigator.webdriver || BOT_UA.test(navigator.userAgent || '');
+  try {
+    const nt = new URLSearchParams(location.search).get('notrack');
+    if (nt === '1') localStorage.setItem('mh-notrack', '1'); else if (nt === '0') localStorage.removeItem('mh-notrack');
+    off = off || localStorage.getItem('mh-notrack') === '1'; vid = localStorage.getItem('mh-vid');
     if (!vid) { vid = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); localStorage.setItem('mh-vid', vid); } } catch {}
   const track = (ev) => { if (off) return; const b = JSON.stringify({ ...ev, vid });
     try { if (navigator.sendBeacon && navigator.sendBeacon(S, new Blob([b], { type: 'text/plain' }))) return; } catch {}

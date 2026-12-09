@@ -678,7 +678,8 @@
       vid = localStorage.getItem('mh-vid');
       if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem('mh-vid', vid); }
     } catch {}
-    if (navigator.webdriver) off = true;
+    const BOT_UA = /\b(bot|crawler|spider|slurp|yeti|daumoa|lighthouse|headlesschrome|phantomjs|playwright|puppeteer|bingpreview|google-inspectiontool|googleother|facebookexternalhit|kakaotalk-scrap|whatsapp|telegrambot|slackbot|discordbot|bytespider|gptbot|claudebot|perplexitybot|applebot|semrushbot|ahrefsbot|dotbot|petalbot|yandexbot|bingbot|googlebot)\b|googlebot|bingbot|yandex|headless/i;
+    if (navigator.webdriver || BOT_UA.test(navigator.userAgent || '')) off = true;
     return (ev) => {
       if (off) return;
       const body = JSON.stringify({ ...ev, vid });

@@ -21,7 +21,10 @@
   ],
   "verification": {
     "google": "m6C3CrRDpvmtvFct91EsfnFD1-hzAoVFYwwhjzvD9vg",
-    "naver": "6be2ac72dbce18e778cc2b354c0df2f79ac3b6ea"
+    "naver": [
+      "6be2ac72dbce18e778cc2b354c0df2f79ac3b6ea",
+      "14c90bf204a786fb41e39207403f7044824c646f"
+    ]
   },
   "publish": [
     "BangDB",
@@ -656,7 +659,7 @@
         "Quick open — Ctrl/⌘+K jumps to any table, server or page; keyboard shortcuts throughout; dark, light or system theme.",
         "Everywhere — Desktop apps for Windows, macOS and Linux with a built-in database gateway, an Android app and an installable web app, in English or Korean; the desktop app can serve itself to phones on the same Wi-Fi.",
         "Always up to date — Background updates, an automatic-check switch, what's new after each update, and a version history with older versions to reinstall.",
-        "Feedback and sponsoring — Report bugs, request features and ask questions from the app through GitHub Issues; support development on GitHub Sponsors."
+        "Feedback — Report bugs, request features and ask questions from the app through GitHub Issues."
       ],
       "featuresKo": [
         "7가지 DB, 한 앱 — BangDB·PostgreSQL·MySQL/MariaDB·SQL Server·SQLite는 같은 테이블·SQL 화면, MongoDB는 컬렉션·문서·집계, Redis는 타입별 편집기가 있는 키 브라우저.",
@@ -667,7 +670,7 @@
         "빠른 열기 — Ctrl/⌘+K로 테이블·서버·페이지 바로 이동, 곳곳의 단축키, 다크·라이트·시스템 테마.",
         "어디서나 — DB 게이트웨이를 내장한 Windows·macOS·Linux 데스크톱 앱, Android 앱, 설치형 웹앱을 영어·한국어로. 데스크톱 앱이 같은 Wi-Fi의 휴대폰에 앱을 제공.",
         "늘 최신 — 백그라운드 업데이트, 자동 확인 켜기·끄기, 업데이트 후 새로운 점, 이전 버전을 다시 설치할 수 있는 버전 기록.",
-        "문의·후원 — 앱에서 GitHub Issues로 버그 신고·기능 요청·질문, GitHub Sponsors로 개발 후원."
+        "문의 — 앱에서 GitHub Issues로 버그 신고·기능 요청·질문."
       ],
       "branch": "main"
     },

@@ -418,28 +418,72 @@ const APP_CSS = `
   .others a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px;
     background: var(--surface); text-decoration: none; font-size: 14px; }
   .others img { width: 20px; height: 20px; border-radius: 5px; }
+  .provenance { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ok);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; margin: 12px 0 0; }
+  .install-guide { max-width: 640px; margin-top: 10px; }
+  .share-act { cursor: pointer; font: inherit; color: var(--text); }
+  .share-act.ok, .read-btn.ok { color: var(--ok); border-color: var(--ok); }
 `;
 // 방문·다운로드 통계(첫 페이지와 같은 방식)와, 기억한 언어가 이 페이지와 다르면 그 언어 페이지로 이동
 const appScript = (lang, alt) => `<script>
 (() => {
   const S = 'https://minaryhub-star.vercel.app/api/track';
+  let saved = '';
   try {
-    const saved = localStorage.getItem('mh-lang');
+    saved = localStorage.getItem('mh-lang') || '';
     if (saved && saved !== '${lang}' && !/[?&]lang=/.test(location.search)) { location.replace(new URL(saved === 'ko' ? '${alt.ko}' : '${alt.en}' || './', document.baseURI).href); return; }
   } catch {}
   document.querySelectorAll('.lang-sw a').forEach((a) => a.addEventListener('click', () => { try { localStorage.setItem('mh-lang', a.dataset.lang); } catch {} }));
   const BOT_UA = /\\b(bot|crawler|spider|slurp|yeti|daumoa|lighthouse|headlesschrome|phantomjs|playwright|puppeteer|bingpreview|google-inspectiontool|googleother|facebookexternalhit|kakaotalk-scrap|whatsapp|telegrambot|slackbot|discordbot|bytespider|gptbot|claudebot|perplexitybot|applebot|semrushbot|ahrefsbot|dotbot|petalbot|yandexbot|bingbot|googlebot)\\b|googlebot|bingbot|yandex|headless/i;
-  let vid = null, off = !!navigator.webdriver || BOT_UA.test(navigator.userAgent || '');
+  let vid = null, isBot = !!navigator.webdriver || BOT_UA.test(navigator.userAgent || ''), off = isBot;
   try {
     const nt = new URLSearchParams(location.search).get('notrack');
     if (nt === '1') localStorage.setItem('mh-notrack', '1'); else if (nt === '0') localStorage.removeItem('mh-notrack');
     off = off || localStorage.getItem('mh-notrack') === '1'; vid = localStorage.getItem('mh-vid');
     if (!vid) { vid = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); localStorage.setItem('mh-vid', vid); } } catch {}
+  if ('${lang}' === 'en' && '${alt.ko || ''}' && !isBot && !saved) {
+    try {
+      const dis = sessionStorage.getItem('mh-ko-dismiss');
+      const koPref = (navigator.languages || [navigator.language || '']).some((l) => /^ko\\b/i.test(l));
+      const wrap = document.querySelector('.wrap');
+      if (!dis && koPref && wrap) {
+        const b = document.createElement('div');
+        b.className = 'lang-banner';
+        b.setAttribute('data-nosnippet', '');
+        b.innerHTML = '<span>한국어 페이지로 보시겠어요?</span><span class="lb-acts"><a class="lb-go" href="${alt.ko}">한국어로 보기 →</a><button type="button" class="lb-x2" aria-label="닫기">×</button></span>';
+        b.querySelector('.lb-go').onclick = () => { try { localStorage.setItem('mh-lang', 'ko'); } catch {} };
+        b.querySelector('.lb-x2').onclick = () => { try { sessionStorage.setItem('mh-ko-dismiss', '1'); } catch {} b.remove(); };
+        wrap.prepend(b);
+      }
+    } catch {}
+  }
+  if (location.hash === '#install-guide') {
+    const ig = document.getElementById('install-guide');
+    if (ig) ig.open = true;
+  }
   const track = (ev) => { if (off) return; const b = JSON.stringify({ ...ev, vid });
     try { if (navigator.sendBeacon && navigator.sendBeacon(S, new Blob([b], { type: 'text/plain' }))) return; } catch {}
     fetch(S, { method: 'POST', body: b, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {}); };
   track({ type: 'visit' });
-  document.addEventListener('click', (e) => { const a = e.target.closest('a.btn[data-app]'); if (a) track({ type: 'download', app: a.dataset.app, file: a.title || '' }); });
+  document.addEventListener('click', async (e) => {
+    const sh = e.target.closest('[data-share]');
+    if (sh) {
+      const url = sh.dataset.share || location.href;
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try { await navigator.share({ title: document.title, url }); return; } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        const prev = sh.textContent;
+        sh.textContent = '${lang === 'ko' ? '✓ 복사됨' : '✓ Copied'}';
+        sh.classList.add('ok');
+        setTimeout(() => { sh.textContent = prev; sh.classList.remove('ok'); }, 1800);
+      } catch {}
+      return;
+    }
+    const a = e.target.closest('a.btn[data-app]');
+    if (a) track({ type: 'download', app: a.dataset.app, file: a.title || '' });
+  });
 })();
 </script>`;
 
@@ -652,14 +696,37 @@ function appPage(r, lang, idx = 0) {
   const imgOk = (u) => /\.(png|jpe?g|gif|webp)(\?|$)/i.test(u || '');
   const image = abs(shots.find(common) || shots.find(imgOk)) || (imgOk(r.icon) ? abs(r.icon) : '') || ogImage;
   const rel = r.release;
+  const platforms = osList(r);
+  const hasWin = platforms.includes('Windows');
+  const hasMac = platforms.includes('macOS');
+  const shareLabel = lang === 'ko' ? '🔗 공유' : '🔗 Share';
   const actions = [
     r.web && `<a class="btn primary" href="${esc(r.web)}" data-app="${esc(r.name)}" title="web" target="_blank" rel="noopener"><span class="l">${esc(t.run)}</span><span class="sz">${esc(t.noInstall)}</span></a>`,
     rel?.assets?.length && `<a class="btn${r.web ? '' : ' primary'}" href="${path}#downloads"><span class="l">${esc(t.dl(rel.tag))}</span></a>`,
+    !r.external && r.url && `<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="l">GitHub ↗</span></a>`,
+    `<button type="button" class="btn share-act" data-share="${esc(siteUrl + path)}"><span class="l">${shareLabel}</span></button>`,
   ].filter(Boolean).join('');
   const facts = [rel ? t.latest(rel.tag, fmtDate(rel.publishedAt, lang)) : t.updated(fmtDate(r.pushedAt, lang)),
-    osList(r).length && `${t.platforms}: ${osList(r).join(', ')}`, r.language].filter(Boolean).join(' · ');
+    platforms.length && `${t.platforms}: ${platforms.join(', ')}`, r.language].filter(Boolean).join(' · ');
+  const provenanceHtml = rel?.assets?.length
+    ? `<div class="provenance">${lang === 'ko' ? '✓ GitHub Actions 오픈소스 자동 빌드 · 무료 · 회원가입 없음' : '✓ Built transparently from open-source via GitHub Actions · Free & no sign-up'}</div>`
+    : '';
+  const installGuideItems = [];
+  if (hasWin) {
+    installGuideItems.push(lang === 'ko'
+      ? `<li><strong>Windows ("Windows의 PC 보호 / SmartScreen")</strong> — 무료 오픈소스 배포본으로 유료 EV 코드 서명을 거치지 않아 첫 실행 시 보호 창이 뜰 수 있습니다. 창 안의 <code>추가 정보(More info)</code> → <code>실행(Run anyway)</code>을 누르면 정상 설치·실행됩니다.</li>`
+      : `<li><strong>Windows SmartScreen ("Windows protected your PC")</strong> — Free open-source builds without a commercial EV certificate may trigger SmartScreen on first launch. Click <code>More info</code> → <code>Run anyway</code> to proceed.</li>`);
+  }
+  if (hasMac) {
+    installGuideItems.push(lang === 'ko'
+      ? `<li><strong>macOS ("확인되지 않은 개발자 / 열 수 없음")</strong> — <code>시스템 설정 → 개인정보 보호 및 보안</code> 하단에서 <code>확인 없이 열기(Open Anyway)</code>를 누르거나, 터미널에서 <code>xattr -cr /Applications/앱이름.app</code> 실행 후 열 수 있습니다.</li>`
+      : `<li><strong>macOS Gatekeeper ("Unidentified developer")</strong> — Open <code>System Settings → Privacy &amp; Security</code> and click <code>Open Anyway</code>, or run <code>xattr -cr /Applications/AppName.app</code> in Terminal.</li>`);
+  }
+  const installGuideHtml = installGuideItems.length
+    ? `<details class="rel-note install-guide" id="install-guide"><summary><span class="rel-tag">${lang === 'ko' ? '🛡 설치·실행 시 보안 경고(SmartScreen / macOS)가 뜰 때 해결 방법' : '🛡 Seeing a Windows SmartScreen or macOS security prompt? (How to open)'}</span></summary><div class="rel-note-body"><ul>${installGuideItems.join('')}</ul></div></details>`
+    : '';
   const files = rel?.assets?.length ? `<h2 id="downloads">${esc(t.downloads)} · ${esc(rel.tag)}</h2><ul class="files">${rel.assets.map((a) =>
-    `<li><a class="btn" href="${esc(a.url)}" data-app="${esc(r.name)}" title="${esc(a.name)}" rel="nofollow"><span class="l"><span class="fname">${esc(a.name)}</span></span><span class="sz">${esc([osOfAsset(a.name), fmtSize(a.size)].filter(Boolean).join(' · '))}</span></a></li>`).join('')}</ul>`
+    `<li><a class="btn" href="${esc(a.url)}" data-app="${esc(r.name)}" title="${esc(a.name)}" rel="nofollow"><span class="l"><span class="fname">${esc(a.name)}</span></span><span class="sz">${esc([osOfAsset(a.name), fmtSize(a.size)].filter(Boolean).join(' · '))}</span></a></li>`).join('')}</ul>${provenanceHtml}${installGuideHtml}`
     : r.web ? '' : `<p class="norel">${esc(t.noBuild)}</p>`;
   const changelog = changelogHtml(r, lang);
   // 'Head — body' items show their head in bold.
@@ -750,6 +817,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
   <footer>
     <span></span>
     <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
     <button type="button" class="contact-link" data-contact data-app="${esc(r.name)}">${lang === 'ko' ? '문의하기' : 'Contact'}</button>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
@@ -1231,6 +1299,7 @@ ${extraFontLinks}
             <button type="button" class="read-btn" id="fsDec" aria-label="${lang === 'ko' ? '글자 작게' : 'Decrease font size'}">${lang === 'ko' ? '가-' : 'A-'}</button>
             <button type="button" class="read-btn" id="fsRst" aria-label="${lang === 'ko' ? '기본 글자 크기' : 'Reset font size'}">100%</button>
             <button type="button" class="read-btn" id="fsInc" aria-label="${lang === 'ko' ? '글자 크게' : 'Increase font size'}">${lang === 'ko' ? '가+' : 'A+'}</button>
+            <button type="button" class="read-btn" data-share="${esc(siteUrl + canonicalPath)}">${lang === 'ko' ? '🔗 공유' : '🔗 Share'}</button>
             <span class="read-pct" id="readPct" aria-label="${lang === 'ko' ? '읽기 진행률' : 'Reading progress'}">0%</span>
           </div>
         </div>
@@ -1253,6 +1322,7 @@ ${extraFontLinks}
   <footer>
     <span></span>
     <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
     <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
@@ -1447,6 +1517,7 @@ ${extraFontLinks}
         ${book.preamble ? `<div class="prose">${book.preamble}</div>` : ''}
         <div class="ch-start">
           <a class="btn primary" href="${esc(firstChUrl)}"><span class="l">${lang === 'ko' ? '처음부터 읽기 →' : 'Start reading →'}</span><span class="sz">${esc(book.chapters[0].title)}</span></a>
+          <button type="button" class="btn share-act" data-share="${esc(siteUrl + canonicalPath)}"><span class="l">${lang === 'ko' ? '🔗 공유' : '🔗 Share'}</span></button>
         </div>
         <h2 class="ch-head">${lang === 'ko' ? `장별 목차 (${book.chapters.length})` : `Chapters (${book.chapters.length})`}</h2>
         <ol class="ch-list">${chaptersHtml}</ol>
@@ -1459,6 +1530,7 @@ ${extraFontLinks}
   <footer>
     <span></span>
     <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
     <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
@@ -1596,6 +1668,7 @@ ${extraFontLinks}
             <button type="button" class="read-btn" id="fsDec" aria-label="${lang === 'ko' ? '글자 작게' : 'Decrease font size'}">${lang === 'ko' ? '가-' : 'A-'}</button>
             <button type="button" class="read-btn" id="fsRst" aria-label="${lang === 'ko' ? '기본 글자 크기' : 'Reset font size'}">100%</button>
             <button type="button" class="read-btn" id="fsInc" aria-label="${lang === 'ko' ? '글자 크게' : 'Increase font size'}">${lang === 'ko' ? '가+' : 'A+'}</button>
+            <button type="button" class="read-btn" data-share="${esc(siteUrl + canonicalPath)}">${lang === 'ko' ? '🔗 공유' : '🔗 Share'}</button>
             <span class="read-pct" id="readPct" aria-label="${lang === 'ko' ? '읽기 진행률' : 'Reading progress'}">0%</span>
           </div>
         </div>
@@ -1609,6 +1682,7 @@ ${extraFontLinks}
         ${tocMobileHtml}
         <div class="prose">${bodyHtml}</div>
       </article>
+      ${commentsApi ? `<section class="comments" id="comments" data-api="${esc(commentsApi)}" data-slug="${esc(p.slug)}" data-title="${esc(`${p.title} · ${ch.title}`)}"></section>` : ''}
       ${navHtml}
       <a class="back-link" href="${esc(postPathUrl(p, lang))}">← ${esc(p.title)} (${lang === 'ko' ? '전체 목차' : 'All chapters'})</a>
     </main>
@@ -1617,6 +1691,7 @@ ${extraFontLinks}
   <footer>
     <span></span>
     <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
     <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
@@ -1625,6 +1700,7 @@ ${appScript(lang, alt)}
 ${hasToc ? postTocScript() : ''}
 ${postLightboxScript(lang === 'ko' ? '닫기' : 'Close')}
 ${postReaderScript(`${p.slug}/${ch.slug}`, lang)}
+${commentsApi ? `<script src="comments.js?v=${ver}" defer></script>` : ''}
 <script src="contact.js?v=${ver}" defer></script>
 </body>
 </html>
@@ -1823,8 +1899,8 @@ await writeFile(`${SITE_DIR}/404.html`, `<!doctype html>
 <body>
 <div class="wrap"><main class="nf">
   <h1>Page not found</h1>
-  <p>That page doesn't exist. <a href="./">Apps</a> · <a href="thinks/">Thinks</a></p>
-  <p lang="ko">페이지를 찾을 수 없습니다. <a href="ko/">Apps</a> · <a href="ko/thinks/">Thinks</a></p>
+  <p>That page doesn't exist. <a href="./">Apps</a> · <a href="web/">Web</a> · <a href="thinks/">Thinks</a></p>
+  <p lang="ko">페이지를 찾을 수 없습니다. <a href="ko/">Apps</a> · <a href="ko/web/">웹</a> · <a href="ko/thinks/">Thinks</a></p>
 </main></div>
 </body>
 </html>

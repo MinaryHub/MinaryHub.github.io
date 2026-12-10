@@ -70,7 +70,11 @@
           body: JSON.stringify({ ...v, lang: lang(), page: location.href.split('#')[0], openedMs: Date.now() - openedAt }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.error || 'fail');
-        f.innerHTML = `<h2>${t('title')}</h2><p class="status ok" role="status">${t('ok')}</p><div class="row"><button class="btn primary" value="cancel">${t('cancel')}</button></div>`;
+        f.onsubmit = null;
+        f.innerHTML = `<h2>${t('title')}</h2><p class="status ok" role="status">${t('ok')}</p><div class="row"><button type="button" class="btn primary" data-close>${t('cancel')}</button></div>`;
+        const closeBtn = f.querySelector('[data-close]');
+        closeBtn.onclick = () => dlg.close();
+        closeBtn.focus();
       } catch (err) {
         st.textContent = t(['invalid', 'rate'].includes(err.message) ? err.message : 'fail'); st.className = 'status err';
         sendBtn.disabled = false; sendBtn.textContent = t('send');

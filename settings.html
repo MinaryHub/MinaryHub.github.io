@@ -832,9 +832,10 @@
         ? `<img class="app-ico" src="${esc(a.icon)}" alt="" loading="lazy">`
         : `<div class="app-ico">${esc((a.displayName || a.name).slice(0, 2).toUpperCase())}</div>`;
       const chBadge = changed ? '<span class="badge warn">변경됨</span>' : '';
-      const showWebInput = isWeb && (!origWeb.get(k) || origTab.get(k) !== tab || webVal !== (origWeb.get(k) || ''));
+      const showWebInput = isWeb;
+      const validWebHref = /^https?:\/\//i.test(webVal.trim()) ? webVal.trim() : '';
       const webInputHtml = showWebInput
-        ? `<div class="web-url-row"><input type="url" class="web-url-input" data-web-app="${esc(k)}" value="${esc(webVal)}" placeholder="웹 앱 실행 주소 (예: https://...vercel.app/)"></div>`
+        ? `<div class="web-url-row"><input type="url" class="web-url-input" data-web-app="${esc(k)}" value="${esc(webVal)}" placeholder="웹 앱 실행 주소 (예: https://...vercel.app/)">${validWebHref ? `<a href="${esc(validWebHref)}" target="_blank" rel="noopener" title="새 탭에서 열기" style="font-size:12px;white-space:nowrap">열기 ↗</a>` : ''}</div>`
         : '';
       return `<div class="row${isPub ? '' : ' is-hidden'}${changed ? ' changed' : ''}">
         <div class="app-left">

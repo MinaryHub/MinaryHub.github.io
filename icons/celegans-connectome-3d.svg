@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="58%">
+      <stop offset="0%" stop-color="#0d2638" />
+      <stop offset="100%" stop-color="#050b14" />
+    </radialGradient>
+    <linearGradient id="worm" x1="12%" y1="18%" x2="88%" y2="82%">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="52%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <path d="M118 358 C122 214, 232 146, 272 248 C310 344, 404 294, 394 152" fill="none" stroke="url(#worm)" stroke-width="52" stroke-linecap="round" opacity="0.22" />
+  <path d="M118 358 C122 214, 232 146, 272 248 C310 344, 404 294, 394 152" fill="none" stroke="url(#worm)" stroke-width="18" stroke-linecap="round" />
+  <g stroke="#7dd3fc" stroke-width="3.5" opacity="0.72">
+    <line x1="142" y1="274" x2="202" y2="202" />
+    <line x1="202" y1="202" x2="272" y2="248" />
+    <line x1="142" y1="274" x2="272" y2="248" />
+    <line x1="272" y1="248" x2="346" y2="292" />
+    <line x1="272" y1="248" x2="380" y2="216" />
+    <line x1="346" y1="292" x2="380" y2="216" />
+    <line x1="380" y1="216" x2="394" y2="152" />
+  </g>
+  <circle cx="118" cy="358" r="14" fill="#38bdf8" stroke="#e0f2fe" stroke-width="4" />
+  <circle cx="142" cy="274" r="13" fill="#22d3ee" stroke="#ecfeff" stroke-width="3.5" />
+  <circle cx="202" cy="202" r="17" fill="#f59e0b" stroke="#fef3c7" stroke-width="4" />
+  <circle cx="272" cy="248" r="16" fill="#38bdf8" stroke="#e0f2fe" stroke-width="4" />
+  <circle cx="346" cy="292" r="14" fill="#c084fc" stroke="#f3e8ff" stroke-width="3.5" />
+  <circle cx="380" cy="216" r="15" fill="#22c55e" stroke="#dcfce7" stroke-width="3.5" />
+  <circle cx="394" cy="152" r="18" fill="#f97316" stroke="#ffedd5" stroke-width="4" />
+</svg>

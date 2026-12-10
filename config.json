@@ -75,83 +75,50 @@
     "wind-tunnel-3d"
   ],
   "hide": [],
-  "order": [],
+  "order": [
+    "Kite-Writer",
+    "KStruct",
+    "Kreate",
+    "KFlow",
+    "KThermo",
+    "RobotEmulator",
+    "Curvo",
+    "Kynex",
+    "bim-stress-sim-3d",
+    "material-simulator",
+    "ezBoard",
+    "Kerminal",
+    "HanEng",
+    "BangDB.Manager",
+    "BangDB",
+    "NetEye",
+    "NetworkScanner",
+    "DeskCue",
+    "GridDisplay",
+    "ScreenDeck",
+    "flight-tracker-3d",
+    "terra-pulse-3d",
+    "cosmic-scale-3d",
+    "wind-tunnel-3d",
+    "relativity-cosmos",
+    "celegans-connectome-3d",
+    "chemistry-3d-lab",
+    "cerebra",
+    "global-ship-tracker-3d",
+    "satellite-tracker-3d",
+    "global-market-globe",
+    "korea-mobile-traffic-map",
+    "intersection-simulator-3d",
+    "elevator-3d-simulator-exaone",
+    "math-av-simulator",
+    "beauty-of-algorithms",
+    "cosmos-voyager",
+    "origami-3d-studio",
+    "brickcraft-3d",
+    "Dotty",
+    "DoNotDisturb"
+  ],
   "apps": [
-    {
-      "name": "flight-tracker-3d",
-      "displayName": "AeroGlobe 3D",
-      "web": "https://flight-tracker-3d-psi.vercel.app/",
-      "subtitleEn": "Real-Time Global ADS-B Flight Tracker on a 3D Globe",
-      "subtitleKo": "전 세계 실시간 항공기 추적 3D 지구본",
-      "descriptionEn": "Track real aircraft flying worldwide in real time on an interactive 3D globe using live OpenSky Network and adsb.fi ADS-B transponder data — 100% live data, no simulated flights. Follow any flight with 3D tracks, altitude charts, and live day/night lighting. Runs in your browser, no install.",
-      "descriptionKo": "OpenSky Network와 adsb.fi의 실제 ADS-B 트랜스폰더 데이터만으로 전 세계 비행 중인 항공기를 3D 지구본 위에 실시간 추적하는 웹 앱. 항공기를 선택해 3D 비행 궤적, 고도 추이, 실시간 밤/낮 그림자를 확인할 수 있으며 설치 없이 브라우저에서 바로 실행됩니다.",
-      "featuresEn": [
-        "100% live ADS-B data — Real aircraft from OpenSky Network and adsb.fi with automatic fallback and dead-reckoning smoothing.",
-        "Interactive 3D globe — Inertial rotation, zoom, regional camera presets (Korea/East Asia, Europe, North America, Pacific, etc.), and live day/night shadows.",
-        "Flight track and telemetry — Follow any selected aircraft with its 3D flight path, heading vector, and live altitude chart.",
-        "No install — Runs right in your browser on desktop and mobile."
-      ],
-      "featuresKo": [
-        "100% 실시간 ADS-B 데이터 — OpenSky Network와 adsb.fi 실제 항공기 피드를 자동 전환하며 부드럽게 보간합니다.",
-        "3D 구면 지구본 — 관성 회전·줌, 지역별 카메라 프리셋(한국·동아시아, 유럽, 북미, 태평양 등), 실시간 태양광 밤/낮 그림자.",
-        "비행 궤적·추적 — 선택한 항공기의 3D 누적 궤적, 진행 방향 벡터, 실시간 고도 그래프 및 카메라 자동 추적.",
-        "설치 없이 실행 — PC와 스마트폰 브라우저에서 바로 실행됩니다."
-      ],
-      "category": "UtilitiesApplication",
-      "language": "JavaScript",
-      "topics": [
-        "ads-b",
-        "flight-tracker",
-        "3d-globe",
-        "aviation"
-      ],
-      "icon": "icons/flight-tracker-3d.webp",
-      "screenshots": [
-        "screenshots/flight-tracker-3d/01.webp",
-        "screenshots/flight-tracker-3d/02.webp",
-        "screenshots/flight-tracker-3d/03.webp",
-        "screenshots/flight-tracker-3d/04.webp"
-      ],
-      "repo": "knoxxr/flight-tracker-3d"
-    },
-    {
-      "name": "terra-pulse-3d",
-      "displayName": "TerraPulse 3D",
-      "web": "https://terra-pulse-3d.vercel.app/",
-      "subtitleEn": "Real-Time Global Earthquake, Weather, Ocean & Air Quality 3D Globe",
-      "subtitleKo": "글로벌 실시간 지진·기상·해양·환경 센서 3D 지구본",
-      "descriptionEn": "Visualize live global earthquakes (USGS), weather & ocean waves/currents (Open-Meteo NOAA/ECMWF), and 15,000+ environmental air-quality sensors (Sensor.Community & AirKorea) on a 60fps 3D WebGL globe. Tap any point for local weather, wave height, nearest quake, and air quality — runs in your browser, no install.",
-      "descriptionKo": "USGS 실시간 지진, Open-Meteo(NOAA/ECMWF) 글로벌 기상·해양 파고·해류, 전 세계 15,000개 이상 환경 센서(Sensor.Community·에어코리아)의 초미세먼지 데이터를 3D WebGL 지구본 위에 실시간 시각화하는 웹 앱. 임의의 지점을 눌러 기상·파고·최근접 지진·대기질을 즉시 확인할 수 있으며 설치 없이 브라우저에서 실행됩니다.",
-      "featuresEn": [
-        "Live earthquakes (USGS) — Updated every minute with magnitude scaling, ripple rings, depth, tsunami alerts, and official reports.",
-        "Global weather & ocean — 72 major cities with moving wind particles plus 48 ocean regions showing wave height, period, and surface currents.",
-        "15,000+ air-quality sensors — PM2.5, PM10, temperature, and humidity rendered as 3D radial columns, with AirKorea support.",
-        "Point inspection & mobile ready — Tap anywhere on the globe for a 24-hour temperature sparkline, wave data, and nearest events."
-      ],
-      "featuresKo": [
-        "실시간 지진 (USGS) — 1분 주기 갱신, 규모별 색상·파동 링, 진원 깊이·쓰나미 여부·공식 리포트 연동.",
-        "글로벌 기상·해양 — 72개 주요 도시의 실시간 바람 파티클과 48개 해역의 유의 파고·파주기·표층 해류 시각화.",
-        "15,000+ 환경 센서 — Sensor.Community·에어코리아의 PM2.5/PM10·온습도 데이터를 3D 방사형 기둥으로 표시.",
-        "임의 좌표 탐색 — 지구본 어디든 클릭·탭해 24시간 기온 그래프, 해양 파고, 최근접 지진·센서를 즉시 확인."
-      ],
-      "category": "UtilitiesApplication",
-      "language": "TypeScript",
-      "topics": [
-        "earthquake",
-        "weather",
-        "air-quality",
-        "3d-globe"
-      ],
-      "icon": "icons/terra-pulse-3d.svg",
-      "screenshots": [
-        "screenshots/terra-pulse-3d/01.webp",
-        "screenshots/terra-pulse-3d/02.webp",
-        "screenshots/terra-pulse-3d/03.webp",
-        "screenshots/terra-pulse-3d/04.webp",
-        "screenshots/terra-pulse-3d/05.webp"
-      ],
-      "repo": "knoxxr/terra-pulse-3d"
-    },
     {
       "name": "cosmic-scale-3d",
       "displayName": "Cosmic Scale 3D",
@@ -252,6 +219,14 @@
           "q": "How does the built-in Claude AI connector work?",
           "a": "Through its built-in MCP server, Claude can inspect your live Kreate scene and directly place assets, sculpt from references, and rig characters."
         }
+      ],
+      "topics": [
+        "3d-cad",
+        "parametric-cad",
+        "3d-modeling",
+        "stl",
+        "step",
+        "3d-printing"
       ]
     },
     "Curvo": {
@@ -276,7 +251,15 @@
         "GPU로 부드럽게 — 디코딩·캡처·렌더링이 모두 GPU(Direct3D 11)에서 이뤄집니다.",
         "프로젝터로 바로 출력 — 프로젝터가 연결된 디스플레이에 전체 화면으로 내보냅니다."
       ],
-      "descriptionKo": "굴곡진 벽면·기둥·아치에 투사할 때 화면을 실시간으로 역왜곡해 직선이 반듯하게 보이도록 보정하는 Windows 프로젝터 와핑 유틸리티입니다."
+      "descriptionKo": "굴곡진 벽면·기둥·아치에 투사할 때 화면을 실시간으로 역왜곡해 직선이 반듯하게 보이도록 보정하는 Windows 프로젝터 와핑 유틸리티입니다.",
+      "topics": [
+        "projection-mapping",
+        "warping",
+        "edge-blending",
+        "directx11",
+        "projector",
+        "wpf"
+      ]
     },
     "DeskCue": {
       "icon": "packaging/msix/Assets/Square44x44Logo.targetsize-256_altform-unplated.png",
@@ -300,6 +283,13 @@
         "내 취향대로 — 위치, 투명도, 글자 크기, 색을 조절합니다.",
         "조용한 트레이 앱 — 관리자 권한 없이 사용자별로 설치되고, Windows 시작 시 자동 실행을 고를 수 있습니다.",
         "최신 상태 유지 — GitHub 릴리스를 확인해 한 번에 업데이트합니다. Linux(X11) 버전도 있습니다."
+      ],
+      "topics": [
+        "teleprompter",
+        "presentation",
+        "desktop-overlay",
+        "productivity",
+        "streaming"
       ]
     },
     "Kerminal": {
@@ -326,7 +316,15 @@
         "휴대폰에서도 편하게 — Esc·Tab·Ctrl-C·방향키 도구 모음, 라이트·다크 테마, 글자 크기 조절.",
         "어디서나 — 하나의 코드로 Windows, macOS, Linux, iOS, Android를 지원합니다."
       ],
-      "descriptionKo": "Windows·macOS·Linux·iOS·Android·웹을 하나의 Flutter 코드베이스로 지원하는 무료 크로스플랫폼 SSH·터미널 클라이언트입니다."
+      "descriptionKo": "Windows·macOS·Linux·iOS·Android·웹을 하나의 Flutter 코드베이스로 지원하는 무료 크로스플랫폼 SSH·터미널 클라이언트입니다.",
+      "topics": [
+        "terminal-emulator",
+        "ssh-client",
+        "sftp",
+        "serial-port",
+        "devops",
+        "cross-platform"
+      ]
     },
     "HanEng": {
       "icon": "assets/icon-256.png",
@@ -371,6 +369,14 @@
           "q": "Is HanEng lightweight enough to run all day on Windows 10 and 11?",
           "a": "Yes. It is a tiny native Windows utility with minimal CPU and memory overhead."
         }
+      ],
+      "topics": [
+        "korean-ime",
+        "typo-fixer",
+        "hangul",
+        "keyboard-utility",
+        "windows-utility",
+        "productivity"
       ]
     },
     "NetworkScanner": {
@@ -403,6 +409,13 @@
         "보고서·전송 — CSV·HTML·JSON 보고서, FTPS·SFTP·HTTPS 보안 전송.",
         "알림·예약 — 웹훅(Slack·Teams·Discord), syslog, 이메일 알림, 매시간 스캔 또는 상시 모니터링.",
         "세 가지 실행 방식 — 데스크톱 앱, netscan 명령줄, 백그라운드 서비스 (Windows·macOS·Linux)."
+      ],
+      "topics": [
+        "network-scanner",
+        "ip-scanner",
+        "port-scanner",
+        "lan",
+        "sysadmin"
       ]
     },
     "NetEye": {
@@ -426,6 +439,13 @@
         "다계층 이상 탐지 — PLC Stop/Start·프로그램 변경 등 위협 경고, 베이스라인 이탈, 레지스터·태그 공정 값 범위 이상, 트래픽·폴링 주기 통계 이상 탐지.",
         "오프라인 취약점 대조 — 자산의 벤더·모델·주문번호·펌웨어를 CISA ICS 권고문(CSAF) 및 CISA KEV 목록과 오프라인으로 대조해 위험도 평가.",
         "고성능 단일 실행 파일 — 코어당 초당 약 230만 패킷을 처리하는 Rust 센서와 내장 BangDB 저장소 (Windows·macOS·Linux·Android 지원)."
+      ],
+      "topics": [
+        "network-monitor",
+        "packet-analyzer",
+        "traffic-monitor",
+        "sysadmin",
+        "cybersecurity"
       ]
     },
     "Kite": {
@@ -458,6 +478,13 @@
         "고정 장면 효과 — 가끔 모든 점을 뒤집거나, 정한 시간이 지나면 같은 화면이 다시 나타납니다.",
         "전체 화면 전광판 — 화면을 가득 채우고 꺼지지 않게 하며, 기기 화면 모양에 맞춥니다.",
         "내 기기에만 저장 — 추가한 내용은 내 기기에만 저장되고, 설치 없이 브라우저에서 실행됩니다."
+      ],
+      "topics": [
+        "led-matrix",
+        "flip-dot",
+        "digital-signage",
+        "clock",
+        "display"
       ]
     },
     "DoNotDisturb": {
@@ -489,6 +516,13 @@
         "읽는 게 아니라 느끼기 — 지치고 긴장할수록 화면, 소리, 조작감이 달라집니다.",
         "접근성 — 왜곡 강도 조절, 화면 흔들림·색 번짐·깜빡임 끄기, 심박음·이명 볼륨 따로 조절.",
         "브라우저에서 바로 플레이 — 진행 상황은 내 기기에만 저장됩니다."
+      ],
+      "topics": [
+        "game",
+        "stealth-game",
+        "browser-game",
+        "indie-game",
+        "2d-game"
       ]
     },
     "Kite-Writer": {
@@ -536,6 +570,15 @@
           "q": "Does it also support Word (DOCX), PDF, and Markdown files?",
           "a": "Yes. Alongside HWP and HWPX, Kite-Writer handles DOCX, PDF, Markdown, HTML, and TXT in a single desktop word processor."
         }
+      ],
+      "topics": [
+        "hwp",
+        "hwpx",
+        "docx",
+        "word-processor",
+        "korean",
+        "markdown-editor",
+        "mcp"
       ]
     },
     "GridDisplay": {
@@ -562,7 +605,14 @@
         "기억과 복원 — 각 칸의 프로그램과 웹 주소를 기억해 다시 켜면 그대로 복원합니다.",
         "세트 — 조합을 이름으로 저장하고 Ctrl+1~9로 바로 전환합니다."
       ],
-      "tab": "apps"
+      "tab": "apps",
+      "topics": [
+        "window-manager",
+        "screen-layout",
+        "multi-monitor",
+        "windows-utility",
+        "productivity"
+      ]
     },
     "Kynex": {
       "displayName": "KYNEX",
@@ -587,6 +637,14 @@
         "로봇 가져오기 — URDF(폴더 zip 또는 파일 하나)로 가져와 배치·조그·프로그래밍합니다.",
         "배치 전체 가져오기 — Visual Components에서 FBX나 STEP으로 내보낸 레이아웃을 그대로 가져옵니다.",
         "바로 설치 — Windows 설치 프로그램과 MSI, Linux·macOS 빌드."
+      ],
+      "topics": [
+        "pcb-design",
+        "eda",
+        "electronics",
+        "schematic",
+        "gerber",
+        "hardware"
       ]
     },
     "ScreenDeck": {
@@ -614,6 +672,13 @@
         "전체 화면 창도 이동 — 영상 플레이어·게임처럼 테두리 없는 전체 화면 창도 대상 모니터를 채우도록 옮깁니다.",
         "빠른 이동 키 — 카드를 고르고 1~9를 누르면 해당 모니터로 보냅니다.",
         "부담 없이 써 보기 — 설치 프로그램 또는 설치 없는 실행 파일, 내 PC를 건드리지 않는 데모 모드."
+      ],
+      "topics": [
+        "stream-deck",
+        "macro-pad",
+        "remote-control",
+        "hotkey",
+        "productivity"
       ]
     },
     "BangDB": {
@@ -646,6 +711,14 @@
         "웹 콘솔과 CLI — 브라우저에서 SQL을 실행하고 테이블과 상태를 보거나 명령줄 셸을 씁니다. 다음 릴리스에서 줄 편집, 히스토리, Tab 자동 완성, 출력 모드가 더해집니다.",
         "운영을 위한 기능 — 온라인·정기 백업, primary→replica 미러링과 장애 조치, 특정 시점 복구, AES-256 저장 데이터 암호화, Prometheus 지표.",
         "어디서나 — Go용 database/sql 드라이버, 안드로이드 라이브러리, Windows·macOS·Linux용 명령줄/서버 실행 파일."
+      ],
+      "topics": [
+        "embedded-database",
+        "sql",
+        "timeseries",
+        "in-memory-database",
+        "golang",
+        "android"
       ]
     },
     "BangDB.Manager": {
@@ -677,7 +750,14 @@
         "늘 최신 — 백그라운드 업데이트, 자동 확인 켜기·끄기, 업데이트 후 새로운 점, 이전 버전을 다시 설치할 수 있는 버전 기록.",
         "문의 — 앱에서 GitHub Issues로 버그 신고·기능 요청·질문."
       ],
-      "branch": "main"
+      "branch": "main",
+      "topics": [
+        "database-gui",
+        "sql-client",
+        "bangdb",
+        "database-management",
+        "developer-tools"
+      ]
     },
     "ezBoard": {
       "displayName": "ezBoard",
@@ -721,6 +801,13 @@
           "q": "Does ezBoard export manufacturing Gerber files for JLCPCB or PCBWay?",
           "a": "Yes. You can export industry-standard Gerber, drill, and BOM files ready to upload to PCB fabrication houses like JLCPCB and PCBWay."
         }
+      ],
+      "topics": [
+        "whiteboard",
+        "screen-annotation",
+        "presentation",
+        "drawing-tool",
+        "education"
       ]
     },
     "KStruct": {
@@ -771,6 +858,15 @@
           "q": "Can non-specialists run 3D finite element stress analysis (FEA) in KStruct?",
           "a": "Yes. KStruct walks you through seven guided steps—import a CAD model, choose a material, set supports and loads—and clearly reports whether the part is safe in color and plain language."
         }
+      ],
+      "topics": [
+        "fea",
+        "structural-analysis",
+        "cad",
+        "step",
+        "engineering",
+        "mechanical-engineering",
+        "simulation"
       ]
     },
     "RobotEmulator": {
@@ -800,6 +896,15 @@
         "직접 교시 — 3D에서 툴이나 링크를 끌어 자세를 잡고 위치를 기록.",
         "Claude 내장 — 채팅으로 프로그램을 작성·컴파일·시험 실행하고, MCP 서버로도 쓸 수 있음.",
         "브라우저에서 실행 — Node.js 20 이상이면 Windows·macOS·Linux 모두 동작, 정보 창에서 한 번에 업데이트."
+      ],
+      "topics": [
+        "industrial-robot",
+        "robot-simulator",
+        "robotics",
+        "plc",
+        "opc-ua",
+        "modbus",
+        "threejs"
       ]
     },
     "global-ship-tracker-3d": {
@@ -823,7 +928,15 @@
         "설치 없이 실행 — 브라우저에서 바로 실행됩니다."
       ],
       "description": "가상 데이터 없이 전 세계 AIS 네트워크의 실제 선박 위치를 3D 지구본 위에 실시간으로 보여 주는 해양 관제 웹 앱. 선박을 누르면 제원과 24시간 항적을 확인할 수 있으며, 설치 없이 브라우저에서 실행됩니다.",
-      "tab": "web"
+      "tab": "web",
+      "topics": [
+        "ais",
+        "ship-tracker",
+        "maritime",
+        "3d-globe",
+        "vessels",
+        "webgl"
+      ]
     },
     "korea-mobile-traffic-map": {
       "displayName": "통신 트래픽 지도",
@@ -846,7 +959,15 @@
         "WebGL2 고속 렌더링 — 수만 개 셀을 60fps로 표시합니다.",
         "내 데이터 연동 — CSV/JSON 업로드·내보내기, JSON API 폴링을 지원합니다."
       ],
-      "description": "전국 행정동·시군구·육각 셀 단위의 시간대별 모바일 통신 트래픽 변화량을 WebGL2로 보여 주는 인터랙티브 지도. PC와 스마트폰에서 설치 없이 바로 쓸 수 있습니다."
+      "description": "전국 행정동·시군구·육각 셀 단위의 시간대별 모바일 통신 트래픽 변화량을 WebGL2로 보여 주는 인터랙티브 지도. PC와 스마트폰에서 설치 없이 바로 쓸 수 있습니다.",
+      "topics": [
+        "traffic-map",
+        "its",
+        "gis",
+        "korea",
+        "real-time-data",
+        "visualization"
+      ]
     },
     "satellite-tracker-3d": {
       "displayName": "OrbitPulse 3D",
@@ -868,7 +989,15 @@
         "궤도와 통과 예측 — 과거·미래 궤도, 지상 커버리지, 내 위치 기준 향후 24시간 통과 시각.",
         "시간 제어 — 최대 1000배속, 일시정지, 실시간 복귀."
       ],
-      "description": "ISS·톈궁·허블·아리랑·천리안·GPS·스타링크 등 실제 인공위성을 CelesTrak 궤도 데이터와 SGP4로 3D 지구본 위에 실시간 추적하는 웹 앱. 줌인하면 3D 위성 모델을 보고 상공 통과 시각을 확인할 수 있으며, 설치 없이 브라우저에서 실행됩니다."
+      "description": "ISS·톈궁·허블·아리랑·천리안·GPS·스타링크 등 실제 인공위성을 CelesTrak 궤도 데이터와 SGP4로 3D 지구본 위에 실시간 추적하는 웹 앱. 줌인하면 3D 위성 모델을 보고 상공 통과 시각을 확인할 수 있으며, 설치 없이 브라우저에서 실행됩니다.",
+      "topics": [
+        "satellite-tracker",
+        "orbital-mechanics",
+        "tle",
+        "space",
+        "3d-globe",
+        "webgl"
+      ]
     },
     "global-market-globe": {
       "displayName": "Orbital Markets",
@@ -890,7 +1019,15 @@
         "8개 원자재 허브 — 금, WTI·브렌트유, LNG, 구리, 은, 소맥, 철광석 거점의 실시간 시세 마커.",
         "실시간 주야간 경계·모바일 최적화 — UTC 태양광 셰이더, 권역 빠른 이동, 스냅 바텀 시트 지원."
       ],
-      "description": "전 세계 14개 주요 주가지수, 9개 실시간 외환(FX) 통화쌍, 8개 원자재 허브를 실시간 태양광 주야간 경계가 반영된 3D 지구본 위에 시각화하는 금융 웹 앱. PC와 모바일 브라우저에서 설치 없이 바로 실행됩니다."
+      "description": "전 세계 14개 주요 주가지수, 9개 실시간 외환(FX) 통화쌍, 8개 원자재 허브를 실시간 태양광 주야간 경계가 반영된 3D 지구본 위에 시각화하는 금융 웹 앱. PC와 모바일 브라우저에서 설치 없이 바로 실행됩니다.",
+      "topics": [
+        "stock-market",
+        "finance",
+        "data-visualization",
+        "3d-globe",
+        "economics",
+        "webgl"
+      ]
     },
     "wind-tunnel-3d": {
       "displayName": "AERO LAB 3D",
@@ -912,7 +1049,15 @@
         "3D 풍동 시각화 — 볼류메트릭 스모크 유선, 기류 파티클, 표면 압력(Cp) 히트맵, 이동식 2D 단면 슬라이스, 롤링 로드·요각 턴테이블.",
         "PBR 스튜디오 그래픽 & 조건 공유 — 5종 클리어코트 페인트, 다크/라이트 스튜디오 테마, 실험 조건 URL 공유 지원 (설치 없음)."
       ],
-      "description": "별도 설치 없이 브라우저 WebGL2에서 실시간 3D 풍동 실험과 복셀 CFD 유동 해석을 실행하는 웹 앱. GT 스포츠카·SUV·F1 레이서·에어포일 프리셋과 사용자 3D 모델(.glb/.gltf/.obj/.stl) 업로드를 지원하며, 항력·다운포스·표면 압력(Cp) 히트맵·스모크 유선을 시각화합니다."
+      "description": "별도 설치 없이 브라우저 WebGL2에서 실시간 3D 풍동 실험과 복셀 CFD 유동 해석을 실행하는 웹 앱. GT 스포츠카·SUV·F1 레이서·에어포일 프리셋과 사용자 3D 모델(.glb/.gltf/.obj/.stl) 업로드를 지원하며, 항력·다운포스·표면 압력(Cp) 히트맵·스모크 유선을 시각화합니다.",
+      "topics": [
+        "wind-tunnel",
+        "cfd",
+        "aerodynamics",
+        "webgl",
+        "fluid-simulation",
+        "3d"
+      ]
     },
     "origami-3d-studio": {
       "displayName": "종이공방 3D",
@@ -935,7 +1080,15 @@
         "자유 창작 스튜디오 — 3D 종이 위 직관적 드래그·스냅 접기, 각도 조절, 실행 취소, 실시간 2D 전개도(Crease Pattern) 동기화.",
         "브라우저 내 GIF 내보내기 — 서버 없이 내장 GIF89a 인코더로 전 과정과 360° 회전 피날레, 단계 자막까지 바로 GIF로 저장."
       ],
-      "description": "알려진 종이접기 기술 20종과 5종 완성 작품(종이학·종이비행기·종이컵·투구·하트)을 3D 강체 기구학으로 시뮬레이션하고, 자유 드래그 접기와 실시간 2D 전개도 확인, 전 과정 애니메이션 GIF 내보내기까지 브라우저에서 바로 실행하는 3D 종이접기 웹 앱입니다."
+      "description": "알려진 종이접기 기술 20종과 5종 완성 작품(종이학·종이비행기·종이컵·투구·하트)을 3D 강체 기구학으로 시뮬레이션하고, 자유 드래그 접기와 실시간 2D 전개도 확인, 전 과정 애니메이션 GIF 내보내기까지 브라우저에서 바로 실행하는 3D 종이접기 웹 앱입니다.",
+      "topics": [
+        "origami",
+        "paper-folding",
+        "3d-modeling",
+        "geometry",
+        "creative-coding",
+        "webgl"
+      ]
     },
     "brickcraft-3d": {
       "displayName": "BrickCraft 3D",
@@ -957,7 +1110,14 @@
         "편리한 3D 편집 — X/Z/4방 대칭 조립, 실시간 그림자·윤곽선 모드, 다중 선택·복제, 스포이드, 16×16·24×24·32×32 베이스판 전환.",
         "URL 링크 공유 & 사운드 — 서버 없이 모델 전체를 URL로 즉시 공유하고, 모바일 터치 제스처와 브릭 결합 효과음 지원."
       ],
-      "description": "브라우저에서 93종의 레고 시스템 브릭과 24종 컬러로 3D 모델을 조립하고, 조립 순서를 GIF · 60fps 영상 · 투명 PNG · 공식 스타일 조립 설명서(PDF/BOM)로 내보내는 올인원 3D 브릭 스튜디오입니다. 설치 없이 PC·모바일에서 바로 실행됩니다."
+      "description": "브라우저에서 93종의 레고 시스템 브릭과 24종 컬러로 3D 모델을 조립하고, 조립 순서를 GIF · 60fps 영상 · 투명 PNG · 공식 스타일 조립 설명서(PDF/BOM)로 내보내는 올인원 3D 브릭 스튜디오입니다. 설치 없이 PC·모바일에서 바로 실행됩니다.",
+      "topics": [
+        "voxel-builder",
+        "brick-builder",
+        "3d-sandbox",
+        "creative-tool",
+        "webgl"
+      ]
     },
     "math-av-simulator": {
       "displayName": "Beauty of Math",
@@ -979,7 +1139,15 @@
         "제너레이티브 사운드 엔진 — Lydian·Pentatonic 스케일 배음 신스와 궤적 속도·곡률 연동 필터, 프로시저럴 리버브.",
         "설치 없이 바로 실행 — KaTeX 수식 안내와 함께 브라우저에서 즉시 감상·탐구할 수 있습니다."
       ],
-      "description": "리만 제타 함수, 오일러 항등식, 5만 파티클 로렌츠 끌개, 푸리에 주전원, 황금각 나선, GPU 프랙탈, 4D 호프 파이버레이션, 3.6만 입자 클라드니 음향 공명까지 8가지 아름다운 수학 공식을 GPU WebGL과 제너레이티브 사운드로 체험하는 3D 시청각 웹 앱입니다."
+      "description": "리만 제타 함수, 오일러 항등식, 5만 파티클 로렌츠 끌개, 푸리에 주전원, 황금각 나선, GPU 프랙탈, 4D 호프 파이버레이션, 3.6만 입자 클라드니 음향 공명까지 8가지 아름다운 수학 공식을 GPU WebGL과 제너레이티브 사운드로 체험하는 3D 시청각 웹 앱입니다.",
+      "topics": [
+        "mathematics",
+        "audiovisual",
+        "fourier",
+        "generative-art",
+        "interactive-math",
+        "web-audio"
+      ]
     },
     "cosmos-voyager": {
       "displayName": "COSMOS VOYAGER",
@@ -1000,7 +1168,14 @@
         "전 스케일 천체 역학 (Cosmic Time Engine) — 케플러 공전, 항성 3D 고유운동, 45억 년 뒤 안드로메다–우리 은하 충돌, 허블 팽창 및 빅뱅 역행 시뮬레이션.",
         "하이퍼 워프 & 가이드 투어 — 상대론적 도플러 워프 연출, 4종 가이드 투어, 자유 3D 비행(WASD) 및 모바일 터치 지원."
       ],
-      "description": "태양계와 근접 항성부터 우리 은하, 라니아케아 초은하단, JWST 최원거리 은하(JADES-GS-z14-0)와 관측 가능한 우주 경계(465억 광년)까지 18자릿수 로그 스케일로 자유 비행·워프하는 3D 우주 항법 시뮬레이터입니다. 실제 천문 좌표·천체 역학·안드로메다 충돌·허블 팽창을 설치 없이 브라우저에서 체험할 수 있습니다."
+      "description": "태양계와 근접 항성부터 우리 은하, 라니아케아 초은하단, JWST 최원거리 은하(JADES-GS-z14-0)와 관측 가능한 우주 경계(465억 광년)까지 18자릿수 로그 스케일로 자유 비행·워프하는 3D 우주 항법 시뮬레이터입니다. 실제 천문 좌표·천체 역학·안드로메다 충돌·허블 팽창을 설치 없이 브라우저에서 체험할 수 있습니다.",
+      "topics": [
+        "solar-system",
+        "space-exploration",
+        "astronomy",
+        "3d-simulation",
+        "webgl"
+      ]
     },
     "intersection-simulator-3d": {
       "displayName": "3D 교차로 교통 시뮬레이터",
@@ -1023,7 +1198,14 @@
         "비대칭 차선 & 실시간 교통량 — 남북·동서 1~3차선 독립 구성, 개별 차선 폐쇄(라바콘 배치), 방향별 교통량·좌우회전 비율 실시간 조절.",
         "실시간 지표 & 낮/노을/야간 — 처리량·평균 대기시간 추이 그래프, 연석 혼잡도 색상 표시, 시간대 조명 전환 및 모바일 터치 UI."
       ],
-      "description": "Godot 4.3 WebAssembly로 구현된 3D 교차로 교통 흐름 시뮬레이터입니다. AI 스마트 감응식 신호등, 2·4현시 시나리오, 구급차 긴급 우선신호, 비대칭 1~3차선 구성·공사 차선 폐쇄, 실시간 혼잡도 그래프와 낮·노을·야간 조명을 설치 없이 브라우저에서 바로 체험할 수 있습니다."
+      "description": "Godot 4.3 WebAssembly로 구현된 3D 교차로 교통 흐름 시뮬레이터입니다. AI 스마트 감응식 신호등, 2·4현시 시나리오, 구급차 긴급 우선신호, 비대칭 1~3차선 구성·공사 차선 폐쇄, 실시간 혼잡도 그래프와 낮·노을·야간 조명을 설치 없이 브라우저에서 바로 체험할 수 있습니다.",
+      "topics": [
+        "traffic-simulation",
+        "autonomous-driving",
+        "civil-engineering",
+        "3d-simulation",
+        "webgl"
+      ]
     },
     "elevator-3d-simulator-exaone": {
       "displayName": "3D 엘리베이터 시뮬레이터",
@@ -1047,6 +1229,13 @@
         "Per-car floor zoning & isolated-floor guard — Configure All, Low/High Zone, Odd/Even, or custom floors with 3D shaft markers and 1-click isolated-floor auto-fix.",
         "6 dispatch algorithms & 3-min benchmark — Compare SCAN, LOOK, Nearest Car (ETA), Zone Split, Destination Dispatch (DCS), and AI Adaptive live.",
         "Dual AI optimization (EXAONE & Gemini) — Compare LG EXAONE and Google Gemini dispatch/zoning recommendations with same-seed A/B benchmarks."
+      ],
+      "topics": [
+        "elevator-simulation",
+        "dispatch-algorithm",
+        "digital-twin",
+        "3d-simulation",
+        "ai"
       ]
     },
     "beauty-of-algorithms": {
@@ -1069,6 +1258,13 @@
         "실시간 직접 조작 — 자유 곡선 그리기(푸리에), 장애물 드래그(A*), 화학 브러시(튜링), 클릭 확대(만델브로트), 글라이더 발사(생명 게임), 수동 붕괴(WFC) 지원.",
         "무의존성 60fps 렌더링 — 순수 HTML5 Canvas로 구현되었으며 다크/라이트 테마 실시간 동기화와 URL 딥링크(?tab=fourier, ?tab=wfc 등)를 지원합니다.",
         "설치 없이 바로 실행 — PC와 모바일 브라우저에서 단순한 규칙이 만들어내는 조화·창발·카오스를 즉시 체험할 수 있습니다."
+      ],
+      "topics": [
+        "algorithms",
+        "data-structures",
+        "computer-science",
+        "algorithm-visualizer",
+        "education"
       ]
     },
     "cerebra": {
@@ -1091,11 +1287,19 @@
         "감각·기억·판단 신경전달 애니메이션 — 실제 전도 지연 시간(ms)에 맞춰 시각·촉각·청각/언어·기억 공고화(파페츠 회로)·이성적 의사결정 경로를 활동전위 펄스로 시각화.",
         "인생의 희노애락(喜怒哀樂) 감정 시각화 — 기쁨·분노·슬픔·평온·사랑·경외를 도파민·세로토닌 등 신경전달물질 입자 역학, 실시간 EEG 뇌파 오실로스코프, Web Audio 사운드스케이프로 체험.",
         "4가지 3D 시각화 모드 — 투시 피질(Translucent), 반구 절개(Split), 70여 백질 섬유 커넥톰(Connectome), 외피 해부(Cortex) 모드를 설치 없이 브라우저에서 전환."
+      ],
+      "topics": [
+        "brain-atlas",
+        "neuroscience",
+        "3d-anatomy",
+        "medical-visualization",
+        "webgl",
+        "education"
       ]
     },
     "terra-pulse-3d": {
       "tab": "web",
-      "web": "https://terra-pulse-3d.vercel.app",
+      "web": "https://terra-pulse-3d.vercel.app/",
       "displayName": "TerraPulse 3D · 실시간 지진·기상·대기질",
       "displayNameEn": "TerraPulse 3D",
       "subtitleKo": "글로벌 실시간 지진(USGS)·자연재해·기상·한국 미세먼지 3D 지구본",
@@ -1117,7 +1321,15 @@
         "Korea AirKorea & 17,000+ global sensors — Full 6-pollutant air quality inspector (PM2.5, PM10, O₃, NO₂, CO, SO₂) and Sensor.Community network.",
         "GPS briefing, alerts & 3D snapshots — Nearby M4.0+ quake and PM2.5 alerts, watermarked PNG export, deep-link sharing, and mobile PWA support."
       ],
-      "icon": "icons/terra-pulse-3d.svg"
+      "icon": "icons/terra-pulse-3d.svg",
+      "topics": [
+        "earthquake",
+        "weather",
+        "air-quality",
+        "3d-globe",
+        "usgs",
+        "threejs"
+      ]
     },
     "uiwanginside": {
       "tab": "web",
@@ -1164,6 +1376,14 @@
           "q": "Does it include pH indicators, precipitation reactions, and guided missions?",
           "a": "Yes. It features a live pH (0–14) meter, BTB & phenolphthalein indicators, PbI₂ and AgCl precipitates, activation-energy diagrams, and 12 guided missions."
         }
+      ],
+      "topics": [
+        "chemistry",
+        "molecule-viewer",
+        "periodic-table",
+        "chemical-reactions",
+        "3d",
+        "education"
       ]
     },
     "flight-tracker-3d": {
@@ -1189,6 +1409,14 @@
         "Tailored aircraft silhouettes & filters — Distinct icons for super-heavy, widebody, cargo, narrowbody, business jet, prop, helicopter, military, and UAV.",
         "Flight telemetry & aircraft photos — Click any plane for real photos, Great Circle route progress, altitude chart, and shareable links.",
         "NOAA METAR airport boards & emergency alerts — Live airport weather (ICN, HND, JFK, LHR) and pulsing alerts for 7700/7600/7500 emergency squawks."
+      ],
+      "topics": [
+        "ads-b",
+        "flight-tracker",
+        "3d-globe",
+        "aviation",
+        "metar",
+        "webgl"
       ]
     },
     "relativity-cosmos": {
@@ -1214,6 +1442,15 @@
         "Acts 5–6 Photoelectric Effect & Brownian Motion — Tune photon frequency/intensity to eject electrons and toggle Water Molecules X-Ray mode.",
         "Act 7 Real-World Proof (GPS Drift) — Interactive 11.4 km/day GPS relativistic drift experiment and 8-milestone modern proof timeline.",
         "Instant no-install bilingual exhibit — Pure HTML5 Canvas and Web Audio with instant English/Korean switching on desktop and mobile."
+      ],
+      "icon": "icons/relativity-cosmos.svg",
+      "topics": [
+        "relativity",
+        "physics",
+        "spacetime",
+        "gravitational-waves",
+        "interactive-learning",
+        "astronomy"
       ]
     },
     "material-simulator": {
@@ -1237,6 +1474,13 @@
         "Interactive mix lab & BOM cost sheet — Tune ingredient ratios with instant property updates and cost breakdowns.",
         "Monte Carlo Cpk & DOE planning — Evaluate manufacturing tolerance stability and generate next-step experimental designs.",
         "Lightweight offline native app — Built with Rust/Tauri v2 (~90% smaller than Electron) for Windows, macOS, Linux, and Android with instant EN/KO UI."
+      ],
+      "topics": [
+        "materials-science",
+        "molecular-dynamics",
+        "crystal-structure",
+        "physics-simulation",
+        "engineering"
       ]
     },
     "KThermo": {
@@ -1280,7 +1524,15 @@
           "a": "Yes. It includes heat-pipe, vapor-chamber, PCM, 4-layer PCB, and TIM contact-resistance models alongside automated JEDEC JESD51 (θJA, θJC, ΨJT) reports and Foster/Cauer SPICE netlist export."
         }
       ],
-      "icon": "https://raw.githubusercontent.com/MinaryHub/KThermo/main/screenshots/store_assets/app_icon_512x512.png"
+      "icon": "https://raw.githubusercontent.com/MinaryHub/KThermo/main/screenshots/store_assets/app_icon_512x512.png",
+      "topics": [
+        "thermal-analysis",
+        "heat-transfer",
+        "cae",
+        "electronics-cooling",
+        "simulation",
+        "engineering"
+      ]
     },
     "bim-stress-sim-3d": {
       "displayName": "BIM StressSim 3D",
@@ -1303,6 +1555,14 @@
         "Precision 3D, X-Ray & 2D CAD views — Inspect true member cross-sections, floor object loads, and X-Ray internal stress envelopes.",
         "IFC 4.3, DXF & midas Gen integration — Interoperate with industry-standard BIM and structural engineering files.",
         "Cross-platform desktop & mobile — Run natively on Windows, Linux, macOS, and Android with field-ready quick inspection sheets."
+      ],
+      "topics": [
+        "bim",
+        "structural-engineering",
+        "ifc",
+        "3d-simulation",
+        "architecture",
+        "civil-engineering"
       ]
     },
     "KFlow": {
@@ -1346,7 +1606,15 @@
           "a": "Six one-click presets are built in: external aerodynamic wind tunnel (Cd/Cl), axial-fan porous duct, 3D VOF dam-break tank, room CO₂/ACH ventilation, pipe manifold, and urban wind."
         }
       ],
-      "icon": "assets/icons/kflow-icon-512.png"
+      "icon": "assets/icons/kflow-icon-512.png",
+      "topics": [
+        "cfd",
+        "fluid-dynamics",
+        "aerodynamics",
+        "simulation",
+        "engineering",
+        "wind-tunnel"
+      ]
     },
     "celegans-connectome-3d": {
       "displayName": "C. elegans 커넥톰 3D",
@@ -1371,6 +1639,15 @@
         "Muscle-coupled 3D body undulation — Real-time 24-segment dorsal/ventral muscle heatmap driving live 3D worm swimming deformation.",
         "6 behavioral circuit presets — Trigger anterior/posterior touch avoidance, nociception, chemotaxis, pharyngeal pumping, and forward locomotion.",
         "Shortest synaptic paths & 302×302 matrix — Weighted Dijkstra 3D path overlay, multi-neuron oscilloscope traces, and interactive adjacency matrix."
+      ],
+      "icon": "icons/celegans-connectome-3d.svg",
+      "topics": [
+        "connectome",
+        "neuroscience",
+        "c-elegans",
+        "openworm",
+        "neural-simulation",
+        "webgl"
       ]
     }
   },

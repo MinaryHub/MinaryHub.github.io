@@ -104,6 +104,18 @@
   .card h2 { font-size: 18px; margin: 0; letter-spacing: -.01em; word-break: break-word; }
   .card h2 a { text-decoration: none; }
   .card h2 a:hover { text-decoration: underline; }
+  .card-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: none; }
+  .rec-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700;
+    letter-spacing: .01em; padding: 2px 8px; border-radius: 999px; white-space: nowrap; line-height: 1.45; cursor: help; }
+  .rec-badge.upd { background: color-mix(in srgb, var(--ok) 13%, var(--surface)); color: var(--ok);
+    border: 1px solid color-mix(in srgb, var(--ok) 35%, var(--border)); }
+  .rec-badge.new { background: color-mix(in srgb, #8b5cf6 14%, var(--surface)); color: #7c3aed;
+    border: 1px solid color-mix(in srgb, #8b5cf6 35%, var(--border)); }
+  @media (prefers-color-scheme: dark) {
+    .rec-badge.new { color: #c4b5fd; }
+  }
+  .rec-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+  .rec-time { color: var(--ok); font-weight: 500; }
   .ver { font: 600 12px "JetBrains Mono", monospace; color: var(--ok); white-space: nowrap; text-decoration: none; }
   .ver.pre { color: #c98a12; }
   .desc { color: var(--muted); margin: 0; font-size: 14.5px; line-height: 1.55;
@@ -309,6 +321,7 @@
         <input class="search" id="q" type="search" placeholder="Search apps…" aria-label="Search apps">
         <div class="chips" id="chips">
           <button class="chip" type="button" data-os="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-os="recent" aria-pressed="false">Recent</button>
           <button class="chip" type="button" data-os="win" aria-pressed="false">Windows</button>
           <button class="chip" type="button" data-os="mac" aria-pressed="false">macOS</button>
           <button class="chip" type="button" data-os="linux" aria-pressed="false">Linux</button>
@@ -328,6 +341,7 @@
         <input class="search" id="wq" type="search" placeholder="Search web apps…" aria-label="Search web apps">
         <div class="chips" id="wchips">
           <button class="chip" type="button" data-wg="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-wg="recent" aria-pressed="false">Recent</button>
           <button class="chip" type="button" data-wg="earth" aria-pressed="false">Earth &amp; Live</button>
           <button class="chip" type="button" data-wg="science" aria-pressed="false">Space &amp; Science</button>
           <button class="chip" type="button" data-wg="eng" aria-pressed="false">Engineering &amp; Math</button>
@@ -399,9 +413,11 @@
   } catch {}
   const I18N = {
     en: {
-      search: 'Search apps…', webSearch: 'Search web apps…', all: 'All', loading: 'Loading…',
+      search: 'Search apps…', webSearch: 'Search web apps…', all: 'All', recentChip: 'Recent', loading: 'Loading…',
+      badgeNew: '✦ NEW', badgeUpd: 'UPDATED',
+      tipNew: (d) => `Newly added (${d})`, tipUpd: (d) => `Recently updated (${d})`,
       sortLabel: 'Sort apps', sortFeatured: 'Featured', sortPopular: 'Most downloaded', sortLatest: 'Latest release',
-      wgAll: 'All', wgEarth: 'Earth & Live', wgScience: 'Space & Science', wgEng: 'Engineering & Math', wgCreative: 'Creative & Games',
+      wgAll: 'All', wgRecent: 'Recent', wgEarth: 'Earth & Live', wgScience: 'Space & Science', wgEng: 'Engineering & Math', wgCreative: 'Creative & Games',
       footNote: 'This page refreshes release info periodically via GitHub Actions.', other: 'Other',
       min: (n) => `${n} min ago`, hour: (n) => `${n}h ago`, day: (n) => `${n}d ago`,
       dlFor: (os) => `Download for ${os}`,
@@ -430,9 +446,11 @@
       readMin: (m) => `${m} min read`, pages: (n) => `~${Number(n).toLocaleString('en-US')} page${n === 1 ? '' : 's'}`, details: 'Details →', installApp: 'Install app',
     },
     ko: {
-      search: '앱 검색…', webSearch: '웹 앱 검색…', all: '전체', loading: '불러오는 중…',
+      search: '앱 검색…', webSearch: '웹 앱 검색…', all: '전체', recentChip: '최근 업데이트', loading: '불러오는 중…',
+      badgeNew: '✦ 신규', badgeUpd: '업데이트',
+      tipNew: (d) => `최근 신규 공개 (${d})`, tipUpd: (d) => `최근 업데이트 (${d})`,
       sortLabel: '정렬 기준', sortFeatured: '추천순', sortPopular: '인기·다운로드순', sortLatest: '최신 릴리스순',
-      wgAll: '전체', wgEarth: '지구·항공·기상', wgScience: '우주·과학', wgEng: '공학·시뮬레이션', wgCreative: '창작·게임',
+      wgAll: '전체', wgRecent: '최근 업데이트', wgEarth: '지구·항공·기상', wgScience: '우주·과학', wgEng: '공학·시뮬레이션', wgCreative: '창작·게임',
       footNote: '이 페이지는 GitHub Actions가 주기적으로 릴리스 정보를 갱신합니다.', other: '기타',
       min: (n) => `${n}분 전`, hour: (n) => `${n}시간 전`, day: (n) => `${n}일 전`,
       dlFor: (os) => `${os}용 다운로드`,
@@ -481,7 +499,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmtSize = (b) => b >= 1<<30 ? (b/(1<<30)).toFixed(1)+' GB' : b >= 1<<20 ? (b/(1<<20)).toFixed(1)+' MB' : Math.max(1, Math.round(b/1024))+' KB';
   const fmtDate = (d) => d ? new Date(d).toLocaleDateString(lang === 'en' ? 'en-US' : 'ko-KR', { year:'numeric', month:'short', day:'numeric' }) : '';
-  const ago = (d) => { const s = (Date.now() - new Date(d)) / 1000;
+  const ago = (d) => { const s = Math.max(0, (Date.now() - new Date(d)) / 1000);
     if (s < 3600) return t('min', Math.max(1, Math.round(s/60))); if (s < 86400) return t('hour', Math.round(s/3600));
     return t('day', Math.round(s/86400)); };
 
@@ -530,7 +548,7 @@
       r.name.toLowerCase() !== ORG.toLowerCase() + '.github.io').map(async (r) => {
       const rel = await api(`/repos/${ORG}/${r.name}/releases?per_page=30`).then(pickLatest).catch(() => null);
       return { name: r.name, displayName: r.name, description: r.description || '', url: r.html_url,
-        homepage: r.homepage || '', language: r.language, topics: r.topics || [], pushedAt: r.pushed_at, stars: r.stargazers_count,
+        homepage: r.homepage || '', language: r.language, topics: r.topics || [], createdAt: r.created_at, pushedAt: r.pushed_at, stars: r.stargazers_count,
         release: rel && { tag: rel.tag_name, name: rel.name || rel.tag_name, url: rel.html_url,
           publishedAt: rel.published_at, prerelease: rel.prerelease,
           assets: rel.assets.filter((a) => !/\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab|nupkg)$|^releases$|checksums?|sha\d+sums?/i.test(a.name))
@@ -601,6 +619,44 @@
     if (e.key === 'ArrowRight') lbStep(1);
   });
 
+  // 설치 파일 없이 웹 링크로만 쓰는 앱은 Web 탭, 나머지(다운로드·소스)는 Apps 탭 (관리자 tab 지정 시 우선)
+  const isWebApp = (r) => r.tab === 'web' ? true : r.tab === 'apps' ? false : !!r.web && !(r.release?.assets?.length);
+
+  let recencyMap = new Map();
+  function computeRecency(list, nowMs = Date.now()) {
+    const DAY = 86400000, MAX_TAB = 6;
+    const map = new Map();
+    for (const webTab of [false, true]) {
+      const group = list.filter((r) => isWebApp(r) === webTab);
+      const newOnes = group
+        .filter((r) => {
+          if (!r.createdAt) return false;
+          const age = (nowMs - new Date(r.createdAt).getTime()) / DAY;
+          return age >= -1 && age <= 7;
+        })
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, MAX_TAB);
+      for (const r of newOnes) map.set(r.name, 'new');
+      const slots = MAX_TAB - newOnes.length;
+      if (slots <= 0) continue;
+      const rest = group
+        .filter((r) => !map.has(r.name))
+        .map((r) => {
+          const tStr = r.release?.publishedAt || r.pushedAt;
+          const ts = tStr ? new Date(tStr).getTime() : 0;
+          return { r, ts, age: ts ? (nowMs - ts) / DAY : Infinity };
+        })
+        .filter((x) => x.age >= -1)
+        .sort((a, b) => b.ts - a.ts);
+      const within3d = rest.filter((x) => x.age <= 3);
+      const picked = within3d.length >= 2
+        ? within3d.slice(0, slots)
+        : rest.filter((x) => x.age <= 7).slice(0, Math.min(3, slots));
+      for (const x of picked) map.set(x.r.name, 'upd');
+    }
+    return map;
+  }
+
   function webGroupOf(r) {
     const key = `${r.name} ${(r.topics || []).join(' ')}`.toLowerCase();
     if (/flight-tracker|terra-pulse|ship-tracker|satellite|traffic-map|market-globe|ads-b|earthquake|ais|gis/.test(key)) return 'earth';
@@ -609,7 +665,7 @@
     return 'creative';
   }
 
-  function card(r) {
+  function card(r, idx = 0) {
     const rel = r.release;
     const color = LANG_COLORS[r.language] || '#999';
     let dl = '';
@@ -644,14 +700,29 @@
     const pageHref = r.page ? `${lang === 'ko' ? 'ko/' : ''}apps/${esc(slugOf(r.name))}/` : '';
     const shareHref = pageHref ? new URL(pageHref, ROOT_URL).href : (r.web || r.url || location.href);
     const shareBtn = `<button class="share-mini" type="button" data-share-url="${esc(shareHref)}" data-share-title="${esc(name)}" title="${esc(t('share'))}" aria-label="${esc(t('share'))}">🔗</button>`;
-    return `<article class="card" data-app="${esc(r.name)}" data-rel="${rel ? 1 : 0}" data-os="${esc(osTags.join(' '))}" data-wg="${webGroupOf(r)}" data-detail="${esc(pageHref)}" data-q="${esc(q)}">
+    const rec = recencyMap.get(r.name) || '';
+    const updAt = rel ? rel.publishedAt : r.pushedAt;
+    const updTs = updAt ? new Date(updAt).getTime() : 0;
+    const isRecent7d = updTs && (Date.now() - updTs) <= 7 * 86400000;
+    const recBadge = rec === 'new'
+      ? `<span class="rec-badge new" title="${esc(t('tipNew', ago(r.createdAt || updAt)))}">${esc(t('badgeNew'))}</span>`
+      : rec === 'upd'
+      ? `<span class="rec-badge upd" title="${esc(t('tipUpd', ago(updAt)))}"><span class="rec-dot" aria-hidden="true"></span>${esc(t('badgeUpd'))}</span>`
+      : '';
+    const verHtml = rel ? `<span class="ver${rel.prerelease ? ' pre' : ''}" title="${esc(rel.name)}">${esc(rel.tag)}${rel.prerelease ? ' · pre' : ''}</span>` : '';
+    const badgesHtml = (recBadge || verHtml) ? `<div class="card-badges">${recBadge}${verHtml}</div>` : '';
+    const footTimeText = rel
+      ? t('released', isRecent7d ? ago(rel.publishedAt) : fmtDate(rel.publishedAt))
+      : r.pushedAt ? t('updated', isRecent7d ? ago(r.pushedAt) : fmtDate(r.pushedAt)) : '';
+    const footTimeHtml = `<span${rec ? ' class="rec-time"' : ''}${updAt ? ` title="${esc(fmtDate(updAt))}"` : ''}>${esc(footTimeText)}</span>`;
+    return `<article class="card" data-app="${esc(r.name)}" data-idx="${idx}" data-ts="${updTs}" data-rec="${rec}" data-rel="${rel ? 1 : 0}" data-os="${esc(osTags.join(' '))}" data-wg="${webGroupOf(r)}" data-detail="${esc(pageHref)}" data-q="${esc(q)}">
       <div class="card-top"><div class="ttl">${r.icon ? `<img class="app-ico" src="${esc(r.icon)}" alt="" width="40" height="40" loading="lazy">` : `<span class="app-ico ph">${esc((name || '?')[0])}</span>`}<h2>${pageHref ? `<a href="${pageHref}">${esc(name)}</a>` : esc(name)}</h2></div>
-        ${rel ? `<span class="ver${rel.prerelease ? ' pre' : ''}" title="${esc(rel.name)}">${esc(rel.tag)}${rel.prerelease ? ' · pre' : ''}</span>` : ''}</div>
+        ${badgesHtml}</div>
       <p class="desc${desc ? '' : ' empty'}">${esc(desc || t('noDesc'))}</p>
       <div class="tags">${r.language ? `<span class="tag lang" style="--dot:${color}">${esc(r.language)}</span>` : ''}${(r.topics || []).slice(0, 2).map((tp) => `<span class="tag">${esc(tp)}</span>`).join('')}</div>
       ${shotsHtml(r)}
       ${dl}
-      <div class="foot"><span>${rel ? t('released', fmtDate(rel.publishedAt)) : t('updated', fmtDate(r.pushedAt))}</span>
+      <div class="foot">${footTimeHtml}
         <div class="foot-r">${pageHref ? `<a class="detail-link" href="${pageHref}">${esc(t('details'))}</a>` : ''}<span class="dcount" data-app="${esc(r.name)}" hidden></span>${shareBtn}${r.external ? '' : `<button class="star" type="button" data-repo="${esc(r.name)}" aria-pressed="false" title="${t('starGive')}"><span class="si">☆</span><span class="sn">${Number(r.stars) || 0}</span></button>`}</div></div>
     </article>`;
   }
@@ -804,26 +875,40 @@
   let osFilter = 'all';
   function applyFilter() {
     const q = $('#q').value.trim().toLowerCase();
-    let shown = 0;
-    document.querySelectorAll('#grid .card').forEach((el) => {
-      const osList = (el.dataset.os || '').split(' ').filter(Boolean);
-      const ok = (osFilter === 'all' || osList.includes(osFilter)) && (!q || el.dataset.q.includes(q));
-      el.hidden = !ok; if (ok) shown++;
-    });
+    const grid = $('#grid');
     $('#empty')?.remove();
-    if (!shown) $('#grid').insertAdjacentHTML('beforeend', `<div class="state" id="empty">${t('noMatch')}</div>`);
+    const prev = [...grid.querySelectorAll('.card')];
+    const cards = [...prev].sort((a, b) => osFilter === 'recent'
+      ? ((b.dataset.rec === 'new') - (a.dataset.rec === 'new')) || (Number(b.dataset.ts) - Number(a.dataset.ts))
+      : Number(a.dataset.idx) - Number(b.dataset.idx));
+    if (cards.some((el, i) => el !== prev[i])) for (const el of cards) grid.appendChild(el);
+    let shown = 0;
+    for (const el of cards) {
+      const osList = (el.dataset.os || '').split(' ').filter(Boolean);
+      const matchChip = osFilter === 'all' ? true : osFilter === 'recent' ? !!el.dataset.rec : osList.includes(osFilter);
+      const ok = matchChip && (!q || el.dataset.q.includes(q));
+      el.hidden = !ok; if (ok) shown++;
+    }
+    if (!shown && cards.length) grid.insertAdjacentHTML('beforeend', `<div class="state" id="empty">${t('noMatch')}</div>`);
   }
 
   let webGroup = 'all';
   function applyWebFilter() {
     const q = ($('#wq')?.value || '').trim().toLowerCase();
-    let shown = 0;
-    document.querySelectorAll('#webGrid .card').forEach((el) => {
-      const ok = (webGroup === 'all' || el.dataset.wg === webGroup) && (!q || el.dataset.q.includes(q));
-      el.hidden = !ok; if (ok) shown++;
-    });
+    const grid = $('#webGrid');
     $('#webEmpty')?.remove();
-    if (!shown) $('#webGrid').insertAdjacentHTML('beforeend', `<div class="state" id="webEmpty">${t('noMatch')}</div>`);
+    const prev = [...grid.querySelectorAll('.card')];
+    const cards = [...prev].sort((a, b) => webGroup === 'recent'
+      ? ((b.dataset.rec === 'new') - (a.dataset.rec === 'new')) || (Number(b.dataset.ts) - Number(a.dataset.ts))
+      : Number(a.dataset.idx) - Number(b.dataset.idx));
+    if (cards.some((el, i) => el !== prev[i])) for (const el of cards) grid.appendChild(el);
+    let shown = 0;
+    for (const el of cards) {
+      const matchChip = webGroup === 'all' ? true : webGroup === 'recent' ? !!el.dataset.rec : el.dataset.wg === webGroup;
+      const ok = matchChip && (!q || el.dataset.q.includes(q));
+      el.hidden = !ok; if (ok) shown++;
+    }
+    if (!shown && cards.length) grid.insertAdjacentHTML('beforeend', `<div class="state" id="webEmpty">${t('noMatch')}</div>`);
   }
 
   // ── Thinks 탭 상태·렌더링·필터·로컬 미리보기 읽기 창 ──
@@ -923,8 +1008,6 @@
   }
 
   // ── 탭 전환 & 주소·언어 링크 동기화 ──
-  // 설치 파일 없이 웹 링크로만 쓰는 앱은 Web 탭, 나머지(다운로드·소스)는 Apps 탭 (관리자 tab 지정 시 우선)
-  const isWebApp = (r) => r.tab === 'web' ? true : r.tab === 'apps' ? false : !!r.web && !(r.release?.assets?.length);
   let syncHeader = () => {};
   const koBanner = $('#koBanner'), koBannerGo = $('#koBannerGo');
   function syncKoBanner() {
@@ -1012,7 +1095,30 @@
 
   // 화면의 고정 문구를 지금 언어로 바꾸고, 전환 버튼을 누르면 카드까지 다시 그린다
   let rerender = () => {};
-  const WG_KEY = { all: 'wgAll', earth: 'wgEarth', science: 'wgScience', eng: 'wgEng', creative: 'wgCreative' };
+  let recentCounts = null;
+  function syncRecentChips() {
+    const aChip = $('#chips .chip[data-os="recent"]');
+    if (aChip) {
+      const n = recentCounts ? recentCounts.apps : null;
+      aChip.hidden = n === 0;
+      aChip.textContent = '🔥 ' + t('recentChip') + (n ? ` ${n}` : '');
+      if (n === 0 && osFilter === 'recent') {
+        osFilter = 'all';
+        document.querySelectorAll('#chips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.os === 'all')));
+      }
+    }
+    const wChip = $('#wchips .chip[data-wg="recent"]');
+    if (wChip) {
+      const n = recentCounts ? recentCounts.web : null;
+      wChip.hidden = n === 0;
+      wChip.textContent = '🔥 ' + t('wgRecent') + (n ? ` ${n}` : '');
+      if (n === 0 && webGroup === 'recent') {
+        webGroup = 'all';
+        document.querySelectorAll('#wchips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.wg === 'all')));
+      }
+    }
+  }
+  const WG_KEY = { all: 'wgAll', recent: 'wgRecent', earth: 'wgEarth', science: 'wgScience', eng: 'wgEng', creative: 'wgCreative' };
   function applyLang() {
     document.documentElement.lang = lang;
     $('#tabAppsLbl').textContent = t('tabApps');
@@ -1023,11 +1129,14 @@
     const wq = $('#wq'); if (wq) { wq.placeholder = t('webSearch'); wq.setAttribute('aria-label', t('webSearch').replace('…', '')); }
     $('#tq').placeholder = t('thinksSearch'); $('#tq').setAttribute('aria-label', t('thinksSearch').replace('…', ''));
     document.querySelectorAll('#chips .chip').forEach((c) => {
+      if (c.dataset.os === 'recent') return;
       c.textContent = c.dataset.os === 'all' ? t('all') : osLabel(c.dataset.os);
     });
     document.querySelectorAll('#wchips .chip').forEach((c) => {
+      if (c.dataset.wg === 'recent') return;
       c.textContent = t(WG_KEY[c.dataset.wg] || 'wgAll');
     });
+    syncRecentChips();
     const sortEl = $('#appSort');
     if (sortEl) {
       sortEl.setAttribute('aria-label', t('sortLabel'));
@@ -1158,7 +1267,7 @@
         if (!a.name || repos.some((r) => r.name.toLowerCase() === a.name.toLowerCase()) || !isAllowed(a.name)) continue;
         repos.push({ name: a.name, displayName: a.displayName || a.name, description: a.description || '',
           url: a.url || a.web || '', homepage: a.homepage || a.web || '', web: a.web || '', tab: a.tab || undefined, language: a.language || null,
-          repo: a.repo || null, topics: a.topics || [], stars: null, pushedAt: a.updated || data.generatedAt, external: true,
+          repo: a.repo || null, topics: a.topics || [], stars: null, createdAt: a.created || null, pushedAt: a.updated || null, external: true,
           icon: a.icon || null, screenshots: a.screenshots || [], release: null, ...i18nFields(a) });
       }
       const orderIdx = new Map((cfg.order || []).map((n, i) => [String(n).toLowerCase(), i]));
@@ -1168,18 +1277,24 @@
           return arr.sort((a, b) => (dlCounts[b.name] ?? -1) - (dlCounts[a.name] ?? -1) || (b.stars || 0) - (a.stars || 0));
         }
         if (appSort === 'latest') {
-          return arr.sort((a, b) => new Date(b.release?.publishedAt || b.pushedAt) - new Date(a.release?.publishedAt || a.pushedAt));
+          return arr.sort((a, b) => new Date(b.release?.publishedAt || b.pushedAt || 0) - new Date(a.release?.publishedAt || a.pushedAt || 0));
         }
         return arr.sort((a, b) => {
           const ia = orderIdx.has(a.name.toLowerCase()) ? orderIdx.get(a.name.toLowerCase()) : 1e9;
           const ib = orderIdx.has(b.name.toLowerCase()) ? orderIdx.get(b.name.toLowerCase()) : 1e9;
-          return ia !== ib ? ia - ib : new Date(b.release?.publishedAt || b.pushedAt) - new Date(a.release?.publishedAt || a.pushedAt);
+          return ia !== ib ? ia - ib : new Date(b.release?.publishedAt || b.pushedAt || 0) - new Date(a.release?.publishedAt || a.pushedAt || 0);
         });
       };
       const render = (nLive) => {
         lastLive = nLive;
+        recencyMap = computeRecency(repos);
         const dlApps = sortApps(repos.filter((r) => !isWebApp(r)));
         const webApps = sortApps(repos.filter(isWebApp));
+        recentCounts = {
+          apps: dlApps.filter((r) => recencyMap.has(r.name)).length,
+          web: webApps.filter((r) => recencyMap.has(r.name)).length,
+        };
+        syncRecentChips();
         const cntEl = $('#cntApps');
         cntEl.textContent = String(dlApps.length);
         cntEl.hidden = !dlApps.length;

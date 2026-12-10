@@ -183,6 +183,7 @@ for (const r of repos) {
     language: r.language,
     topics: [...new Set([...(r.topics || []), ...(Array.isArray(o.topics) ? o.topics : [])])],
     stars: r.stargazers_count,
+    createdAt: r.created_at,
     pushedAt: r.pushed_at,
     ...media,
     release: rel && {
@@ -206,6 +207,7 @@ for (const r of repos) {
 // config.apps: GitHub 공개 저장소 없이 직접 등록하는 앱 (웹 앱, 비공개 저장소의 앱 등)
 for (const a of config.apps || []) {
   if (!a.name || !isVisible(a.name) || result.some((r) => r.name.toLowerCase() === a.name.toLowerCase())) continue;
+  const extRepo = a.repo ? await gh(`/repos/${a.repo}`).catch(() => null) : null;
   let extShots = a.screenshots || [];
   if (!extShots.length && a.repo) {
     const items = await gh(`/repos/${a.repo}/contents/screenshots`).catch(() => null);
@@ -228,10 +230,11 @@ for (const a of config.apps || []) {
     ...i18nFields(a),
     repo: a.repo || null,
     category: a.category || undefined,
-    language: a.language || null,
-    topics: a.topics || [],
+    language: a.language || extRepo?.language || null,
+    topics: a.topics || extRepo?.topics || [],
     stars: null,
-    pushedAt: a.updated ? new Date(a.updated).toISOString() : new Date().toISOString(),
+    createdAt: a.created ? new Date(a.created).toISOString() : (extRepo?.created_at || null),
+    pushedAt: a.updated ? new Date(a.updated).toISOString() : (extRepo?.pushed_at || null),
     external: true,
     icon: a.icon || null,
     screenshots: extShots,
@@ -244,8 +247,8 @@ result.sort((a, b) => {
   const ib = order.indexOf(b.name.toLowerCase());
   if (ia !== -1 || ib !== -1) return (ia === -1 ? 1e9 : ia) - (ib === -1 ? 1e9 : ib);
   if (!!a.release !== !!b.release) return a.release ? -1 : 1; // 릴리스 있는 것 먼저
-  const da = a.release?.publishedAt || a.pushedAt;
-  const db = b.release?.publishedAt || b.pushedAt;
+  const da = a.release?.publishedAt || a.pushedAt || 0;
+  const db = b.release?.publishedAt || b.pushedAt || 0;
   return new Date(db) - new Date(da);
 });
 

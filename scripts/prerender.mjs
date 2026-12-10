@@ -27,6 +27,40 @@ const posts = thinksFull.posts || [];
 const isWebApp = (r) => r.tab === 'web' ? true : r.tab === 'apps' ? false : !!r.web && !(r.release?.assets?.length);
 const dlRepos = repos.filter((r) => !isWebApp(r));
 const webRepos = repos.filter(isWebApp);
+function computeRecency(list, nowMs = Date.now()) {
+  const DAY = 86400000, MAX_TAB = 6;
+  const map = new Map();
+  for (const webTab of [false, true]) {
+    const group = list.filter((r) => isWebApp(r) === webTab);
+    const newOnes = group
+      .filter((r) => {
+        if (!r.createdAt) return false;
+        const age = (nowMs - new Date(r.createdAt).getTime()) / DAY;
+        return age >= -1 && age <= 7;
+      })
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .slice(0, MAX_TAB);
+    for (const r of newOnes) map.set(r.name, 'new');
+    const slots = MAX_TAB - newOnes.length;
+    if (slots <= 0) continue;
+    const rest = group
+      .filter((r) => !map.has(r.name))
+      .map((r) => {
+        const tStr = r.release?.publishedAt || r.pushedAt;
+        const ts = tStr ? new Date(tStr).getTime() : 0;
+        return { r, ts, age: ts ? (nowMs - ts) / DAY : Infinity };
+      })
+      .filter((x) => x.age >= -1)
+      .sort((a, b) => b.ts - a.ts);
+    const within3d = rest.filter((x) => x.age <= 3);
+    const picked = within3d.length >= 2
+      ? within3d.slice(0, slots)
+      : rest.filter((x) => x.age <= 7).slice(0, Math.min(3, slots));
+    for (const x of picked) map.set(x.r.name, 'upd');
+  }
+  return map;
+}
+const recencyMap = computeRecency(repos, data.generatedAt ? new Date(data.generatedAt).getTime() : Date.now());
 const LANGS = ['en', 'ko'];
 const LOCALE = { en: 'en_US', ko: 'ko_KR' };
 
@@ -377,7 +411,8 @@ const APP_CSS = `
   .crumbs a { color: var(--accent); text-decoration: none; }
   .app-head { display: flex; gap: 16px; align-items: center; }
   .app-head .app-ico { width: 72px; height: 72px; border-radius: 16px; }
-  .app-head h1 { font-size: 30px; margin: 0; letter-spacing: -.02em; }
+  .app-head h1 { font-size: 30px; margin: 0; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .app-head .rec-badge { font-size: 11.5px; padding: 3px 9px; }
   .kind { color: var(--muted); margin: 2px 0 0; font-size: 14px; }
   .lead { font-size: 17px; margin: 20px 0; max-width: 760px; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
@@ -706,7 +741,7 @@ function appPage(r, lang, idx = 0) {
     !r.external && r.url && `<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="l">GitHub ↗</span></a>`,
     `<button type="button" class="btn share-act" data-share="${esc(siteUrl + path)}"><span class="l">${shareLabel}</span></button>`,
   ].filter(Boolean).join('');
-  const facts = [rel ? t.latest(rel.tag, fmtDate(rel.publishedAt, lang)) : t.updated(fmtDate(r.pushedAt, lang)),
+  const facts = [rel ? t.latest(rel.tag, fmtDate(rel.publishedAt, lang)) : (r.pushedAt && t.updated(fmtDate(r.pushedAt, lang))),
     platforms.length && `${t.platforms}: ${platforms.join(', ')}`, r.language].filter(Boolean).join(' · ');
   const provenanceHtml = rel?.assets?.length
     ? `<div class="provenance">${lang === 'ko' ? '✓ GitHub Actions 오픈소스 자동 빌드 · 무료 · 회원가입 없음' : '✓ Built transparently from open-source via GitHub Actions · Free & no sign-up'}</div>`
@@ -803,7 +838,14 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
   </header>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${webApp ? webHome(lang) : (home(lang) || './')}">${esc(webApp ? t.web : t.allApps)}</a> › ${esc(name)}</nav>
   <main class="app">
-    <div class="app-head">${r.icon ? `<img class="app-ico" src="${esc(r.icon)}" alt="${esc(name)}" width="72" height="72">` : ''}<div><h1>${esc(name)}</h1><p class="kind">${esc(subtitle ? `${subtitle} · ${kindText}` : kindText)}</p></div></div>
+    <div class="app-head">${r.icon ? `<img class="app-ico" src="${esc(r.icon)}" alt="${esc(name)}" width="72" height="72">` : ''}<div><h1>${esc(name)}${(() => {
+      const rec = recencyMap.get(r.name) || '';
+      const uStr = fmtDate(rel ? rel.publishedAt : r.pushedAt, lang);
+      const cStr = fmtDate(r.createdAt || (rel ? rel.publishedAt : r.pushedAt), lang);
+      if (rec === 'new') return `<span class="rec-badge new"${cStr ? ` title="${esc(cStr)}"` : ''}>${lang === 'ko' ? '✦ 신규' : '✦ NEW'}</span>`;
+      if (rec === 'upd') return `<span class="rec-badge upd"${uStr ? ` title="${esc(uStr)}"` : ''}><span class="rec-dot" aria-hidden="true"></span>${lang === 'ko' ? '최근 업데이트' : 'UPDATED'}</span>`;
+      return '';
+    })()}</h1><p class="kind">${esc(subtitle ? `${subtitle} · ${kindText}` : kindText)}</p></div></div>
     ${desc ? `<p class="lead">${esc(desc)}</p>` : ''}
     <div class="actions">${actions}</div>
     <p class="facts">${esc(facts)}</p>

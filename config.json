@@ -80,7 +80,7 @@
     {
       "name": "flight-tracker-3d",
       "displayName": "AeroGlobe 3D",
-      "web": "https://flight-tracker-3d.onrender.com/",
+      "web": "https://flight-tracker-3d-psi.vercel.app/",
       "subtitleEn": "Real-Time Global ADS-B Flight Tracker on a 3D Globe",
       "subtitleKo": "전 세계 실시간 항공기 추적 3D 지구본",
       "descriptionEn": "Track real aircraft flying worldwide in real time on an interactive 3D globe using live OpenSky Network and adsb.fi ADS-B transponder data — 100% live data, no simulated flights. Follow any flight with 3D tracks, altitude charts, and live day/night lighting. Runs in your browser, no install.",
@@ -1168,7 +1168,7 @@
     },
     "flight-tracker-3d": {
       "tab": "web",
-      "web": "https://minary.studio/flight-tracker-3d/",
+      "web": "https://flight-tracker-3d-psi.vercel.app/",
       "displayName": "AeroGlobe 3D · 실시간 항공기 추적",
       "displayNameEn": "AeroGlobe 3D",
       "subtitleKo": "전 세계 실시간 ADS-B 항공기 추적 · 공항 METAR 기상 3D 지구본",

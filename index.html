@@ -142,6 +142,30 @@
   .star:hover { border-color: var(--accent); color: var(--text); }
   .star[aria-pressed="true"] { color: #c98a12; border-color: #c98a12; }
   .star:disabled { opacity: .6; cursor: progress; }
+  .share-mini { display: inline-flex; align-items: center; justify-content: center; font: 500 12px "JetBrains Mono", monospace;
+    color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 3px 8px; cursor: pointer; line-height: 1.3; }
+  .share-mini:hover { border-color: var(--accent); color: var(--text); }
+  .share-mini.ok { color: var(--ok); border-color: var(--ok); }
+  .sort-sel { border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 6px 10px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; }
+  .lang-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 14px; padding: 9px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+    background: var(--accent-soft); color: var(--text); font-size: 13.5px; }
+  .lang-banner[hidden] { display: none; }
+  .lang-banner .lb-acts { display: flex; align-items: center; gap: 8px; }
+  .lang-banner .lb-go { padding: 4px 11px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+    font-size: 12.5px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .lang-banner .lb-x2 { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; padding: 2px 6px; cursor: pointer; }
+  .dl-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 45;
+    width: min(580px, calc(100vw - 24px)); background: var(--surface); color: var(--text);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: 12px;
+    padding: 12px 14px; box-shadow: 0 10px 32px rgba(0,0,0,.22); font-size: 13.5px; line-height: 1.5;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .dl-toast[hidden] { display: none; }
+  .dl-toast a { color: var(--accent); font-weight: 500; text-decoration: none; white-space: nowrap; }
+  .dl-toast a:hover { text-decoration: underline; }
+  .dl-toast button { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; padding: 0 4px; cursor: pointer; flex: none; }
   .auth { font-size: 13px; color: var(--muted); margin-top: 6px; }
   .auth button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; }
   .state { text-align: center; color: var(--muted); padding: 60px 0; }
@@ -151,7 +175,8 @@
   footer .credit a { color: inherit; }
   footer .credit a:hover { color: var(--text); text-decoration: underline; }
   footer .foot-r { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
-  .contact-link { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
+  .contact-link { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; text-decoration: none; }
+  .contact-link:hover { text-decoration: underline; }
   /* 문의하기 창 (contact.js) */
   dialog.contact { width: min(520px, calc(100vw - 32px)); border: 1px solid var(--border); border-radius: var(--radius);
     background: var(--surface); color: var(--text); padding: 24px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
@@ -254,9 +279,13 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="lang-banner" id="koBanner" data-nosnippet hidden>
+    <span>한국어 페이지로 보시겠어요?</span>
+    <span class="lb-acts"><a class="lb-go" id="koBannerGo" href="ko/">한국어로 보기 →</a><button type="button" class="lb-x2" id="koBannerClose" aria-label="닫기">×</button></span>
+  </div>
   <header>
     <div class="brand"><img class="logo" src="logo.webp" alt="" width="48" height="48"><h1 id="title">Minary Studio</h1>
-      <div class="head-r"><a class="install-btn" id="settingsBtn" href="settings.html" title="관리자 설정 (Admin Settings)" aria-label="Admin Settings" style="text-decoration:none;padding:0 9px;height:30px;display:inline-flex;align-items:center">⚙️</a><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a></nav></div></div>
+      <div class="head-r"><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a></nav></div></div>
     <p class="tagline" id="tagline"></p>
     <div class="meta" id="meta"></div>
     <div class="auth" id="auth" hidden></div>
@@ -277,16 +306,34 @@
   <main>
     <section id="panelApps" role="tabpanel" aria-labelledby="tabApps">
       <div class="toolbar">
-        <input class="search" id="q" type="search" placeholder="Search projects…" aria-label="Search projects">
+        <input class="search" id="q" type="search" placeholder="Search apps…" aria-label="Search apps">
         <div class="chips" id="chips">
-          <button class="chip" data-f="all" aria-pressed="true">All</button>
-          <button class="chip" data-f="rel" aria-pressed="false">Downloadable</button>
+          <button class="chip" type="button" data-os="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-os="win" aria-pressed="false">Windows</button>
+          <button class="chip" type="button" data-os="mac" aria-pressed="false">macOS</button>
+          <button class="chip" type="button" data-os="linux" aria-pressed="false">Linux</button>
+          <button class="chip" type="button" data-os="android" aria-pressed="false">Android</button>
         </div>
+        <select class="sort-sel" id="appSort" aria-label="Sort">
+          <option value="featured">Featured</option>
+          <option value="popular">Popular</option>
+          <option value="latest">Latest</option>
+        </select>
       </div>
       <div class="grid" id="grid"><div class="state" id="loading">Loading…</div></div>
     </section>
 
     <section id="panelWeb" role="tabpanel" aria-labelledby="tabWeb" hidden>
+      <div class="toolbar">
+        <input class="search" id="wq" type="search" placeholder="Search web apps…" aria-label="Search web apps">
+        <div class="chips" id="wchips">
+          <button class="chip" type="button" data-wg="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-wg="earth" aria-pressed="false">Earth &amp; Live</button>
+          <button class="chip" type="button" data-wg="science" aria-pressed="false">Space &amp; Science</button>
+          <button class="chip" type="button" data-wg="eng" aria-pressed="false">Engineering &amp; Math</button>
+          <button class="chip" type="button" data-wg="creative" aria-pressed="false">Creative &amp; Games</button>
+        </div>
+      </div>
       <div class="grid" id="webGrid"><div class="state" id="webLoading">Loading…</div></div>
     </section>
 
@@ -302,11 +349,13 @@
   <footer>
     <span><span id="footNote">This page refreshes release info periodically via GitHub Actions.</span></span>
     <span class="foot-r"><a class="sponsor-btn" id="sponsorBtn" href="https://github.com/sponsors/MinaryHub" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span class="lbl">Sponsor</span></a>
+    <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
     <button type="button" class="contact-link" data-contact>Contact</button>
     <a class="contact-link" id="adminFootLink" href="settings.html" rel="nofollow">Admin</a>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
+<div class="dl-toast" id="dlToast" role="status" hidden><div id="dlToastMsg"></div><button type="button" id="dlToastClose" aria-label="Close">×</button></div>
 
 <script>
 (() => {
@@ -350,7 +399,9 @@
   } catch {}
   const I18N = {
     en: {
-      search: 'Search projects…', all: 'All', rel: 'Downloadable', loading: 'Loading…',
+      search: 'Search apps…', webSearch: 'Search web apps…', all: 'All', loading: 'Loading…',
+      sortLabel: 'Sort apps', sortFeatured: 'Featured', sortPopular: 'Most downloaded', sortLatest: 'Latest release',
+      wgAll: 'All', wgEarth: 'Earth & Live', wgScience: 'Space & Science', wgEng: 'Engineering & Math', wgCreative: 'Creative & Games',
       footNote: 'This page refreshes release info periodically via GitHub Actions.', other: 'Other',
       min: (n) => `${n} min ago`, hour: (n) => `${n}h ago`, day: (n) => `${n}d ago`,
       dlFor: (os) => `Download for ${os}`,
@@ -361,11 +412,15 @@
       noAssets: 'This release has no attached files.', notes: 'View release notes', noBuild: 'No public build yet.',
       noDesc: 'No description yet.', released: (d) => `Released ${d}`, updated: (d) => `Updated ${d}`,
       starGive: 'Star on GitHub', starSet: 'Star', starUnset: 'Unstar', starLogin: 'Sign in to GitHub to star',
+      share: 'Share / Copy link', copied: 'Copied!',
+      winTip: 'Download started. If Windows SmartScreen appears, click <b>More info → Run anyway</b>.',
+      macTip: 'Download started. If macOS blocks opening, allow it in <b>System Settings → Privacy &amp; Security → Open Anyway</b>.',
+      guideLink: 'Install guide →',
       dlTip: (n) => `${n} download${n === '1' ? '' : 's'} in total (all versions, GitHub releases)`,
       signedIn: 'signed in', logout: 'Sign out', starFail: (m) => `Couldn't update the star: ${m}`,
       loginFail: (m) => `GitHub sign-in failed: ${m}`, popup: 'The popup was blocked. Please allow popups for this site.',
       noMatch: 'No projects match.', none: 'No public projects yet.',
-      meta: (n, nRel, ago, nLive, os) => `<b>${n}</b> public project${n === 1 ? '' : 's'} · <b>${nRel}</b> downloadable · updated ${ago}` +
+      meta: (nApps, nTotal, ago, nLive, os) => `<b>${nApps}</b> desktop &amp; mobile app${nApps === 1 ? '' : 's'} (<b>${nTotal}</b> public projects) · updated ${ago}` +
         (nLive ? ` · ${nLive} live update${nLive === 1 ? '' : 's'}` : '') + (os ? ` · your system: <b>${os}</b>` : ''),
       loadFail: (m) => `Couldn't load project info. (${m})`, viewGitHub: 'View on GitHub →',
       tabApps: 'Apps', tabWeb: 'Web', tabThinks: 'Thinks', webMeta: (n) => `<b>${n}</b> web app${n === 1 ? '' : 's'} · no install`, noneWeb: 'No web apps yet.',
@@ -375,7 +430,9 @@
       readMin: (m) => `${m} min read`, pages: (n) => `~${Number(n).toLocaleString('en-US')} page${n === 1 ? '' : 's'}`, details: 'Details →', installApp: 'Install app',
     },
     ko: {
-      search: '프로젝트 검색…', all: '전체', rel: '다운로드 가능', loading: '불러오는 중…',
+      search: '앱 검색…', webSearch: '웹 앱 검색…', all: '전체', loading: '불러오는 중…',
+      sortLabel: '정렬 기준', sortFeatured: '추천순', sortPopular: '인기·다운로드순', sortLatest: '최신 릴리스순',
+      wgAll: '전체', wgEarth: '지구·항공·기상', wgScience: '우주·과학', wgEng: '공학·시뮬레이션', wgCreative: '창작·게임',
       footNote: '이 페이지는 GitHub Actions가 주기적으로 릴리스 정보를 갱신합니다.', other: '기타',
       min: (n) => `${n}분 전`, hour: (n) => `${n}시간 전`, day: (n) => `${n}일 전`,
       dlFor: (os) => `${os}용 다운로드`,
@@ -386,11 +443,15 @@
       noAssets: '첨부 파일이 없는 릴리스입니다.', notes: '릴리스 노트 보기', noBuild: '아직 공개된 빌드가 없습니다.',
       noDesc: '설명이 아직 없습니다.', released: (d) => `릴리스 ${d}`, updated: (d) => `최근 업데이트 ${d}`,
       starGive: 'GitHub 별 주기', starSet: '별 주기', starUnset: '별 취소', starLogin: 'GitHub 로그인 후 별 주기',
+      share: '공유 · 링크 복사', copied: '복사됨!',
+      winTip: '다운로드가 시작되었습니다. 실행 시 "Windows의 PC 보호" 창이 뜨면 <b>추가 정보 → 실행</b>을 눌러주세요.',
+      macTip: '다운로드가 시작되었습니다. macOS 보안 경고가 뜨면 <b>시스템 설정 → 개인정보 보호 및 보안 → 확인 없이 열기</b>를 눌러주세요.',
+      guideLink: '설치 안내 →',
       dlTip: (n) => `누적 다운로드 ${n}회 (모든 버전, GitHub 릴리스 기준)`,
       signedIn: '로그인됨', logout: '로그아웃', starFail: (m) => `별을 바꾸지 못했습니다: ${m}`,
       loginFail: (m) => `GitHub 로그인 실패: ${m}`, popup: '팝업이 차단되었습니다. 이 사이트의 팝업을 허용해 주세요.',
       noMatch: '조건에 맞는 프로젝트가 없습니다.', none: '공개된 프로젝트가 없습니다.',
-      meta: (n, nRel, ago, nLive, os) => `공개 프로젝트 <b>${n}</b>개 · 다운로드 가능 <b>${nRel}</b>개 · 정보 갱신 ${ago}` +
+      meta: (nApps, nTotal, ago, nLive, os) => `데스크톱·모바일 앱 <b>${nApps}</b>개 (전체 공개 <b>${nTotal}</b>개) · 정보 갱신 ${ago}` +
         (nLive ? ` · 새 소식 ${nLive}건 실시간 반영` : '') + (os ? ` · 내 환경: <b>${os}</b>` : ''),
       loadFail: (m) => `프로젝트 정보를 불러오지 못했습니다. (${m})`, viewGitHub: 'GitHub에서 직접 보기 →',
       tabApps: 'Apps', tabWeb: '웹', tabThinks: 'Thinks', webMeta: (n) => `웹 앱 <b>${n}</b>개 · 설치 없이 실행`, noneWeb: '등록된 웹 앱이 없습니다.',
@@ -472,7 +533,7 @@
         homepage: r.homepage || '', language: r.language, topics: r.topics || [], pushedAt: r.pushed_at, stars: r.stargazers_count,
         release: rel && { tag: rel.tag_name, name: rel.name || rel.tag_name, url: rel.html_url,
           publishedAt: rel.published_at, prerelease: rel.prerelease,
-          assets: rel.assets.filter((a) => !/\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab)$|checksums?|sha\d+sums?/i.test(a.name))
+          assets: rel.assets.filter((a) => !/\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab|nupkg)$|^releases$|checksums?|sha\d+sums?/i.test(a.name))
             .map((a) => ({ name: a.name, size: a.size, downloads: a.download_count, url: a.browser_download_url })) } };
     }));
     repos.sort((a, b) => (!!b.release - !!a.release) || new Date(b.release?.publishedAt || b.pushedAt) - new Date(a.release?.publishedAt || a.pushedAt));
@@ -485,7 +546,7 @@
     const { os, arch } = classify(a.name);
     const archLabel = os === 'mac' ? ({ arm64: 'Apple Silicon', x64: 'Intel', universal: 'Universal' }[arch] || '') : arch;
     const label = primary ? t('dlFor', `${osLabel(os)}${archLabel ? ' ' + archLabel : ''}`) : a.name;
-    return `<a class="btn${primary ? ' primary' : ''}" href="${esc(a.url)}" title="${esc(a.name)}" rel="nofollow">
+    return `<a class="btn${primary ? ' primary' : ''}" href="${esc(a.url)}" title="${esc(a.name)}" data-os="${os}" rel="nofollow">
       <span class="l">${ICONS[os]}<span class="fname">${esc(label)}</span></span><span class="sz">${fmtSize(a.size)}</span></a>`;
   }
 
@@ -540,12 +601,21 @@
     if (e.key === 'ArrowRight') lbStep(1);
   });
 
+  function webGroupOf(r) {
+    const key = `${r.name} ${(r.topics || []).join(' ')}`.toLowerCase();
+    if (/flight-tracker|terra-pulse|ship-tracker|satellite|traffic-map|market-globe|ads-b|earthquake|ais|gis/.test(key)) return 'earth';
+    if (/cosmic-scale|cosmos-voyager|relativity|chemistry|celegans|cerebra|neuroscience|molecule|spacetime/.test(key)) return 'science';
+    if (/wind-tunnel|intersection|elevator|math-av|algorithms|cfd|fourier/.test(key)) return 'eng';
+    return 'creative';
+  }
+
   function card(r) {
     const rel = r.release;
     const color = LANG_COLORS[r.language] || '#999';
     let dl = '';
     const web = r.web ? `<div class="dl"><a class="btn primary" href="${esc(r.web)}" title="${t('webTitle')}" data-file="web" target="_blank" rel="noopener">
       <span class="l">${ICONS.web}<span class="fname">${t('webRun')}</span></span><span class="sz">${t('noInstall')}</span></a></div>` : '';
+    const osTags = [...new Set((rel?.assets || []).map((a) => classify(a.name).os).filter((o) => o !== 'other'))];
     if (rel && rel.assets.length) {
       const scored = rel.assets.map((a) => { const c = classify(a.name);
         const archScore = userOS === 'mac'
@@ -570,23 +640,26 @@
     const name = loc(r, 'displayName') || r.name, desc = loc(r, 'description');
     // 검색은 두 언어 이름·설명 모두에서
     const q = [name, r.name, r.displayName, r.displayNameEn, r.displayNameKo, desc, r.description, r.descriptionEn, r.descriptionKo,
-      r.language, ...r.topics].filter(Boolean).join(' ').toLowerCase();
+      r.language, ...(r.topics || [])].filter(Boolean).join(' ').toLowerCase();
     const pageHref = r.page ? `${lang === 'ko' ? 'ko/' : ''}apps/${esc(slugOf(r.name))}/` : '';
-    return `<article class="card" data-app="${esc(r.name)}" data-rel="${rel ? 1 : 0}" data-q="${esc(q)}">
+    const shareHref = pageHref ? new URL(pageHref, ROOT_URL).href : (r.web || r.url || location.href);
+    const shareBtn = `<button class="share-mini" type="button" data-share-url="${esc(shareHref)}" data-share-title="${esc(name)}" title="${esc(t('share'))}" aria-label="${esc(t('share'))}">🔗</button>`;
+    return `<article class="card" data-app="${esc(r.name)}" data-rel="${rel ? 1 : 0}" data-os="${esc(osTags.join(' '))}" data-wg="${webGroupOf(r)}" data-detail="${esc(pageHref)}" data-q="${esc(q)}">
       <div class="card-top"><div class="ttl">${r.icon ? `<img class="app-ico" src="${esc(r.icon)}" alt="" width="40" height="40" loading="lazy">` : `<span class="app-ico ph">${esc((name || '?')[0])}</span>`}<h2>${pageHref ? `<a href="${pageHref}">${esc(name)}</a>` : esc(name)}</h2></div>
         ${rel ? `<span class="ver${rel.prerelease ? ' pre' : ''}" title="${esc(rel.name)}">${esc(rel.tag)}${rel.prerelease ? ' · pre' : ''}</span>` : ''}</div>
       <p class="desc${desc ? '' : ' empty'}">${esc(desc || t('noDesc'))}</p>
-      <div class="tags">${r.language ? `<span class="tag lang" style="--dot:${color}">${esc(r.language)}</span>` : ''}${r.topics.slice(0, 2).map((tp) => `<span class="tag">${esc(tp)}</span>`).join('')}</div>
+      <div class="tags">${r.language ? `<span class="tag lang" style="--dot:${color}">${esc(r.language)}</span>` : ''}${(r.topics || []).slice(0, 2).map((tp) => `<span class="tag">${esc(tp)}</span>`).join('')}</div>
       ${shotsHtml(r)}
       ${dl}
       <div class="foot"><span>${rel ? t('released', fmtDate(rel.publishedAt)) : t('updated', fmtDate(r.pushedAt))}</span>
-        <div class="foot-r">${pageHref ? `<a class="detail-link" href="${pageHref}">${esc(t('details'))}</a>` : ''}<span class="dcount" data-app="${esc(r.name)}" hidden></span>${r.external ? '' : `<button class="star" type="button" data-repo="${esc(r.name)}" aria-pressed="false" title="${t('starGive')}"><span class="si">☆</span><span class="sn">${Number(r.stars) || 0}</span></button>`}</div></div>
+        <div class="foot-r">${pageHref ? `<a class="detail-link" href="${pageHref}">${esc(t('details'))}</a>` : ''}<span class="dcount" data-app="${esc(r.name)}" hidden></span>${shareBtn}${r.external ? '' : `<button class="star" type="button" data-repo="${esc(r.name)}" aria-pressed="false" title="${t('starGive')}"><span class="si">☆</span><span class="sn">${Number(r.stars) || 0}</span></button>`}</div></div>
     </article>`;
   }
 
   // ⬇ 앱별 누적 다운로드 수 = GitHub 릴리스 파일의 누적 다운로드(모든 버전, 사이트 밖 직접 다운로드·자동 업데이트 포함).
   // 배포 때 만든 data/downloads.json에서 읽는다. 릴리스 파일이 없는 앱(웹 앱 등)이나 불러오지 못했을 때는 숨긴다.
   let dlCounts = {};
+  let onCountsLoaded = () => {};
   const fmtN = (n) => Number(n || 0).toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US');
   function paintCounts() {
     document.querySelectorAll('.dcount').forEach((el) => {
@@ -600,6 +673,7 @@
     const d = await fetch('data/downloads.json').then((r) => r.ok ? r.json() : null).catch(() => null);
     dlCounts = Object.fromEntries((d?.apps || []).filter((a) => a.releases.length).map((a) => [a.name, a.total]));
     paintCounts();
+    onCountsLoaded();
   }
 
   // ★ GitHub 별: 팝업으로 GitHub App 로그인 → 토큰은 이 브라우저(localStorage)에만 보관
@@ -669,6 +743,8 @@
 
   // 방문·다운로드 통계: 익명 방문자 ID(이 브라우저에만 저장)와 이벤트 종류만 보냅니다. 국가는 서버가 판별합니다.
   // 사이트 주인은 주소에 ?notrack=1 을 붙여 한 번 열면 이 브라우저의 기록이 빠집니다(?notrack=0 으로 해제).
+  const BOT_UA = /\b(bot|crawler|spider|slurp|yeti|daumoa|lighthouse|headlesschrome|phantomjs|playwright|puppeteer|bingpreview|google-inspectiontool|googleother|facebookexternalhit|kakaotalk-scrap|whatsapp|telegrambot|slackbot|discordbot|bytespider|gptbot|claudebot|perplexitybot|applebot|semrushbot|ahrefsbot|dotbot|petalbot|yandexbot|bingbot|googlebot)\b|googlebot|bingbot|yandex|headless/i;
+  const isBotClient = !!navigator.webdriver || BOT_UA.test(navigator.userAgent || '');
   const track = (() => {
     let vid = null, off = false;
     try {
@@ -678,8 +754,7 @@
       vid = localStorage.getItem('mh-vid');
       if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem('mh-vid', vid); }
     } catch {}
-    const BOT_UA = /\b(bot|crawler|spider|slurp|yeti|daumoa|lighthouse|headlesschrome|phantomjs|playwright|puppeteer|bingpreview|google-inspectiontool|googleother|facebookexternalhit|kakaotalk-scrap|whatsapp|telegrambot|slackbot|discordbot|bytespider|gptbot|claudebot|perplexitybot|applebot|semrushbot|ahrefsbot|dotbot|petalbot|yandexbot|bingbot|googlebot)\b|googlebot|bingbot|yandex|headless/i;
-    if (navigator.webdriver || BOT_UA.test(navigator.userAgent || '')) off = true;
+    if (isBotClient) off = true;
     return (ev) => {
       if (off) return;
       const body = JSON.stringify({ ...ev, vid });
@@ -690,21 +765,65 @@
     };
   })();
   track({ type: 'visit' });
-  document.addEventListener('click', (e) => {
+
+  // 다운로드 후 Windows SmartScreen / macOS Gatekeeper 안내 토스트 & 공유 버튼
+  let dlToastTimer = 0;
+  const dlToast = $('#dlToast'), dlToastMsg = $('#dlToastMsg');
+  $('#dlToastClose')?.addEventListener('click', () => { if (dlToast) dlToast.hidden = true; });
+  document.addEventListener('click', async (e) => {
+    const sh = e.target.closest('.share-mini');
+    if (sh) {
+      const url = sh.dataset.shareUrl || location.href;
+      const shareTitle = sh.dataset.shareTitle || document.title;
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try { await navigator.share({ title: shareTitle, url }); return; } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        sh.textContent = '✓';
+        sh.classList.add('ok');
+        sh.title = t('copied');
+        setTimeout(() => { sh.textContent = '🔗'; sh.classList.remove('ok'); sh.title = t('share'); }, 1800);
+      } catch {}
+      return;
+    }
     const a = e.target.closest('.card a.btn'); if (!a) return;
-    track({ type: 'download', app: a.closest('.card')?.dataset.app || '', file: a.dataset.file || a.title || '' });
+    const cardEl = a.closest('.card');
+    track({ type: 'download', app: cardEl?.dataset.app || '', file: a.dataset.file || a.title || '' });
+    const os = a.dataset.os;
+    if ((os === 'win' || os === 'mac') && dlToast && dlToastMsg) {
+      const detail = cardEl?.dataset.detail;
+      const linkHtml = detail ? ` <a href="${esc(detail)}#install-guide">${esc(t('guideLink'))}</a>` : '';
+      dlToastMsg.innerHTML = (os === 'win' ? t('winTip') : t('macTip')) + linkHtml;
+      dlToast.hidden = false;
+      clearTimeout(dlToastTimer);
+      dlToastTimer = setTimeout(() => { dlToast.hidden = true; }, 9000);
+    }
   });
 
-  let filter = 'all';
+  let osFilter = 'all';
   function applyFilter() {
     const q = $('#q').value.trim().toLowerCase();
     let shown = 0;
     document.querySelectorAll('#grid .card').forEach((el) => {
-      const ok = (filter === 'all' || el.dataset.rel === '1') && (!q || el.dataset.q.includes(q));
+      const osList = (el.dataset.os || '').split(' ').filter(Boolean);
+      const ok = (osFilter === 'all' || osList.includes(osFilter)) && (!q || el.dataset.q.includes(q));
       el.hidden = !ok; if (ok) shown++;
     });
     $('#empty')?.remove();
     if (!shown) $('#grid').insertAdjacentHTML('beforeend', `<div class="state" id="empty">${t('noMatch')}</div>`);
+  }
+
+  let webGroup = 'all';
+  function applyWebFilter() {
+    const q = ($('#wq')?.value || '').trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll('#webGrid .card').forEach((el) => {
+      const ok = (webGroup === 'all' || el.dataset.wg === webGroup) && (!q || el.dataset.q.includes(q));
+      el.hidden = !ok; if (ok) shown++;
+    });
+    $('#webEmpty')?.remove();
+    if (!shown) $('#webGrid').insertAdjacentHTML('beforeend', `<div class="state" id="webEmpty">${t('noMatch')}</div>`);
   }
 
   // ── Thinks 탭 상태·렌더링·필터·로컬 미리보기 읽기 창 ──
@@ -807,6 +926,25 @@
   // 설치 파일 없이 웹 링크로만 쓰는 앱은 Web 탭, 나머지(다운로드·소스)는 Apps 탭 (관리자 tab 지정 시 우선)
   const isWebApp = (r) => r.tab === 'web' ? true : r.tab === 'apps' ? false : !!r.web && !(r.release?.assets?.length);
   let syncHeader = () => {};
+  const koBanner = $('#koBanner'), koBannerGo = $('#koBannerGo');
+  function syncKoBanner() {
+    if (!koBanner) return;
+    if (koBannerGo) koBannerGo.href = tabHref('ko', activeTab);
+    if (lang !== 'en' || isBotClient) { koBanner.hidden = true; return; }
+    let saved = '', dismissed = '';
+    try {
+      saved = localStorage.getItem('mh-lang') || '';
+      dismissed = sessionStorage.getItem('mh-ko-dismiss') || '';
+    } catch {}
+    const prefersKo = (navigator.languages || [navigator.language || '']).some((l) => /^ko\b/i.test(l));
+    koBanner.hidden = !(!saved && !dismissed && prefersKo);
+  }
+  koBannerGo?.addEventListener('click', () => { try { localStorage.setItem('mh-lang', 'ko'); } catch {} });
+  $('#koBannerClose')?.addEventListener('click', () => {
+    try { sessionStorage.setItem('mh-ko-dismiss', '1'); } catch {}
+    if (koBanner) koBanner.hidden = true;
+  });
+
   function syncLinks() {
     $('#tabApps').href = tabHref(lang, 'apps');
     $('#tabWeb').href = tabHref(lang, 'web');
@@ -814,6 +952,7 @@
     document.querySelectorAll('#langSw a[data-lang]').forEach((a) => {
       a.href = tabHref(a.dataset.lang, activeTab);
     });
+    syncKoBanner();
   }
   function setTab(next, { push = true } = {}) {
     activeTab = TABS.includes(next) ? next : 'apps';
@@ -873,6 +1012,7 @@
 
   // 화면의 고정 문구를 지금 언어로 바꾸고, 전환 버튼을 누르면 카드까지 다시 그린다
   let rerender = () => {};
+  const WG_KEY = { all: 'wgAll', earth: 'wgEarth', science: 'wgScience', eng: 'wgEng', creative: 'wgCreative' };
   function applyLang() {
     document.documentElement.lang = lang;
     $('#tabAppsLbl').textContent = t('tabApps');
@@ -880,15 +1020,31 @@
     $('#tabThinksLbl').textContent = t('tabThinks');
     const ib = $('#installBtn'); if (ib) ib.textContent = t('installApp');
     $('#q').placeholder = t('search'); $('#q').setAttribute('aria-label', t('search').replace('…', ''));
+    const wq = $('#wq'); if (wq) { wq.placeholder = t('webSearch'); wq.setAttribute('aria-label', t('webSearch').replace('…', '')); }
     $('#tq').placeholder = t('thinksSearch'); $('#tq').setAttribute('aria-label', t('thinksSearch').replace('…', ''));
-    document.querySelectorAll('#chips .chip').forEach((c) => (c.textContent = t(c.dataset.f)));
+    document.querySelectorAll('#chips .chip').forEach((c) => {
+      c.textContent = c.dataset.os === 'all' ? t('all') : osLabel(c.dataset.os);
+    });
+    document.querySelectorAll('#wchips .chip').forEach((c) => {
+      c.textContent = t(WG_KEY[c.dataset.wg] || 'wgAll');
+    });
+    const sortEl = $('#appSort');
+    if (sortEl) {
+      sortEl.setAttribute('aria-label', t('sortLabel'));
+      const oFeat = sortEl.querySelector('option[value="featured"]');
+      const oPop = sortEl.querySelector('option[value="popular"]');
+      const oLat = sortEl.querySelector('option[value="latest"]');
+      if (oFeat) oFeat.textContent = t('sortFeatured');
+      if (oPop) oPop.textContent = t('sortPopular');
+      if (oLat) oLat.textContent = t('sortLatest');
+    }
     $('#footNote').textContent = t('footNote');
     const ld = $('#loading'); if (ld) ld.textContent = t('loading');
     const wld = $('#webLoading'); if (wld) wld.textContent = t('loading');
     const tld = $('#thinksLoading'); if (tld) tld.textContent = t('loading');
     const sp = $('#sponsorBtn .lbl'); if (sp) sp.textContent = lang === 'ko' ? '후원하기' : 'Sponsor';
     const af = $('#adminFootLink'); if (af) af.textContent = lang === 'ko' ? '관리자' : 'Admin';
-    const sb = $('#settingsBtn'); if (sb) sb.title = lang === 'ko' ? '관리자 설정' : 'Admin Settings';
+    const dtClose = $('#dlToastClose'); if (dtClose) dtClose.setAttribute('aria-label', t('close'));
     document.querySelectorAll('#langSw a').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
     syncLinks();
     lbLabels();
@@ -900,6 +1056,11 @@
     try { localStorage.setItem('mh-lang', b.dataset.lang); } catch {}
     if (prerendered && b.dataset.lang !== pageLang) return;
     e.preventDefault();
+    if (/[?&]lang=/.test(location.search)) {
+      const u = new URL(location.href);
+      u.searchParams.delete('lang');
+      history.replaceState(history.state, '', u.href);
+    }
     if (b.dataset.lang === lang) return;
     lang = b.dataset.lang;
     applyLang(); rerender();
@@ -940,7 +1101,7 @@
       .catch(() => null);
     const cfg = await fetch('config.json').then((r) => r.ok ? r.json() : {}).catch(() => ({}));
 
-    let repos = null, repoData = null, lastLive = 0;
+    let repos = null, repoData = null, lastLive = 0, appSort = 'featured';
 
     const applyHeader = () => {
       const title = loc(cfg, 'title') || 'Minary Studio';
@@ -964,8 +1125,8 @@
         document.title = headline ? `${title} · ${headline}` : title;
         $('#tagline').textContent = loc(cfg, 'tagline');
         if (repos && repoData) {
-          const nRel = repos.filter((r) => r.release).length;
-          $('#meta').innerHTML = t('meta', repos.length, nRel, ago(repoData.generatedAt), lastLive, userOS !== 'other' ? osLabel(userOS) : '');
+          const nApps = repos.filter((r) => !isWebApp(r)).length;
+          $('#meta').innerHTML = t('meta', nApps, repos.length, ago(repoData.generatedAt), lastLive, userOS !== 'other' ? osLabel(userOS) : '');
         } else {
           $('#meta').innerHTML = '';
         }
@@ -1000,9 +1161,25 @@
           repo: a.repo || null, topics: a.topics || [], stars: null, pushedAt: a.updated || data.generatedAt, external: true,
           icon: a.icon || null, screenshots: a.screenshots || [], release: null, ...i18nFields(a) });
       }
+      const orderIdx = new Map((cfg.order || []).map((n, i) => [String(n).toLowerCase(), i]));
+      const sortApps = (list) => {
+        const arr = [...list];
+        if (appSort === 'popular') {
+          return arr.sort((a, b) => (dlCounts[b.name] ?? -1) - (dlCounts[a.name] ?? -1) || (b.stars || 0) - (a.stars || 0));
+        }
+        if (appSort === 'latest') {
+          return arr.sort((a, b) => new Date(b.release?.publishedAt || b.pushedAt) - new Date(a.release?.publishedAt || a.pushedAt));
+        }
+        return arr.sort((a, b) => {
+          const ia = orderIdx.has(a.name.toLowerCase()) ? orderIdx.get(a.name.toLowerCase()) : 1e9;
+          const ib = orderIdx.has(b.name.toLowerCase()) ? orderIdx.get(b.name.toLowerCase()) : 1e9;
+          return ia !== ib ? ia - ib : new Date(b.release?.publishedAt || b.pushedAt) - new Date(a.release?.publishedAt || a.pushedAt);
+        });
+      };
       const render = (nLive) => {
         lastLive = nLive;
-        const dlApps = repos.filter((r) => !isWebApp(r)), webApps = repos.filter(isWebApp);
+        const dlApps = sortApps(repos.filter((r) => !isWebApp(r)));
+        const webApps = sortApps(repos.filter(isWebApp));
         const cntEl = $('#cntApps');
         cntEl.textContent = String(dlApps.length);
         cntEl.hidden = !dlApps.length;
@@ -1013,19 +1190,32 @@
         $('#grid').innerHTML = dlApps.length ? dlApps.map(card).join('') : `<div class="state">${t('none')}</div>`;
         $('#webGrid').innerHTML = webApps.length ? webApps.map(card).join('') : `<div class="state">${t('noneWeb')}</div>`;
         if (dlApps.length) applyFilter();
+        if (webApps.length) applyWebFilter();
         paintStars();
         paintCounts();
       };
       render(0);
+      onCountsLoaded = () => { if (appSort === 'popular') render(lastLive); };
       loadCounts();
       rerender = () => { applyHeader(); render(lastLive); renderThinks(); paintAuth(); };
       paintAuth(); loadStarState();
       $('#q').addEventListener('input', applyFilter);
       $('#chips').addEventListener('click', (e) => {
         const b = e.target.closest('.chip'); if (!b) return;
-        filter = b.dataset.f;
-        document.querySelectorAll('#chips .chip').forEach((c) => c.setAttribute('aria-pressed', c === b));
+        osFilter = b.dataset.os;
+        document.querySelectorAll('#chips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
         applyFilter();
+      });
+      $('#appSort')?.addEventListener('change', (e) => {
+        appSort = e.target.value;
+        render(lastLive);
+      });
+      $('#wq')?.addEventListener('input', applyWebFilter);
+      $('#wchips')?.addEventListener('click', (e) => {
+        const b = e.target.closest('.chip'); if (!b) return;
+        webGroup = b.dataset.wg;
+        document.querySelectorAll('#wchips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+        applyWebFilter();
       });
     } catch (e) {
       const fail = () => {

@@ -43,35 +43,71 @@
   .panel h2 { font-size: 16px; margin: 0 0 12px; }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
   .two .panel { margin-bottom: 0; }
-  .chart-wrap { position: relative; }
-  .chart { width: 100%; height: 200px; display: block; }
+  .chart-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 10px; }
+  .chart-head h2 { margin: 0; }
+  .chart-ctrls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 2px; gap: 2px; }
+  .seg button { font: inherit; font-size: 12px; font-weight: 500; padding: 4px 9px; border: 0; border-radius: 7px;
+    background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .seg button:hover { color: var(--text); }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .seg .sd { width: 7px; height: 7px; border-radius: 2px; flex: none; }
+  .chart-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted);
+    padding: 8px 12px; margin-bottom: 10px; border-radius: 10px; background: var(--surface-2); }
+  .chart-stats .cs { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+  .chart-stats .cs b { color: var(--text); font: 600 13px "JetBrains Mono", monospace; }
+  .chart-stats .cs .dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; align-self: center; }
+  .chart-wrap { position: relative; width: 100%; }
+  .chart { width: 100%; display: block; overflow: visible; }
   .chart .bar { fill: var(--accent); transition: opacity .12s; }
   .chart .bar-v { fill: var(--visits); transition: opacity .12s; }
+  .chart .bar-v.soft { opacity: .82; }
   .chart .bar2 { fill: var(--ok); transition: opacity .12s; }
   .chart .col-hi { fill: var(--accent); opacity: 0; pointer-events: none; transition: opacity .12s; }
-  .chart .col.active .col-hi { opacity: .08; }
+  .chart .col.active .col-hi { opacity: .07; }
   .chart .col-hit { fill: transparent; cursor: pointer; }
-  .chart text { fill: var(--muted); font: 11px "JetBrains Mono", monospace; pointer-events: none; }
-  .chart .grid { stroke: var(--border); }
+  .chart .axis-lbl { fill: var(--muted); font: 11px "JetBrains Mono", monospace; pointer-events: none; }
+  .chart .cat-lbl { fill: var(--text); font: 500 12.5px "Noto Sans KR", system-ui, sans-serif; pointer-events: none; }
+  .chart .val-lbl { font: 600 10.5px "JetBrains Mono", monospace; pointer-events: none; }
+  .chart .val-lbl.lg { font-size: 13px; }
+  .chart .val-lbl.peak { font-weight: 700; }
+  .chart .val-lbl.c-visitors { fill: var(--accent); }
+  .chart .val-lbl.c-visits { fill: var(--visits); }
+  .chart .val-lbl.c-downloads { fill: var(--ok); }
+  .chart .grid { stroke: var(--border); stroke-dasharray: 3 3; }
+  .chart .baseline { stroke: var(--border); stroke-width: 1.2; }
+  .chart .avg-line { stroke-dasharray: 5 4; stroke-width: 1.4; opacity: .75; pointer-events: none; }
+  .chart .avg-bg { fill: var(--surface); opacity: .9; pointer-events: none; }
+  .chart .avg-lbl { font: 600 10.5px "JetBrains Mono", monospace; pointer-events: none; }
   .chart-tip {
     position: absolute; top: 8px; left: 0; z-index: 10; pointer-events: none;
     background: var(--surface); color: var(--text); border: 1px solid var(--border);
-    border-radius: 9px; padding: 8px 11px; font-size: 12px; line-height: 1.5;
-    box-shadow: 0 6px 20px rgba(0,0,0,.14); white-space: nowrap;
+    border-radius: 10px; padding: 9px 12px; font-size: 12px; line-height: 1.55;
+    box-shadow: 0 8px 24px rgba(0,0,0,.16); white-space: nowrap;
   }
-  .chart-tip .td { font-weight: 600; font-family: "JetBrains Mono", monospace; margin-bottom: 3px; }
-  .chart-tip .tr { display: flex; align-items: center; justify-content: space-between; gap: 14px; color: var(--muted); }
+  .chart-tip .td { font-weight: 600; font-family: "JetBrains Mono", monospace; margin-bottom: 4px; color: var(--text); }
+  .chart-tip .tr { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--muted); }
   .chart-tip .tr b { color: var(--text); font-family: "JetBrains Mono", monospace; font-weight: 600; }
+  .chart-tip .tr.sep { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px; font-size: 11.5px; }
   .chart-tip .dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 6px; vertical-align: 1px; }
-  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .legend { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend-items { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+  .legend button { font: inherit; color: var(--muted); background: none; border: 0; padding: 2px 6px; border-radius: 6px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .legend button:hover { background: var(--surface-2); color: var(--text); }
+  .legend button.dim { opacity: .45; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .legend-note { font-size: 11.5px; color: var(--muted); }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
   th { color: var(--muted); font-weight: 500; font-size: 12px; }
   td.n, th.n { text-align: right; font-family: "JetBrains Mono", monospace; white-space: nowrap; }
+  .pct { display: block; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 1px; }
   tr:last-child td { border-bottom: 0; }
-  .meter { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 4px; }
-  .meter span { display: block; height: 100%; background: var(--accent); }
+  .meter { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 5px; }
+  .meter span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+  .meter.m-country span { background: var(--visits); }
+  .meter.m-web span { background: var(--ok); }
   .files { color: var(--muted); font-size: 12px; margin-top: 2px; }
   .empty { color: var(--muted); font-size: 14px; padding: 12px 0; }
   /* 앱·버전별 다운로드 */
@@ -146,48 +182,369 @@
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
   };
 
-  function chart(daily, days) {
-    // 빈 날짜도 0으로 채워 연속된 막대로 그림
-    const map = Object.fromEntries(daily.map((d) => [d.d, d]));
-    const list = [];
+  // 사이트 클릭(서버 집계), GitHub 누적(downloads.json), 전체 앱 메타(repos.json), Thinks(thinks.json)
+  let cur = null, curDays = 30, dl = null, dlErr = null, meta = {}, thinks = null;
+  let chartMetric = 'all', chartBucket = null, chartRO = null;
+  const METRICS = {
+    visitors: { label: '방문자', unit: '명', cls: 'bar', color: 'var(--accent)', lblCls: 'c-visitors' },
+    visits: { label: '방문 수', unit: '회', cls: 'bar-v', color: 'var(--visits)', lblCls: 'c-visits' },
+    downloads: { label: '다운로드·실행', unit: '회', cls: 'bar2', color: 'var(--ok)', lblCls: 'c-downloads' },
+  };
+  const fmtShort = (n) => n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
+  const fmtPct = (v, tot) => tot > 0 && v > 0 ? ((v / tot) * 100).toFixed(v / tot < 0.1 ? 1 : 0) + '%' : '';
+  const niceMax = (raw) => {
+    const v = Math.max(4, raw * 1.12);
+    const p = Math.pow(10, Math.floor(Math.log10(v)));
+    const f = v / p;
+    const step = f <= 1 ? 1 : f <= 1.2 ? 1.2 : f <= 1.6 ? 1.6 : f <= 2 ? 2 : f <= 2.4 ? 2.4 : f <= 3.2 ? 3.2 : f <= 4 ? 4 : f <= 6 ? 6 : f <= 8 ? 8 : 10;
+    return Math.max(4, Math.ceil((step * p) / 4) * 4);
+  };
+  const barPath = (x, yTop, w, h, r = 3) => {
+    if (h <= 0 || w <= 0) return '';
+    const rr = Math.min(r, w / 2, h);
+    const x2 = x + w, y2 = yTop + h;
+    return `M${x},${y2} V${yTop + rr} Q${x},${yTop} ${x + rr},${yTop} H${x2 - rr} Q${x2},${yTop} ${x2},${yTop + rr} V${y2} Z`;
+  };
+  const defaultBucket = (days) => days >= 300 ? 'month' : days >= 60 ? 'week' : 'day';
+  const activeBucket = (days) => {
+    if (days <= 7) return 'day';
+    if (days === 30) return chartBucket === 'week' ? 'week' : 'day';
+    if (days === 90) return chartBucket === 'day' ? 'day' : 'week';
+    return chartBucket === 'week' ? 'week' : 'month';
+  };
+  function buildSeries(daily, days, bucket) {
+    const map = Object.fromEntries((daily || []).map((d) => [d.d, d]));
+    const raw = [];
     const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
     for (let i = days - 1; i >= 0; i--) {
       const t = new Date(today); t.setDate(t.getDate() - i);
       const k = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
-      list.push({ d: k, ...(map[k] || { visits: 0, visitors: 0, downloads: 0 }) });
+      const rec = map[k] || {};
+      raw.push({ d: k, visits: rec.visits || 0, visitors: rec.visitors || 0, downloads: rec.downloads || 0 });
     }
-    const W = 1000, H = 200, L = 36, B = 22, T = 8;
-    const max = Math.max(1, ...list.map((d) => Math.max(d.visitors, d.visits, d.downloads)));
-    const step = (W - L) / list.length, bw = Math.min(54, Math.max(1, step * 0.27));
-    const y = (v) => H - B - (v / max) * (H - B - T);
-    const barRect = (cls, x, v) => {
-      const h = v > 0 ? Math.max(2, H - B - y(v)) : 0;
-      return `<rect class="${cls}" x="${x}" y="${H - B - h}" width="${bw}" height="${h}"/>`;
-    };
-    let g = '';
-    for (let i = 0; i <= 4; i++) { const v = Math.round(max * i / 4), yy = y(v);
-      g += `<line class="grid" x1="${L}" x2="${W}" y1="${yy}" y2="${yy}"/><text x="${L - 6}" y="${yy + 4}" text-anchor="end">${v}</text>`; }
-    const every = Math.ceil(list.length / 8);
-    list.forEach((d, i) => {
-      const cx = L + i * step;
-      const x = cx + (step - bw * 3) / 2;
-      const hiX = days === 1 ? Math.max(L, x - 20) : cx;
-      const hiW = days === 1 ? bw * 3 + 40 : step;
-      g += `<g class="col" data-d="${d.d}" data-visitors="${d.visitors}" data-visits="${d.visits}" data-downloads="${d.downloads}">` +
-        `<rect class="col-hi" x="${hiX}" y="${T}" width="${hiW}" height="${H - B - T}" rx="4"/>` +
-        barRect('bar', x, d.visitors) +
-        barRect('bar-v', x + bw, d.visits) +
-        barRect('bar2', x + bw * 2, d.downloads) +
-        `<rect class="col-hit" x="${cx}" y="${T}" width="${step}" height="${H - B - T}"/>` +
-        `</g>`;
-      if (i % every === 0) g += `<text x="${x + bw * 1.5}" y="${H - 6}" text-anchor="middle">${d.d.slice(5).replace('-', '/')}</text>`;
-    });
-    return `<div class="chart-wrap"><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="일별 방문자, 방문 수, 다운로드">${g}</svg><div class="chart-tip" hidden></div></div>
-      <div class="legend"><span><i style="background:var(--accent)"></i>방문자</span><span><i style="background:var(--visits)"></i>방문 수</span><span><i style="background:var(--ok)"></i>다운로드·웹 실행 클릭(사이트)</span></div>`;
+    if (bucket === 'day') {
+      let list = raw;
+      if (days >= 60) {
+        const first = raw.findIndex((x) => x.visits || x.visitors || x.downloads);
+        if (first > 7) list = raw.slice(Math.max(0, first - 2));
+      }
+      return list.map((x) => ({ ...x, label: x.d.slice(5).replace('-', '/'), full: x.d, span: 1 }));
+    }
+    if (bucket === 'week') {
+      const groups = [];
+      for (let end = raw.length; end > 0; end -= 7) {
+        const slice = raw.slice(Math.max(0, end - 7), end);
+        const firstD = slice[0].d, lastD = slice[slice.length - 1].d;
+        groups.unshift({
+          d: firstD,
+          label: firstD.slice(5).replace('-', '/'),
+          full: `${firstD} ~ ${lastD.slice(5)} (${slice.length}일)`,
+          visits: slice.reduce((n, x) => n + x.visits, 0),
+          visitors: slice.reduce((n, x) => n + x.visitors, 0),
+          downloads: slice.reduce((n, x) => n + x.downloads, 0),
+          span: slice.length,
+        });
+      }
+      const first = groups.findIndex((x) => x.visits || x.visitors || x.downloads);
+      if (first > 1) return groups.slice(Math.min(first, Math.max(0, groups.length - 6)));
+      return groups;
+    }
+    // month
+    const byM = new Map();
+    for (const x of raw) {
+      const ym = x.d.slice(0, 7);
+      const curM = byM.get(ym) || { d: ym, label: `${Number(ym.slice(5))}월`, full: `${ym.slice(0, 4)}년 ${Number(ym.slice(5))}월`, visits: 0, visitors: 0, downloads: 0, span: 0 };
+      curM.visits += x.visits; curM.visitors += x.visitors; curM.downloads += x.downloads; curM.span += 1;
+      byM.set(ym, curM);
+    }
+    let months = [...byM.values()];
+    const first = months.findIndex((x) => x.visits || x.visitors || x.downloads);
+    if (first > 1) months = months.slice(Math.min(first - 1, Math.max(0, months.length - 6)));
+    const multiYear = new Set(months.map((m) => m.d.slice(0, 4))).size > 1;
+    if (multiYear) {
+      months.forEach((m, idx) => {
+        if (idx === 0 || m.d.endsWith('-01')) m.label = `${m.d.slice(2, 4)}.${Number(m.d.slice(5))}월`;
+      });
+    }
+    return months;
   }
 
-  // 사이트 클릭(서버 집계), GitHub 누적(downloads.json), 전체 앱 메타(repos.json), Thinks(thinks.json)
-  let cur = null, curDays = 30, dl = null, dlErr = null, meta = {}, thinks = null;
+  function placeLabels(cands, minX, maxX) {
+    const placed = [];
+    const sorted = [...cands].sort((a, b) => b.pri - a.pri || b.val - a.val);
+    for (const c of sorted) {
+      const hw = (c.text.length * 6.4 + 6) / 2;
+      if (c.x - hw < minX || c.x + hw > maxX) continue;
+      if (placed.some((p) => Math.abs(p.x - c.x) < p.hw + hw && Math.abs(p.y - c.y) < 13)) continue;
+      placed.push({ ...c, hw });
+    }
+    return placed;
+  }
+
+  function drawChart(s, days) {
+    const host = $('#chartHost');
+    if (!host || !s) return;
+    const isToday = days === 1;
+    const bucket = activeBucket(days);
+    const list = buildSeries(s.daily, days, bucket);
+    const isAgg = bucket !== 'day';
+    const W = Math.max(300, Math.round(host.clientWidth || 960));
+    const H = isToday ? 215 : 252;
+    const L = 42, R = 14, T = 26, B = isToday ? 34 : 26;
+    const plotW = W - L - R, plotH = H - T - B;
+
+    // 상단 요약 바
+    const sumV = list.reduce((n, x) => n + x.visits, 0);
+    const sumU = isToday ? list[0].visitors : s.range.visitors;
+    const sumD = list.reduce((n, x) => n + x.downloads, 0);
+    const unitDays = Math.max(1, list.reduce((n, x) => n + x.span, 0));
+    let summaryHtml = '';
+    if (isToday) {
+      const r0 = list[0];
+      const puv = r0.visitors > 0 ? (r0.visits / r0.visitors).toFixed(1) : '0';
+      summaryHtml = `<span class="cs"><i class="dot" style="background:var(--accent)"></i>방문자 <b>${num(r0.visitors)}명</b></span>` +
+        `<span class="cs"><i class="dot" style="background:var(--visits)"></i>방문 수 <b>${num(r0.visits)}회</b></span>` +
+        `<span class="cs"><i class="dot" style="background:var(--ok)"></i>다운로드·실행 <b>${num(r0.downloads)}회</b></span>` +
+        `<span class="cs">1인당 평균 방문 <b>${puv}회</b></span>`;
+    } else if (chartMetric === 'all') {
+      const peakItem = list.reduce((a, b) => (b.visits >= a.visits ? b : a), list[0]);
+      summaryHtml = `<span class="cs"><i class="dot" style="background:var(--accent)"></i>방문자 <b>${num(sumU)}명</b></span>` +
+        `<span class="cs"><i class="dot" style="background:var(--visits)"></i>방문 수 <b>${num(sumV)}회</b> (일평균 ${(sumV / unitDays).toFixed(1)})</span>` +
+        `<span class="cs"><i class="dot" style="background:var(--ok)"></i>다운로드·실행 <b>${num(sumD)}회</b> (일평균 ${(sumD / unitDays).toFixed(1)})</span>` +
+        (peakItem && peakItem.visits > 0 ? `<span class="cs">최고 방문 <b>${num(peakItem.visits)}회</b> (${esc(peakItem.label)})</span>` : '');
+    } else {
+      const m = METRICS[chartMetric];
+      const vals = list.map((x) => x[chartMetric]);
+      const tot = chartMetric === 'visitors' && !isAgg ? sumU : vals.reduce((a, b) => a + b, 0);
+      const sumBars = vals.reduce((a, b) => a + b, 0);
+      const avg = sumBars / Math.max(1, list.length);
+      const peakIdx = vals.reduce((bi, v, i) => (v > vals[bi] ? i : bi), 0);
+      const activeCnt = vals.filter((v) => v > 0).length;
+      const periodLbl = bucket === 'month' ? '월평균' : bucket === 'week' ? '주평균' : '일평균';
+      const activeUnit = bucket === 'month' ? '개월' : bucket === 'week' ? '주' : '일';
+      summaryHtml = `<span class="cs"><i class="dot" style="background:${m.color}"></i>${esc(m.label)} ${isAgg && chartMetric === 'visitors' ? '일 합산' : '합계'} <b>${num(sumBars)}${m.unit}</b>${chartMetric === 'visitors' && !isAgg ? ` (고유 ${num(tot)}명)` : ''}</span>` +
+        `<span class="cs">${periodLbl} <b>${avg.toFixed(1)}${m.unit}</b></span>` +
+        (vals[peakIdx] > 0 ? `<span class="cs">최고 <b>${num(vals[peakIdx])}${m.unit}</b> (${esc(list[peakIdx].label)})</span>` : '') +
+        `<span class="cs">기록 구간 <b>${activeCnt} / ${list.length}${activeUnit}</b></span>`;
+    }
+
+    let g = '';
+    if (isToday) {
+      const d = list[0];
+      const items = [
+        { key: 'visitors', label: '방문자', val: d.visitors, unit: '명', cls: 'bar', lblCls: 'c-visitors' },
+        { key: 'visits', label: '방문 수', val: d.visits, unit: '회', cls: 'bar-v', lblCls: 'c-visits' },
+        { key: 'downloads', label: '다운로드·실행', val: d.downloads, unit: '회', cls: 'bar2', lblCls: 'c-downloads' },
+      ];
+      const yMax = niceMax(Math.max(1, ...items.map((x) => x.val)));
+      const y = (v) => H - B - (v / yMax) * plotH;
+      for (let i = 0; i <= 4; i++) {
+        const v = Math.round(yMax * i / 4), yy = y(v);
+        g += `<line class="${i === 0 ? 'baseline' : 'grid'}" x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}"/>` +
+          `<text class="axis-lbl" x="${L - 8}" y="${yy + 4}" text-anchor="end">${fmtShort(v)}</text>`;
+      }
+      const slot = plotW / 3;
+      const bw = Math.min(88, Math.max(36, slot * 0.44));
+      items.forEach((it, i) => {
+        const cx = L + slot * (i + 0.5);
+        const x = cx - bw / 2;
+        const h = it.val > 0 ? Math.max(3, H - B - y(it.val)) : 0;
+        const yTop = H - B - h;
+        g += `<g class="col" data-d="${esc(d.full)}" data-visitors="${d.visitors}" data-visits="${d.visits}" data-downloads="${d.downloads}" data-agg="0">` +
+          `<rect class="col-hi" x="${L + slot * i + 6}" y="${T}" width="${slot - 12}" height="${plotH}" rx="8"/>` +
+          (h > 0 ? `<path class="${it.cls}" d="${barPath(x, yTop, bw, h, 6)}"/>` : '') +
+          `<text class="val-lbl lg peak ${it.lblCls}" x="${cx}" y="${Math.max(15, yTop - 8)}" text-anchor="middle">${num(it.val)}${it.unit}</text>` +
+          `<text class="cat-lbl" x="${cx}" y="${H - 10}" text-anchor="middle">${esc(it.label)}</text>` +
+          `<rect class="col-hit" x="${L + slot * i}" y="${T}" width="${slot}" height="${plotH}"/></g>`;
+      });
+    } else {
+      const rawMax = chartMetric === 'all'
+        ? Math.max(1, ...list.map((d) => Math.max(d.visitors, d.visits, d.downloads)))
+        : Math.max(1, ...list.map((d) => d[chartMetric]));
+      const yMax = niceMax(rawMax);
+      const y = (v) => H - B - (v / yMax) * plotH;
+      for (let i = 0; i <= 4; i++) {
+        const v = Math.round(yMax * i / 4), yy = y(v);
+        g += `<line class="${i === 0 ? 'baseline' : 'grid'}" x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}"/>` +
+          `<text class="axis-lbl" x="${L - 8}" y="${yy + 4}" text-anchor="end">${fmtShort(v)}</text>`;
+      }
+
+      const step = plotW / list.length;
+      const cands = [];
+      const compact3 = chartMetric === 'all' && step < 48; // 30일 이상 일별 전체보기: [방문수+방문자 중첩] + [다운로드] 2열 구성으로 여유 확보
+
+      // 단일 지표 평균 기준선
+      let avgOverlay = '';
+      if (chartMetric !== 'all') {
+        const m = METRICS[chartMetric];
+        const avg = list.reduce((a, d) => a + d[chartMetric], 0) / Math.max(1, list.length);
+        if (avg > 0) {
+          const ay = y(avg);
+          const lbl = `평균 ${avg >= 100 ? Math.round(avg) : avg.toFixed(1)}`;
+          const lw = lbl.length * 6.8 + 10;
+          avgOverlay = `<line class="avg-line" x1="${L}" x2="${W - R}" y1="${ay}" y2="${ay}" stroke="${m.color}"/>` +
+            `<rect class="avg-bg" x="${W - R - lw}" y="${ay - 15}" width="${lw}" height="14" rx="4"/>` +
+            `<text class="avg-lbl ${m.lblCls}" x="${W - R - 5}" y="${ay - 5}" text-anchor="end">${lbl}</text>`;
+        }
+      }
+
+      const maxXLabels = Math.max(4, Math.floor(plotW / 58));
+      const every = Math.max(1, Math.ceil(list.length / maxXLabels));
+      const peakVal = chartMetric === 'all'
+        ? Math.max(...list.map((d) => d.visits))
+        : Math.max(...list.map((d) => d[chartMetric]));
+
+      list.forEach((d, i) => {
+        const cx = L + i * step;
+        const midX = cx + step / 2;
+        let bars = '';
+        if (chartMetric !== 'all') {
+          const m = METRICS[chartMetric];
+          const v = d[chartMetric];
+          const bw = Math.min(44, Math.max(3, step * 0.62));
+          const x = midX - bw / 2;
+          const h = v > 0 ? Math.max(2, H - B - y(v)) : 0;
+          const yTop = H - B - h;
+          if (h > 0) {
+            bars += `<path class="${m.cls}" d="${barPath(x, yTop, bw, h, Math.min(4, bw / 3))}"/>`;
+            const isPeak = v === peakVal && peakVal > 0;
+            cands.push({ x: midX, y: Math.max(13, yTop - 5), text: fmtShort(v), cls: `val-lbl ${m.lblCls}${isPeak ? ' peak' : ''}`, val: v, pri: isPeak ? 1000 : 100 + v });
+          }
+        } else if (compact3) {
+          // 2열(방문 수 뒤에 깔고 방문자 앞에 중첩 + 우측 다운로드) → 30일에서도 막대가 50% 넓고 깔끔함
+          const gap = Math.max(1, Math.min(2.5, step * 0.08));
+          const bw = Math.min(22, Math.max(2, (step * 0.78 - gap) / 2));
+          const x1 = midX - bw - gap / 2;
+          const x2 = midX + gap / 2;
+          const hV = d.visits > 0 ? Math.max(2, H - B - y(d.visits)) : 0;
+          const hU = d.visitors > 0 ? Math.max(2, H - B - y(d.visitors)) : 0;
+          const hD = d.downloads > 0 ? Math.max(2, H - B - y(d.downloads)) : 0;
+          const r = Math.min(3, bw / 3);
+          if (hV >= hU) {
+            if (hV > 0) bars += `<path class="bar-v soft" d="${barPath(x1, H - B - hV, bw, hV, r)}"/>`;
+            if (hU > 0) bars += `<path class="bar" d="${barPath(x1, H - B - hU, bw, hU, r)}"/>`;
+          } else {
+            if (hU > 0) bars += `<path class="bar" d="${barPath(x1, H - B - hU, bw, hU, r)}"/>`;
+            if (hV > 0) bars += `<path class="bar-v soft" d="${barPath(x1, H - B - hV, bw, hV, r)}"/>`;
+          }
+          if (hD > 0) bars += `<path class="bar2" d="${barPath(x2, H - B - hD, bw, hD, r)}"/>`;
+          const topLeft = Math.max(d.visits, d.visitors);
+          if (topLeft > 0) {
+            const isPeak = d.visits === peakVal && peakVal > 0;
+            const yTop = H - B - Math.max(hV, hU);
+            cands.push({ x: x1 + bw / 2, y: Math.max(13, yTop - 5), text: fmtShort(topLeft), cls: `val-lbl ${d.visits >= d.visitors ? 'c-visits' : 'c-visitors'}${isPeak ? ' peak' : ''}`, val: topLeft, pri: isPeak ? 1000 : 200 + topLeft });
+          }
+          if (d.downloads > 0) {
+            cands.push({ x: x2 + bw / 2, y: Math.max(13, H - B - hD - 5), text: fmtShort(d.downloads), cls: 'val-lbl c-downloads', val: d.downloads, pri: 50 + d.downloads });
+          }
+        } else {
+          // 7일·주별·월별: 3열 여유 배치 + 3개 막대 모두 수치 표기
+          const gap = Math.max(2, Math.min(5, step * 0.06));
+          const bw = Math.min(28, Math.max(4, (step * 0.74 - gap * 2) / 3));
+          const totalW = bw * 3 + gap * 2;
+          const x0 = midX - totalW / 2;
+          const tri = [
+            { val: d.visitors, cls: 'bar', lblCls: 'c-visitors', priBase: 160 },
+            { val: d.visits, cls: 'bar-v', lblCls: 'c-visits', priBase: 220 },
+            { val: d.downloads, cls: 'bar2', lblCls: 'c-downloads', priBase: 140 },
+          ];
+          tri.forEach((b, bi) => {
+            if (b.val <= 0) return;
+            const bx = x0 + bi * (bw + gap);
+            const h = Math.max(2, H - B - y(b.val));
+            const yTop = H - B - h;
+            bars += `<path class="${b.cls}" d="${barPath(bx, yTop, bw, h, Math.min(4, bw / 3))}"/>`;
+            const isPeak = bi === 1 && b.val === peakVal && peakVal > 0;
+            cands.push({ x: bx + bw / 2, y: Math.max(13, yTop - 5), text: fmtShort(b.val), cls: `val-lbl ${b.lblCls}${isPeak ? ' peak' : ''}`, val: b.val, pri: isPeak ? 1000 : b.priBase + b.val });
+          });
+        }
+        g += `<g class="col" data-d="${esc(d.full)}" data-visitors="${d.visitors}" data-visits="${d.visits}" data-downloads="${d.downloads}" data-agg="${isAgg ? 1 : 0}">` +
+          `<rect class="col-hi" x="${cx + 1}" y="${T}" width="${Math.max(2, step - 2)}" height="${plotH}" rx="4"/>` +
+          bars +
+          `<rect class="col-hit" x="${cx}" y="${T}" width="${step}" height="${plotH}"/></g>`;
+        if (i % every === 0 || i === list.length - 1) {
+          // 마지막 라벨이 직전 라벨과 너무 가까우면 생략
+          const prevIdx = Math.floor((i - 1) / every) * every;
+          if (i !== list.length - 1 || i === 0 || (i - prevIdx) * step >= 38) {
+            g += `<text class="axis-lbl" x="${midX}" y="${H - 7}" text-anchor="middle">${esc(d.label)}</text>`;
+          }
+        }
+      });
+
+      g += avgOverlay;
+      for (const lbl of placeLabels(cands, L + 2, W - R - 2)) {
+        g += `<text class="${lbl.cls}" x="${lbl.x.toFixed(1)}" y="${lbl.y.toFixed(1)}" text-anchor="middle">${esc(lbl.text)}</text>`;
+      }
+    }
+
+    const legendNote = isToday
+      ? '막대에 마우스를 올리면 상세 비율을 볼 수 있습니다'
+      : isAgg
+      ? '주·월별 방문자 막대는 일별 방문자 합산(연인원) 기준'
+      : (chartMetric === 'all' && list.length >= 20 ? '막대 위 숫자: 일별 방문 수 · 상단 탭에서 지표별 전체 수치 확인' : '범례 또는 상단 탭을 눌러 지표별로 자세히 볼 수 있습니다');
+
+    const legendHtml = isToday ? '' : `<div class="legend">
+      <div class="legend-items">
+        <button type="button" data-metric="visitors" class="${chartMetric !== 'all' && chartMetric !== 'visitors' ? 'dim' : ''}"><i style="background:var(--accent)"></i>방문자${isAgg ? '(일 합산)' : ''}</button>
+        <button type="button" data-metric="visits" class="${chartMetric !== 'all' && chartMetric !== 'visits' ? 'dim' : ''}"><i style="background:var(--visits)"></i>방문 수</button>
+        <button type="button" data-metric="downloads" class="${chartMetric !== 'all' && chartMetric !== 'downloads' ? 'dim' : ''}"><i style="background:var(--ok)"></i>다운로드·웹 실행 클릭</button>
+      </div>
+      <span class="legend-note">${esc(legendNote)}</span>
+    </div>`;
+
+    host.innerHTML = `<div class="chart-stats">${summaryHtml}</div>` +
+      `<div class="chart-wrap"><svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="방문자, 방문 수, 다운로드 추이 그래프">${g}</svg><div class="chart-tip" hidden></div></div>` +
+      legendHtml;
+  }
+
+  function chartPanelHtml(days, todayKey) {
+    const isToday = days === 1;
+    const bucket = activeBucket(days);
+    const title = isToday
+      ? `오늘 현황 (${todayKey}, KST) <span class="sub">· 아래 표와 클릭 카드는 최근 24시간 합산</span>`
+      : bucket === 'month' ? '월별 추이' : bucket === 'week' ? '주별 추이' : '일별 추이';
+    const metricSeg = isToday ? '' : `<div class="seg" role="group" aria-label="지표 선택">
+      <button type="button" data-metric="all" aria-pressed="${chartMetric === 'all'}">전체</button>
+      <button type="button" data-metric="visitors" aria-pressed="${chartMetric === 'visitors'}"><i class="sd" style="background:var(--accent)"></i>방문자</button>
+      <button type="button" data-metric="visits" aria-pressed="${chartMetric === 'visits'}"><i class="sd" style="background:var(--visits)"></i>방문 수</button>
+      <button type="button" data-metric="downloads" aria-pressed="${chartMetric === 'downloads'}"><i class="sd" style="background:var(--ok)"></i>다운로드</button>
+    </div>`;
+    let bucketSeg = '';
+    if (days === 30) {
+      bucketSeg = `<div class="seg" role="group" aria-label="집계 단위"><button type="button" data-bucket="day" aria-pressed="${bucket === 'day'}">일별</button><button type="button" data-bucket="week" aria-pressed="${bucket === 'week'}">주별</button></div>`;
+    } else if (days === 90) {
+      bucketSeg = `<div class="seg" role="group" aria-label="집계 단위"><button type="button" data-bucket="week" aria-pressed="${bucket === 'week'}">주별</button><button type="button" data-bucket="day" aria-pressed="${bucket === 'day'}">일별</button></div>`;
+    } else if (days >= 300) {
+      bucketSeg = `<div class="seg" role="group" aria-label="집계 단위"><button type="button" data-bucket="month" aria-pressed="${bucket === 'month'}">월별</button><button type="button" data-bucket="week" aria-pressed="${bucket === 'week'}">주별</button></div>`;
+    }
+    return `<section class="panel" id="chartPanel"><div class="chart-head"><h2 id="chartTitle">${title}</h2><div class="chart-ctrls">${bucketSeg}${metricSeg}</div></div><div id="chartHost"></div></section>`;
+  }
+
+  function refreshChartPanel() {
+    if (!cur) return;
+    const p = $('#chartPanel');
+    if (!p) return;
+    const todayKey = kstTodayKey();
+    p.outerHTML = chartPanelHtml(curDays, todayKey);
+    drawChart(cur, curDays);
+    bindChartResize();
+  }
+
+  function bindChartResize() {
+    if (chartRO) { chartRO.disconnect(); chartRO = null; }
+    const host = $('#chartHost');
+    if (!host || typeof ResizeObserver === 'undefined') return;
+    let lastW = Math.round(host.clientWidth);
+    chartRO = new ResizeObserver(() => {
+      const w = Math.round(host.clientWidth);
+      if (w > 0 && Math.abs(w - lastW) >= 4) {
+        lastW = w;
+        if (cur) drawChart(cur, curDays);
+      }
+    });
+    chartRO.observe(host);
+  }
+
   const labelOf = (name) => meta[name]?.displayName || dl?.apps.find((a) => a.name === name)?.displayName || name || '(알 수 없음)';
   // 사이트의 Web 탭과 같은 규칙: 웹 링크가 있고 설치 파일(릴리스 asset)이 없는 앱
   const isWebApp = (name) => !!meta[name]?.isWeb;
@@ -216,8 +573,10 @@
         ? (isToday ? `${since}부터 수집 · 오늘 (${todayKey}, KST) 기준` : `${since}부터 수집 · 최근 ${days}일 기준`)
         : '아직 수집된 기록이 없습니다';
       const maxC = Math.max(1, ...s.countries.map((c) => c.visitors));
+      const sumC = s.countries.reduce((n, c) => n + c.visitors, 0);
       const dlClickApps = s.apps.filter((a) => !isWebOnlyClick(a));
       const maxA = Math.max(1, ...dlClickApps.map((a) => a.downloads));
+      const sumA = dlClickApps.reduce((n, a) => n + a.downloads, 0);
       // 다운로드 기준: GitHub 릴리스 파일의 누적 다운로드(사이트를 거치지 않은 것 포함). 웹 전용 앱은 아래 "웹 앱 실행" 표로 분리한다
       const apps = dl ? mergeApps(dl, s).filter((a) => !isWebOnly(a)) : null;
       const ghTotal = dl ? dl.apps.reduce((n, a) => n + a.total, 0) : 0;
@@ -232,14 +591,17 @@
         const att = attribute(a), clickN = Math.max(0, (a.clicks?.downloads || 0) - att.web);
         const line = a.releases.length ? topVersions(a) + (att.web ? `${topVersions(a) ? ' · ' : ''}웹 실행 ${num(att.web)}` : '')
           : (att.other ? `기타 ${num(att.other)}` : '');
+        const pct = fmtPct(a.total, ghTotal);
         return `<tr><td>${esc(a.displayName)}<div class="meter"><span style="width:${(a.total ? a.total / maxG : clickN / maxK * 0.2) * 100}%"></span></div>
           <div class="files">${line || '&nbsp;'}</div></td>
-          <td class="n${a.total ? '' : ' zero'}">${a.releases.length ? num(a.total) : '—'}</td><td class="n${clickN ? '' : ' zero'}">${num(clickN)}</td></tr>`;
+          <td class="n${a.total ? '' : ' zero'}">${a.releases.length ? num(a.total) : '—'}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n${clickN ? '' : ' zero'}">${num(clickN)}</td></tr>`;
       }).join('') : '';
       const webPanel = `<section class="panel" style="margin-top:16px"><h2>웹 앱 실행 <span class="sub">(Web 탭 · ${lbl})</span></h2>${webApps.length
-        ? `<table><thead><tr><th>웹 앱</th><th class="n">실행</th><th class="n">사람</th></tr></thead><tbody>${webApps.map((w) =>
-          `<tr><td>${esc(w.label)}<div class="meter"><span style="width:${w.runs ? w.runs / maxW * 100 : 0}%"></span></div></td>
-            <td class="n${w.runs ? '' : ' zero'}">${num(w.runs)}</td><td class="n${w.people ? '' : ' zero'}">${w.people != null ? num(w.people) : '—'}</td></tr>`).join('')}</tbody></table>`
+        ? `<table><thead><tr><th>웹 앱</th><th class="n">실행</th><th class="n">사람</th></tr></thead><tbody>${webApps.map((w) => {
+          const pct = fmtPct(w.runs, webSum);
+          return `<tr><td>${esc(w.label)}<div class="meter m-web"><span style="width:${w.runs ? w.runs / maxW * 100 : 0}%"></span></div></td>
+            <td class="n${w.runs ? '' : ' zero'}">${num(w.runs)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n${w.people ? '' : ' zero'}">${w.people != null ? num(w.people) : '—'}</td></tr>`;
+        }).join('')}</tbody></table>`
         : '<div class="empty">아직 웹 앱 실행 기록이 없습니다.</div>'}</section>`;
       $('#main').innerHTML = `
         <section class="kpis">
@@ -252,18 +614,26 @@
           <div class="kpi"><div class="l">웹 앱 실행</div><div class="v">${num(webSum)}</div><div class="s">${lbl} · Web 탭 ${num(webApps.length)}개</div></div>
           <div class="kpi"><div class="l">접속 국가</div><div class="v">${num(s.countries.filter((c) => c.country !== '??').length)}</div><div class="s">${lbl}</div></div>
         </section>
-        <section class="panel"><h2>${isToday ? `오늘 현황 (${todayKey}, KST) <span class="sub">· 아래 표와 클릭 카드는 최근 24시간 합산</span>` : '일별 추이'}</h2>${chart(s.daily, days)}</section>
+        ${chartPanelHtml(days, todayKey)}
         <div class="two">
           ${apps ? `<section class="panel"><h2>앱별 다운로드 <span class="sub">(Apps 탭 · 누적 GitHub 릴리스 기준)</span></h2>${apps.length ? `<table><thead><tr><th>앱</th><th class="n">누적</th><th class="n">사이트 클릭<div class="files" style="margin:0">${lbl}</div></th></tr></thead><tbody>${appsRows}</tbody></table>` : '<div class="empty">아직 다운로드 기록이 없습니다.</div>'}</section>` :
           `<section class="panel"><h2>앱별 다운로드 <span class="sub">(사이트 클릭 · ${lbl})</span></h2>${dlClickApps.length ? `<table><thead><tr><th>앱</th><th class="n">클릭</th><th class="n">사람</th></tr></thead><tbody>
-            ${dlClickApps.map((a) => `<tr><td>${esc(labelOf(a.app))}<div class="meter"><span style="width:${a.downloads / maxA * 100}%"></span></div>
-              <div class="files">${a.files.slice(0, 3).map((f) => `${esc(f.file)} ${f.n}`).join(' · ')}${a.files.length > 3 ? ` 외 ${a.files.length - 3}개` : ''}</div></td>
-              <td class="n">${num(a.downloads)}</td><td class="n">${num(a.people)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">아직 다운로드 기록이 없습니다.</div>'}</section>`}
+            ${dlClickApps.map((a) => {
+              const pct = fmtPct(a.downloads, sumA);
+              return `<tr><td>${esc(labelOf(a.app))}<div class="meter"><span style="width:${a.downloads / maxA * 100}%"></span></div>
+                <div class="files">${a.files.slice(0, 3).map((f) => `${esc(f.file)} ${f.n}`).join(' · ')}${a.files.length > 3 ? ` 외 ${a.files.length - 3}개` : ''}</div></td>
+                <td class="n">${num(a.downloads)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n">${num(a.people)}</td></tr>`;
+            }).join('')}</tbody></table>` : '<div class="empty">아직 다운로드 기록이 없습니다.</div>'}</section>`}
           <section class="panel"><h2>접속 국가 <span class="sub">(${lbl})</span></h2>${s.countries.length ? `<table><thead><tr><th>국가</th><th class="n">방문자</th><th class="n">방문</th><th class="n">클릭</th></tr></thead><tbody>
-            ${s.countries.map((c) => `<tr><td>${country(c.country)}<div class="meter"><span style="width:${c.visitors / maxC * 100}%"></span></div></td>
-              <td class="n">${num(c.visitors)}</td><td class="n">${num(c.visits)}</td><td class="n">${num(c.downloads)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">아직 방문 기록이 없습니다.</div>'}</section>
+            ${s.countries.map((c) => {
+              const pct = fmtPct(c.visitors, sumC);
+              return `<tr><td>${country(c.country)}<div class="meter m-country"><span style="width:${c.visitors / maxC * 100}%"></span></div></td>
+                <td class="n">${num(c.visitors)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n">${num(c.visits)}</td><td class="n">${num(c.downloads)}</td></tr>`;
+            }).join('')}</tbody></table>` : '<div class="empty">아직 방문 기록이 없습니다.</div>'}</section>
         </div>
         ${webPanel}`;
+      drawChart(s, days);
+      bindChartResize();
       renderReleases();
   }
 
@@ -346,7 +716,7 @@
     const tie = s ? (clickSum === kpi
       ? `사이트 클릭 합계 <b>${num(clickSum)}</b>회는 위쪽 "사이트 다운로드 클릭"과 같은 값입니다.`
       : `사이트 클릭 합계 <b>${num(clickSum)}</b>회 (위쪽 "사이트 다운로드 클릭" ${num(kpi)}회 중 앱별로 집계된 분).`) : '';
-    return `<div class="sub" style="margin:-6px 0 4px"><b>GitHub 누적</b>이 이 페이지의 다운로드 기준입니다. 모든 버전의 릴리스 파일을 받은 횟수 총 <b>${num(grand)}</b>회(앱 ${d.apps.length}개, ${ago(d.generatedAt)} 갱신·1시간마다)이며, 이 사이트를 거친 다운로드와 사이트 밖의 직접 링크·앱의 자동 업데이트 다운로드를 모두 포함합니다. 체크섬·업데이트 정보 파일은 뺐고, GitHub는 누적 값만 알려 주므로 기간 선택은 적용되지 않습니다.</div>
+    return `<div class="sub" style="margin:-6px 0 4px"><b>GitHub 누적</b>이 이 페이지의 다운로드 기준입니다. 모든 버전의 릴리스 파일을 받은 횟수 총 <b>${num(grand)}</b>회(앱 ${d.apps.length}개, ${ago(d.generatedAt)} 갱신·30분마다)이며, 이 사이트를 거친 다운로드와 사이트 밖의 직접 링크·앱의 자동 업데이트 다운로드를 모두 포함합니다. 체크섬·업데이트 정보 파일은 뺐고, GitHub는 누적 값만 알려 주므로 기간 선택은 적용되지 않습니다.</div>
       <div class="sub" style="margin:0 0 12px"><b>사이트 클릭</b>은 그중 ${curDays === 1 ? '최근 24시간' : `최근 ${curDays}일`} 동안 이 사이트의 다운로드 버튼을 거친 횟수입니다. 웹 앱 실행은 위쪽 "웹 앱 실행" 표에 따로 모았습니다. ${tie}${s ? ' 같은 파일 이름을 쓰는 버전(예: 포터블 exe)의 클릭은 가장 최신 버전에 합쳐 ≈로 표시합니다.' : ' (사이트 클릭 통계를 불러오지 못해 GitHub 누적만 표시합니다.)'}</div>` +
       apps.map((a, i) => {
         const att = attribute(a);
@@ -421,10 +791,18 @@
     col.classList.add('active');
     const tip = wrap.querySelector('.chart-tip');
     if (!tip) return;
+    const visitors = Number(col.dataset.visitors) || 0;
+    const visits = Number(col.dataset.visits) || 0;
+    const downloads = Number(col.dataset.downloads) || 0;
+    const isAgg = col.dataset.agg === '1';
+    const extra = visitors > 0
+      ? `<div class="tr sep"><span>1인당 평균 방문</span><b>${(visits / visitors).toFixed(1)}회</b></div>`
+      : '';
     tip.innerHTML = `<div class="td">${esc(col.dataset.d)}</div>` +
-      `<div class="tr"><span><i class="dot" style="background:var(--accent)"></i>방문자</span><b>${num(col.dataset.visitors)}명</b></div>` +
-      `<div class="tr"><span><i class="dot" style="background:var(--visits)"></i>방문 수</span><b>${num(col.dataset.visits)}회</b></div>` +
-      `<div class="tr"><span><i class="dot" style="background:var(--ok)"></i>다운로드·실행</span><b>${num(col.dataset.downloads)}회</b></div>`;
+      `<div class="tr"><span><i class="dot" style="background:var(--accent)"></i>방문자${isAgg ? ' (일 합산)' : ''}</span><b>${num(visitors)}명</b></div>` +
+      `<div class="tr"><span><i class="dot" style="background:var(--visits)"></i>방문 수</span><b>${num(visits)}회</b></div>` +
+      `<div class="tr"><span><i class="dot" style="background:var(--ok)"></i>다운로드·실행</span><b>${num(downloads)}회</b></div>` +
+      extra;
     tip.hidden = false;
     const rect = wrap.getBoundingClientRect();
     const tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -438,6 +816,21 @@
   $('#main').addEventListener('pointermove', showChartTip);
   $('#main').addEventListener('pointerdown', showChartTip);
   $('#main').addEventListener('pointerleave', hideChartTip);
+  $('#main').addEventListener('click', (e) => {
+    const mb = e.target.closest('#chartPanel button[data-metric]');
+    if (mb) {
+      const m = mb.dataset.metric;
+      // 범례 버튼 재클릭 시 전체로 복귀
+      chartMetric = (mb.closest('.legend') && chartMetric === m) ? 'all' : m;
+      refreshChartPanel();
+      return;
+    }
+    const bb = e.target.closest('#chartPanel button[data-bucket]');
+    if (bb) {
+      chartBucket = bb.dataset.bucket;
+      refreshChartPanel();
+    }
+  });
 
   const notrackBtn = $('#notrackBtn');
   const paintNotrack = () => {
@@ -462,6 +855,7 @@
   $('#range').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     document.querySelectorAll('#range button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    chartBucket = null;
     load(+b.dataset.d);
   });
   load(30);

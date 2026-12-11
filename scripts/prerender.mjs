@@ -460,7 +460,7 @@ const APP_CSS = `
   .share-act.ok, .read-btn.ok { color: var(--ok); border-color: var(--ok); }
 `;
 // 방문·다운로드 통계(첫 페이지와 같은 방식)와, 기억한 언어가 이 페이지와 다르면 그 언어 페이지로 이동
-const appScript = (lang, alt) => `<script>
+const appScript = (lang, alt, liveRepo = null) => `<script>
 (() => {
   const S = 'https://minaryhub-star.vercel.app/api/track';
   let saved = '';
@@ -499,7 +499,60 @@ const appScript = (lang, alt) => `<script>
   const track = (ev) => { if (off) return; const b = JSON.stringify({ ...ev, vid });
     try { if (navigator.sendBeacon && navigator.sendBeacon(S, new Blob([b], { type: 'text/plain' }))) return; } catch {}
     fetch(S, { method: 'POST', body: b, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {}); };
-  track({ type: 'visit' });
+  track({ type: 'visit' });${liveRepo ? `
+  if (!isBot) (async () => {
+    const RN = ${JSON.stringify(liveRepo.name)}, CT = ${JSON.stringify(liveRepo.tag)}, CP = ${JSON.stringify(liveRepo.publishedAt)};
+    const SKIP = /\\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab|nupkg)$|^releases(-[\\w.-]+)?$|checksums?|sha\\d+sums?/i;
+    const escH = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmtS = (b) => b >= 1<<30 ? (b/(1<<30)).toFixed(1)+' GB' : b >= 1<<20 ? (b/(1<<20)).toFixed(1)+' MB' : Math.max(1, Math.round(b/1024))+' KB';
+    const osOf = (n) => { n = n.toLowerCase(); if (/\\.apk$|android/.test(n)) return 'Android'; if (/mac|darwin|osx|\\.dmg$|\\.pkg$/.test(n)) return 'macOS'; if (/win|\\.exe$|\\.msi$|\\.msix|\\.appx/.test(n)) return 'Windows'; if (/linux|\\.appimage$|\\.deb$|\\.rpm$|\\.flatpak$|\\.snap$/.test(n)) return 'Linux'; return ''; };
+    let live = null;
+    try { const hub = JSON.parse(localStorage.getItem('mh-live-rel-v1')); if (hub && Date.now() - hub.t < 5*60*1000 && hub.d?.[RN]) live = hub.d[RN]; } catch {}
+    if (!live) {
+      const AK = 'mh-app-rel-v1:' + RN;
+      try { const c = JSON.parse(localStorage.getItem(AK)); if (c && Date.now() - c.t < 5*60*1000) live = c.d; } catch {}
+      if (!live) {
+        try {
+          if (Date.now() < Number(localStorage.getItem('mh-gh-rl-until') || 0)) return;
+          const r = await fetch('https://api.github.com/repos/MinaryHub/' + encodeURIComponent(RN) + '/releases?per_page=10', { headers: { Accept: 'application/vnd.github+json' } });
+          if ((r.status === 403 || r.status === 429) && r.headers.get('x-ratelimit-remaining') === '0') {
+            try { localStorage.setItem('mh-gh-rl-until', String(Number(r.headers.get('x-ratelimit-reset')) * 1000 || (Date.now() + 20*60*1000))); } catch {}
+            return;
+          }
+          if (!r.ok) return;
+          const list = ((await r.json()) || []).filter((x) => !x.draft).sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
+          const hasF = (x) => (x.assets || []).some((a) => !SKIP.test(a.name));
+          const pick = list.find((x) => !x.prerelease && hasF(x)) || list.find((x) => !x.prerelease) || list[0];
+          if (pick) live = { tag: pick.tag_name, publishedAt: pick.published_at, assets: (pick.assets || []).filter((a) => !SKIP.test(a.name)).map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url })) };
+          try { localStorage.setItem(AK, JSON.stringify({ t: Date.now(), d: live })); } catch {}
+        } catch { return; }
+      }
+    }
+    if (!live || !live.tag || live.tag === CT || !live.assets?.length) return;
+    if (CP && live.publishedAt && new Date(live.publishedAt) < new Date(CP)) return;
+    const dlCta = document.querySelector('.actions a.btn[href$="#downloads"] .l');
+    if (dlCta) dlCta.textContent = '${lang}' === 'ko' ? live.tag + ' 다운로드' : 'Download ' + live.tag;
+    const itemsHtml = live.assets.map((a) => '<li><a class="btn" href="' + escH(a.url) + '" data-app="' + escH(RN) + '" title="' + escH(a.name) + '" rel="nofollow"><span class="l"><span class="fname">' + escH(a.name) + '</span></span><span class="sz">' + escH([osOf(a.name), fmtS(a.size)].filter(Boolean).join(' · ')) + '</span></a></li>').join('');
+    const dlH2 = document.getElementById('downloads');
+    if (dlH2) dlH2.textContent = ('${lang}' === 'ko' ? '다운로드 · ' : 'Downloads · ') + live.tag;
+    const ul = document.querySelector('ul.files');
+    if (ul) ul.innerHTML = itemsHtml;
+    else {
+      const nr = document.querySelector('p.norel');
+      if (nr) nr.outerHTML = '<h2 id="downloads">' + escH(('${lang}' === 'ko' ? '다운로드 · ' : 'Downloads · ') + live.tag) + '</h2><ul class="files">' + itemsHtml + '</ul>';
+    }
+    const factsEl = document.querySelector('.facts');
+    if (factsEl && live.publishedAt) {
+      const ds = new Date(live.publishedAt).toLocaleDateString('${lang === 'en' ? 'en-US' : 'ko-KR'}', { year: 'numeric', month: 'short', day: 'numeric' });
+      const head = '${lang}' === 'ko' ? '최신 릴리스 ' + live.tag + ' · ' + ds : 'Latest release ' + live.tag + ' · ' + ds;
+      const parts = factsEl.textContent.split(' · ');
+      factsEl.textContent = [head, ...parts.slice(2)].join(' · ');
+    }
+    const h1 = document.querySelector('.app-head h1');
+    if (h1 && !h1.querySelector('.rec-badge')) {
+      h1.insertAdjacentHTML('beforeend', '<span class="rec-badge upd"><span class="rec-dot" aria-hidden="true"></span>${lang === 'ko' ? '최근 업데이트' : 'UPDATED'}</span>');
+    }
+  })();` : ''}
   document.addEventListener('click', async (e) => {
     const sh = e.target.closest('[data-share]');
     if (sh) {
@@ -864,7 +917,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
-${appScript(lang, alt)}
+${appScript(lang, alt, !r.external && !webApp ? { name: r.name, tag: rel?.tag || '', publishedAt: rel?.publishedAt || '' } : null)}
 <script src="contact.js?v=${ver}" defer></script>
 </body>
 </html>

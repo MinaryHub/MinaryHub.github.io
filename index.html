@@ -535,8 +535,71 @@
     return loadFromApi();
   }
 
-  const pickLatest = (list) => { list = (list || []).filter((x) => !x.draft)
-    .sort((a, b) => new Date(b.published_at) - new Date(a.published_at)); return list.find((x) => !x.prerelease) || list[0] || null; };
+  const SKIP_ASSET = /\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab|nupkg)$|^releases(-[\w.-]+)?$|checksums?|sha\d+sums?/i;
+  const relOf = (rel) => rel && {
+    tag: rel.tag_name,
+    name: rel.name || rel.tag_name,
+    url: rel.html_url,
+    publishedAt: rel.published_at,
+    prerelease: !!rel.prerelease,
+    assets: (rel.assets || [])
+      .filter((a) => !SKIP_ASSET.test(a.name))
+      .map((a) => ({ name: a.name, size: a.size, downloads: a.download_count, url: a.browser_download_url })),
+  };
+  const pickLatest = (list) => {
+    list = (list || []).filter((x) => !x.draft).sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
+    const hasFiles = (x) => (x.assets || []).some((a) => !SKIP_ASSET.test(a.name));
+    return list.find((x) => !x.prerelease && hasFiles(x)) || list.find((x) => !x.prerelease) || list[0] || null;
+  };
+
+  // Actions 스케줄 빌드가 지연될 때도 승인된 기존 앱의 새 릴리스를 즉시 반영 (미승인 신규 저장소는 절대 추가하지 않음)
+  async function fetchLiveReleases(data, knownNames) {
+    const KEY = 'mh-live-rel-v1', RL_KEY = 'mh-gh-rl-until', TTL = 5 * 60 * 1000;
+    try {
+      const c = JSON.parse(localStorage.getItem(KEY));
+      if (c && c.g === data.generatedAt && Date.now() - c.t < TTL) return c.d;
+    } catch {}
+    try {
+      if (Date.now() < Number(localStorage.getItem(RL_KEY) || 0)) return null;
+    } catch {}
+    const ghApi = async (p) => {
+      const r = await fetch('https://api.github.com' + p, { headers: { Accept: 'application/vnd.github+json' } });
+      if (r.status === 404) return null;
+      if ((r.status === 403 || r.status === 429) && r.headers.get('x-ratelimit-remaining') === '0') {
+        const rst = Number(r.headers.get('x-ratelimit-reset')) * 1000 || (Date.now() + 20 * 60 * 1000);
+        try { localStorage.setItem(RL_KEY, String(rst)); } catch {}
+      }
+      if (!r.ok) throw new Error('GitHub API ' + r.status);
+      return r.json();
+    };
+    const sinceMs = (data.generatedAt ? new Date(data.generatedAt).getTime() : 0) - 5 * 60 * 1000;
+    const events = await ghApi(`/orgs/${ORG}/events?per_page=100`);
+    if (!Array.isArray(events)) return null;
+    const evFallback = new Map();
+    for (const e of events) {
+      if (e.type !== 'ReleaseEvent' || !e.repo?.name) continue;
+      if (new Date(e.created_at).getTime() <= sinceMs) continue;
+      const rName = e.repo.name.split('/')[1];
+      if (!rName) continue;
+      const canon = knownNames.get(rName.toLowerCase());
+      if (!canon) continue;
+      const pl = e.payload?.release;
+      if (pl && !pl.draft && !evFallback.has(canon)) evFallback.set(canon, pl);
+      else if (!evFallback.has(canon)) evFallback.set(canon, null);
+    }
+    const out = {};
+    await Promise.all([...evFallback.entries()].map(async ([canon, fallbackRel]) => {
+      try {
+        const latest = pickLatest(await ghApi(`/repos/${ORG}/${canon}/releases?per_page=15`));
+        if (latest) { out[canon] = relOf(latest); return; }
+      } catch {}
+      if (fallbackRel && (fallbackRel.assets || []).some((a) => !SKIP_ASSET.test(a.name))) {
+        out[canon] = relOf(fallbackRel);
+      }
+    }));
+    try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), g: data.generatedAt, d: out })); } catch {}
+    return out;
+  }
 
   async function loadFromApi() {
     const KEY = 'mh-cache-v1';
@@ -549,10 +612,7 @@
       const rel = await api(`/repos/${ORG}/${r.name}/releases?per_page=30`).then(pickLatest).catch(() => null);
       return { name: r.name, displayName: r.name, description: r.description || '', url: r.html_url,
         homepage: r.homepage || '', language: r.language, topics: r.topics || [], createdAt: r.created_at, pushedAt: r.pushed_at, stars: r.stargazers_count,
-        release: rel && { tag: rel.tag_name, name: rel.name || rel.tag_name, url: rel.html_url,
-          publishedAt: rel.published_at, prerelease: rel.prerelease,
-          assets: rel.assets.filter((a) => !/\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab|nupkg)$|^releases$|checksums?|sha\d+sums?/i.test(a.name))
-            .map((a) => ({ name: a.name, size: a.size, downloads: a.download_count, url: a.browser_download_url })) } };
+        release: relOf(rel) };
     }));
     repos.sort((a, b) => (!!b.release - !!a.release) || new Date(b.release?.publishedAt || b.pushedAt) - new Date(a.release?.publishedAt || a.pushedAt));
     const d = { org: ORG, generatedAt: new Date().toISOString(), repos, live: true };
@@ -1310,6 +1370,28 @@
         paintCounts();
       };
       render(0);
+      if (!data.live && !isBotClient) {
+        const known = new Map(repos.filter((r) => !r.external).map((r) => [r.name.toLowerCase(), r.name]));
+        fetchLiveReleases(data, known).then((liveMap) => {
+          if (!liveMap) return;
+          let nChanged = 0, anyPatched = false;
+          for (const [rName, liveRel] of Object.entries(liveMap)) {
+            const target = repos.find((r) => r.name === rName);
+            if (!target || !liveRel) continue;
+            const curTs = target.release?.publishedAt ? new Date(target.release.publishedAt).getTime() : 0;
+            const newTs = liveRel.publishedAt ? new Date(liveRel.publishedAt).getTime() : 0;
+            if (newTs < curTs) continue;
+            const diffTag = target.release?.tag !== liveRel.tag;
+            const diffAssets = (target.release?.assets?.length || 0) !== (liveRel.assets?.length || 0);
+            if (diffTag || diffAssets) {
+              target.release = liveRel;
+              anyPatched = true;
+              if (diffTag) nChanged++;
+            }
+          }
+          if (anyPatched) render(nChanged);
+        }).catch(() => {});
+      }
       onCountsLoaded = () => { if (appSort === 'popular') render(lastLive); };
       loadCounts();
       rerender = () => { applyHeader(); render(lastLive); renderThinks(); paintAuth(); };

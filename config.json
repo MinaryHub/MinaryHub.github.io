@@ -380,15 +380,10 @@
       ]
     },
     "NetworkScanner": {
+      "displayName": "KetworkScanner",
       "icon": "assets/app.png",
       "subtitleEn": "Free Network Inventory & Security Port Scanner",
       "subtitleKo": "무료 IP·포트 네트워크 보안 스캐너",
-      "screenshots": [
-        "https://raw.githubusercontent.com/MinaryHub/NetworkScanner/master/screenshots/ko/01-ip-list.png",
-        "https://raw.githubusercontent.com/MinaryHub/NetworkScanner/master/screenshots/ko/02-settings.png",
-        "https://raw.githubusercontent.com/MinaryHub/NetworkScanner/master/screenshots/ko/03-ref-ports.png",
-        "https://raw.githubusercontent.com/MinaryHub/NetworkScanner/master/screenshots/ko/04-user-guide.png"
-      ],
       "descriptionEn": "A cross-platform network inventory and security scanner: finds live hosts, open ports, MAC vendors and service banners, flags risky ports and tracks changes between scans.",
       "descriptionKo": "크로스플랫폼 네트워크 인벤토리·보안 스캐너. 살아 있는 호스트·열린 포트·MAC 제조사·서비스 배너를 기록하고, 위험한 포트와 스캔 사이의 변화를 알려 줍니다.",
       "category": "SecurityApplication",
@@ -399,7 +394,7 @@
         "History — Past scans, a per-host timeline and a device inventory with first and last seen.",
         "Reports and upload — CSV, HTML and JSON, and secure upload over FTPS, SFTP or HTTPS.",
         "Notifications and scheduling — Webhook (Slack, Teams, Discord), syslog or email; hourly scans or continuous monitoring.",
-        "Three ways to run — A desktop app, the netscan command line, and a background service, on Windows, macOS and Linux."
+        "Multi-platform — A desktop & mobile app, the netscan command line, and a background service, on Windows, macOS, Linux and Android."
       ],
       "featuresKo": [
         "대역 스캔 — IP 범위에 핑을 보내 살아 있는 호스트의 MAC 주소·제조사, 호스트 이름, 열린 TCP 포트, 서비스 배너, 운영체제 추정을 기록합니다.",
@@ -408,7 +403,7 @@
         "이력 — 지난 스캔, 호스트별 타임라인, 처음·마지막 확인 시각이 있는 장비 목록.",
         "보고서·전송 — CSV·HTML·JSON 보고서, FTPS·SFTP·HTTPS 보안 전송.",
         "알림·예약 — 웹훅(Slack·Teams·Discord), syslog, 이메일 알림, 매시간 스캔 또는 상시 모니터링.",
-        "세 가지 실행 방식 — 데스크톱 앱, netscan 명령줄, 백그라운드 서비스 (Windows·macOS·Linux)."
+        "멀티 플랫폼 — 데스크톱·모바일 앱, netscan 명령줄, 백그라운드 서비스 (Windows·macOS·Linux·Android)."
       ],
       "topics": [
         "network-scanner",

@@ -375,7 +375,7 @@
 (() => {
   const ORG = 'MinaryHub';
   const LANG_COLORS = { Rust:'#dea584', 'C#':'#178600', TypeScript:'#3178c6', JavaScript:'#f1e05a',
-    Dart:'#00B4AB', Python:'#3572A5', MDX:'#fcb32c', Go:'#00ADD8', 'C++':'#f34b7d', Kotlin:'#A97BFF', Swift:'#F05138' };
+    Dart:'#00B4AB', Python:'#3572A5', MDX:'#fcb32c', Go:'#00ADD8', 'C++':'#f34b7d', Kotlin:'#A97BFF', Swift:'#F05138', GDScript:'#355570' };
   const prerendered = !!document.documentElement.dataset.prerendered;
   const pageLang = document.documentElement.dataset.lang || 'en';
   // 탭 전환 시 history.pushState 로 경로가 바뀌어도 상대 경로가 항상 사이트 루트 기준으로 유지되도록 <base> 고정
@@ -546,10 +546,20 @@
       .filter((a) => !SKIP_ASSET.test(a.name))
       .map((a) => ({ name: a.name, size: a.size, downloads: a.download_count, url: a.browser_download_url })),
   };
+  const PLAT_TAG = /^(v?\d+(?:\.\d+)+)-(?:windows|win|android|macos|mac|osx|linux|ios)$/i;
   const pickLatest = (list) => {
     list = (list || []).filter((x) => !x.draft).sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
     const hasFiles = (x) => (x.assets || []).some((a) => !SKIP_ASSET.test(a.name));
-    return list.find((x) => !x.prerelease && hasFiles(x)) || list.find((x) => !x.prerelease) || list[0] || null;
+    const best = list.find((x) => !x.prerelease && hasFiles(x)) || list.find((x) => !x.prerelease) || list[0] || null;
+    if (!best) return null;
+    const m = String(best.tag_name || '').match(PLAT_TAG);
+    if (!m) return best;
+    const baseTag = m[1];
+    const siblings = list.filter((x) => !!x.prerelease === !!best.prerelease && (String(x.tag_name || '').match(PLAT_TAG)?.[1] || '').toLowerCase() === baseTag.toLowerCase());
+    if (siblings.length < 2) return best;
+    const seen = new Set(), assets = [];
+    for (const s of siblings) for (const a of s.assets || []) if (!seen.has(a.name)) { seen.add(a.name); assets.push(a); }
+    return { ...best, tag_name: baseTag, name: baseTag, assets };
   };
 
   // Actions 스케줄 빌드가 지연될 때도 승인된 기존 앱의 새 릴리스·웹 앱 푸시를 즉시 반영 (미승인 신규 저장소는 절대 추가하지 않음)

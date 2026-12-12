@@ -64,6 +64,7 @@
     "Kynex",
     "material-simulator",
     "math-av-simulator",
+    "metroville-3d",
     "NetEye",
     "NetworkScanner",
     "origami-3d-studio",
@@ -84,6 +85,7 @@
     "RobotEmulator",
     "Curvo",
     "Kynex",
+    "metroville-3d",
     "bim-stress-sim-3d",
     "material-simulator",
     "ezBoard",
@@ -1643,6 +1645,40 @@
         "openworm",
         "neural-simulation",
         "webgl"
+      ]
+    },
+    "metroville-3d": {
+      "displayName": "메트로빌 3D",
+      "displayNameEn": "Metroville 3D",
+      "tab": "apps",
+      "icon": "godot/icon.svg",
+      "category": "GameApplication",
+      "subtitleKo": "한국형 3D 도시 건설 · 디지털 트윈 시뮬레이터",
+      "subtitleEn": "3D Korean City Builder & Digital Twin Simulator",
+      "description": "Godot 4.3 기반의 한국형 3D 도시 건설·디지털 트윈 시뮬레이터(Windows·Android 지원). 16.4km 광역 지도에 8종 용도지역·아파트 단지·지하철/버스·사계절/재해를 운영하고, 의왕시·서울·뉴욕 맨해튼 실측 지형 도시와 AI 도시계획 비서까지 체험할 수 있습니다.",
+      "descriptionEn": "A 3D city-building and digital twin simulator built with Godot 4.3 for Windows and Android. Design a 16.4 km city with Korean zoning, apartment complexes, subways & buses, real-world terrain maps (Seoul, Uiwang, Manhattan), four seasons, and an AI urban planning assistant.",
+      "featuresKo": [
+        "16.4km 광역 지도 & 한국형 도시 시스템 — 8종 용도지역·용적률, 판상형·타워형 아파트 단지, 한옥·전통시장·한글 간판 등 한국적 도시 풍경.",
+        "실측 지형·OSM 실제 도시 3종 — 경기도 의왕시(인구 14만), 서울(인구 400만), 뉴욕 맨해튼(인구 180만)의 실제 지형·도로·지하철을 불러와 직접 운영.",
+        "AI 도시계획 비서 — EXAONE·Claude·GPT·Gemini 중 선택해 채팅으로 도로망·용도지역·시설·대중교통·정책을 자동 건설·조정.",
+        "대중교통 & 물류·신호 교통 — 지하철 1~9호선·시내버스 역세권, 신호등 교차로·고가도로·터널·현수교, 화물차·소방차·구급차 실차 운행.",
+        "사계절·재해 & 19종 정보 뷰 — 벚꽃·단풍·눈·미세먼지·장마 홍수, 저출산·고령화·집값(PIR), 전력·수도·지가·침수 위험 등 19종 히트맵.",
+        "Windows & Android 네이티브 지원 — 설치형·포터블 Windows 64비트 빌드와 터치 최적화 Android APK 제공."
+      ],
+      "featuresEn": [
+        "16.4 km region & Korean urbanism — 8 zoning types with floor-area ratios, apartment complexes, hanok districts, markets, and realistic street details.",
+        "Real-world digital twin cities — Play on real SRTM terrain and OpenStreetMap road/transit networks of Uiwang, Seoul, and New York Manhattan.",
+        "AI urban planning assistant — Chat with EXAONE, Claude, GPT, or Gemini to build roads, zones, transit lines, and adjust policies automatically.",
+        "Transit, logistics & signalized traffic — Subways, buses, transit-oriented density, elevated highways, tunnels, suspension bridges, and live service vehicles.",
+        "Four seasons, disasters & 19 data overlays — Cherry blossoms, snow, fine dust, monsoon floods, demographics, housing PIR, and 19 city heatmaps.",
+        "Native Windows & Android builds — Windows x64 installer/portable packages plus touch-optimized Android APK."
+      ],
+      "topics": [
+        "city-builder",
+        "3d-simulator",
+        "digital-twin",
+        "godot",
+        "urban-planning"
       ]
     }
   },

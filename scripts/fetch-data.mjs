@@ -125,10 +125,31 @@ async function releasesOf(name) {
   list.sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
   return list;
 }
+const PLAT_TAG = /^(v?\d+(?:\.\d+)+)-(?:windows|win|android|macos|mac|osx|linux|ios)$/i;
 function pickLatest(list) {
   // 설치 파일이 붙은 정식 릴리스를 우선 (파일 없는 릴리스·빌드 중인 릴리스는 건너뜀)
   const hasFiles = (x) => (x.assets || []).some((a) => !SKIP_ASSET.test(a.name));
-  return list.find((x) => !x.prerelease && hasFiles(x)) || list.find((x) => !x.prerelease) || list[0] || null;
+  const best = list.find((x) => !x.prerelease && hasFiles(x)) || list.find((x) => !x.prerelease) || list[0] || null;
+  if (!best) return null;
+  const m = String(best.tag_name || '').match(PLAT_TAG);
+  if (!m) return best;
+  const baseTag = m[1];
+  const siblings = list.filter((x) => {
+    if (!!x.prerelease !== !!best.prerelease) return false;
+    const sm = String(x.tag_name || '').match(PLAT_TAG);
+    return sm && sm[1].toLowerCase() === baseTag.toLowerCase();
+  });
+  if (siblings.length < 2) return best;
+  const seen = new Set();
+  const assets = [];
+  for (const s of siblings) {
+    for (const a of s.assets || []) {
+      if (seen.has(a.name)) continue;
+      seen.add(a.name);
+      assets.push(a);
+    }
+  }
+  return { ...best, tag_name: baseTag, name: baseTag, assets };
 }
 
 const repos = (await listRepos()).filter(

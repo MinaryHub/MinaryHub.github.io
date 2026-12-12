@@ -56,6 +56,12 @@
   .logo { width: 48px; height: 48px; border-radius: 50%; flex: none; background: var(--logo-bg); padding: var(--logo-pad); }
   h1 { font-size: 30px; margin: 0; letter-spacing: -.02em; }
   .tagline { color: var(--muted); margin: 10px 0 0; max-width: 620px; }
+  .wip-note { margin: 10px 0 0; max-width: 680px; font-size: 13.5px; line-height: 1.55; color: var(--muted);
+    padding: 8px 13px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
+  .wip-note[hidden] { display: none; }
+  .wip-btn { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 0;
+    margin-left: 6px; cursor: pointer; white-space: nowrap; }
+  .wip-btn:hover { text-decoration: underline; }
   .meta { color: var(--muted); font-size: 13px; margin-top: 14px; }
   .meta b { color: var(--text); font-weight: 500; }
 
@@ -299,6 +305,7 @@
     <div class="brand"><img class="logo" src="logo.webp" alt="" width="48" height="48"><h1 id="title">Minary Studio</h1>
       <div class="head-r"><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a></nav></div></div>
     <p class="tagline" id="tagline"></p>
+    <p class="wip-note" id="wipNote"><span id="wipText">These apps are still a work in progress. Your feedback and suggestions help make them better with every update.</span> <button type="button" class="wip-btn" id="wipBtn" data-contact data-contact-custom>Send feedback →</button></p>
     <div class="meta" id="meta"></div>
     <div class="auth" id="auth" hidden></div>
   </header>
@@ -444,6 +451,7 @@
       thinksEmpty: 'No posts yet.', thinksNoMatch: 'No posts match your search.',
       thinksMeta: (n, agoStr) => `<b>${n}</b> post${n === 1 ? '' : 's'}` + (agoStr ? ` · updated ${agoStr}` : ''),
       readMin: (m) => `${m} min read`, pages: (n) => `~${Number(n).toLocaleString('en-US')} page${n === 1 ? '' : 's'}`, details: 'Details →', installApp: 'Install app',
+      wipNote: 'These apps are still a work in progress. Your feedback and suggestions help make them better with every update.', wipBtn: 'Send feedback →',
     },
     ko: {
       search: '앱 검색…', webSearch: '웹 앱 검색…', all: '전체', recentChip: '최근 업데이트', loading: '불러오는 중…',
@@ -477,6 +485,7 @@
       thinksEmpty: '아직 등록된 글이 없습니다.', thinksNoMatch: '조건에 맞는 글이 없습니다.',
       thinksMeta: (n, agoStr) => `글 <b>${n}</b>편` + (agoStr ? ` · 정보 갱신 ${agoStr}` : ''),
       readMin: (m) => `약 ${m}분`, pages: (n) => `약 ${Number(n).toLocaleString('ko-KR')}쪽`, details: '자세히 →', installApp: '앱 설치',
+      wipNote: '이곳의 앱들은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.', wipBtn: '의견 남기기 →',
     },
   };
   const t = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v; };
@@ -1228,6 +1237,8 @@
       if (oLat) oLat.textContent = t('sortLatest');
     }
     $('#footNote').textContent = t('footNote');
+    const wt = $('#wipText'); if (wt) wt.textContent = t('wipNote');
+    const wb = $('#wipBtn'); if (wb) wb.textContent = t('wipBtn');
     const ld = $('#loading'); if (ld) ld.textContent = t('loading');
     const wld = $('#webLoading'); if (wld) wld.textContent = t('loading');
     const tld = $('#thinksLoading'); if (tld) tld.textContent = t('loading');
@@ -1299,6 +1310,7 @@
       if (cfg.sponsorUrl) {
         const spBtn = $('#sponsorBtn'); if (spBtn) spBtn.href = cfg.sponsorUrl;
       }
+      const wn = $('#wipNote'); if (wn) wn.hidden = activeTab === 'thinks';
       if (activeTab === 'thinks') {
         document.title = `${title} · ${t('tabThinks')}`;
         $('#tagline').textContent = loc(cfg.thinks, 'tagline') || loc(cfg, 'tagline');

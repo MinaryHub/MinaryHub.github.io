@@ -245,11 +245,19 @@ const ver = Date.now().toString(36);
 const tabPathFor = (lang, tab) => (tab === 'thinks' ? thinksHome(lang) : tab === 'web' ? webHome(lang) : home(lang)) || './';
 // 크롤러(JS 미실행)도 현재 언어·탭에 맞는 정확한 내부 링크를 따라가도록 정적 네비게이션 주소 보정
 function syncHubChrome(html, lang, tab) {
+  const wipText = lang === 'ko'
+    ? '이곳의 앱들은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.'
+    : 'These apps are still a work in progress. Your feedback and suggestions help make them better with every update.';
+  const wipBtn = lang === 'ko' ? '의견 남기기 →' : 'Send feedback →';
   return html
     .replace('href="./" role="tab" id="tabApps"', `href="${esc(home(lang) || './')}" role="tab" id="tabApps"`)
     .replace('href="web/" role="tab" id="tabWeb"', `href="${esc(webHome(lang))}" role="tab" id="tabWeb"`)
     .replace('href="thinks/" role="tab" id="tabThinks"', `href="${esc(thinksHome(lang))}" role="tab" id="tabThinks"`)
     .replace('<span id="tabWebLbl">Web</span>', `<span id="tabWebLbl">${esc(T[lang].web)}</span>`)
+    .replace(
+      /<p class="wip-note" id="wipNote">[\s\S]*?<\/p>/,
+      `<p class="wip-note" id="wipNote"${tab === 'thinks' ? ' hidden' : ''}><span id="wipText">${esc(wipText)}</span> <button type="button" class="wip-btn" id="wipBtn" data-contact data-contact-custom>${esc(wipBtn)}</button></p>`
+    )
     .replace(
       /<nav class="lang-sw" id="langSw" aria-label="Language">[\s\S]*?<\/nav>/,
       `<nav class="lang-sw" id="langSw" aria-label="Language"><a href="${esc(tabPathFor('en', tab))}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${esc(tabPathFor('ko', tab))}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav>`
@@ -914,6 +922,9 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
     ${desc ? `<p class="lead">${esc(desc)}</p>` : ''}
     <div class="actions">${actions}</div>
     <p class="facts">${esc(facts)}</p>
+    <p class="wip-note">${lang === 'ko'
+      ? '이 앱은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.'
+      : 'This app is still a work in progress. Your feedback and suggestions help make it better with every update.'} <button type="button" class="wip-btn" data-contact data-contact-custom data-app="${esc(r.name)}">${lang === 'ko' ? '의견 남기기 →' : 'Send feedback →'}</button></p>
     ${featuresHtml}
     ${gallery}
     ${files}

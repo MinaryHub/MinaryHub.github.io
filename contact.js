@@ -22,7 +22,9 @@
   const t = (k) => L[lang()][k];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  const label = () => document.querySelectorAll('[data-contact]').forEach((b) => (b.textContent = t('open')));
+  const label = () => document.querySelectorAll('[data-contact]').forEach((b) => {
+    if (!b.hasAttribute('data-contact-custom')) b.textContent = t('open');
+  });
   label();
   document.addEventListener('mh:lang', label);
 

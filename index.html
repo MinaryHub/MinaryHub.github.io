@@ -552,12 +552,12 @@
     return list.find((x) => !x.prerelease && hasFiles(x)) || list.find((x) => !x.prerelease) || list[0] || null;
   };
 
-  // Actions 스케줄 빌드가 지연될 때도 승인된 기존 앱의 새 릴리스를 즉시 반영 (미승인 신규 저장소는 절대 추가하지 않음)
-  async function fetchLiveReleases(data, knownNames) {
+  // Actions 스케줄 빌드가 지연될 때도 승인된 기존 앱의 새 릴리스·웹 앱 푸시를 즉시 반영 (미승인 신규 저장소는 절대 추가하지 않음)
+  async function fetchLiveReleases(data, knownRepos) {
     const KEY = 'mh-live-rel-v1', RL_KEY = 'mh-gh-rl-until', TTL = 5 * 60 * 1000;
     try {
       const c = JSON.parse(localStorage.getItem(KEY));
-      if (c && c.g === data.generatedAt && Date.now() - c.t < TTL) return c.d;
+      if (c && c.g === data.generatedAt && Date.now() - c.t < TTL) return { rels: c.d || {}, pushes: c.p || {} };
     } catch {}
     try {
       if (Date.now() < Number(localStorage.getItem(RL_KEY) || 0)) return null;
@@ -576,29 +576,39 @@
     const events = await ghApi(`/orgs/${ORG}/events?per_page=100`);
     if (!Array.isArray(events)) return null;
     const evFallback = new Map();
+    const pushes = {};
     for (const e of events) {
-      if (e.type !== 'ReleaseEvent' || !e.repo?.name) continue;
+      if (!e.repo?.name) continue;
       if (new Date(e.created_at).getTime() <= sinceMs) continue;
       const rName = e.repo.name.split('/')[1];
       if (!rName) continue;
-      const canon = knownNames.get(rName.toLowerCase());
-      if (!canon) continue;
-      const pl = e.payload?.release;
-      if (pl && !pl.draft && !evFallback.has(canon)) evFallback.set(canon, pl);
-      else if (!evFallback.has(canon)) evFallback.set(canon, null);
+      const info = knownRepos.get(rName.toLowerCase());
+      if (!info) continue;
+      if (e.type === 'ReleaseEvent') {
+        const pl = e.payload?.release;
+        if (pl && !pl.draft && !evFallback.has(info.name)) evFallback.set(info.name, pl);
+        else if (!evFallback.has(info.name)) evFallback.set(info.name, null);
+      } else if (e.type === 'PushEvent') {
+        const ref = e.payload?.ref || '';
+        if (!info.branch || !ref || ref === `refs/heads/${info.branch}`) {
+          if (!pushes[info.name] || new Date(e.created_at) > new Date(pushes[info.name])) {
+            pushes[info.name] = e.created_at;
+          }
+        }
+      }
     }
-    const out = {};
+    const rels = {};
     await Promise.all([...evFallback.entries()].map(async ([canon, fallbackRel]) => {
       try {
         const latest = pickLatest(await ghApi(`/repos/${ORG}/${canon}/releases?per_page=15`));
-        if (latest) { out[canon] = relOf(latest); return; }
+        if (latest) { rels[canon] = relOf(latest); return; }
       } catch {}
       if (fallbackRel && (fallbackRel.assets || []).some((a) => !SKIP_ASSET.test(a.name))) {
-        out[canon] = relOf(fallbackRel);
+        rels[canon] = relOf(fallbackRel);
       }
     }));
-    try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), g: data.generatedAt, d: out })); } catch {}
-    return out;
+    try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), g: data.generatedAt, d: rels, p: pushes })); } catch {}
+    return { rels, pushes };
   }
 
   async function loadFromApi() {
@@ -1371,11 +1381,11 @@
       };
       render(0);
       if (!data.live && !isBotClient) {
-        const known = new Map(repos.filter((r) => !r.external).map((r) => [r.name.toLowerCase(), r.name]));
-        fetchLiveReleases(data, known).then((liveMap) => {
-          if (!liveMap) return;
+        const known = new Map(repos.filter((r) => !r.external).map((r) => [r.name.toLowerCase(), { name: r.name, branch: r.branch || '' }]));
+        fetchLiveReleases(data, known).then((live) => {
+          if (!live) return;
           let nChanged = 0, anyPatched = false;
-          for (const [rName, liveRel] of Object.entries(liveMap)) {
+          for (const [rName, liveRel] of Object.entries(live.rels || {})) {
             const target = repos.find((r) => r.name === rName);
             if (!target || !liveRel) continue;
             const curTs = target.release?.publishedAt ? new Date(target.release.publishedAt).getTime() : 0;
@@ -1387,6 +1397,18 @@
               target.release = liveRel;
               anyPatched = true;
               if (diffTag) nChanged++;
+            }
+          }
+          for (const [rName, pushedAt] of Object.entries(live.pushes || {})) {
+            const target = repos.find((r) => r.name === rName);
+            if (!target || !pushedAt) continue;
+            const curTs = target.pushedAt ? new Date(target.pushedAt).getTime() : 0;
+            const newTs = new Date(pushedAt).getTime();
+            if (newTs <= curTs) continue;
+            target.pushedAt = pushedAt;
+            if (!target.release) {
+              anyPatched = true;
+              nChanged++;
             }
           }
           if (anyPatched) render(nChanged);

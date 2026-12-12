@@ -522,8 +522,20 @@ const appScript = (lang, alt, liveRepo = null) => `<script>
           if (!r.ok) return;
           const list = ((await r.json()) || []).filter((x) => !x.draft).sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
           const hasF = (x) => (x.assets || []).some((a) => !SKIP.test(a.name));
-          const pick = list.find((x) => !x.prerelease && hasF(x)) || list.find((x) => !x.prerelease) || list[0];
-          if (pick) live = { tag: pick.tag_name, publishedAt: pick.published_at, assets: (pick.assets || []).filter((a) => !SKIP.test(a.name)).map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url })) };
+          const PT = /^(v?\\d+(?:\\.\\d+)+)-(?:windows|win|android|macos|mac|osx|linux|ios)$/i;
+          let pick = list.find((x) => !x.prerelease && hasF(x)) || list.find((x) => !x.prerelease) || list[0];
+          if (pick) {
+            const pm = String(pick.tag_name || '').match(PT);
+            if (pm) {
+              const bt = pm[1], sibs = list.filter((x) => !!x.prerelease === !!pick.prerelease && (String(x.tag_name || '').match(PT)?.[1] || '').toLowerCase() === bt.toLowerCase());
+              if (sibs.length >= 2) {
+                const seen = new Set(), allA = [];
+                for (const s of sibs) for (const a of s.assets || []) if (!seen.has(a.name)) { seen.add(a.name); allA.push(a); }
+                pick = { ...pick, tag_name: bt, assets: allA };
+              }
+            }
+            live = { tag: pick.tag_name, publishedAt: pick.published_at, assets: (pick.assets || []).filter((a) => !SKIP.test(a.name)).map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url })) };
+          }
           try { localStorage.setItem(AK, JSON.stringify({ t: Date.now(), d: live })); } catch {}
         } catch { return; }
       }

@@ -69,6 +69,7 @@
     "NetEye",
     "NetworkScanner",
     "origami-3d-studio",
+    "realpolitik-globe",
     "relativity-cosmos",
     "RobotEmulator",
     "satellite-tracker-3d",
@@ -1685,6 +1686,10 @@
     "crypto-visualizer": {
       "tab": "web",
       "web": "https://crypto-visualizer-lovat.vercel.app/"
+    },
+    "realpolitik-globe": {
+      "tab": "web",
+      "web": "https://minary.studio/realpolitik-globe/"
     }
   },
   "adminPasswordHash": "pbkdf2$100000$43f4b494957928a9d5ab932b7913731f$ff5084f2bb7bb8081f40082d2eb085b3206a042e5440062881181bfc15fff82c"

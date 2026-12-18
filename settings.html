@@ -420,6 +420,7 @@
   let curTab = new Map();
   let origWeb = new Map();
   let curWeb = new Map();
+  let autoFilledWeb = new Set();
   let filter = 'all';
   let query = '';
   let saving = false;
@@ -719,6 +720,7 @@
       curTab = new Map();
       origWeb = new Map();
       curWeb = new Map();
+      autoFilledWeb = new Set();
       apps = [...byKey.values()].sort((a, b) => {
         if (a.tab !== b.tab) return a.tab === 'web' ? 1 : -1;
         return a.displayName.localeCompare(b.displayName, 'ko');
@@ -897,14 +899,32 @@
     curTab.set(k, nextTab);
     if (nextTab === 'web' && !(curWeb.get(k) || '').trim()) {
       const appObj = apps.find((a) => a.name.toLowerCase() === k);
-      if (appObj?.homepage) curWeb.set(k, appObj.homepage);
+      if (appObj?.homepage) { curWeb.set(k, appObj.homepage); autoFilledWeb.add(k); }
+    } else if (nextTab === 'apps' && autoFilledWeb.has(k)) {
+      curWeb.set(k, origWeb.get(k) || '');
+      autoFilledWeb.delete(k);
     }
     render();
   });
   $('#list').addEventListener('input', (e) => {
     const inp = e.target.closest('input[data-web-app]');
     if (!inp) return;
-    curWeb.set(inp.dataset.webApp, inp.value);
+    const k = inp.dataset.webApp;
+    autoFilledWeb.delete(k);
+    curWeb.set(k, inp.value);
+    const isDirty = origPublic.has(k) !== curPublic.has(k)
+      || origTab.get(k) !== (curTab.get(k) || 'apps')
+      || (origWeb.get(k) || '').trim() !== inp.value.trim();
+    const row = inp.closest('.row');
+    if (row) {
+      row.classList.toggle('changed', isDirty);
+      const ttl = row.querySelector('.app-title-line');
+      if (ttl) {
+        const badge = ttl.querySelector('.badge.warn');
+        if (isDirty && !badge) ttl.insertAdjacentHTML('beforeend', '<span class="badge warn">변경됨</span>');
+        else if (!isDirty && badge) badge.remove();
+      }
+    }
     paintSaveBar();
   });
   $('#list').addEventListener('change', (e) => {
@@ -918,6 +938,7 @@
     curPublic = new Set(origPublic);
     curTab = new Map(origTab);
     curWeb = new Map(origWeb);
+    autoFilledWeb = new Set();
     clearToast();
     render();
   };
@@ -947,7 +968,20 @@
     try {
       const latest = await ghApi(`/repos/${OWNER}/${REPO}/contents/config.json`);
       const latestCfg = JSON.parse(fromB64(latest.content));
-      latestCfg.publish = buildPublishArray();
+      if (Array.isArray(latestCfg.publish)) {
+        const hideSet = new Set(toHide.map((x) => x.toLowerCase()));
+        const nextPub = latestCfg.publish.filter((x) => !hideSet.has(String(x).toLowerCase()));
+        const existing = new Set(nextPub.map((x) => String(x).toLowerCase()));
+        for (const name of toShow) {
+          if (!existing.has(name.toLowerCase())) {
+            nextPub.push(name);
+            existing.add(name.toLowerCase());
+          }
+        }
+        latestCfg.publish = nextPub.sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+      } else {
+        latestCfg.publish = buildPublishArray();
+      }
       latestCfg.hide = [];
       latestCfg.overrides ||= {};
       const applyField = (item, field, val) => {

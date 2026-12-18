@@ -32,7 +32,7 @@
   async function appList() {
     if (apps) return apps;
     try {
-      const d = await fetch('data/repos.json').then((r) => r.json());
+      const d = await fetch('data/repos.json', { cache: 'no-cache' }).then((r) => r.json());
       const key = lang() === 'en' ? 'displayNameEn' : 'displayNameKo';
       apps = (d.repos || []).map((r) => ({ name: r.name, label: r[key] || r.displayName || r.name }));
     } catch { apps = []; }
@@ -40,13 +40,16 @@
   }
 
   async function open(preset) {
+    if (dlg?.open) return;
     if (!dlg) {
       dlg = document.createElement('dialog');
       dlg.className = 'contact';
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
       document.body.appendChild(dlg);
     }
     apps = null;
     const list = await appList();
+    if (dlg.open) return;
     dlg.innerHTML = `<form method="dialog" novalidate>
       <h2>${t('title')}</h2>
       <label>${t('name')}<input name="name" maxlength="100" autocomplete="name"></label>
@@ -83,7 +86,7 @@
       }
     };
     openedAt = Date.now();
-    dlg.showModal();
+    if (!dlg.open) dlg.showModal();
     f.querySelector('[name=email]').focus();
   }
   document.addEventListener('click', (e) => {

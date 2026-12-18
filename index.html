@@ -393,14 +393,15 @@
     baseEl.href = ROOT_URL;
   }
   const detectTab = () => {
-    const dt = document.documentElement.dataset.tab;
-    if (dt === 'thinks' || dt === 'web') return dt;
     const qt = new URLSearchParams(location.search).get('tab');
     if (qt === 'thinks' || location.hash === '#thinks') return 'thinks';
     if (qt === 'web' || location.hash === '#web') return 'web';
+    if (qt === 'apps' || location.hash === '#apps') return 'apps';
     if (/\/thinks\/?$/.test(location.pathname)) return 'thinks';
     if (/\/web\/?$/.test(location.pathname)) return 'web';
-    return 'apps';
+    if (prerendered) return 'apps';
+    const dt = document.documentElement.dataset.tab;
+    return (dt === 'thinks' || dt === 'web') ? dt : 'apps';
   };
   const TABS = ['apps', 'web', 'thinks'];
   const tabHref = (l, tb) => ((l === 'ko' ? 'ko/' : '') + (tb === 'thinks' ? 'thinks/' : tb === 'web' ? 'web/' : '')) || './';
@@ -413,7 +414,7 @@
     const q = new URLSearchParams(location.search).get('lang'), saved = localStorage.getItem('mh-lang');
     if (['en', 'ko'].includes(q)) lang = q;
     else if (prerendered && ['en', 'ko'].includes(saved) && saved !== pageLang) {
-      location.replace(new URL(tabHref(saved, activeTab), ROOT_URL).href);
+      location.replace(new URL(tabHref(saved, activeTab), ROOT_URL).href + location.hash);
       return;
     }
     else if (!prerendered && ['en', 'ko'].includes(saved)) lang = saved;
@@ -748,9 +749,9 @@
 
   function webGroupOf(r) {
     const key = `${r.name} ${(r.topics || []).join(' ')}`.toLowerCase();
-    if (/flight-tracker|terra-pulse|ship-tracker|satellite|traffic-map|market-globe|ads-b|earthquake|ais|gis/.test(key)) return 'earth';
+    if (/flight-tracker|terra-pulse|ship-tracker|satellite|traffic-map|market-globe|realpolitik-globe|ads-b|earthquake|ais|gis/.test(key)) return 'earth';
     if (/cosmic-scale|cosmos-voyager|relativity|chemistry|celegans|cerebra|neuroscience|molecule|spacetime/.test(key)) return 'science';
-    if (/wind-tunnel|intersection|elevator|math-av|algorithms|cfd|fourier/.test(key)) return 'eng';
+    if (/wind-tunnel|intersection|elevator|math-av|algorithms|crypto-visualizer|cfd|fourier/.test(key)) return 'eng';
     return 'creative';
   }
 
@@ -943,7 +944,8 @@
         sh.textContent = '✓';
         sh.classList.add('ok');
         sh.title = t('copied');
-        setTimeout(() => { sh.textContent = '🔗'; sh.classList.remove('ok'); sh.title = t('share'); }, 1800);
+        clearTimeout(sh._shareTimer);
+        sh._shareTimer = setTimeout(() => { sh.textContent = '🔗'; sh.classList.remove('ok'); sh.title = t('share'); }, 1800);
       } catch {}
       return;
     }
@@ -1354,6 +1356,21 @@
         const k = String(name).toLowerCase();
         return pubSet ? pubSet.has(k) : !(cfg.hide || []).some((h) => h.toLowerCase() === k);
       };
+      if (data.live) {
+        const ovs = cfg.overrides || {};
+        repos = repos.filter((r) => isAllowed(r.name)).map((r) => {
+          const o = ovs[r.name] || {};
+          return {
+            ...r,
+            displayName: o.displayName || r.displayName,
+            description: o.description ?? r.description,
+            homepage: o.homepage || r.homepage,
+            web: o.web || (o.tab === 'web' ? (o.homepage || r.homepage) : ''),
+            tab: o.tab || undefined,
+            ...i18nFields(o),
+          };
+        });
+      }
       // config.apps(저장소 없이 직접 등록한 앱): repos.json에 이미 들어 있지 않을 때(API 직접 호출 등)만 보충
       for (const a of cfg.apps || []) {
         if (!a.name || repos.some((r) => r.name.toLowerCase() === a.name.toLowerCase()) || !isAllowed(a.name)) continue;

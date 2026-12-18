@@ -183,7 +183,7 @@
   };
 
   // 사이트 클릭(서버 집계), GitHub 누적(downloads.json), 전체 앱 메타(repos.json), Thinks(thinks.json)
-  let cur = null, curDays = 30, dl = null, dlErr = null, meta = {}, thinks = null;
+  let cur = null, curDays = 30, loadSeq = 0, dl = null, dlErr = null, meta = {}, thinks = null;
   let chartMetric = 'all', chartBucket = null, chartRO = null;
   const METRICS = {
     visitors: { label: '방문자', unit: '명', cls: 'bar', color: 'var(--accent)', lblCls: 'c-visitors' },
@@ -552,12 +552,15 @@
   const webClicks = (a) => (a?.files || []).filter((f) => WEB_FILE.test(f.file)).reduce((n, f) => n + f.n, 0);
 
   async function load(days) {
+    const seq = ++loadSeq;
     $('#main').innerHTML = '<div class="state">불러오는 중…</div>';
     try {
       const s = await fetch(`${API}?days=${days}`).then((r) => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)));
+      if (seq !== loadSeq) return;
       cur = s; curDays = days;
       renderMain(s, days);
     } catch (e) {
+      if (seq !== loadSeq) return;
       $('#main').innerHTML = `<div class="state">통계를 불러오지 못했습니다. (${esc(e.message)})</div>`;
       cur = null; renderReleases();
     }
@@ -648,7 +651,7 @@
     return 'other';
   }
   const SHOWN = 10;   // 버전이 많은 앱은 최근 몇 개만 먼저 보여 줌
-  const ago = (d) => { const s = (Date.now() - new Date(d)) / 1000;
+  const ago = (d) => { const s = Math.max(0, (Date.now() - new Date(d)) / 1000);
     return s < 3600 ? Math.max(1, Math.round(s / 60)) + '분 전' : s < 86400 ? Math.round(s / 3600) + '시간 전' : Math.round(s / 86400) + '일 전'; };
   const day = (d) => d ? new Date(d).toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
 
@@ -743,7 +746,7 @@
     box.innerHTML = `<h2>Thinks 현황 <span class="sub">(발행 글 ${num(posts.length)}편${upd})</span></h2>
       <div class="sub" style="margin:-6px 0 12px">Thinks 글 방문은 위쪽 전체 방문자·방문 수에 합산됩니다(글별 조회수 분리 집계는 미지원).</div>
       <table><thead><tr><th>제목</th><th>태그</th><th class="n">분량</th><th class="n">읽기 시간</th><th class="n">수정일</th></tr></thead><tbody>${posts.map((p) =>
-        `<tr><td><a href="ko/thinks/${encodeURIComponent(p.slug)}/">${esc(p.title)}</a></td>
+        `<tr><td><a href="${p.lang === 'en' ? '' : 'ko/'}thinks/${encodeURIComponent(p.slug)}/">${esc(p.title)}</a></td>
           <td>${(p.tags || []).map((tg) => `<span class="chip">${esc(tg)}</span>`).join('') || '<span class="zero">—</span>'}</td>
           <td class="n">${p.pageCount ? `약 ${num(p.pageCount)}쪽` : '—'}</td>
           <td class="n">${p.readingMinutes ? `약 ${num(p.readingMinutes)}분` : '—'}</td>

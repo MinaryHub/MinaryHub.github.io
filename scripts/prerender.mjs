@@ -474,7 +474,7 @@ const appScript = (lang, alt, liveRepo = null) => `<script>
   let saved = '';
   try {
     saved = localStorage.getItem('mh-lang') || '';
-    if (saved && saved !== '${lang}' && !/[?&]lang=/.test(location.search)) { location.replace(new URL(saved === 'ko' ? '${alt.ko}' : '${alt.en}' || './', document.baseURI).href); return; }
+    if (saved && saved !== '${lang}' && !/[?&]lang=/.test(location.search)) { location.replace(new URL(((saved === 'ko' ? '${alt.ko}' : '${alt.en}') || './'), document.baseURI).href + location.hash); return; }
   } catch {}
   document.querySelectorAll('.lang-sw a').forEach((a) => a.addEventListener('click', () => { try { localStorage.setItem('mh-lang', a.dataset.lang); } catch {} }));
   const BOT_UA = /\\b(bot|crawler|spider|slurp|yeti|daumoa|lighthouse|headlesschrome|phantomjs|playwright|puppeteer|bingpreview|google-inspectiontool|googleother|facebookexternalhit|kakaotalk-scrap|whatsapp|telegrambot|slackbot|discordbot|bytespider|gptbot|claudebot|perplexitybot|applebot|semrushbot|ahrefsbot|dotbot|petalbot|yandexbot|bingbot|googlebot)\\b|googlebot|bingbot|yandex|headless/i;
@@ -509,7 +509,7 @@ const appScript = (lang, alt, liveRepo = null) => `<script>
     fetch(S, { method: 'POST', body: b, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {}); };
   track({ type: 'visit' });${liveRepo ? `
   if (!isBot) (async () => {
-    const RN = ${JSON.stringify(liveRepo.name)}, CT = ${JSON.stringify(liveRepo.tag)}, CP = ${JSON.stringify(liveRepo.publishedAt)};
+    const RN = ${JSON.stringify(liveRepo.name)}, CT = ${JSON.stringify(liveRepo.tag)}, CP = ${JSON.stringify(liveRepo.publishedAt)}, CA = ${Number(liveRepo.assetsCount) || 0};
     const SKIP = /\\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab|nupkg)$|^releases(-[\\w.-]+)?$|checksums?|sha\\d+sums?/i;
     const escH = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const fmtS = (b) => b >= 1<<30 ? (b/(1<<30)).toFixed(1)+' GB' : b >= 1<<20 ? (b/(1<<20)).toFixed(1)+' MB' : Math.max(1, Math.round(b/1024))+' KB';
@@ -548,7 +548,7 @@ const appScript = (lang, alt, liveRepo = null) => `<script>
         } catch { return; }
       }
     }
-    if (!live || !live.tag || live.tag === CT || !live.assets?.length) return;
+    if (!live || !live.tag || !live.assets?.length || (live.tag === CT && live.assets.length === CA)) return;
     if (CP && live.publishedAt && new Date(live.publishedAt) < new Date(CP)) return;
     const dlCta = document.querySelector('.actions a.btn[href$="#downloads"] .l');
     if (dlCta) dlCta.textContent = '${lang}' === 'ko' ? live.tag + ' 다운로드' : 'Download ' + live.tag;
@@ -566,7 +566,8 @@ const appScript = (lang, alt, liveRepo = null) => `<script>
       const ds = new Date(live.publishedAt).toLocaleDateString('${lang === 'en' ? 'en-US' : 'ko-KR'}', { year: 'numeric', month: 'short', day: 'numeric' });
       const head = '${lang}' === 'ko' ? '최신 릴리스 ' + live.tag + ' · ' + ds : 'Latest release ' + live.tag + ' · ' + ds;
       const parts = factsEl.textContent.split(' · ');
-      factsEl.textContent = [head, ...parts.slice(2)].join(' · ');
+      const rest = CT ? parts.slice(2) : (/^(Latest release|최신 릴리스|Updated|최근 업데이트)/.test(parts[0]) ? parts.slice(1) : parts);
+      factsEl.textContent = [head, ...rest].join(' · ');
     }
     const h1 = document.querySelector('.app-head h1');
     if (h1 && !h1.querySelector('.rec-badge')) {
@@ -582,15 +583,17 @@ const appScript = (lang, alt, liveRepo = null) => `<script>
       }
       try {
         await navigator.clipboard.writeText(url);
-        const prev = sh.textContent;
-        sh.textContent = '${lang === 'ko' ? '✓ 복사됨' : '✓ Copied'}';
+        const lbl = sh.querySelector('.l') || sh;
+        if (!sh.dataset.origLabel) sh.dataset.origLabel = lbl.textContent;
+        lbl.textContent = '${lang === 'ko' ? '✓ 복사됨' : '✓ Copied'}';
         sh.classList.add('ok');
-        setTimeout(() => { sh.textContent = prev; sh.classList.remove('ok'); }, 1800);
+        clearTimeout(sh._shareTimer);
+        sh._shareTimer = setTimeout(() => { lbl.textContent = sh.dataset.origLabel; sh.classList.remove('ok'); }, 1800);
       } catch {}
       return;
     }
     const a = e.target.closest('a.btn[data-app]');
-    if (a) track({ type: 'download', app: a.dataset.app, file: a.title || '' });
+    if (a) track({ type: 'download', app: a.dataset.app, file: a.dataset.file || a.title || '' });
   });
 })();
 </script>`;
@@ -809,7 +812,7 @@ function appPage(r, lang, idx = 0) {
   const hasMac = platforms.includes('macOS');
   const shareLabel = lang === 'ko' ? '🔗 공유' : '🔗 Share';
   const actions = [
-    r.web && `<a class="btn primary" href="${esc(r.web)}" data-app="${esc(r.name)}" title="web" target="_blank" rel="noopener"><span class="l">${esc(t.run)}</span><span class="sz">${esc(t.noInstall)}</span></a>`,
+    r.web && `<a class="btn primary" href="${esc(r.web)}" data-app="${esc(r.name)}" data-file="web" title="${esc(t.run)}" target="_blank" rel="noopener"><span class="l">${esc(t.run)}</span><span class="sz">${esc(t.noInstall)}</span></a>`,
     rel?.assets?.length && `<a class="btn${r.web ? '' : ' primary'}" href="${path}#downloads"><span class="l">${esc(t.dl(rel.tag))}</span></a>`,
     !r.external && r.url && `<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="l">GitHub ↗</span></a>`,
     `<button type="button" class="btn share-act" data-share="${esc(siteUrl + path)}"><span class="l">${shareLabel}</span></button>`,
@@ -940,7 +943,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
-${appScript(lang, alt, !r.external && !webApp ? { name: r.name, tag: rel?.tag || '', publishedAt: rel?.publishedAt || '' } : null)}
+${appScript(lang, alt, !r.external && !webApp ? { name: r.name, tag: rel?.tag || '', publishedAt: rel?.publishedAt || '', assetsCount: rel?.assets?.length || 0 } : null)}
 <script src="contact.js?v=${ver}" defer></script>
 </body>
 </html>

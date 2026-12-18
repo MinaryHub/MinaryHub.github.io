@@ -75,6 +75,7 @@
     "satellite-tracker-3d",
     "ScreenDeck",
     "terra-pulse-3d",
+    "uiwanginside",
     "wind-tunnel-3d"
   ],
   "hide": [],
@@ -1332,7 +1333,7 @@
     },
     "uiwanginside": {
       "tab": "web",
-      "web": "https://uiwanginside-gilt.vercel.app"
+      "web": "https://uiwanginside.minary.studio"
     },
     "chemistry-3d-lab": {
       "displayName": "3D 원소 조합 화학 반응실",

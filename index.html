@@ -615,6 +615,17 @@
             pushes[info.name] = e.created_at;
           }
         }
+      } else if (e.type === 'PullRequestEvent') {
+        const action = e.payload?.action;
+        const pr = e.payload?.pull_request;
+        const isMerged = action === 'merged' || (action === 'closed' && pr?.merged === true);
+        const baseRef = pr?.base?.ref || '';
+        if (isMerged && (!info.branch || !baseRef || baseRef === info.branch)) {
+          const ts = pr?.merged_at || e.created_at;
+          if (ts && (!pushes[info.name] || new Date(ts) > new Date(pushes[info.name]))) {
+            pushes[info.name] = ts;
+          }
+        }
       }
     }
     const rels = {};

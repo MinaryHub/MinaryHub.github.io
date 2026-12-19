@@ -6,8 +6,8 @@ on:
   schedule:
     - cron: '13,43 * * * *'       # 30분마다 갱신 (방문 시 새 릴리스는 실시간 보정)
   workflow_dispatch:               # 수동 실행 (Actions 탭 → Run workflow)
-  repository_dispatch:             # 다른 저장소에서 릴리스 직후 즉시 갱신 요청
-    types: [release-published]
+  repository_dispatch:             # 다른 저장소에서 릴리스·웹 앱 머지 직후 즉시 갱신 요청
+    types: [release-published, app-updated]
 
 permissions:
   contents: read

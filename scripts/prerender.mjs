@@ -160,7 +160,7 @@ const appLd = (r, lang) => {
     sameAs: [r.url, r.web].filter((u) => u && u !== siteUrl + appPath(r, lang)),
     applicationCategory: r.category || 'UtilitiesApplication',
     operatingSystem: osList(r).join(', ') || undefined,
-    softwareVersion: r.release?.tag || undefined,
+    softwareVersion: r.release?.tag || r.version || undefined,
     releaseNotes,
     fileSize: firstAsset?.size ? fmtSize(firstAsset.size) : undefined,
     datePublished: r.release?.publishedAt || undefined,
@@ -510,7 +510,23 @@ const appScript = (lang, alt, liveRepo = null) => `<script>
   track({ type: 'visit' });${liveRepo ? `
   if (!isBot) (async () => {
     const RN = ${JSON.stringify(liveRepo.name)}, CT = ${JSON.stringify(liveRepo.tag)}, CP = ${JSON.stringify(liveRepo.publishedAt)}, CA = ${Number(liveRepo.assetsCount) || 0};
-    const SKIP = /\\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab|nupkg)$|^releases(-[\\w.-]+)?$|checksums?|sha\\d+sums?/i;
+    const SKIP = /\\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab|nupkg)$|^releases(-[\\w.-]+)?$|[-._]debug\\.apk$|checksums?|sha\\d+sums?/i;
+    const PM = { 'material-simulator': [/^MatLab-Sim(?=[-_.\x5cd])/i, 'Material-Simulator'], NetworkScanner: [/^netscan(?=[-_.\x5cd])/i, 'KetworkScanner'] };
+    const fmtLbl = (repo, tag, raw) => {
+      let n = String(raw || ''), v = String(tag || '').replace(/^v/i, '').trim();
+      if (PM[repo]) n = n.replace(PM[repo][0], PM[repo][1]);
+      if (v) {
+        const ev = v.replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\$&');
+        n = n.replace(new RegExp('(?<!\\\\d)v?' + ev + '\\\\.\\\\d+(?!\\\\d)', 'g'), v);
+        n = n.replace(new RegExp('([-_])v' + ev + '(?!\\\\d)', 'g'), '$1' + v);
+        if (!new RegExp('(?<!\\\\d)' + ev + '(?!\\\\d)').test(n)) {
+          const em = n.match(/(\\.(?:tar\\.gz|tar\\.xz|tar\\.bz2|AppImage|msixbundle|msix|msi|exe|dmg|pkg|deb|rpm|apk|appx|aar|zip))$/i);
+          const ext = em ? em[1] : '', stem = ext ? n.slice(0, -ext.length) : n, di = stem.indexOf('-');
+          n = di > 0 ? stem.slice(0, di) + '-' + v + stem.slice(di) + ext : stem + '-' + v + ext;
+        }
+      }
+      return n;
+    };
     const escH = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const fmtS = (b) => b >= 1<<30 ? (b/(1<<30)).toFixed(1)+' GB' : b >= 1<<20 ? (b/(1<<20)).toFixed(1)+' MB' : Math.max(1, Math.round(b/1024))+' KB';
     const osOf = (n) => { n = n.toLowerCase(); if (/\\.apk$|android/.test(n)) return 'Android'; if (/mac|darwin|osx|\\.dmg$|\\.pkg$/.test(n)) return 'macOS'; if (/win|\\.exe$|\\.msi$|\\.msix|\\.appx/.test(n)) return 'Windows'; if (/linux|\\.appimage$|\\.deb$|\\.rpm$|\\.flatpak$|\\.snap$/.test(n)) return 'Linux'; return ''; };
@@ -542,7 +558,7 @@ const appScript = (lang, alt, liveRepo = null) => `<script>
                 pick = { ...pick, tag_name: bt, assets: allA };
               }
             }
-            live = { tag: pick.tag_name, publishedAt: pick.published_at, assets: (pick.assets || []).filter((a) => !SKIP.test(a.name)).map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url })) };
+            live = { tag: pick.tag_name, publishedAt: pick.published_at, assets: (pick.assets || []).filter((a) => !SKIP.test(a.name)).map((a) => ({ name: a.name, label: fmtLbl(RN, pick.tag_name, a.name), size: a.size, url: a.browser_download_url })) };
           }
           try { localStorage.setItem(AK, JSON.stringify({ t: Date.now(), d: live })); } catch {}
         } catch { return; }
@@ -552,7 +568,7 @@ const appScript = (lang, alt, liveRepo = null) => `<script>
     if (CP && live.publishedAt && new Date(live.publishedAt) < new Date(CP)) return;
     const dlCta = document.querySelector('.actions a.btn[href$="#downloads"] .l');
     if (dlCta) dlCta.textContent = '${lang}' === 'ko' ? live.tag + ' 다운로드' : 'Download ' + live.tag;
-    const itemsHtml = live.assets.map((a) => '<li><a class="btn" href="' + escH(a.url) + '" data-app="' + escH(RN) + '" title="' + escH(a.name) + '" rel="nofollow"><span class="l"><span class="fname">' + escH(a.name) + '</span></span><span class="sz">' + escH([osOf(a.name), fmtS(a.size)].filter(Boolean).join(' · ')) + '</span></a></li>').join('');
+    const itemsHtml = live.assets.map((a) => { const lb = a.label || fmtLbl(RN, live.tag, a.name); return '<li><a class="btn" href="' + escH(a.url) + '" data-app="' + escH(RN) + '" data-file="' + escH(a.name) + '" title="' + escH(lb) + '" rel="nofollow"><span class="l"><span class="fname">' + escH(lb) + '</span></span><span class="sz">' + escH([osOf(a.name), fmtS(a.size)].filter(Boolean).join(' · ')) + '</span></a></li>'; }).join('');
     const dlH2 = document.getElementById('downloads');
     if (dlH2) dlH2.textContent = ('${lang}' === 'ko' ? '다운로드 · ' : 'Downloads · ') + live.tag;
     const ul = document.querySelector('ul.files');
@@ -817,7 +833,7 @@ function appPage(r, lang, idx = 0) {
     !r.external && r.url && `<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="l">GitHub ↗</span></a>`,
     `<button type="button" class="btn share-act" data-share="${esc(siteUrl + path)}"><span class="l">${shareLabel}</span></button>`,
   ].filter(Boolean).join('');
-  const facts = [rel ? t.latest(rel.tag, fmtDate(rel.publishedAt, lang)) : (r.pushedAt && t.updated(fmtDate(r.pushedAt, lang))),
+  const facts = [rel ? t.latest(rel.tag, fmtDate(rel.publishedAt, lang)) : [r.version, r.pushedAt && t.updated(fmtDate(r.pushedAt, lang))].filter(Boolean).join(' · '),
     platforms.length && `${t.platforms}: ${platforms.join(', ')}`, r.language].filter(Boolean).join(' · ');
   const provenanceHtml = rel?.assets?.length
     ? `<div class="provenance">${lang === 'ko' ? '✓ GitHub Actions 오픈소스 자동 빌드 · 무료 · 회원가입 없음' : '✓ Built transparently from open-source via GitHub Actions · Free & no sign-up'}</div>`
@@ -836,8 +852,10 @@ function appPage(r, lang, idx = 0) {
   const installGuideHtml = installGuideItems.length
     ? `<details class="rel-note install-guide" id="install-guide"><summary><span class="rel-tag">${lang === 'ko' ? '🛡 설치·실행 시 보안 경고(SmartScreen / macOS)가 뜰 때 해결 방법' : '🛡 Seeing a Windows SmartScreen or macOS security prompt? (How to open)'}</span></summary><div class="rel-note-body"><ul>${installGuideItems.join('')}</ul></div></details>`
     : '';
-  const files = rel?.assets?.length ? `<h2 id="downloads">${esc(t.downloads)} · ${esc(rel.tag)}</h2><ul class="files">${rel.assets.map((a) =>
-    `<li><a class="btn" href="${esc(a.url)}" data-app="${esc(r.name)}" title="${esc(a.name)}" rel="nofollow"><span class="l"><span class="fname">${esc(a.name)}</span></span><span class="sz">${esc([osOfAsset(a.name), fmtSize(a.size)].filter(Boolean).join(' · '))}</span></a></li>`).join('')}</ul>${provenanceHtml}${installGuideHtml}`
+  const files = rel?.assets?.length ? `<h2 id="downloads">${esc(t.downloads)} · ${esc(rel.tag)}</h2><ul class="files">${rel.assets.map((a) => {
+    const disp = a.label || a.name;
+    return `<li><a class="btn" href="${esc(a.url)}" data-app="${esc(r.name)}" data-file="${esc(a.name)}" title="${esc(disp)}" rel="nofollow"><span class="l"><span class="fname">${esc(disp)}</span></span><span class="sz">${esc([osOfAsset(a.name), fmtSize(a.size)].filter(Boolean).join(' · '))}</span></a></li>`;
+  }).join('')}</ul>${provenanceHtml}${installGuideHtml}`
     : r.web ? '' : `<p class="norel">${esc(t.noBuild)}</p>`;
   const changelog = changelogHtml(r, lang);
   // 'Head — body' items show their head in bold.
@@ -1976,7 +1994,7 @@ const llmsLines = [
       `### ${nameOf(r, 'en')}${nameOf(r, 'ko') !== nameOf(r, 'en') ? ` (${nameOf(r, 'ko')})` : ''}`,
       `- EN: ${siteUrl}${appPath(r, 'en')}`,
       `- KO: ${siteUrl}${appPath(r, 'ko')}`,
-      os && `- Platforms: ${os}${r.release?.tag ? ` (Latest: ${r.release.tag})` : ''}`,
+      os && `- Platforms: ${os}${r.release?.tag || r.version ? ` (Latest: ${r.release?.tag || r.version})` : ''}`,
       (subEn || descEn) && `- Summary (EN): ${[subEn, descEn].filter(Boolean).join(' — ')}`,
       (subKo || descKo) && `- 요약 (KO): ${[subKo, descKo].filter(Boolean).join(' — ')}`,
       '',

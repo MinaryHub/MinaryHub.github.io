@@ -40,7 +40,64 @@ async function listRepos() {
   return all;
 }
 
-const SKIP_ASSET = /\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab|nupkg)$|^releases(-[\w.-]+)?$|checksums?|sha\d+sums?/i;
+const SKIP_ASSET = /\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab|nupkg)$|^releases(-[\w.-]+)?$|[-._]debug\.apk$|checksums?|sha\d+sums?/i;
+
+const ASSET_PREFIX_MAP = {
+  'material-simulator': [/^MatLab-Sim(?=[-_.\d])/i, 'Material-Simulator'],
+  NetworkScanner: [/^netscan(?=[-_.\d])/i, 'KetworkScanner'],
+};
+
+function formatAssetLabel(repoName, tag, rawName) {
+  let name = String(rawName || '');
+  const ver = String(tag || '').replace(/^v/i, '').trim();
+  const rule = ASSET_PREFIX_MAP[repoName];
+  if (rule) name = name.replace(rule[0], rule[1]);
+  if (ver) {
+    const escVer = ver.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    name = name.replace(new RegExp(`(?<!\\d)v?${escVer}\\.\\d+(?!\\d)`, 'g'), ver);
+    name = name.replace(new RegExp(`([-_])v${escVer}(?!\\d)`, 'g'), `$1${ver}`);
+    if (!new RegExp(`(?<!\\d)${escVer}(?!\\d)`).test(name)) {
+      const extMatch = name.match(/(\.(?:tar\.gz|tar\.xz|tar\.bz2|AppImage|msixbundle|msix|msi|exe|dmg|pkg|deb|rpm|apk|appx|aar|zip))$/i);
+      const ext = extMatch ? extMatch[1] : '';
+      const stem = ext ? name.slice(0, -ext.length) : name;
+      const dashIdx = stem.indexOf('-');
+      name = dashIdx > 0 ? `${stem.slice(0, dashIdx)}-${ver}${stem.slice(dashIdx)}${ext}` : `${stem}-${ver}${ext}`;
+    }
+  }
+  return name;
+}
+
+function normalizeVer(v) {
+  const s = String(v || '').trim();
+  if (!s || /^v?0\.0\.0$/i.test(s)) return '';
+  return /^\d+\.\d+(?:\.\d+)?$/.test(s) ? `v${s}` : s;
+}
+
+async function detectWebVersion(repoFull, o, treePaths) {
+  const explicit = normalizeVer(o?.version);
+  if (explicit) return explicit;
+  if (!repoFull) return '';
+  if (!treePaths || treePaths.has('package.json')) {
+    try {
+      const pkg = await gh(`/repos/${repoFull}/contents/package.json`);
+      if (pkg?.content) {
+        const v = normalizeVer(JSON.parse(Buffer.from(pkg.content, 'base64').toString('utf8')).version);
+        if (v) return v;
+      }
+    } catch {}
+  }
+  for (const f of ['index.html', 'public/index.html']) {
+    if (treePaths && !treePaths.has(f)) continue;
+    try {
+      const doc = await gh(`/repos/${repoFull}/contents/${f}`);
+      if (!doc?.content) continue;
+      const html = Buffer.from(doc.content, 'base64').toString('utf8');
+      const m = html.match(/<title[^>]*>[^<]*?\bv(\d+\.\d+(?:\.\d+)?)\b/i);
+      if (m) return `v${m[1]}`;
+    } catch {}
+  }
+  return '';
+}
 
 // 아이콘·스크린샷: config.overrides → 이 사이트의 screenshots/<저장소>/ → 앱 저장소의 screenshots/, docs/images/ 등
 const IMG = /\.(png|jpe?g|webp|gif)$/i;
@@ -114,7 +171,7 @@ async function repoMedia(r, o) {
   if (!screenshots.length) screenshots = files.filter((f) => SHOT_PATH.test(f.path)).map((f) => f.path).sort().slice(0, 10).map((p) => raw(r, p));
   if (!screenshots.length) screenshots = await readmeImages(r);
   // shotsFixed: config에서 직접 고른 목록 → 페이지가 저장소 screenshots/ 폴더를 다시 읽어 바꾸지 않음
-  return { icon, screenshots, ...(Object.keys(byLang).length ? { screenshotsByLang: byLang } : {}), shotsFixed: !!(o.screenshots || []).length };
+  return { icon, screenshots, ...(Object.keys(byLang).length ? { screenshotsByLang: byLang } : {}), shotsFixed: !!(o.screenshots || []).length, _treePaths: new Set(tree.map((f) => f.path)) };
 }
 
 // GitHub의 "Latest" 표시(releases/latest)는 수동 지정·--latest=false 등으로 어긋날 수 있으므로
@@ -170,7 +227,8 @@ for (const r of repos) {
   const rel = pickLatest(all);
   const o = overrides[r.name] || {};
   const branch = o.branch || r.default_branch;
-  const media = await repoMedia({ ...r, default_branch: branch }, o);
+  const { _treePaths, ...media } = await repoMedia({ ...r, default_branch: branch }, o);
+  const webVersion = !rel?.tag_name ? await detectWebVersion(`${ORG}/${r.name}`, o, _treePaths) : '';
   const versions = all.map((x) => {
     const assets = (x.assets || []).filter((a) => !SKIP_ASSET.test(a.name))
       .map((a) => ({ name: a.name, size: a.size, downloads: a.download_count || 0 }));
@@ -199,6 +257,7 @@ for (const r of repos) {
     web: o.web || (o.tab === 'web' ? (o.homepage || r.homepage || '') : ''),
     tab: o.tab || undefined,
     ...i18nFields(o),
+    ...(webVersion ? { version: webVersion } : {}),
     branch,
     category: o.category || undefined,   // schema.org applicationCategory (검색엔진용 앱 소개 페이지)
     language: r.language,
@@ -217,6 +276,7 @@ for (const r of repos) {
         .filter((a) => !SKIP_ASSET.test(a.name))
         .map((a) => ({
           name: a.name,
+          label: formatAssetLabel(r.name, rel.tag_name, a.name),
           size: a.size,
           downloads: a.download_count,
           url: a.browser_download_url,
@@ -229,6 +289,7 @@ for (const r of repos) {
 for (const a of config.apps || []) {
   if (!a.name || !isVisible(a.name) || result.some((r) => r.name.toLowerCase() === a.name.toLowerCase())) continue;
   const extRepo = a.repo ? await gh(`/repos/${a.repo}`).catch(() => null) : null;
+  const extVersion = await detectWebVersion(a.repo || '', a, null);
   let extShots = a.screenshots || [];
   if (!extShots.length && a.repo) {
     const items = await gh(`/repos/${a.repo}/contents/screenshots`).catch(() => null);
@@ -249,6 +310,7 @@ for (const a of config.apps || []) {
     web: a.web || '',
     tab: a.tab || undefined,
     ...i18nFields(a),
+    ...(extVersion ? { version: extVersion } : {}),
     repo: a.repo || null,
     category: a.category || undefined,
     language: a.language || extRepo?.language || null,

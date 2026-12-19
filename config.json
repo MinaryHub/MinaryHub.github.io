@@ -300,7 +300,8 @@
       "icon": "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png",
       "subtitleEn": "Cross-Platform SSH & Terminal Client",
       "subtitleKo": "무료 크로스플랫폼 SSH·터미널 클라이언트",
-      "descriptionEn": "A cross-platform SSH/terminal client for Windows, macOS, Linux, iOS, Android and the web, built from a single Flutter codebase.",
+      "description": "Windows·macOS·Linux·Android·웹을 하나의 Flutter 코드베이스로 지원하는 무료 크로스플랫폼 SSH·터미널 클라이언트입니다.",
+      "descriptionEn": "A cross-platform SSH/terminal client for Windows, macOS, Linux, Android and the web, built from a single Flutter codebase.",
       "category": "DeveloperApplication",
       "featuresEn": [
         "SSH client — Sign in with a password or an SSH key, with a terminal that keeps 10,000 lines of scrollback.",
@@ -309,7 +310,7 @@
         "Host key checks — Verifies the server's fingerprint and warns you if it changes.",
         "Secrets kept safe — Passwords and private keys live in the system's secure storage, never in the host database.",
         "Handy on phones — A toolbar for Esc, Tab, Ctrl-C and arrow keys, light and dark themes, adjustable font size.",
-        "Everywhere — Windows, macOS, Linux, iOS and Android from one codebase."
+        "Everywhere — Windows, macOS, Linux and Android from one codebase."
       ],
       "featuresKo": [
         "SSH 클라이언트 — 비밀번호 또는 SSH 키로 접속하며, 터미널은 1만 줄 스크롤백을 유지합니다.",
@@ -318,9 +319,9 @@
         "호스트 키 확인 — 서버 지문을 확인하고 바뀌면 경고합니다.",
         "비밀 정보 보호 — 비밀번호와 개인 키는 호스트 정보와 따로 시스템 보안 저장소에 보관합니다.",
         "휴대폰에서도 편하게 — Esc·Tab·Ctrl-C·방향키 도구 모음, 라이트·다크 테마, 글자 크기 조절.",
-        "어디서나 — 하나의 코드로 Windows, macOS, Linux, iOS, Android를 지원합니다."
+        "어디서나 — 하나의 코드로 Windows, macOS, Linux, Android를 지원합니다."
       ],
-      "descriptionKo": "Windows·macOS·Linux·iOS·Android·웹을 하나의 Flutter 코드베이스로 지원하는 무료 크로스플랫폼 SSH·터미널 클라이언트입니다.",
+      "descriptionKo": "Windows·macOS·Linux·Android·웹을 하나의 Flutter 코드베이스로 지원하는 무료 크로스플랫폼 SSH·터미널 클라이언트입니다.",
       "topics": [
         "terminal-emulator",
         "ssh-client",
@@ -638,12 +639,12 @@
         "바로 설치 — Windows 설치 프로그램과 MSI, Linux·macOS 빌드."
       ],
       "topics": [
-        "pcb-design",
-        "eda",
-        "electronics",
-        "schematic",
-        "gerber",
-        "hardware"
+        "robotics",
+        "robot-simulator",
+        "factory-simulation",
+        "urdf",
+        "3d-viewer",
+        "cad"
       ]
     },
     "ScreenDeck": {
@@ -802,11 +803,12 @@
         }
       ],
       "topics": [
-        "whiteboard",
-        "screen-annotation",
-        "presentation",
-        "drawing-tool",
-        "education"
+        "pcb-design",
+        "eda",
+        "electronics",
+        "schematic",
+        "gerber",
+        "hardware"
       ]
     },
     "KStruct": {

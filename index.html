@@ -849,7 +849,7 @@
       ${shotsHtml(r)}
       ${dl}
       <div class="foot">${footTimeHtml}
-        <div class="foot-r">${pageHref ? `<a class="detail-link" href="${pageHref}">${esc(t('details'))}</a>` : ''}<span class="dcount" data-app="${esc(r.name)}" hidden></span>${shareBtn}${r.external ? '' : `<button class="star" type="button" data-repo="${esc(r.name)}" aria-pressed="false" title="${t('starGive')}"><span class="si">☆</span><span class="sn">${Number(r.stars) || 0}</span></button>`}</div></div>
+        <div class="foot-r">${pageHref ? `<a class="detail-link" href="${pageHref}">${esc(t('details'))}</a>` : ''}<span class="dcount" data-app="${esc(r.name)}" hidden></span>${shareBtn}${!SHOW_STARS || r.external ? '' : `<button class="star" type="button" data-repo="${esc(r.name)}" aria-pressed="false" title="${t('starGive')}"><span class="si">☆</span><span class="sn">${Number(r.stars) || 0}</span></button>`}</div></div>
     </article>`;
   }
 
@@ -874,6 +874,7 @@
   }
 
   // ★ GitHub 별: 팝업으로 GitHub App 로그인 → 토큰은 이 브라우저(localStorage)에만 보관
+  const SHOW_STARS = false;
   const STAR_API = 'https://minaryhub-star.vercel.app';
   const AUTH_KEY = 'mh-star-auth';
   const starred = {};   // repo -> true/false (로그인한 사용자 기준)
@@ -894,14 +895,14 @@
   function paintStars() { document.querySelectorAll('.star').forEach(paintStar); }
   function paintAuth() {
     const el = $('#auth');
-    if (!auth) { el.hidden = true; el.innerHTML = ''; return; }
+    if (!SHOW_STARS || !auth) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
     el.innerHTML = `GitHub: <b>${esc(me || t('signedIn'))}</b> · <button type="button" id="logout">${t('logout')}</button>`;
     $('#logout').onclick = logout;
   }
   function logout() { saveAuth(null); me = null; for (const k in starred) delete starred[k]; paintAuth(); paintStars(); }
   async function loadStarState() {
-    if (!auth) return;
+    if (!SHOW_STARS || !auth) return;
     try {
       const u = await gh('GET', '/user'); if (u.ok) me = (await u.json()).login; paintAuth();
       await Promise.all([...new Set([...document.querySelectorAll('.star')].map((b) => b.dataset.repo))].map(async (n) => {

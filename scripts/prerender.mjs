@@ -21,6 +21,7 @@ const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replac
 const siteUrl = (cfg.siteUrl || 'https://minary.studio').replace(/\/+$/, '') + '/';
 const title = cfg.title || 'Minary Studio';
 const sponsorUrl = cfg.sponsorUrl || 'https://github.com/sponsors/MinaryHub';
+const SHOW_APP_GITHUB_LINK = false;
 const repos = data.repos || [];
 const posts = thinksFull.posts || [];
 // 설치 파일 없이 웹 링크로만 쓰는 앱은 Web 탭, 나머지(다운로드·소스)는 Apps 탭 (tab 지정 시 우선)
@@ -830,7 +831,7 @@ function appPage(r, lang, idx = 0) {
   const actions = [
     r.web && `<a class="btn primary" href="${esc(r.web)}" data-app="${esc(r.name)}" data-file="web" title="${esc(t.run)}" target="_blank" rel="noopener"><span class="l">${esc(t.run)}</span><span class="sz">${esc(t.noInstall)}</span></a>`,
     rel?.assets?.length && `<a class="btn${r.web ? '' : ' primary'}" href="${path}#downloads"><span class="l">${esc(t.dl(rel.tag))}</span></a>`,
-    !r.external && r.url && `<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="l">GitHub ↗</span></a>`,
+    SHOW_APP_GITHUB_LINK && !r.external && r.url && `<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="l">GitHub ↗</span></a>`,
     `<button type="button" class="btn share-act" data-share="${esc(siteUrl + path)}"><span class="l">${shareLabel}</span></button>`,
   ].filter(Boolean).join('');
   const facts = [rel ? t.latest(rel.tag, fmtDate(rel.publishedAt, lang)) : [r.version, r.pushedAt && t.updated(fmtDate(r.pushedAt, lang))].filter(Boolean).join(' · '),

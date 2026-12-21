@@ -467,9 +467,10 @@ const APP_CSS = `
   .install-guide { max-width: 640px; margin-top: 10px; }
   .share-act { cursor: pointer; font: inherit; color: var(--text); }
   .share-act.ok, .read-btn.ok { color: var(--ok); border-color: var(--ok); }
+  .facts .dcount { margin-left: 8px; vertical-align: middle; }
 `;
 // 방문·다운로드 통계(첫 페이지와 같은 방식)와, 기억한 언어가 이 페이지와 다르면 그 언어 페이지로 이동
-const appScript = (lang, alt, liveRepo = null) => `<script>
+const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
 (() => {
   const S = 'https://minaryhub-star.vercel.app/api/track';
   let saved = '';
@@ -505,10 +506,38 @@ const appScript = (lang, alt, liveRepo = null) => `<script>
     const ig = document.getElementById('install-guide');
     if (ig) ig.open = true;
   }
-  const track = (ev) => { if (off) return; const b = JSON.stringify({ ...ev, vid });
-    try { if (navigator.sendBeacon && navigator.sendBeacon(S, new Blob([b], { type: 'text/plain' }))) return; } catch {}
-    fetch(S, { method: 'POST', body: b, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {}); };
-  track({ type: 'visit' });${liveRepo ? `
+  const track = (ev) => { if (off) return false; const b = JSON.stringify({ ...ev, vid });
+    try { if (navigator.sendBeacon && navigator.sendBeacon(S, new Blob([b], { type: 'text/plain' }))) return true; } catch {}
+    fetch(S, { method: 'POST', body: b, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {}); return true; };
+  track({ type: 'visit' });${webAppName ? `
+  const WF = /^(web|웹 앱 실행|open the web app)$/i;
+  let webClickN = null;
+  const paintWebClick = (n) => {
+    const el = document.getElementById('webClickBadge');
+    if (!el || n == null) return;
+    webClickN = n;
+    const fmt = Number(n).toLocaleString('${lang === 'ko' ? 'ko-KR' : 'en-US'}');
+    const tip = ${lang === 'ko' ? "`웹 앱 실행 클릭 ${fmt}회`" : "`${fmt} web app launch${fmt === '1' ? '' : 'es'}`"};
+    el.hidden = false;
+    el.textContent = '▶ ' + fmt;
+    el.title = tip;
+    el.setAttribute('aria-label', tip);
+  };
+  (() => {
+    const WN = ${JSON.stringify(webAppName)};
+    const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tm = ac ? setTimeout(() => ac.abort(), 6000) : null;
+    fetch('https://minaryhub-star.vercel.app/api/stats?days=365', ac ? { signal: ac.signal } : undefined)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .finally(() => { if (tm) clearTimeout(tm); })
+      .then((s) => {
+        if (!s || !Array.isArray(s.apps)) return;
+        const rec = s.apps.find((a) => a && a.app === WN);
+        const cnt = (rec?.files || []).filter((f) => WF.test(f.file)).reduce((sum, f) => sum + (Number(f.n) || 0), 0);
+        paintWebClick(cnt);
+      });
+  })();` : ''}${liveRepo ? `
   if (!isBot) (async () => {
     const RN = ${JSON.stringify(liveRepo.name)}, CT = ${JSON.stringify(liveRepo.tag)}, CP = ${JSON.stringify(liveRepo.publishedAt)}, CA = ${Number(liveRepo.assetsCount) || 0};
     const SKIP = /\\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab|nupkg)$|^releases(-[\\w.-]+)?$|[-._]debug\\.apk$|checksums?|sha\\d+sums?/i;
@@ -610,7 +639,11 @@ const appScript = (lang, alt, liveRepo = null) => `<script>
       return;
     }
     const a = e.target.closest('a.btn[data-app]');
-    if (a) track({ type: 'download', app: a.dataset.app, file: a.dataset.file || a.title || '' });
+    if (a) {
+      const fName = a.dataset.file || a.title || '';
+      const sent = track({ type: 'download', app: a.dataset.app, file: fName });${webAppName ? `
+      if (sent && WF.test(fName) && webClickN != null) paintWebClick(webClickN + 1);` : ''}
+    }
   });
 })();
 </script>`;
@@ -943,7 +976,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
     })()}</h1><p class="kind">${esc(subtitle ? `${subtitle} · ${kindText}` : kindText)}</p></div></div>
     ${desc ? `<p class="lead">${esc(desc)}</p>` : ''}
     <div class="actions">${actions}</div>
-    <p class="facts">${esc(facts)}</p>
+    <p class="facts">${esc(facts)}${r.web ? `<span class="dcount" id="webClickBadge" data-app="${esc(r.name)}" hidden></span>` : ''}</p>
     <p class="wip-note">${lang === 'ko'
       ? '이 앱은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.'
       : 'This app is still a work in progress. Your feedback and suggestions help make it better with every update.'} <button type="button" class="wip-btn" data-contact data-contact-custom data-app="${esc(r.name)}">${lang === 'ko' ? '의견 남기기 →' : 'Send feedback →'}</button></p>
@@ -962,7 +995,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
-${appScript(lang, alt, !r.external && !webApp ? { name: r.name, tag: rel?.tag || '', publishedAt: rel?.publishedAt || '', assetsCount: rel?.assets?.length || 0 } : null)}
+${appScript(lang, alt, !r.external && !webApp ? { name: r.name, tag: rel?.tag || '', publishedAt: rel?.publishedAt || '', assetsCount: rel?.assets?.length || 0 } : null, r.web ? r.name : null)}
 <script src="contact.js?v=${ver}" defer></script>
 </body>
 </html>

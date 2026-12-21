@@ -354,6 +354,11 @@
           <button class="chip" type="button" data-wg="eng" aria-pressed="false">Engineering &amp; Math</button>
           <button class="chip" type="button" data-wg="creative" aria-pressed="false">Creative &amp; Games</button>
         </div>
+        <select class="sort-sel" id="webSort" aria-label="Sort">
+          <option value="featured">Featured</option>
+          <option value="popular">Popular</option>
+          <option value="latest">Latest</option>
+        </select>
       </div>
       <div class="grid" id="webGrid"><div class="state" id="webLoading">Loading…</div></div>
     </section>
@@ -447,7 +452,11 @@
       meta: (nApps, nTotal, ago, nLive, os) => `<b>${nApps}</b> desktop &amp; mobile app${nApps === 1 ? '' : 's'} (<b>${nTotal}</b> public projects) · updated ${ago}` +
         (nLive ? ` · ${nLive} live update${nLive === 1 ? '' : 's'}` : '') + (os ? ` · your system: <b>${os}</b>` : ''),
       loadFail: (m) => `Couldn't load project info. (${m})`, viewGitHub: 'View on GitHub →',
-      tabApps: 'Apps', tabWeb: 'Web', tabThinks: 'Thinks', webMeta: (n) => `<b>${n}</b> web app${n === 1 ? '' : 's'} · no install`, noneWeb: 'No web apps yet.',
+      tabApps: 'Apps', tabWeb: 'Web', tabThinks: 'Thinks',
+      webMeta: (n, clicks) => `<b>${n}</b> web app${n === 1 ? '' : 's'} · no install` + (clicks != null ? ` · <b>${clicks}</b> launches` : ''),
+      webTip: (n) => `${n} web app launch${n === '1' ? '' : 'es'}`,
+      sortWebPopular: 'Most clicked', sortWebLatest: 'Recently updated',
+      noneWeb: 'No web apps yet.',
       thinksSearch: 'Search posts…', thinksAll: 'All',
       thinksEmpty: 'No posts yet.', thinksNoMatch: 'No posts match your search.',
       thinksMeta: (n, agoStr) => `<b>${n}</b> post${n === 1 ? '' : 's'}` + (agoStr ? ` · updated ${agoStr}` : ''),
@@ -481,7 +490,11 @@
       meta: (nApps, nTotal, ago, nLive, os) => `데스크톱·모바일 앱 <b>${nApps}</b>개 (전체 공개 <b>${nTotal}</b>개) · 정보 갱신 ${ago}` +
         (nLive ? ` · 새 소식 ${nLive}건 실시간 반영` : '') + (os ? ` · 내 환경: <b>${os}</b>` : ''),
       loadFail: (m) => `프로젝트 정보를 불러오지 못했습니다. (${m})`, viewGitHub: 'GitHub에서 직접 보기 →',
-      tabApps: 'Apps', tabWeb: '웹', tabThinks: 'Thinks', webMeta: (n) => `웹 앱 <b>${n}</b>개 · 설치 없이 실행`, noneWeb: '등록된 웹 앱이 없습니다.',
+      tabApps: 'Apps', tabWeb: '웹', tabThinks: 'Thinks',
+      webMeta: (n, clicks) => `웹 앱 <b>${n}</b>개 · 설치 없이 실행` + (clicks != null ? ` · 누적 실행 <b>${clicks}</b>회` : ''),
+      webTip: (n) => `웹 앱 실행 클릭 ${n}회`,
+      sortWebPopular: '인기·클릭순', sortWebLatest: '최신 업데이트순',
+      noneWeb: '등록된 웹 앱이 없습니다.',
       thinksSearch: '글 검색…', thinksAll: '전체',
       thinksEmpty: '아직 등록된 글이 없습니다.', thinksNoMatch: '조건에 맞는 글이 없습니다.',
       thinksMeta: (n, agoStr) => `글 <b>${n}</b>편` + (agoStr ? ` · 정보 갱신 ${agoStr}` : ''),
@@ -849,33 +862,78 @@
       ${shotsHtml(r)}
       ${dl}
       <div class="foot">${footTimeHtml}
-        <div class="foot-r">${pageHref ? `<a class="detail-link" href="${pageHref}">${esc(t('details'))}</a>` : ''}<span class="dcount" data-app="${esc(r.name)}" hidden></span>${shareBtn}${!SHOW_STARS || r.external ? '' : `<button class="star" type="button" data-repo="${esc(r.name)}" aria-pressed="false" title="${t('starGive')}"><span class="si">☆</span><span class="sn">${Number(r.stars) || 0}</span></button>`}</div></div>
+        <div class="foot-r">${pageHref ? `<a class="detail-link" href="${pageHref}">${esc(t('details'))}</a>` : ''}<span class="dcount" data-app="${esc(r.name)}" data-kind="${isWebApp(r) ? 'web' : 'app'}"${r.web ? ' data-web="1"' : ''} hidden></span>${shareBtn}${!SHOW_STARS || r.external ? '' : `<button class="star" type="button" data-repo="${esc(r.name)}" aria-pressed="false" title="${t('starGive')}"><span class="si">☆</span><span class="sn">${Number(r.stars) || 0}</span></button>`}</div></div>
     </article>`;
   }
 
-  // ⬇ 앱별 누적 다운로드 수 = GitHub 릴리스 파일의 누적 다운로드(모든 버전, 사이트 밖 직접 다운로드·자동 업데이트 포함).
-  // 배포 때 만든 data/downloads.json에서 읽는다. 릴리스 파일이 없는 앱(웹 앱 등)이나 불러오지 못했을 때는 숨긴다.
+  // ★ GitHub 별 & 통계 API 엔드포인트
+  const SHOW_STARS = false;
+  const STAR_API = 'https://minaryhub-star.vercel.app';
+
+  // ⬇ 앱별 누적 다운로드 수 (data/downloads.json) & ▶ 웹 앱 실행 클릭 수 (minaryhub-star /api/stats)
+  const WEB_FILE = /^(web|웹 앱 실행|open the web app)$/i;
+  const webClicksOf = (a) => (a?.files || []).filter((f) => WEB_FILE.test(f.file)).reduce((n, f) => n + (Number(f.n) || 0), 0);
   let dlCounts = {};
+  let webCounts = {};
+  let webCountsLoaded = false;
   let onCountsLoaded = () => {};
   const fmtN = (n) => Number(n || 0).toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US');
   function paintCounts() {
     document.querySelectorAll('.dcount').forEach((el) => {
-      const gh = dlCounts[el.dataset.app];
-      el.hidden = gh == null;
-      el.textContent = gh == null ? '' : '⬇ ' + fmtN(gh);
-      el.title = gh == null ? '' : t('dlTip', fmtN(gh));
+      const app = el.dataset.app;
+      const gh = dlCounts[app];
+      const isWebCard = el.dataset.kind === 'web';
+      const hasWeb = el.dataset.web === '1';
+      if (!isWebCard && gh != null) {
+        el.hidden = false;
+        el.textContent = '⬇ ' + fmtN(gh);
+        el.title = t('dlTip', fmtN(gh));
+        el.removeAttribute('aria-label');
+      } else if ((isWebCard || hasWeb) && webCountsLoaded) {
+        const wc = webCounts[app] || 0;
+        el.hidden = false;
+        el.textContent = '▶ ' + fmtN(wc);
+        el.title = t('webTip', fmtN(wc));
+        el.setAttribute('aria-label', t('webTip', fmtN(wc)));
+      } else {
+        el.hidden = true;
+        el.textContent = '';
+        el.title = '';
+        el.removeAttribute('aria-label');
+      }
     });
   }
-  async function loadCounts() {
-    const d = await fetch('data/downloads.json').then((r) => r.ok ? r.json() : null).catch(() => null);
-    dlCounts = Object.fromEntries((d?.apps || []).filter((a) => a.releases.length).map((a) => [a.name, a.total]));
-    paintCounts();
-    onCountsLoaded();
+  function loadCounts() {
+    fetch('data/downloads.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((d) => {
+        if (!d) return;
+        dlCounts = Object.fromEntries((d.apps || []).filter((a) => a.releases.length).map((a) => [a.name, a.total]));
+        paintCounts();
+        onCountsLoaded('dl');
+      });
+
+    const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ac ? setTimeout(() => ac.abort(), 6000) : null;
+    fetch(STAR_API + '/api/stats?days=365', ac ? { signal: ac.signal } : undefined)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .finally(() => { if (timer) clearTimeout(timer); })
+      .then((s) => {
+        if (!s || !Array.isArray(s.apps)) return;
+        const map = {};
+        for (const a of s.apps) {
+          if (a && a.app) map[a.app] = webClicksOf(a);
+        }
+        webCounts = map;
+        webCountsLoaded = true;
+        paintCounts();
+        onCountsLoaded('web');
+      });
   }
 
   // ★ GitHub 별: 팝업으로 GitHub App 로그인 → 토큰은 이 브라우저(localStorage)에만 보관
-  const SHOW_STARS = false;
-  const STAR_API = 'https://minaryhub-star.vercel.app';
   const AUTH_KEY = 'mh-star-auth';
   const starred = {};   // repo -> true/false (로그인한 사용자 기준)
   let auth = null, me = null, pendingStar = null;
@@ -954,12 +1012,13 @@
     } catch {}
     if (isBotClient) off = true;
     return (ev) => {
-      if (off) return;
+      if (off) return false;
       const body = JSON.stringify({ ...ev, vid });
       try {
-        if (navigator.sendBeacon && navigator.sendBeacon(STAR_API + '/api/track', new Blob([body], { type: 'text/plain' }))) return;
+        if (navigator.sendBeacon && navigator.sendBeacon(STAR_API + '/api/track', new Blob([body], { type: 'text/plain' }))) return true;
       } catch {}
       fetch(STAR_API + '/api/track', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {});
+      return true;
     };
   })();
   track({ type: 'visit' });
@@ -988,7 +1047,16 @@
     }
     const a = e.target.closest('.card a.btn'); if (!a) return;
     const cardEl = a.closest('.card');
-    track({ type: 'download', app: cardEl?.dataset.app || '', file: a.dataset.file || a.title || '' });
+    const appName = cardEl?.dataset.app || '';
+    const fileName = a.dataset.file || a.title || '';
+    const sent = track({ type: 'download', app: appName, file: fileName });
+    if (sent && appName && WEB_FILE.test(fileName)) {
+      webCounts[appName] = (webCounts[appName] || 0) + 1;
+      if (webCountsLoaded) {
+        paintCounts();
+        syncHeader();
+      }
+    }
     const os = a.dataset.os;
     if ((os === 'win' || os === 'mac') && dlToast && dlToastMsg) {
       const detail = cardEl?.dataset.detail;
@@ -1275,6 +1343,16 @@
       if (oPop) oPop.textContent = t('sortPopular');
       if (oLat) oLat.textContent = t('sortLatest');
     }
+    const webSortEl = $('#webSort');
+    if (webSortEl) {
+      webSortEl.setAttribute('aria-label', t('sortLabel'));
+      const oFeat = webSortEl.querySelector('option[value="featured"]');
+      const oPop = webSortEl.querySelector('option[value="popular"]');
+      const oLat = webSortEl.querySelector('option[value="latest"]');
+      if (oFeat) oFeat.textContent = t('sortFeatured');
+      if (oPop) oPop.textContent = t('sortWebPopular');
+      if (oLat) oLat.textContent = t('sortWebLatest');
+    }
     $('#footNote').textContent = t('footNote');
     const wt = $('#wipText'); if (wt) wt.textContent = t('wipNote');
     const wb = $('#wipBtn'); if (wb) wb.textContent = t('wipBtn');
@@ -1340,7 +1418,7 @@
       .catch(() => null);
     const cfg = await fetch('config.json').then((r) => r.ok ? r.json() : {}).catch(() => ({}));
 
-    let repos = null, repoData = null, lastLive = 0, appSort = 'featured';
+    let repos = null, repoData = null, lastLive = 0, appSort = 'featured', webSort = 'featured';
 
     const applyHeader = () => {
       const title = loc(cfg, 'title') || 'Minary Studio';
@@ -1360,7 +1438,15 @@
       } else if (activeTab === 'web') {
         document.title = `${title} · ${t('tabWeb')}`;
         $('#tagline').textContent = loc(cfg, 'tagline');
-        $('#meta').innerHTML = repos ? t('webMeta', repos.filter(isWebApp).length) : '';
+        if (repos) {
+          const webList = repos.filter(isWebApp);
+          const totalClicks = webCountsLoaded
+            ? fmtN(webList.reduce((sum, r) => sum + (webCounts[r.name] || 0), 0))
+            : null;
+          $('#meta').innerHTML = t('webMeta', webList.length, totalClicks);
+        } else {
+          $('#meta').innerHTML = '';
+        }
       } else {
         document.title = headline ? `${title} · ${headline}` : title;
         $('#tagline').textContent = loc(cfg, 'tagline');
@@ -1432,11 +1518,25 @@
           return ia !== ib ? ia - ib : new Date(b.release?.publishedAt || b.pushedAt || 0) - new Date(a.release?.publishedAt || a.pushedAt || 0);
         });
       };
+      const sortWebApps = (list) => {
+        const arr = [...list];
+        if (webSort === 'popular') {
+          return arr.sort((a, b) => (webCounts[b.name] ?? -1) - (webCounts[a.name] ?? -1) || new Date(b.pushedAt || 0) - new Date(a.pushedAt || 0));
+        }
+        if (webSort === 'latest') {
+          return arr.sort((a, b) => new Date(b.pushedAt || b.release?.publishedAt || 0) - new Date(a.pushedAt || a.release?.publishedAt || 0));
+        }
+        return arr.sort((a, b) => {
+          const ia = orderIdx.has(a.name.toLowerCase()) ? orderIdx.get(a.name.toLowerCase()) : 1e9;
+          const ib = orderIdx.has(b.name.toLowerCase()) ? orderIdx.get(b.name.toLowerCase()) : 1e9;
+          return ia !== ib ? ia - ib : new Date(b.pushedAt || b.release?.publishedAt || 0) - new Date(a.pushedAt || a.release?.publishedAt || 0);
+        });
+      };
       const render = (nLive) => {
         lastLive = nLive;
         recencyMap = computeRecency(repos);
         const dlApps = sortApps(repos.filter((r) => !isWebApp(r)));
-        const webApps = sortApps(repos.filter(isWebApp));
+        const webApps = sortWebApps(repos.filter(isWebApp));
         recentCounts = {
           apps: dlApps.filter((r) => recencyMap.has(r.name)).length,
           web: webApps.filter((r) => recencyMap.has(r.name)).length,
@@ -1491,7 +1591,10 @@
           if (anyPatched) render(nChanged);
         }).catch(() => {});
       }
-      onCountsLoaded = () => { if (appSort === 'popular') render(lastLive); };
+      onCountsLoaded = (kind) => {
+        if (kind === 'web') applyHeader();
+        if ((kind === 'dl' && appSort === 'popular') || (kind === 'web' && webSort === 'popular')) render(lastLive);
+      };
       loadCounts();
       rerender = () => { applyHeader(); render(lastLive); renderThinks(); paintAuth(); };
       paintAuth(); loadStarState();
@@ -1504,6 +1607,10 @@
       });
       $('#appSort')?.addEventListener('change', (e) => {
         appSort = e.target.value;
+        render(lastLive);
+      });
+      $('#webSort')?.addEventListener('change', (e) => {
+        webSort = e.target.value;
         render(lastLive);
       });
       $('#wq')?.addEventListener('input', applyWebFilter);

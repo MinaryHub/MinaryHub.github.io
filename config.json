@@ -34,6 +34,7 @@
   "publish": [
     "BangDB",
     "BangDB.Manager",
+    "BarkTranslator",
     "beauty-of-algorithms",
     "bim-stress-sim-3d",
     "brickcraft-3d",

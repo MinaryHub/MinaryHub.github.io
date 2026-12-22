@@ -78,7 +78,7 @@ const postPathDisk = (p, lang) => `${home(lang)}thinks/${p.slug}/`;
 const postPathUrl = (p, lang) => `${home(lang)}thinks/${encodeURIComponent(p.slug)}/`;
 const clip = (s, n = 158) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s);
 const fmtDate = (d, lang) => (d ? new Date(d).toLocaleDateString(lang === 'en' ? 'en-US' : 'ko-KR', { year: 'numeric', month: 'short', day: 'numeric' }) : '');
-const fmtSize = (b) => (b >= 1 << 30 ? (b / (1 << 30)).toFixed(1) + ' GB' : b >= 1 << 20 ? (b / (1 << 20)).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
+const fmtSize = (b) => (!b ? '' : b >= 1 << 30 ? (b / (1 << 30)).toFixed(1) + ' GB' : b >= 1 << 20 ? (b / (1 << 20)).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
 
 // 언어별 스크린샷 폴더(screenshots/en, /ko)가 있으면 그 언어 것을
 const shotsFor = (r, lang) => r.screenshotsByLang?.[lang] || r.screenshots || [];
@@ -558,7 +558,32 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
       return n;
     };
     const escH = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const fmtS = (b) => b >= 1<<30 ? (b/(1<<30)).toFixed(1)+' GB' : b >= 1<<20 ? (b/(1<<20)).toFixed(1)+' MB' : Math.max(1, Math.round(b/1024))+' KB';
+    const fmtS = (b) => !b ? '' : b >= 1<<30 ? (b/(1<<30)).toFixed(1)+' GB' : b >= 1<<20 ? (b/(1<<20)).toFixed(1)+' MB' : Math.max(1, Math.round(b/1024))+' KB';
+    const BIN = /\\.(?:apk|exe|msi|msixbundle|msix|appx|dmg|pkg|deb|rpm|AppImage|flatpak|snap|tar\\.gz|tar\\.xz|tar\\.bz2|zip)$/i;
+    const escRe = (s) => String(s).replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\$&');
+    const bodyAssets = (rel) => {
+      const body = String(rel?.body || ''); if (!body) return [];
+      const rr = escRe(RN);
+      const ps = [
+        new RegExp('https://github\\\\.com/MinaryHub/' + rr + '/(?:raw|blob)/([^/\\\\s)"\\x27>]+)/([^\\\\s)"\\x27>]+)', 'gi'),
+        new RegExp('https://raw\\\\.githubusercontent\\\\.com/MinaryHub/' + rr + '/([^/\\\\s)"\\x27>]+)/([^\\\\s)"\\x27>]+)', 'gi'),
+        new RegExp('https://github\\\\.com/MinaryHub/' + rr + '/releases/download/([^/\\\\s)"\\x27>]+)/([^\\\\s)"\\x27>]+)', 'gi'),
+      ];
+      const seen = new Set(), out = [];
+      for (let pi = 0; pi < ps.length; pi++) {
+        let m;
+        while ((m = ps[pi].exec(body)) !== null) {
+          const ref = m[1], rp = m[2].split(/[?#]/)[0];
+          let dp = rp; try { dp = decodeURIComponent(rp); } catch {}
+          const nm = dp.split('/').pop() || '';
+          if (!nm || !BIN.test(nm) || SKIP.test(nm) || seen.has(nm.toLowerCase())) continue;
+          seen.add(nm.toLowerCase());
+          const url = pi === 2 ? 'https://github.com/MinaryHub/' + RN + '/releases/download/' + ref + '/' + rp : 'https://raw.githubusercontent.com/MinaryHub/' + RN + '/' + ref + '/' + rp;
+          out.push({ name: nm, size: 0, browser_download_url: url });
+        }
+      }
+      return out;
+    };
     const osOf = (n) => { n = n.toLowerCase(); if (/\\.apk$|android/.test(n)) return 'Android'; if (/mac|darwin|osx|\\.dmg$|\\.pkg$/.test(n)) return 'macOS'; if (/win|\\.exe$|\\.msi$|\\.msix|\\.appx/.test(n)) return 'Windows'; if (/linux|\\.appimage$|\\.deb$|\\.rpm$|\\.flatpak$|\\.snap$/.test(n)) return 'Linux'; return ''; };
     let live = null;
     try { const hub = JSON.parse(localStorage.getItem('mh-live-rel-v1')); if (hub && Date.now() - hub.t < 5*60*1000 && hub.d?.[RN]) live = hub.d[RN]; } catch {}
@@ -575,7 +600,7 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
           }
           if (!r.ok) return;
           const list = ((await r.json()) || []).filter((x) => !x.draft).sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
-          const hasF = (x) => (x.assets || []).some((a) => !SKIP.test(a.name));
+          const hasF = (x) => (x.assets || []).some((a) => !SKIP.test(a.name)) || bodyAssets(x).length > 0;
           const PT = /^(v?\\d+(?:\\.\\d+)+)-(?:windows|win|android|macos|mac|osx|linux|ios)$/i;
           let pick = list.find((x) => !x.prerelease && hasF(x)) || list.find((x) => !x.prerelease) || list[0];
           if (pick) {
@@ -588,7 +613,9 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
                 pick = { ...pick, tag_name: bt, assets: allA };
               }
             }
-            live = { tag: pick.tag_name, publishedAt: pick.published_at, assets: (pick.assets || []).filter((a) => !SKIP.test(a.name)).map((a) => ({ name: a.name, label: fmtLbl(RN, pick.tag_name, a.name), size: a.size, url: a.browser_download_url })) };
+            const validA = (pick.assets || []).filter((a) => !SKIP.test(a.name));
+            const finalA = validA.length ? validA : bodyAssets(pick);
+            live = { tag: pick.tag_name, publishedAt: pick.published_at, assets: finalA.map((a) => ({ name: a.name, label: fmtLbl(RN, pick.tag_name, a.name), size: a.size, url: a.browser_download_url })) };
           }
           try { localStorage.setItem(AK, JSON.stringify({ t: Date.now(), d: live })); } catch {}
         } catch { return; }

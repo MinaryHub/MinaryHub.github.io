@@ -41,6 +41,46 @@ async function listRepos() {
 }
 
 const SKIP_ASSET = /\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab|nupkg)$|^releases(-[\w.-]+)?$|[-._]debug\.apk$|checksums?|sha\d+sums?/i;
+const BIN_EXT = /\.(?:apk|exe|msi|msixbundle|msix|appx|dmg|pkg|deb|rpm|AppImage|flatpak|snap|tar\.gz|tar\.xz|tar\.bz2|zip)$/i;
+const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function extractBodyAssets(repoName, rel, treeSizes = null) {
+  const body = String(rel?.body || '');
+  if (!body || !repoName) return [];
+  const orgRe = escRe(ORG);
+  const repoRe = escRe(repoName);
+  const patterns = [
+    new RegExp(`https://github\\.com/${orgRe}/${repoRe}/(?:raw|blob)/([^/\\s)"'>]+)/([^\\s)"'>]+)`, 'gi'),
+    new RegExp(`https://raw\\.githubusercontent\\.com/${orgRe}/${repoRe}/([^/\\s)"'>]+)/([^\\s)"'>]+)`, 'gi'),
+    new RegExp(`https://github\\.com/${orgRe}/${repoRe}/releases/download/([^/\\s)"'>]+)/([^\\s)"'>]+)`, 'gi'),
+  ];
+  const seen = new Set();
+  const out = [];
+  for (let pi = 0; pi < patterns.length; pi++) {
+    let m;
+    while ((m = patterns[pi].exec(body)) !== null) {
+      const ref = m[1];
+      const rawPath = m[2].split(/[?#]/)[0];
+      let decodedPath = rawPath;
+      try { decodedPath = decodeURIComponent(rawPath); } catch {}
+      const name = decodedPath.split('/').pop() || '';
+      if (!name || !BIN_EXT.test(name) || SKIP_ASSET.test(name)) continue;
+      const key = name.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const url = pi === 2
+        ? `https://github.com/${ORG}/${repoName}/releases/download/${ref}/${rawPath}`
+        : `https://raw.githubusercontent.com/${ORG}/${repoName}/${ref}/${rawPath}`;
+      out.push({
+        name,
+        size: treeSizes?.get(decodedPath) || 0,
+        download_count: 0,
+        browser_download_url: url,
+      });
+    }
+  }
+  return out;
+}
 
 const ASSET_PREFIX_MAP = {
   'material-simulator': [/^MatLab-Sim(?=[-_.\d])/i, 'Material-Simulator'],
@@ -102,7 +142,7 @@ async function detectWebVersion(repoFull, o, treePaths) {
 // 아이콘·스크린샷: config.overrides → 이 사이트의 screenshots/<저장소>/ → 앱 저장소의 screenshots/, docs/images/ 등
 const IMG = /\.(png|jpe?g|webp|gif)$/i;
 const SHOT_PATH = /(^|\/)(screenshots?|docs\/(images|img|screenshots?)|\.github\/screenshots?)\/[^/]+$|(^|\/)screenshot[^/]*$/i;
-const ICON_GUESS = [/(^|\/)(app[_-]?)?icon(-?(512|256)(x(512|256))?)?\.png$/i, /(^|\/)[\w-]+-icon-(512|256)\.png$/i, /(^|\/)logo\.png$/i, /targetsize-256_altform-unplated\.png$/i, /Square310x310Logo\.png$/i, /(^|\/)apple-touch-icon\.png$/i, /mipmap-xxxhdpi\/ic_launcher\.png$/i];
+const ICON_GUESS = [/(^|\/)(app[_-]?)?icon(-?(512|256)(x(512|256))?)?\.png$/i, /(^|\/)(app[_-]?)?icon([_-]?(512|256)(x(512|256))?)?\.png$/i, /(^|\/)[\w-]+-icon-(512|256)\.png$/i, /(^|\/)logo\.png$/i, /targetsize-256_altform-unplated\.png$/i, /Square310x310Logo\.png$/i, /(^|\/)apple-touch-icon\.png$/i, /mipmap-xxxhdpi\/ic_launcher\.png$/i];
 // 언어별 표시 이름·부제·설명 (displayNameEn, subtitleKo, descriptionKo …) — 페이지의 한/영 전환 및 SEO에서 사용
 // (featuresEn / featuresKo: 앱 소개 페이지의 '주요 기능' 목록, faqEn / faqKo: 자주 묻는 질문)
 const i18nFields = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => /^(displayName|subtitle|description|features|faq)(En|Ko)$/.test(k)));
@@ -143,11 +183,11 @@ async function repoMedia(r, o) {
   const NUM = (a, b) => a.localeCompare(b, 'en', { numeric: true });
   // 폴더 안에 하위 폴더(desktop-1920x1080/, tablet/, android-phone-…/)로 나뉜 경우: 데스크톱 1920x1080 → 데스크톱 → 태블릿 → 가장 많은 묶음 순으로 한 묶음만 쓴다
   const pickSet = (paths) => {
-    const flat = paths.filter((p) => !p.includes('/')).filter((p) => !/feature-graphic|icon/i.test(p));
+    const flat = paths.filter((p) => !p.includes('/')).filter((p) => !/feature[_-]?graphic|icon/i.test(p));
     if (flat.length) return flat.sort(NUM);
     const groups = {};
     for (const p of paths) { const g = p.split('/')[0]; (groups[g] ||= []).push(p); }
-    const names = Object.keys(groups).filter((g) => groups[g].some((p) => !/feature-graphic|icon/i.test(p)));
+    const names = Object.keys(groups).filter((g) => groups[g].some((p) => !/feature[_-]?graphic|icon/i.test(p)));
     const best = names.find((g) => /1920x1080/.test(g))
       || names.find((g) => /desktop/i.test(g))
       || names.find((g) => /tablet/i.test(g))
@@ -171,7 +211,14 @@ async function repoMedia(r, o) {
   if (!screenshots.length) screenshots = files.filter((f) => SHOT_PATH.test(f.path)).map((f) => f.path).sort().slice(0, 10).map((p) => raw(r, p));
   if (!screenshots.length) screenshots = await readmeImages(r);
   // shotsFixed: config에서 직접 고른 목록 → 페이지가 저장소 screenshots/ 폴더를 다시 읽어 바꾸지 않음
-  return { icon, screenshots, ...(Object.keys(byLang).length ? { screenshotsByLang: byLang } : {}), shotsFixed: !!(o.screenshots || []).length, _treePaths: new Set(tree.map((f) => f.path)) };
+  return {
+    icon,
+    screenshots,
+    ...(Object.keys(byLang).length ? { screenshotsByLang: byLang } : {}),
+    shotsFixed: !!(o.screenshots || []).length,
+    _treePaths: new Set(tree.map((f) => f.path)),
+    _treeSizes: new Map(tree.filter((f) => f.type === 'blob').map((f) => [f.path, f.size || 0])),
+  };
 }
 
 // GitHub의 "Latest" 표시(releases/latest)는 수동 지정·--latest=false 등으로 어긋날 수 있으므로
@@ -223,11 +270,26 @@ const result = [];
 const downloads = [];   // 앱별·버전별 누적 다운로드 (GitHub 릴리스 파일의 download_count)
 const changelogs = {};  // 앱별 버전 변경 내용 (사전 렌더링 전용 data/changelogs.json)
 for (const r of repos) {
-  const all = await releasesOf(r.name);
-  const rel = pickLatest(all);
   const o = overrides[r.name] || {};
   const branch = o.branch || r.default_branch;
-  const { _treePaths, ...media } = await repoMedia({ ...r, default_branch: branch }, o);
+  const { _treePaths, _treeSizes, ...media } = await repoMedia({ ...r, default_branch: branch }, o);
+  const all = (await releasesOf(r.name)).map((x) => {
+    const hasFiles = (x.assets || []).some((a) => !SKIP_ASSET.test(a.name));
+    if (hasFiles) return x;
+    const fallback = extractBodyAssets(r.name, x, _treeSizes);
+    return fallback.length ? { ...x, assets: fallback } : x;
+  });
+  const rel = pickLatest(all);
+  if (rel?.assets?.length) {
+    for (const a of rel.assets) {
+      if (SKIP_ASSET.test(a.name) || a.size || !a.browser_download_url) continue;
+      try {
+        const head = await fetch(a.browser_download_url, { method: 'HEAD', redirect: 'follow' });
+        const len = Number(head.headers.get('content-length') || 0);
+        if (head.ok && len > 0) a.size = len;
+      } catch {}
+    }
+  }
   const webVersion = !rel?.tag_name ? await detectWebVersion(`${ORG}/${r.name}`, o, _treePaths) : '';
   const versions = all.map((x) => {
     const assets = (x.assets || []).filter((a) => !SKIP_ASSET.test(a.name))

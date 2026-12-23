@@ -108,7 +108,7 @@
   .meter span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
   .meter.m-country span { background: var(--visits); }
   .meter.m-web span { background: var(--ok); }
-  .files { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .files { color: var(--muted); font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
   .empty { color: var(--muted); font-size: 14px; padding: 12px 0; }
   /* 앱·버전별 다운로드 */
   .rel-app { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; background: var(--surface); }
@@ -184,7 +184,7 @@
 
   // 사이트 클릭(서버 집계), GitHub 누적(downloads.json), 전체 앱 메타(repos.json), Thinks(thinks.json)
   let cur = null, curDays = 30, loadSeq = 0, dl = null, dlErr = null, meta = {}, thinks = null;
-  let chartMetric = 'all', chartBucket = null, chartRO = null;
+  let chartMetric = 'all', chartBucket = null, chartRO = null, appsMode = 'range';
   const METRICS = {
     visitors: { label: '방문자', unit: '명', cls: 'bar', color: 'var(--accent)', lblCls: 'c-visitors' },
     visits: { label: '방문 수', unit: '회', cls: 'bar-v', color: 'var(--visits)', lblCls: 'c-visits' },
@@ -530,6 +530,82 @@
     bindChartResize();
   }
 
+  function appsPanelHtml(s, days) {
+    const lbl = days === 1 ? '최근 24시간' : `최근 ${days}일`;
+    const mode = (appsMode === 'total' && dl) ? 'total' : 'range';
+    const subTxt = mode === 'total' ? '(Apps 탭 · 누적 GitHub 릴리스)' : `(Apps 탭 · ${lbl})`;
+    const toggle = dl
+      ? `<div class="seg" role="group" aria-label="앱별 다운로드 기준"><button type="button" data-apps-mode="range" aria-pressed="${mode === 'range'}">기간 클릭</button><button type="button" data-apps-mode="total" aria-pressed="${mode === 'total'}">GitHub 누적</button></div>`
+      : '';
+    const head = `<div class="chart-head"><h2>앱별 다운로드 <span class="sub">${subTxt}</span></h2>${toggle}</div>`;
+
+    if (mode === 'total') {
+      const apps = mergeApps(dl, s).filter((a) => !isWebOnly(a));
+      if (!apps.length) return `<section class="panel" id="appsPanel">${head}<div class="empty">아직 다운로드 기록이 없습니다.</div></section>`;
+      const ghTotal = dl.apps.reduce((n, a) => n + a.total, 0);
+      const maxG = Math.max(1, ...apps.map((a) => a.total));
+      const maxK = Math.max(1, ...apps.map((a) => Math.max(0, (a.clicks?.downloads || 0) - webClicks(a.clicks))));
+      const topVersions = (a) => a.releases.filter((v) => v.total).slice(0, 3).map((v) => `${esc(v.tag)} ${num(v.total)}`).join(' · ');
+      const rows = apps.map((a) => {
+        const att = attribute(a), clickN = Math.max(0, (a.clicks?.downloads || 0) - att.web);
+        const line = a.releases.length ? topVersions(a) + (att.web ? `${topVersions(a) ? ' · ' : ''}웹 실행 ${num(att.web)}` : '')
+          : (att.other ? `기타 ${num(att.other)}` : '');
+        const pct = fmtPct(a.total, ghTotal);
+        return `<tr><td>${esc(a.displayName)}<div class="meter"><span style="width:${(a.total ? a.total / maxG : clickN / maxK * 0.2) * 100}%"></span></div>
+          <div class="files">${line || '&nbsp;'}</div></td>
+          <td class="n${a.total ? '' : ' zero'}">${a.releases.length ? num(a.total) : '—'}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n${clickN ? '' : ' zero'}">${num(clickN)}</td></tr>`;
+      }).join('');
+      const clickColLbl = days === 1 ? '24시간' : `${days}일`;
+      return `<section class="panel" id="appsPanel">${head}<table><thead><tr><th>앱</th><th class="n">누적</th><th class="n">사이트 클릭 (${clickColLbl})</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+    }
+
+    const merged = dl
+      ? mergeApps(dl, s).filter((a) => !isWebOnly(a))
+      : (s.apps || []).filter((a) => !isWebOnlyClick(a)).map((a) => ({ name: a.app, displayName: labelOf(a.app), total: 0, releases: [], clicks: a }));
+    const items = merged.map((a) => {
+      const wc = webClicks(a.clicks);
+      const clickN = Math.max(0, (a.clicks?.downloads || 0) - wc);
+      const nonWebFiles = (a.clicks?.files || []).filter((f) => !WEB_FILE.test(f.file));
+      const people = clickN === 0 ? 0 : (clickN === (a.clicks?.downloads || 0) ? a.clicks.people : null);
+      return { ...a, clickN, nonWebFiles, people };
+    });
+    const active = items.filter((a) => a.clickN > 0)
+      .sort((a, b) => b.clickN - a.clickN || (b.people || 0) - (a.people || 0) || b.total - a.total || a.displayName.localeCompare(b.displayName, 'ko'));
+    const zeros = items.filter((a) => a.clickN === 0)
+      .sort((a, b) => b.total - a.total || a.displayName.localeCompare(b.displayName, 'ko'));
+
+    if (!active.length) return `<section class="panel" id="appsPanel">${head}<div class="empty">${lbl} 다운로드 클릭 기록이 없습니다.</div></section>`;
+
+    const maxClick = Math.max(1, ...active.map((a) => a.clickN));
+    const sumClick = active.reduce((n, a) => n + a.clickN, 0);
+    const activeRows = active.map((a) => {
+      const pct = fmtPct(a.clickN, sumClick);
+      const filesLine = a.nonWebFiles.length
+        ? `${a.nonWebFiles.slice(0, 3).map((f) => `${esc(f.file)} ${num(f.n)}`).join(' · ')}${a.nonWebFiles.length > 3 ? ` 외 ${a.nonWebFiles.length - 3}개` : ''}`
+        : '';
+      return `<tr><td>${esc(a.displayName)}<div class="meter"><span style="width:${(a.clickN / maxClick) * 100}%"></span></div>${filesLine ? `<div class="files">${filesLine}</div>` : ''}</td>
+        <td class="n">${num(a.clickN)}${pct ? `<span class="pct">${pct}</span>` : ''}</td>
+        <td class="n${a.people ? '' : ' zero'}">${a.people != null ? num(a.people) : '—'}</td>
+        ${dl ? `<td class="n${a.total ? '' : ' zero'}">${a.releases.length ? num(a.total) : '—'}</td>` : ''}</tr>`;
+    }).join('');
+    const zeroRows = zeros.map((a) =>
+      `<tr><td>${esc(a.displayName)}<div class="meter"><span style="width:0%"></span></div></td>
+        <td class="n zero">0</td>
+        <td class="n zero">0</td>
+        ${dl ? `<td class="n${a.total ? '' : ' zero'}">${a.releases.length ? num(a.total) : '—'}</td>` : ''}</tr>`
+    ).join('');
+    const thead = `<thead><tr><th>앱</th><th class="n" title="${lbl} 사이트 다운로드 버튼 클릭 수">클릭</th><th class="n">사람</th>${dl ? '<th class="n" title="GitHub 릴리스 전체 누적 다운로드 (기간 무관)">누적</th>' : ''}</tr></thead>`;
+    const zeroBtn = zeros.length ? `<button class="more" type="button" data-show-zero>클릭 없는 앱 ${zeros.length}개 더 보기</button>` : '';
+    return `<section class="panel" id="appsPanel">${head}<table>${thead}<tbody>${activeRows}</tbody>${zeros.length ? `<tbody hidden>${zeroRows}</tbody>` : ''}</table>${zeroBtn}</section>`;
+  }
+
+  function refreshAppsPanel() {
+    if (!cur) return;
+    const p = $('#appsPanel');
+    if (!p) return;
+    p.outerHTML = appsPanelHtml(cur, curDays);
+  }
+
   function bindChartResize() {
     if (chartRO) { chartRO.disconnect(); chartRO = null; }
     const host = $('#chartHost');
@@ -577,28 +653,11 @@
         : '아직 수집된 기록이 없습니다';
       const maxC = Math.max(1, ...s.countries.map((c) => c.visitors));
       const sumC = s.countries.reduce((n, c) => n + c.visitors, 0);
-      const dlClickApps = s.apps.filter((a) => !isWebOnlyClick(a));
-      const maxA = Math.max(1, ...dlClickApps.map((a) => a.downloads));
-      const sumA = dlClickApps.reduce((n, a) => n + a.downloads, 0);
-      // 다운로드 기준: GitHub 릴리스 파일의 누적 다운로드(사이트를 거치지 않은 것 포함). 웹 전용 앱은 아래 "웹 앱 실행" 표로 분리한다
-      const apps = dl ? mergeApps(dl, s).filter((a) => !isWebOnly(a)) : null;
       const ghTotal = dl ? dl.apps.reduce((n, a) => n + a.total, 0) : 0;
-      const maxG = Math.max(1, ...(apps || []).map((a) => a.total));
-      const maxK = Math.max(1, ...(apps || []).map((a) => (a.clicks?.downloads || 0) - webClicks(a.clicks)));
       const webSum = s.apps.reduce((n, a) => n + webClicks(a), 0);
       const dlClickSum = Math.max(0, s.range.downloads - webSum);
       const webApps = webAppRows(s);
       const maxW = Math.max(1, ...webApps.map((w) => w.runs));
-      const topVersions = (a) => a.releases.filter((v) => v.total).slice(0, 3).map((v) => `${esc(v.tag)} ${num(v.total)}`).join(' · ');
-      const appsRows = apps ? apps.map((a) => {
-        const att = attribute(a), clickN = Math.max(0, (a.clicks?.downloads || 0) - att.web);
-        const line = a.releases.length ? topVersions(a) + (att.web ? `${topVersions(a) ? ' · ' : ''}웹 실행 ${num(att.web)}` : '')
-          : (att.other ? `기타 ${num(att.other)}` : '');
-        const pct = fmtPct(a.total, ghTotal);
-        return `<tr><td>${esc(a.displayName)}<div class="meter"><span style="width:${(a.total ? a.total / maxG : clickN / maxK * 0.2) * 100}%"></span></div>
-          <div class="files">${line || '&nbsp;'}</div></td>
-          <td class="n${a.total ? '' : ' zero'}">${a.releases.length ? num(a.total) : '—'}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n${clickN ? '' : ' zero'}">${num(clickN)}</td></tr>`;
-      }).join('') : '';
       const webPanel = `<section class="panel" style="margin-top:16px"><h2>웹 앱 실행 <span class="sub">(Web 탭 · ${lbl})</span></h2>${webApps.length
         ? `<table><thead><tr><th>웹 앱</th><th class="n">실행</th><th class="n">사람</th></tr></thead><tbody>${webApps.map((w) => {
           const pct = fmtPct(w.runs, webSum);
@@ -619,14 +678,7 @@
         </section>
         ${chartPanelHtml(days, todayKey)}
         <div class="two">
-          ${apps ? `<section class="panel"><h2>앱별 다운로드 <span class="sub">(Apps 탭 · 누적 GitHub 릴리스 기준)</span></h2>${apps.length ? `<table><thead><tr><th>앱</th><th class="n">누적</th><th class="n">사이트 클릭<div class="files" style="margin:0">${lbl}</div></th></tr></thead><tbody>${appsRows}</tbody></table>` : '<div class="empty">아직 다운로드 기록이 없습니다.</div>'}</section>` :
-          `<section class="panel"><h2>앱별 다운로드 <span class="sub">(사이트 클릭 · ${lbl})</span></h2>${dlClickApps.length ? `<table><thead><tr><th>앱</th><th class="n">클릭</th><th class="n">사람</th></tr></thead><tbody>
-            ${dlClickApps.map((a) => {
-              const pct = fmtPct(a.downloads, sumA);
-              return `<tr><td>${esc(labelOf(a.app))}<div class="meter"><span style="width:${a.downloads / maxA * 100}%"></span></div>
-                <div class="files">${a.files.slice(0, 3).map((f) => `${esc(f.file)} ${f.n}`).join(' · ')}${a.files.length > 3 ? ` 외 ${a.files.length - 3}개` : ''}</div></td>
-                <td class="n">${num(a.downloads)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n">${num(a.people)}</td></tr>`;
-            }).join('')}</tbody></table>` : '<div class="empty">아직 다운로드 기록이 없습니다.</div>'}</section>`}
+          ${appsPanelHtml(s, days)}
           <section class="panel"><h2>접속 국가 <span class="sub">(${lbl})</span></h2>${s.countries.length ? `<table><thead><tr><th>국가</th><th class="n">방문자</th><th class="n">방문</th><th class="n">클릭</th></tr></thead><tbody>
             ${s.countries.map((c) => {
               const pct = fmtPct(c.visitors, sumC);
@@ -719,7 +771,7 @@
     const tie = s ? (clickSum === kpi
       ? `사이트 클릭 합계 <b>${num(clickSum)}</b>회는 위쪽 "사이트 다운로드 클릭"과 같은 값입니다.`
       : `사이트 클릭 합계 <b>${num(clickSum)}</b>회 (위쪽 "사이트 다운로드 클릭" ${num(kpi)}회 중 앱별로 집계된 분).`) : '';
-    return `<div class="sub" style="margin:-6px 0 4px"><b>GitHub 누적</b>이 이 페이지의 다운로드 기준입니다. 모든 버전의 릴리스 파일을 받은 횟수 총 <b>${num(grand)}</b>회(앱 ${d.apps.length}개, ${ago(d.generatedAt)} 갱신·30분마다)이며, 이 사이트를 거친 다운로드와 사이트 밖의 직접 링크·앱의 자동 업데이트 다운로드를 모두 포함합니다. 체크섬·업데이트 정보 파일은 뺐고, GitHub는 누적 값만 알려 주므로 기간 선택은 적용되지 않습니다.</div>
+    return `<div class="sub" style="margin:-6px 0 4px"><b>GitHub 누적</b>은 모든 버전의 릴리스 파일을 받은 전체 누적 횟수 총 <b>${num(grand)}</b>회(앱 ${d.apps.length}개, ${ago(d.generatedAt)} 갱신·30분마다)이며, 이 사이트를 거친 다운로드와 사이트 밖의 직접 링크·앱의 자동 업데이트 다운로드를 모두 포함합니다. 체크섬·업데이트 정보 파일은 뺐고, GitHub는 누적 값만 알려 주므로 기간 선택은 적용되지 않습니다.</div>
       <div class="sub" style="margin:0 0 12px"><b>사이트 클릭</b>은 그중 ${curDays === 1 ? '최근 24시간' : `최근 ${curDays}일`} 동안 이 사이트의 다운로드 버튼을 거친 횟수입니다. 웹 앱 실행은 위쪽 "웹 앱 실행" 표에 따로 모았습니다. ${tie}${s ? ' 같은 파일 이름을 쓰는 버전(예: 포터블 exe)의 클릭은 가장 최신 버전에 합쳐 ≈로 표시합니다.' : ' (사이트 클릭 통계를 불러오지 못해 GitHub 누적만 표시합니다.)'}</div>` +
       apps.map((a, i) => {
         const att = attribute(a);
@@ -820,6 +872,18 @@
   $('#main').addEventListener('pointerdown', showChartTip);
   $('#main').addEventListener('pointerleave', hideChartTip);
   $('#main').addEventListener('click', (e) => {
+    const ab = e.target.closest('#appsPanel button[data-apps-mode]');
+    if (ab) {
+      appsMode = ab.dataset.appsMode;
+      refreshAppsPanel();
+      return;
+    }
+    const zb = e.target.closest('#appsPanel button[data-show-zero]');
+    if (zb) {
+      zb.previousElementSibling.querySelector('tbody[hidden]')?.removeAttribute('hidden');
+      zb.remove();
+      return;
+    }
     const mb = e.target.closest('#chartPanel button[data-metric]');
     if (mb) {
       const m = mb.dataset.metric;
@@ -859,6 +923,7 @@
     const b = e.target.closest('button'); if (!b) return;
     document.querySelectorAll('#range button').forEach((x) => x.setAttribute('aria-pressed', x === b));
     chartBucket = null;
+    appsMode = 'range';
     load(+b.dataset.d);
   });
   load(30);

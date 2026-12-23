@@ -520,7 +520,7 @@
 
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const fmtSize = (b) => b >= 1<<30 ? (b/(1<<30)).toFixed(1)+' GB' : b >= 1<<20 ? (b/(1<<20)).toFixed(1)+' MB' : Math.max(1, Math.round(b/1024))+' KB';
+  const fmtSize = (b) => !b ? '' : b >= 1<<30 ? (b/(1<<30)).toFixed(1)+' GB' : b >= 1<<20 ? (b/(1<<20)).toFixed(1)+' MB' : Math.max(1, Math.round(b/1024))+' KB';
   const fmtDate = (d) => d ? new Date(d).toLocaleDateString(lang === 'en' ? 'en-US' : 'ko-KR', { year:'numeric', month:'short', day:'numeric' }) : '';
   const ago = (d) => { const s = Math.max(0, (Date.now() - new Date(d)) / 1000);
     if (s < 3600) return t('min', Math.max(1, Math.round(s/60))); if (s < 86400) return t('hour', Math.round(s/3600));
@@ -559,6 +559,37 @@
   }
 
   const SKIP_ASSET = /\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab|nupkg)$|^releases(-[\w.-]+)?$|[-._]debug\.apk$|checksums?|sha\d+sums?/i;
+  const BIN_EXT = /\.(?:apk|exe|msi|msixbundle|msix|appx|dmg|pkg|deb|rpm|AppImage|flatpak|snap|tar\.gz|tar\.xz|tar\.bz2|zip)$/i;
+  const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const extractBodyAssets = (repoName, rel) => {
+    const body = String(rel?.body || '');
+    if (!body || !repoName) return [];
+    const orgRe = escRe(ORG), repoRe = escRe(repoName);
+    const patterns = [
+      new RegExp(`https://github\\.com/${orgRe}/${repoRe}/(?:raw|blob)/([^/\\s)"'>]+)/([^\\s)"'>]+)`, 'gi'),
+      new RegExp(`https://raw\\.githubusercontent\\.com/${orgRe}/${repoRe}/([^/\\s)"'>]+)/([^\\s)"'>]+)`, 'gi'),
+      new RegExp(`https://github\\.com/${orgRe}/${repoRe}/releases/download/([^/\\s)"'>]+)/([^\\s)"'>]+)`, 'gi'),
+    ];
+    const seen = new Set(), out = [];
+    for (let pi = 0; pi < patterns.length; pi++) {
+      let m;
+      while ((m = patterns[pi].exec(body)) !== null) {
+        const ref = m[1], rawPath = m[2].split(/[?#]/)[0];
+        let decodedPath = rawPath;
+        try { decodedPath = decodeURIComponent(rawPath); } catch {}
+        const name = decodedPath.split('/').pop() || '';
+        if (!name || !BIN_EXT.test(name) || SKIP_ASSET.test(name)) continue;
+        const key = name.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const url = pi === 2
+          ? `https://github.com/${ORG}/${repoName}/releases/download/${ref}/${rawPath}`
+          : `https://raw.githubusercontent.com/${ORG}/${repoName}/${ref}/${rawPath}`;
+        out.push({ name, size: 0, download_count: 0, browser_download_url: url });
+      }
+    }
+    return out;
+  };
   const ASSET_PREFIX_MAP = {
     'material-simulator': [/^MatLab-Sim(?=[-_.\d])/i, 'Material-Simulator'],
     NetworkScanner: [/^netscan(?=[-_.\d])/i, 'KetworkScanner'],
@@ -582,20 +613,23 @@
     }
     return name;
   };
-  const relOf = (rel, repoName = '') => rel && {
-    tag: rel.tag_name,
-    name: rel.name || rel.tag_name,
-    url: rel.html_url,
-    publishedAt: rel.published_at,
-    prerelease: !!rel.prerelease,
-    assets: (rel.assets || [])
-      .filter((a) => !SKIP_ASSET.test(a.name))
-      .map((a) => ({ name: a.name, label: formatAssetLabel(repoName, rel.tag_name, a.name), size: a.size, downloads: a.download_count, url: a.browser_download_url })),
+  const relOf = (rel, repoName = '') => {
+    if (!rel) return rel;
+    const valid = (rel.assets || []).filter((a) => !SKIP_ASSET.test(a.name));
+    const list = valid.length ? valid : extractBodyAssets(repoName, rel);
+    return {
+      tag: rel.tag_name,
+      name: rel.name || rel.tag_name,
+      url: rel.html_url,
+      publishedAt: rel.published_at,
+      prerelease: !!rel.prerelease,
+      assets: list.map((a) => ({ name: a.name, label: formatAssetLabel(repoName, rel.tag_name, a.name), size: a.size, downloads: a.download_count, url: a.browser_download_url })),
+    };
   };
   const PLAT_TAG = /^(v?\d+(?:\.\d+)+)-(?:windows|win|android|macos|mac|osx|linux|ios)$/i;
-  const pickLatest = (list) => {
+  const pickLatest = (list, repoName = '') => {
     list = (list || []).filter((x) => !x.draft).sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
-    const hasFiles = (x) => (x.assets || []).some((a) => !SKIP_ASSET.test(a.name));
+    const hasFiles = (x) => (x.assets || []).some((a) => !SKIP_ASSET.test(a.name)) || extractBodyAssets(repoName, x).length > 0;
     const best = list.find((x) => !x.prerelease && hasFiles(x)) || list.find((x) => !x.prerelease) || list[0] || null;
     if (!best) return null;
     const m = String(best.tag_name || '').match(PLAT_TAG);
@@ -667,10 +701,10 @@
     const rels = {};
     await Promise.all([...evFallback.entries()].map(async ([canon, fallbackRel]) => {
       try {
-        const latest = pickLatest(await ghApi(`/repos/${ORG}/${canon}/releases?per_page=15`));
+        const latest = pickLatest(await ghApi(`/repos/${ORG}/${canon}/releases?per_page=15`), canon);
         if (latest) { rels[canon] = relOf(latest, canon); return; }
       } catch {}
-      if (fallbackRel && (fallbackRel.assets || []).some((a) => !SKIP_ASSET.test(a.name))) {
+      if (fallbackRel && ((fallbackRel.assets || []).some((a) => !SKIP_ASSET.test(a.name)) || extractBodyAssets(canon, fallbackRel).length > 0)) {
         rels[canon] = relOf(fallbackRel, canon);
       }
     }));
@@ -686,7 +720,7 @@
     const list = await api(`/orgs/${ORG}/repos?type=public&per_page=100`);
     const repos = await Promise.all(list.filter((r) => !r.fork && !r.archived && r.name !== '.github' &&
       r.name.toLowerCase() !== ORG.toLowerCase() + '.github.io').map(async (r) => {
-      const rel = await api(`/repos/${ORG}/${r.name}/releases?per_page=30`).then(pickLatest).catch(() => null);
+      const rel = await api(`/repos/${ORG}/${r.name}/releases?per_page=30`).then((x) => pickLatest(x, r.name)).catch(() => null);
       return { name: r.name, displayName: r.name, description: r.description || '', url: r.html_url,
         homepage: r.homepage || '', language: r.language, topics: r.topics || [], createdAt: r.created_at, pushedAt: r.pushed_at, stars: r.stargazers_count,
         release: relOf(rel, r.name) };
@@ -1568,6 +1602,7 @@
             const curTs = target.release?.publishedAt ? new Date(target.release.publishedAt).getTime() : 0;
             const newTs = liveRel.publishedAt ? new Date(liveRel.publishedAt).getTime() : 0;
             if (newTs < curTs) continue;
+            if (target.release?.assets?.length && !liveRel.assets?.length) continue;
             const diffTag = target.release?.tag !== liveRel.tag;
             const diffAssets = (target.release?.assets?.length || 0) !== (liveRel.assets?.length || 0);
             if (diffTag || diffAssets) {

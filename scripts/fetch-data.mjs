@@ -181,10 +181,11 @@ async function repoMedia(r, o) {
   // 저장소의 언어별 폴더 screenshots/en/, screenshots/ko/ — 페이지가 화면 언어에 맞는 쪽을 쓴다
   const byLang = {};
   const NUM = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+  const isMob = (p) => /(?:^|[-_/])(mobile|phone)(?:[-_./]|$)/i.test(p);
   // 폴더 안에 하위 폴더(desktop-1920x1080/, tablet/, android-phone-…/)로 나뉜 경우: 데스크톱 1920x1080 → 데스크톱 → 태블릿 → 가장 많은 묶음 순으로 한 묶음만 쓴다
   const pickSet = (paths) => {
     const flat = paths.filter((p) => !p.includes('/')).filter((p) => !/feature[_-]?graphic|icon/i.test(p));
-    if (flat.length) return flat.sort(NUM);
+    if (flat.length) return flat.sort((a, b) => (isMob(a) - isMob(b)) || NUM(a, b));
     const groups = {};
     for (const p of paths) { const g = p.split('/')[0]; (groups[g] ||= []).push(p); }
     const names = Object.keys(groups).filter((g) => groups[g].some((p) => !/feature[_-]?graphic|icon/i.test(p)));

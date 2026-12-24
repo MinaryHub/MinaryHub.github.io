@@ -232,6 +232,7 @@
   .shots .track::-webkit-scrollbar { display: none; }
   .shots .slide { all: unset; box-sizing: border-box; flex: 0 0 100%; height: 100%; scroll-snap-align: start; cursor: zoom-in; overflow: hidden; }
   .shots .slide img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform .35s ease; }
+  .shots .slide img.portrait { object-fit: contain; object-position: center; background: var(--surface-2); }
   .card:hover .shots .slide img { transform: scale(1.025); }
   .shots .slide:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .shots .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 50%;
@@ -973,13 +974,114 @@
     }
     const n = s.length;
     const ctaAttrs = ctaMeta ? ` data-title="${esc(name)}" data-cta-href="${esc(ctaMeta.href)}" data-cta-label="${esc(ctaMeta.label)}" data-cta-ext="${ctaMeta.ext ? '1' : '0'}" data-cta-app="${esc(r.name)}" data-cta-file="${esc(ctaMeta.file || '')}" data-cta-os="${esc(ctaMeta.os || '')}"` : ` data-title="${esc(name)}"`;
-    return `<div class="shots" data-shots="${esc(JSON.stringify(s))}"${ctaAttrs}>
+    const repoAttrs = ` data-repo="${esc(r.name)}" data-ext="${r.external ? '1' : '0'}" data-icon="${esc(r.icon || '')}"`;
+    return `<div class="shots" data-shots="${esc(JSON.stringify(s))}"${repoAttrs}${ctaAttrs}>
       <div class="track">${s.map((u, i) => `<button class="slide" data-i="${i}" aria-label="${esc(t('shotOpen', name, i + 1, n))}"><img src="${esc(u)}" alt="${esc(t('shotAlt', name, i + 1))}" loading="lazy" draggable="false"></button>`).join('')}</div>
       ${n > 1 ? `<span class="shot-cnt" aria-hidden="true">1 / ${n}</span><button class="nav prev" aria-label="${t('shotPrev')}">‹</button><button class="nav next" aria-label="${t('shotNext')}">›</button>
       <div class="dots">${s.map((_, i) => `<span class="dot${i ? '' : ' on'}"></span>`).join('')}</div>` : ''}</div>`;
   }
   const shotIndex = (t) => Math.round(t.scrollLeft / Math.max(1, t.clientWidth));
   const shotGo = (box, i) => { const t = box.querySelector('.track'), n = t.children.length; t.scrollTo({ left: ((i + n) % n) * t.clientWidth }); };
+  const isMobShot = (p) => /(?:^|[-_/])(mobile|phone)(?:[-_./]|$)/i.test(p);
+  const paintShotPlaceholder = (box) => {
+    const icon = box.dataset.icon || '';
+    const title = box.dataset.title || box.dataset.repo || '?';
+    box.classList.add('no-shot');
+    box.removeAttribute('data-shots');
+    box.innerHTML = icon
+      ? `<img class="app-ico" src="${esc(icon)}" alt="" width="56" height="56" loading="lazy">`
+      : `<span class="app-ico ph">${esc(title[0] || '?')}</span>`;
+  };
+  const syncShotControls = (box) => {
+    const track = box.querySelector('.track');
+    if (!track) return;
+    const slides = [...track.querySelectorAll('.slide')];
+    const n = slides.length;
+    const title = box.dataset.title || '';
+    const urls = [];
+    slides.forEach((sl, i) => {
+      sl.dataset.i = String(i);
+      sl.setAttribute('aria-label', t('shotOpen', title, i + 1, n));
+      const img = sl.querySelector('img');
+      if (img) urls.push(img.getAttribute('src') || '');
+    });
+    box.dataset.shots = JSON.stringify(urls);
+    const curIdx = n ? Math.min(n - 1, shotIndex(track)) : 0;
+    const cnt = box.querySelector('.shot-cnt');
+    const dots = box.querySelector('.dots');
+    const navs = box.querySelectorAll('.nav');
+    if (n <= 1) {
+      cnt?.remove();
+      dots?.remove();
+      navs.forEach((b) => b.remove());
+    } else {
+      if (cnt) cnt.textContent = `${curIdx + 1} / ${n}`;
+      if (dots) dots.innerHTML = slides.map((_, k) => `<span class="dot${k === curIdx ? ' on' : ''}"></span>`).join('');
+    }
+  };
+  const healBrokenShots = async (box) => {
+    const repo = box.dataset.repo || '';
+    if (!repo || box.dataset.ext === '1' || isBotClient) { paintShotPlaceholder(box); return; }
+    const SK = `mh-shots-heal:${repo}`;
+    let urls = null;
+    try {
+      const c = JSON.parse(sessionStorage.getItem(SK));
+      if (c && Date.now() - c.t < 10 * 60 * 1000 && Array.isArray(c.u)) urls = c.u;
+    } catch {}
+    if (!urls) {
+      try {
+        if (Date.now() >= Number(localStorage.getItem('mh-gh-rl-until') || 0)) {
+          const r = await fetch(`https://api.github.com/repos/${ORG}/${encodeURIComponent(repo)}/contents/screenshots`, { headers: { Accept: 'application/vnd.github+json' } });
+          if ((r.status === 403 || r.status === 429) && r.headers.get('x-ratelimit-remaining') === '0') {
+            try { localStorage.setItem('mh-gh-rl-until', String(Number(r.headers.get('x-ratelimit-reset')) * 1000 || (Date.now() + 20 * 60 * 1000))); } catch {}
+          } else if (r.ok) {
+            const items = await r.json();
+            if (Array.isArray(items)) {
+              urls = items
+                .filter((f) => f && f.type === 'file' && /\.(png|jpe?g|webp|gif)$/i.test(f.name) && !/feature[_-]?graphic|icon/i.test(f.name) && f.download_url)
+                .sort((a, b) => (isMobShot(a.name) - isMobShot(b.name)) || a.name.localeCompare(b.name, 'en', { numeric: true }))
+                .slice(0, 10)
+                .map((f) => f.download_url);
+            }
+          }
+        }
+      } catch {}
+      try { sessionStorage.setItem(SK, JSON.stringify({ t: Date.now(), u: urls || [] })); } catch {}
+    }
+    if (!urls || !urls.length) { paintShotPlaceholder(box); return; }
+    const name = box.dataset.title || repo;
+    const n = urls.length;
+    box.classList.remove('no-shot');
+    box.dataset.shots = JSON.stringify(urls);
+    box.innerHTML = `<div class="track">${urls.map((u, i) => `<button class="slide" data-i="${i}" aria-label="${esc(t('shotOpen', name, i + 1, n))}"><img src="${esc(u)}" alt="${esc(t('shotAlt', name, i + 1))}" loading="lazy" draggable="false"></button>`).join('')}</div>` +
+      (n > 1 ? `<span class="shot-cnt" aria-hidden="true">1 / ${n}</span><button class="nav prev" aria-label="${t('shotPrev')}">‹</button><button class="nav next" aria-label="${t('shotNext')}">›</button><div class="dots">${urls.map((_, i) => `<span class="dot${i ? '' : ' on'}"></span>`).join('')}</div>` : '');
+  };
+  document.addEventListener('load', (e) => {
+    const img = e.target;
+    if (img?.tagName === 'IMG' && img.closest('.shots .slide') && img.naturalWidth && img.naturalHeight > img.naturalWidth * 1.15) {
+      img.classList.add('portrait');
+    }
+  }, true);
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (img?.tagName !== 'IMG') return;
+    const sl = img.closest('.shots .slide');
+    if (!sl) return;
+    const box = sl.closest('.shots');
+    if (!box) return;
+    sl.remove();
+    const track = box.querySelector('.track');
+    if (track && track.querySelectorAll('.slide').length > 0) {
+      syncShotControls(box);
+      return;
+    }
+    if (box.dataset.healed === '1') {
+      paintShotPlaceholder(box);
+      return;
+    }
+    box.dataset.healed = '1';
+    healBrokenShots(box);
+  }, true);
   document.addEventListener('scroll', (e) => {
     const t = e.target; if (!t.classList?.contains('track')) return;
     const i = shotIndex(t);

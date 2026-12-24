@@ -444,6 +444,7 @@ const APP_CSS = `
     transition: border-color .16s, transform .18s; }
   .gallery a:hover { border-color: var(--accent); transform: translateY(-2px); }
   .gallery img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .gallery img.portrait { object-fit: contain; object-position: center; background: var(--surface-2); }
   .files { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 680px; }
   .files li.rec-file .btn { border-color: var(--accent); background: var(--accent-soft); }
   .rec-tag { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
@@ -733,39 +734,59 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
     }
   };
   syncOsDl();
-  const galLinks = [...document.querySelectorAll('.gallery a')];
-  if (galLinks.length) {
-    const gList = galLinks.map((a) => a.href);
-    let gi = 0, glb = null;
+  const gal = document.querySelector('.gallery');
+  if (gal) {
+    const markPortrait = (img) => {
+      if (img && img.naturalWidth && img.naturalHeight > img.naturalWidth * 1.15) img.classList.add('portrait');
+    };
+    gal.querySelectorAll('img').forEach((img) => { if (img.complete) markPortrait(img); });
+    gal.addEventListener('load', (ev) => { if (ev.target?.tagName === 'IMG') markPortrait(ev.target); }, true);
+    gal.addEventListener('error', (ev) => {
+      if (ev.target?.tagName !== 'IMG') return;
+      ev.target.closest('a')?.remove();
+      if (!gal.querySelector('a')) {
+        const prevH = gal.previousElementSibling;
+        if (prevH?.tagName === 'H2') prevH.hidden = true;
+        gal.hidden = true;
+      }
+    }, true);
+    let gList = [], gi = 0, glb = null;
     const gShow = () => {
+      if (!gList.length) { if (glb) glb.hidden = true; return; }
+      gi = (gi + gList.length) % gList.length;
       glb.querySelector('img').src = gList[gi];
       glb.querySelector('.lb-meta').textContent = gList.length > 1 ? (gi + 1) + ' / ' + gList.length : '';
       glb.querySelectorAll('.lb-p, .lb-n').forEach((b) => (b.hidden = gList.length < 2));
     };
     const gOpen = (idx) => {
+      gList = [...gal.querySelectorAll('a')].map((a) => a.href);
+      if (!gList.length) return;
       if (!glb) {
         glb = document.createElement('div');
         glb.id = 'lb';
         glb.hidden = true;
         glb.innerHTML = '<button class="lb-x" aria-label="${lang === 'ko' ? '닫기' : 'Close'}">×</button><button class="lb-p" aria-label="${lang === 'ko' ? '이전' : 'Previous'}">‹</button><img alt=""><button class="lb-n" aria-label="${lang === 'ko' ? '다음' : 'Next'}">›</button><div class="lb-bar"><span class="lb-meta"></span></div>';
         glb.addEventListener('click', (ev) => {
-          if (ev.target.closest('.lb-p')) { gi = (gi - 1 + gList.length) % gList.length; gShow(); }
-          else if (ev.target.closest('.lb-n')) { gi = (gi + 1) % gList.length; gShow(); }
+          if (ev.target.closest('.lb-p')) { gi--; gShow(); }
+          else if (ev.target.closest('.lb-n')) { gi++; gShow(); }
           else if (ev.target === glb || ev.target.closest('.lb-x')) glb.hidden = true;
         });
         document.body.appendChild(glb);
       }
       gi = idx; gShow(); glb.hidden = false;
     };
-    galLinks.forEach((a, i) => a.addEventListener('click', (ev) => {
-      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-      ev.preventDefault(); gOpen(i);
-    }));
+    gal.addEventListener('click', (ev) => {
+      const a = ev.target.closest('a');
+      if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      ev.preventDefault();
+      const all = [...gal.querySelectorAll('a')];
+      gOpen(Math.max(0, all.indexOf(a)));
+    });
     document.addEventListener('keydown', (ev) => {
       if (!glb || glb.hidden) return;
       if (ev.key === 'Escape') glb.hidden = true;
-      if (ev.key === 'ArrowLeft') { gi = (gi - 1 + gList.length) % gList.length; gShow(); }
-      if (ev.key === 'ArrowRight') { gi = (gi + 1) % gList.length; gShow(); }
+      if (ev.key === 'ArrowLeft') { gi--; gShow(); }
+      if (ev.key === 'ArrowRight') { gi++; gShow(); }
     });
   }
   document.addEventListener('click', async (e) => {

@@ -1687,12 +1687,94 @@
       ]
     },
     "crypto-visualizer": {
+      "displayName": "암호 알고리즘 시각화 연구실",
+      "displayNameEn": "Cryptography Visualizer Lab",
       "tab": "web",
-      "web": "https://crypto-visualizer-lovat.vercel.app/"
+      "web": "https://crypto-visualizer-lovat.vercel.app/",
+      "category": "EducationalApplication",
+      "subtitleEn": "Interactive Visual Lab for 17 Classical to Post-Quantum Ciphers",
+      "subtitleKo": "고전 시저·에니그마부터 AES·양자내성까지 17종 암호 시각화 실험실",
+      "description": "고대 로마의 시저 암호와 에니그마 로터 머신부터 일회용 패드(OTP), Feistel/DES, AES-128, ChaCha20, SHA-256, 타원곡선 암호, NIST 2024 양자내성 격자 암호(LWE)까지 17종의 핵심 암호 알고리즘을 브라우저에서 직접 체험·시각화하는 인터랙티브 웹 실험실입니다.",
+      "descriptionEn": "An interactive, zero-dependency web laboratory visualizing 17 landmark cryptographic algorithms — from Caesar wheels, Playfair grids, and WWII Enigma rotors to One-Time Pad secrecy proofs, AES-128 (FIPS 197), ChaCha20, SHA-256 Merkle Trees, Elliptic Curves, and NIST 2024 Post-Quantum LWE lattices.",
+      "featuresKo": [
+        "17종 암호 알고리즘 시각화 — 시저·비제네르·레일펜스·플레이페어·아핀·모스·OTP·에니그마부터 현대 대칭키·공개키·양자내성 암호까지.",
+        "공식 표준 검증 엔진 — FIPS 197(AES-128), FIPS 180-4(SHA-256), RFC 8439(ChaCha20) 및 에니그마 테스트 벡터와 일치하는 실제 연산.",
+        "실시간 해독·공격 실험 — 빈도 분석 카이제곱 해독, 브루트포스, ECB 펭귄 모드 비교, OTP 완전 비밀성 증명.",
+        "한·영 즉시 전환 & 모바일 터치 지원 — 설치 없이 브라우저에서 다크/라이트 테마와 HiDPI SVG·Canvas 그래픽으로 학습."
+      ],
+      "featuresEn": [
+        "17 interactive algorithms — Spanning Caesar, Vigenère, Playfair, Enigma I, One-Time Pad, Feistel/DES, AES-128, ChaCha20, SHA-256, ECC, and Post-Quantum LWE.",
+        "Authentic verified engines — Validated against official FIPS 197 (AES-128), FIPS 180-4 (SHA-256), RFC 8439 (ChaCha20), and Enigma I test vectors.",
+        "Hands-on cryptanalysis — Brute-force wheels, chi-squared frequency cracking, ECB vs CBC/CTR comparisons, and interactive OTP perfect-secrecy proofs.",
+        "Bilingual EN/KO & mobile-ready — Zero install with HiDPI Canvas/SVG diagrams, dark/light themes, and touch navigation."
+      ],
+      "topics": [
+        "cryptography",
+        "aes",
+        "enigma",
+        "post-quantum",
+        "visualization"
+      ]
     },
     "realpolitik-globe": {
+      "displayName": "Realpolitik Globe",
+      "displayNameKo": "리얼폴리틱 글로브 (Realpolitik Globe)",
+      "displayNameEn": "Realpolitik Globe",
       "tab": "web",
-      "web": "https://minary.studio/realpolitik-globe/"
+      "web": "https://minary.studio/realpolitik-globe/",
+      "icon": "icons/realpolitik-globe.svg",
+      "category": "GameApplication",
+      "subtitleEn": "Real-Time 3D Geopolitics & 236-Nation Grand Strategy Simulator",
+      "subtitleKo": "236개국 실시간 3D 지구본 국가 운영 · 외교 시뮬레이터",
+      "description": "전 세계 236개 실제 국가 중 하나를 선택해 거시경제·예산·여론·외교·첩보·전략 전쟁까지 실시간 3D 지구본 위에서 운영하는 웹 국가 운영 시뮬레이터입니다. 5대 지도 레이어와 4인 AI 수석 참모실, 정상회담, 연쇄 위기 이벤트를 설치 없이 브라우저에서 바로 플레이할 수 있습니다.",
+      "descriptionEn": "Choose from 236 real nations and run macroeconomics, budgets, public approval, diplomacy, espionage, and strategic warfare on a real-time 3D globe. Features 5 strategic map layers, a 4-member AI Chief of Staff cabinet, bilateral summits, and dynamic chain events — all in your browser with no install.",
+      "featuresKo": [
+        "236개국 실시간 3D 지구본 — 외교·동맹, 통상·해협, 거시경제, 안보·전황, 정치체제 5대 맵 레이어와 현장 핫스팟 핀.",
+        "거시경제·내치·여론 운영 — GDP·물가·기준금리·국가부채·외환보유고 실시간 결산, 원인 분해(Why Panel), 국정 기조 프리셋과 자동 미세조정.",
+        "4인 AI 수석 참모실 & 외교 — 경제·안보·정무·외교 참모 찬반 브리핑, 자유 법안 입안, 양자 정상회담 및 국가별 고유 비장의 카드.",
+        "연쇄 이벤트 & 저장 슬롯 — 비반복 복합 위기 스토리 아크, 5개 저장 슬롯, 기기 간 백업/복원 및 모바일 브라우저 최적화."
+      ],
+      "featuresEn": [
+        "Interactive 3D globe with 236 nations — 5 strategic layers (diplomacy, trade/straits, economy, security, regimes) and clickable live hotspot pins.",
+        "Macroeconomics & domestic politics — Real-time GDP, inflation, interest rates, debt, FX reserves, Why Panel causal breakdown, and cabinet autopilot.",
+        "4-member AI Chief of Staff & diplomacy — Economic, security, domestic, and foreign advisors with loyalty tracking, free-form legislation, and bilateral summits.",
+        "Dynamic crises & local saves — Multi-stage event arcs, unique national trump cards, 5 save slots with backup/restore, and mobile browser support."
+      ],
+      "topics": [
+        "geopolitics",
+        "grand-strategy",
+        "3d-globe",
+        "macroeconomics",
+        "simulation"
+      ]
+    },
+    "BarkTranslator": {
+      "displayName": "멍멍번역기 (BarkTranslator)",
+      "displayNameEn": "BarkTranslator",
+      "category": "UtilitiesApplication",
+      "subtitleEn": "Real-Time 2-Way Dog ↔ Human Bio-Acoustic Translator for Android",
+      "subtitleKo": "실시간 양방향 강아지 ↔ 사람 음성·생체음향 번역 Android 앱",
+      "description": "반려견의 짖음·낑낑거림·으르렁거림 등 8가지 발성을 온디바이스 DSP(FFT)와 Gemini 4 Live 실시간 음성 스트림으로 분석해 사람 말로 해석하고, 보호자의 말을 24kHz 강아지 생체음향 합성음으로 들려주는 Kotlin·Jetpack Compose 기반 양방향 Android 번역 앱입니다.",
+      "descriptionEn": "A real-time two-way Dog ↔ Human Android translator built with Kotlin and Jetpack Compose (Material 3). Combines offline on-device FFT DSP analysis with Gemini 4 Live streaming interpretation across 8 canine vocalization types, plus a reverse Human → Dog synthesizer producing 24 kHz bio-acoustic calls.",
+      "featuresKo": [
+        "실시간 양방향 번역 — 강아지→사람(8종 발성·강도·음조 분석) 및 사람→강아지(24kHz 포먼트 생체음향 합성) 지원.",
+        "하이브리드 엔진 — 100% 오프라인 온디바이스 16kHz FFT DSP 분석과 Gemini 4 Live WebSocket 실시간 통역을 결합.",
+        "다채로운 상황별 대화 — 140쌍 이상의 한·영 문구(280개 이상)가 강도·시간대·연속 대화 흐름에 맞춰 중복 없이 생성.",
+        "즉시 한·영 전환 — 앱 상단 EN | 한 토글로 UI·타임라인·음성인식 로케일·실시간 번역 언어를 한 번에 전환."
+      ],
+      "featuresEn": [
+        "Real-time 2-way translation — Dog → Human across 8 vocalization types and reverse Human → Dog synthesis with 24 kHz glottal-formant calls.",
+        "Hybrid acoustic engine — Offline 16 kHz FFT on-device DSP analysis paired with optional Gemini 4 Live WebSocket streaming interpretation.",
+        "Context-aware dialogue — 140+ bilingual EN/KO pairs (280+ lines) adapted by intensity, pitch contour, time of day, and LRU anti-repetition.",
+        "Instant EN ↔ KO switcher — One-tap language toggle switches UI, timeline cards, speech recognizer locale, and live translation stream."
+      ],
+      "topics": [
+        "android",
+        "pet-translator",
+        "bio-acoustics",
+        "gemini-live",
+        "kotlin"
+      ]
     }
   },
   "adminPasswordHash": "pbkdf2$100000$43f4b494957928a9d5ab932b7913731f$ff5084f2bb7bb8081f40082d2eb085b3206a042e5440062881181bfc15fff82c"

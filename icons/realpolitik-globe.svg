@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#0e2240" />
+      <stop offset="100%" stop-color="#07101d" />
+    </radialGradient>
+    <radialGradient id="globe" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#1e4e79" />
+      <stop offset="52%" stop-color="#0d2a4a" />
+      <stop offset="100%" stop-color="#061426" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <circle cx="256" cy="256" r="158" fill="#38bdf8" opacity="0.12" />
+  <circle cx="256" cy="256" r="134" fill="url(#globe)" stroke="#38bdf8" stroke-width="5.5" />
+  <!-- Meridians & parallels -->
+  <ellipse cx="256" cy="256" rx="56" ry="134" fill="none" stroke="#38bdf8" stroke-width="3.5" opacity="0.45" />
+  <ellipse cx="256" cy="256" rx="102" ry="134" fill="none" stroke="#38bdf8" stroke-width="3" opacity="0.28" />
+  <path d="M122 256h268M146 190h220M146 322h220" stroke="#38bdf8" stroke-width="3.5" opacity="0.4" fill="none" />
+  <!-- Geopolitical alliance arcs -->
+  <path d="M196 202 Q256 132 326 218" fill="none" stroke="#f5b441" stroke-width="5" stroke-linecap="round" opacity="0.92" />
+  <path d="M196 202 Q242 268 308 298" fill="none" stroke="#f5b441" stroke-width="4" stroke-linecap="round" stroke-dasharray="9 9" opacity="0.72" />
+  <path d="M326 218 Q336 266 308 298" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" opacity="0.65" />
+  <!-- Capital & hotspot nodes -->
+  <circle cx="196" cy="202" r="22" fill="#f5b441" opacity="0.22" />
+  <circle cx="196" cy="202" r="11" fill="#f5b441" stroke="#fef3c7" stroke-width="3" />
+  <circle cx="326" cy="218" r="20" fill="#10b981" opacity="0.22" />
+  <circle cx="326" cy="218" r="10" fill="#10b981" stroke="#ecfdf5" stroke-width="3" />
+  <circle cx="308" cy="298" r="19" fill="#f43f5e" opacity="0.22" />
+  <circle cx="308" cy="298" r="9.5" fill="#f43f5e" stroke="#fff1f2" stroke-width="3" />
+  <!-- Subtle orbital ring -->
+  <ellipse cx="256" cy="256" rx="176" ry="52" transform="rotate(-18 256 256)" fill="none" stroke="#f5b441" stroke-width="3" opacity="0.32" />
+</svg>

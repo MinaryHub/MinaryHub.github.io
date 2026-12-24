@@ -407,40 +407,54 @@ if (webRepos.length) pages.push({ alt: { en: webHome('en'), ko: webHome('ko') },
 
 // ── 앱 소개 페이지 ──
 const style = (indexSrc.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
+const THEME_INIT_SCRIPT = `<script>(function(){try{var t=localStorage.getItem('mh-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}})();</script>`;
+const THEME_BTN_HTML = (lang) => `<button type="button" class="theme-btn" id="themeBtn" aria-label="${lang === 'ko' ? '라이트/다크 테마 전환' : 'Toggle color theme'}" title="${lang === 'ko' ? '라이트/다크 테마 전환' : 'Toggle color theme'}"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>`;
 const APP_CSS = `
-  .top { display: flex; align-items: center; gap: 12px; padding: 28px 0 8px; }
-  .top .home { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 18px; }
+  .top { display: flex; align-items: center; gap: 12px; padding: 24px 0 10px; }
+  .top .home { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 17px; }
   .top .logo { width: 32px; height: 32px; }
-  .top-nav { display: flex; align-items: center; gap: 4px; margin-left: 12px; }
+  .top-nav { display: flex; align-items: center; gap: 4px; margin-left: 8px; }
   .top-nav a { font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none;
     padding: 5px 10px; border-radius: 8px; transition: color .18s, background .18s; }
   .top-nav a:hover { color: var(--text); background: var(--surface-2); }
   .top-nav a[aria-current="section"] { color: var(--text); font-weight: 700; }
-  .crumbs { font-size: 13px; color: var(--muted); margin: 12px 0 20px; }
+  .top-r { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .top-r .lang-sw { margin-left: 0; }
+  .crumbs { font-size: 13px; color: var(--muted); margin: 10px 0 20px; }
   .crumbs a { color: var(--accent); text-decoration: none; }
-  .app-head { display: flex; gap: 16px; align-items: center; }
-  .app-head .app-ico { width: 72px; height: 72px; border-radius: 16px; }
-  .app-head h1 { font-size: 30px; margin: 0; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .app-head { display: flex; gap: 18px; align-items: center; }
+  .app-head .app-ico { width: 76px; height: 76px; border-radius: 18px; }
+  .app-head .app-ico.ph { font-size: 32px; }
+  .app-head h1 { font-size: clamp(25px, 3.6vw, 32px); margin: 0; letter-spacing: -.025em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .app-head .rec-badge { font-size: 11.5px; padding: 3px 9px; }
-  .kind { color: var(--muted); margin: 2px 0 0; font-size: 14px; }
-  .lead { font-size: 17px; margin: 20px 0; max-width: 760px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
-  .actions .btn { display: inline-flex; }
+  .kind { color: var(--muted); margin: 4px 0 0; font-size: 14.5px; }
+  .lead { font-size: 16.5px; line-height: 1.68; margin: 18px 0 20px; max-width: 780px; color: var(--text); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; align-items: center; }
+  .actions .btn { display: inline-flex; padding: 11px 16px; font-size: 14px; }
   .facts { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
-  .features { margin: 0; padding-left: 20px; max-width: 760px; display: grid; gap: 8px; }
-  .features li::marker { color: var(--accent); }
-  .app h2 { font-size: 18px; margin: 36px 0 12px; }
+  .features { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+  .features li { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 14px 16px;
+    font-size: 14.5px; line-height: 1.6; color: var(--muted); box-shadow: var(--shadow); }
+  .features li strong { color: var(--text); display: block; margin-bottom: 3px; font-size: 14.5px; }
+  .app h2 { font-size: 19px; margin: 36px 0 14px; letter-spacing: -.015em; }
+  .app .wip-note { margin: 32px 0 8px; }
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-  .gallery a { display: block; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); aspect-ratio: 16 / 10; }
+  .gallery a { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
+    background: var(--surface-2); aspect-ratio: 16 / 10; cursor: zoom-in; box-shadow: var(--shadow);
+    transition: border-color .16s, transform .18s; }
+  .gallery a:hover { border-color: var(--accent); transform: translateY(-2px); }
   .gallery img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-  .files { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 640px; }
-  .changelog { display: grid; gap: 10px; max-width: 760px; }
+  .files { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 680px; }
+  .files li.rec-file .btn { border-color: var(--accent); background: var(--accent-soft); }
+  .rec-tag { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink); margin-right: 6px; white-space: nowrap; }
+  .changelog { display: grid; gap: 10px; max-width: 780px; }
   .rel-note { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
   .rel-note > summary { cursor: pointer; padding: 12px 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; list-style: none; }
   .rel-note > summary::-webkit-details-marker { display: none; }
   .rel-note > summary::before { content: "▸"; color: var(--muted); font-size: 12px; width: 12px; }
   .rel-note[open] > summary::before { content: "▾"; }
-  .rel-tag { font: 600 14.5px "JetBrains Mono", monospace; color: var(--text); }
+  .rel-tag { font: 600 14px "JetBrains Mono", monospace; color: var(--text); }
   .rel-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
   .rel-badge.pre { background: var(--surface-2); color: #c98a12; }
   .rel-date { margin-left: auto; font-size: 12.5px; color: var(--muted); }
@@ -458,13 +472,19 @@ const APP_CSS = `
   .rel-more > summary::-webkit-details-marker { display: none; }
   .rel-more[open] > summary { margin-bottom: 10px; }
   .rel-more-list { display: grid; gap: 10px; }
-  .others { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 48px; }
-  .others a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px;
-    background: var(--surface); text-decoration: none; font-size: 14px; }
-  .others img { width: 20px; height: 20px; border-radius: 5px; }
+  .others { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 0 0 36px; }
+  .others a { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--surface); text-decoration: none; font-size: 13.5px; box-shadow: var(--shadow);
+    transition: border-color .15s, transform .15s; min-width: 0; }
+  .others a:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .others img, .others .o-ph { width: 32px; height: 32px; border-radius: 8px; flex: none; object-fit: contain; background: var(--surface-2); }
+  .others .o-ph { display: grid; place-items: center; font-weight: 700; color: var(--muted); font-size: 14px; }
+  .others .o-txt { min-width: 0; flex: 1; }
+  .others .o-nm { display: block; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .others .o-sub { display: block; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .provenance { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ok);
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; margin: 12px 0 0; }
-  .install-guide { max-width: 640px; margin-top: 10px; }
+    background: var(--ok-soft); border: 1px solid color-mix(in srgb, var(--ok) 25%, var(--border)); border-radius: 999px; padding: 4px 12px; margin: 12px 0 0; }
+  .install-guide { max-width: 680px; margin-top: 10px; }
   .share-act { cursor: pointer; font: inherit; color: var(--text); }
   .share-act.ok, .read-btn.ok { color: var(--ok); border-color: var(--ok); }
   .facts .dcount { margin-left: 8px; vertical-align: middle; }
@@ -646,7 +666,108 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
     if (h1 && !h1.querySelector('.rec-badge')) {
       h1.insertAdjacentHTML('beforeend', '<span class="rec-badge upd"><span class="rec-dot" aria-hidden="true"></span>${lang === 'ko' ? '최근 업데이트' : 'UPDATED'}</span>');
     }
+    syncOsDl();
   })();` : ''}
+  const tBtn = document.getElementById('themeBtn');
+  if (tBtn) {
+    tBtn.addEventListener('click', () => {
+      const c = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const nx = c === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = nx;
+      try { localStorage.setItem('mh-theme', nx); } catch {}
+    });
+  }
+  const syncOsDl = () => {
+    const ul = document.querySelector('ul.files');
+    if (!ul) return;
+    const ua = navigator.userAgent.toLowerCase(), pl = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
+    const uOS = /android/.test(ua) ? 'android' : (/win/.test(pl) || /windows/.test(ua)) ? 'win' : (/mac/.test(pl) || /mac os/.test(ua)) ? (/iphone|ipad/.test(ua) ? 'other' : 'mac') : (/linux/.test(pl) || /linux/.test(ua)) ? 'linux' : 'other';
+    if (uOS === 'other') return;
+    const cls = (n) => {
+      n = n.toLowerCase();
+      const os = /\\.apk$|android/.test(n) ? 'android' : /mac|darwin|osx|\\.dmg$|\\.pkg$/.test(n) ? 'mac' : /win|windows|\\.exe$|\\.msi$|\\.msix|\\.appx/.test(n) ? 'win' : /linux|\\.appimage$|\\.deb$|\\.rpm$|\\.flatpak$|\\.snap$/.test(n) ? 'linux' : 'other';
+      const arch = /arm64|aarch64/.test(n) ? 'arm64' : /x64|amd64|x86_64/.test(n) ? 'x64' : /universal/.test(n) ? 'universal' : '';
+      return { os, arch };
+    };
+    const osLbl = { win: 'Windows', mac: 'macOS', linux: 'Linux', android: 'Android' }[uOS] || '';
+    const links = [...ul.querySelectorAll('a.btn[data-file]')];
+    if (!links.length) return;
+    const scored = links.map((a) => {
+      const fn = a.dataset.file || '', c = cls(fn);
+      const archS = uOS === 'mac' ? ({ universal: 3, arm64: 2, x64: 1 }[c.arch] || 0) : ({ x64: 2, universal: 2 }[c.arch] || 0);
+      const fmtS = uOS === 'linux' ? (/\\.(appimage|deb|tar\\.gz)$/i.test(fn) ? 1 : 0) : (/\\.zip$/i.test(fn) ? 0.5 : 0);
+      return { a, li: a.closest('li'), s: (c.os === uOS ? 100 : 0) + archS + fmtS + (/setup|install|\\.msi$|\\.dmg$/i.test(fn) ? 1 : 0) };
+    }).sort((x, y) => y.s - x.s);
+    ul.querySelectorAll('li.rec-file').forEach((li) => { li.classList.remove('rec-file'); li.querySelector('.rec-tag')?.remove(); });
+    if (scored[0].s < 100) return;
+    const best = scored[0];
+    if (best.li) {
+      best.li.classList.add('rec-file');
+      const lblSpan = best.a.querySelector('.l');
+      if (lblSpan && !lblSpan.querySelector('.rec-tag')) {
+        lblSpan.insertAdjacentHTML('afterbegin', '<span class="rec-tag">' + (${lang === 'ko' ? "'추천'" : "'Best'"}) + '</span>');
+      }
+      ul.prepend(best.li);
+    }
+    const acts = document.querySelector('.actions');
+    const anchor = acts?.querySelector('a.btn[href$="#downloads"]');
+    if (acts && anchor) {
+      const sz = best.a.querySelector('.sz')?.textContent?.split(' · ').slice(-1)[0] || '';
+      const hasWeb = !!acts.querySelector('a.btn[data-file="web"]');
+      let direct = document.getElementById('heroOsDl');
+      if (!direct) {
+        direct = document.createElement('a');
+        direct.id = 'heroOsDl';
+        direct.className = 'btn' + (hasWeb ? '' : ' primary');
+        direct.rel = 'nofollow';
+        acts.insertBefore(direct, anchor);
+      }
+      direct.href = best.a.href;
+      direct.dataset.app = best.a.dataset.app || '';
+      direct.dataset.file = best.a.dataset.file || '';
+      direct.dataset.os = uOS;
+      direct.innerHTML = '<span class="l">⬇ ' + (${lang === 'ko' ? "osLbl + '용 다운로드'" : "'Download for ' + osLbl"}) + '</span>' + (sz && /B$/.test(sz) ? '<span class="sz">' + sz + '</span>' : '');
+      anchor.classList.remove('primary');
+      const al = anchor.querySelector('.l');
+      if (al) al.textContent = ${lang === 'ko' ? "'전체 파일 (' + links.length + ')'" : "'All files (' + links.length + ')'"};
+    }
+  };
+  syncOsDl();
+  const galLinks = [...document.querySelectorAll('.gallery a')];
+  if (galLinks.length) {
+    const gList = galLinks.map((a) => a.href);
+    let gi = 0, glb = null;
+    const gShow = () => {
+      glb.querySelector('img').src = gList[gi];
+      glb.querySelector('.lb-meta').textContent = gList.length > 1 ? (gi + 1) + ' / ' + gList.length : '';
+      glb.querySelectorAll('.lb-p, .lb-n').forEach((b) => (b.hidden = gList.length < 2));
+    };
+    const gOpen = (idx) => {
+      if (!glb) {
+        glb = document.createElement('div');
+        glb.id = 'lb';
+        glb.hidden = true;
+        glb.innerHTML = '<button class="lb-x" aria-label="${lang === 'ko' ? '닫기' : 'Close'}">×</button><button class="lb-p" aria-label="${lang === 'ko' ? '이전' : 'Previous'}">‹</button><img alt=""><button class="lb-n" aria-label="${lang === 'ko' ? '다음' : 'Next'}">›</button><div class="lb-bar"><span class="lb-meta"></span></div>';
+        glb.addEventListener('click', (ev) => {
+          if (ev.target.closest('.lb-p')) { gi = (gi - 1 + gList.length) % gList.length; gShow(); }
+          else if (ev.target.closest('.lb-n')) { gi = (gi + 1) % gList.length; gShow(); }
+          else if (ev.target === glb || ev.target.closest('.lb-x')) glb.hidden = true;
+        });
+        document.body.appendChild(glb);
+      }
+      gi = idx; gShow(); glb.hidden = false;
+    };
+    galLinks.forEach((a, i) => a.addEventListener('click', (ev) => {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      ev.preventDefault(); gOpen(i);
+    }));
+    document.addEventListener('keydown', (ev) => {
+      if (!glb || glb.hidden) return;
+      if (ev.key === 'Escape') glb.hidden = true;
+      if (ev.key === 'ArrowLeft') { gi = (gi - 1 + gList.length) % gList.length; gShow(); }
+      if (ev.key === 'ArrowRight') { gi = (gi + 1) % gList.length; gShow(); }
+    });
+  }
   document.addEventListener('click', async (e) => {
     const sh = e.target.closest('[data-share]');
     if (sh) {
@@ -670,6 +791,10 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
       const fName = a.dataset.file || a.title || '';
       const sent = track({ type: 'download', app: a.dataset.app, file: fName });${webAppName ? `
       if (sent && WF.test(fName) && webClickN != null) paintWebClick(webClickN + 1);` : ''}
+      if (/\\.(exe|msi|msix|msixbundle|appx|dmg|pkg)$/i.test(fName)) {
+        const ig = document.getElementById('install-guide');
+        if (ig) ig.open = true;
+      }
     }
   });
 })();
@@ -934,7 +1059,11 @@ function appPage(r, lang, idx = 0) {
         `<details class="rel-note" open><summary><span class="rel-tag">${esc(f.q)}</span></summary><div class="rel-note-body"><p>${esc(f.a)}</p></div></details>`
       ).join('')}</div></section>`
     : '';
-  const others = relatedReposFor(r, idx).map((x) => `<li><a href="${esc(appPath(x, lang))}">${x.icon ? `<img src="${esc(x.icon)}" alt="" loading="lazy">` : ''}${esc(nameOf(x, lang))}</a></li>`).join('');
+  const others = relatedReposFor(r, idx).map((x) => {
+    const xn = nameOf(x, lang);
+    const xs = loc(x, 'subtitle', lang) || T[lang].kind(x);
+    return `<li><a href="${esc(appPath(x, lang))}">${x.icon ? `<img src="${esc(x.icon)}" alt="" loading="lazy">` : `<span class="o-ph">${esc((xn || '?')[0])}</span>`}<span class="o-txt"><span class="o-nm">${esc(xn)}</span><span class="o-sub">${esc(xs)}</span></span></a></li>`;
+  }).join('');
   const webApp = isWebApp(r);
   const crumbsLd = webApp
     ? [
@@ -977,7 +1106,8 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${THEME_INIT_SCRIPT}
 <style>${style}${APP_CSS}</style>
 </head>
 <body>
@@ -989,11 +1119,11 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
       ${webRepos.length ? `<a href="${webHome(lang)}"${webApp ? ' aria-current="section"' : ''}>${esc(t.web)}</a>` : ''}
       <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
     </nav>
-    <nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav>
+    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
   </header>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${webApp ? webHome(lang) : (home(lang) || './')}">${esc(webApp ? t.web : t.allApps)}</a> › ${esc(name)}</nav>
   <main class="app">
-    <div class="app-head">${r.icon ? `<img class="app-ico" src="${esc(r.icon)}" alt="${esc(name)}" width="72" height="72">` : ''}<div><h1>${esc(name)}${(() => {
+    <div class="app-head">${r.icon ? `<img class="app-ico" src="${esc(r.icon)}" alt="${esc(name)}" width="76" height="76">` : `<span class="app-ico ph">${esc((name || '?')[0])}</span>`}<div><h1>${esc(name)}${(() => {
       const rec = recencyMap.get(r.name) || '';
       const uStr = fmtDate(rel ? rel.publishedAt : r.pushedAt, lang);
       const cStr = fmtDate(r.createdAt || (rel ? rel.publishedAt : r.pushedAt), lang);
@@ -1004,14 +1134,14 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
     ${desc ? `<p class="lead">${esc(desc)}</p>` : ''}
     <div class="actions">${actions}</div>
     <p class="facts">${esc(facts)}${r.web ? `<span class="dcount" id="webClickBadge" data-app="${esc(r.name)}" hidden></span>` : ''}</p>
-    <p class="wip-note">${lang === 'ko'
-      ? '이 앱은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.'
-      : 'This app is still a work in progress. Your feedback and suggestions help make it better with every update.'} <button type="button" class="wip-btn" data-contact data-contact-custom data-app="${esc(r.name)}">${lang === 'ko' ? '의견 남기기 →' : 'Send feedback →'}</button></p>
-    ${featuresHtml}
     ${gallery}
+    ${featuresHtml}
     ${files}
     ${changelog}
     ${faqHtml}
+    <p class="wip-note"><span>${lang === 'ko'
+      ? '이 앱은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.'
+      : 'This app is still a work in progress. Your feedback and suggestions help make it better with every update.'}</span> <button type="button" class="wip-btn" data-contact data-contact-custom data-app="${esc(r.name)}">${lang === 'ko' ? '의견 남기기 →' : 'Send feedback →'}</button></p>
     ${others ? `<h2>${esc(t.more)}</h2><ul class="others">${others}</ul>` : ''}
   </main>
   <footer>
@@ -1471,7 +1601,8 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${THEME_INIT_SCRIPT}
 ${extraFontLinks}
 <style>${style}${APP_CSS}${POST_CSS}${fontCss}</style>
 </head>
@@ -1485,7 +1616,7 @@ ${extraFontLinks}
       ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
       <a href="${thinksHome(lang)}" aria-current="section">${esc(t.thinks)}</a>
     </nav>
-    <nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav>
+    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
   </header>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${thinksHome(lang)}">${esc(t.thinks)}</a> › ${esc(p.title)}</nav>
   <div class="post-layout${hasToc ? ' has-toc' : ''}">
@@ -1690,7 +1821,8 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${THEME_INIT_SCRIPT}
 ${extraFontLinks}
 <style>${style}${APP_CSS}${POST_CSS}${fontCss}</style>
 </head>
@@ -1703,7 +1835,7 @@ ${extraFontLinks}
       ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
       <a href="${thinksHome(lang)}" aria-current="section">${esc(t.thinks)}</a>
     </nav>
-    <nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav>
+    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
   </header>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${thinksHome(lang)}">${esc(t.thinks)}</a> › ${esc(p.title)}</nav>
   <div class="post-layout">
@@ -1841,7 +1973,8 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${THEME_INIT_SCRIPT}
 ${extraFontLinks}
 <style>${style}${APP_CSS}${POST_CSS}${fontCss}</style>
 </head>
@@ -1855,7 +1988,7 @@ ${extraFontLinks}
       ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
       <a href="${thinksHome(lang)}" aria-current="section">${esc(t.thinks)}</a>
     </nav>
-    <nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav>
+    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
   </header>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${thinksHome(lang)}">${esc(t.thinks)}</a> › <a href="${esc(postPathUrl(p, lang))}">${esc(p.title)}</a> › ${esc(ch.title)}</nav>
   <div class="post-layout${hasToc ? ' has-toc' : ''}">

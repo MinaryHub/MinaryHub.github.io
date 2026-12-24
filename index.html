@@ -14,34 +14,67 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('mh-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <style>
-  :root {
-    --bg: #f7f7f5; --surface: #ffffff; --surface-2: #f0f0ed; --border: #e3e3de;
-    --text: #1b1b19; --muted: #6b6b66; --accent: #2f5bea; --accent-ink: #ffffff;
-    --accent-soft: #e8eefe; --ok: #1f8a4c; --radius: 14px; --logo-bg: transparent; --logo-pad: 0;
-    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+  :root, [data-theme="light"] {
+    --bg: #f6f6f3; --surface: #ffffff; --surface-2: #eeeeea; --border: #e2e2dc; --border-strong: #cfcfc7;
+    --text: #171715; --muted: #62625c; --accent: #2554e8; --accent-ink: #ffffff;
+    --accent-soft: #e6ecfd; --ok: #197a43; --ok-soft: #e6f4ec;
+    --new: #b45309; --new-soft: #fef3c7;
+    --radius: 16px; --logo-bg: transparent; --logo-pad: 0;
+    --shadow: 0 1px 2px rgba(23,23,21,.04), 0 4px 14px rgba(23,23,21,.04);
+    --shadow-hover: 0 8px 24px rgba(23,23,21,.08), 0 2px 6px rgba(23,23,21,.04);
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #111113; --surface: #19191c; --surface-2: #222226; --border: #2c2c31;
-      --text: #ececee; --muted: #9a9aa3; --accent: #7c9cff; --accent-ink: #0d0d10;
-      --accent-soft: #1f2640; --ok: #4cc47f; --shadow: none; --logo-bg: #f3f4ee; --logo-pad: 3px;
+    :root:not([data-theme="light"]) {
+      --bg: #0f1115; --surface: #161920; --surface-2: #1f232d; --border: #272c37; --border-strong: #373e4d;
+      --text: #eef0f4; --muted: #98a0ae; --accent: #6ea0ff; --accent-ink: #0b0e14;
+      --accent-soft: #1b273d; --ok: #4cc47f; --ok-soft: #162a20;
+      --new: #f5b441; --new-soft: #2e2412;
+      --shadow: 0 1px 2px rgba(0,0,0,.22);
+      --shadow-hover: 0 10px 28px rgba(0,0,0,.38);
+      --logo-bg: #f3f4ee; --logo-pad: 3px;
     }
   }
+  [data-theme="dark"] {
+    --bg: #0f1115; --surface: #161920; --surface-2: #1f232d; --border: #272c37; --border-strong: #373e4d;
+    --text: #eef0f4; --muted: #98a0ae; --accent: #6ea0ff; --accent-ink: #0b0e14;
+    --accent-soft: #1b273d; --ok: #4cc47f; --ok-soft: #162a20;
+    --new: #f5b441; --new-soft: #2e2412;
+    --shadow: 0 1px 2px rgba(0,0,0,.22);
+    --shadow-hover: 0 10px 28px rgba(0,0,0,.38);
+    --logo-bg: #f3f4ee; --logo-pad: 3px;
+  }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.6 "Noto Sans KR", system-ui, -apple-system, sans-serif; }
+    font: 15px/1.6 "Plus Jakarta Sans", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   a { color: inherit; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  button { font-family: inherit; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
 
-  header { padding: 56px 0 28px; }
+  header { padding: 40px 0 20px; }
   .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .head-r { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-  .install-btn { font: inherit; font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 999px;
+  .install-btn { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 13px; border-radius: 999px;
     border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); cursor: pointer;
     white-space: nowrap; transition: background .15s, color .15s; }
   .install-btn:hover { background: var(--accent); color: var(--accent-ink); }
+  .theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+    border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    cursor: pointer; padding: 0; transition: color .15s, border-color .15s, background .15s; flex: none; }
+  .theme-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-2); }
+  .theme-btn svg { width: 16px; height: 16px; display: block; }
+  .theme-btn .ico-sun { display: none; }
+  .theme-btn .ico-moon { display: block; }
+  [data-theme="dark"] .theme-btn .ico-sun { display: block; }
+  [data-theme="dark"] .theme-btn .ico-moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-btn .ico-sun { display: block; }
+    :root:not([data-theme="light"]) .theme-btn .ico-moon { display: none; }
+  }
   .sponsor-btn { display: inline-flex; align-items: center; gap: 5px; font: inherit; font-size: 12px; font-weight: 500;
     padding: 5px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, #db2777 35%, var(--border));
     background: color-mix(in srgb, #db2777 8%, var(--surface)); color: var(--text); text-decoration: none;
@@ -51,108 +84,233 @@
   .sponsor-btn:hover .hrt { color: #fff; }
   .lang-sw { margin-left: auto; display: flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
   .head-r .lang-sw { margin-left: 0; }
-  .lang-sw a { color: var(--muted); font-size: 12px; padding: 3px 10px; border-radius: 999px; text-decoration: none; }
+  .lang-sw a { color: var(--muted); font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px; text-decoration: none; transition: color .15s; }
+  .lang-sw a:hover { color: var(--text); }
   .lang-sw a[aria-pressed="true"], .lang-sw a[aria-current="page"] { background: var(--text); color: var(--bg); }
-  .logo { width: 48px; height: 48px; border-radius: 50%; flex: none; background: var(--logo-bg); padding: var(--logo-pad); }
-  h1 { font-size: 30px; margin: 0; letter-spacing: -.02em; }
-  .tagline { color: var(--muted); margin: 10px 0 0; max-width: 620px; }
-  .wip-note { margin: 10px 0 0; max-width: 680px; font-size: 13.5px; line-height: 1.55; color: var(--muted);
-    padding: 8px 13px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
-  .wip-note[hidden] { display: none; }
-  .wip-btn { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 0;
-    margin-left: 6px; cursor: pointer; white-space: nowrap; }
-  .wip-btn:hover { text-decoration: underline; }
-  .meta { color: var(--muted); font-size: 13px; margin-top: 14px; }
-  .meta b { color: var(--text); font-weight: 500; }
+  .logo { width: 46px; height: 46px; border-radius: 50%; flex: none; background: var(--logo-bg); padding: var(--logo-pad); }
+  h1 { font-size: 30px; margin: 0; letter-spacing: -.03em; font-weight: 700; line-height: 1.2; }
+  .tagline { color: var(--muted); margin: 12px 0 0; max-width: 720px; font-size: 15.5px; line-height: 1.6; }
 
-  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 20px; }
-  .search { flex: 1 1 240px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px;
-    background: var(--surface); color: var(--text); font: inherit; }
+  .hero-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .hero-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 500; border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .hero-pill.trust { color: var(--ok); background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 25%, var(--border)); }
+  button.hero-pill { cursor: pointer; transition: border-color .15s, color .15s, background .15s, transform .15s; }
+  button.hero-pill:hover { border-color: var(--accent); color: var(--text); }
+  button.hero-pill.cta { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); font-weight: 600; }
+  button.hero-pill.cta:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .hero-pill[hidden] { display: none; }
+  .meta { color: var(--muted); font-size: 12.5px; margin-left: auto; }
+  .meta b { color: var(--text); font-weight: 600; }
+  .meta:empty { display: none; }
+
+  .wip-note { margin: 0 0 24px; font-size: 13.5px; line-height: 1.55; color: var(--muted);
+    padding: 14px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow); }
+  .wip-note[hidden] { display: none; }
+  .wip-btn { font: inherit; font-weight: 600; color: var(--accent); background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border)); padding: 6px 13px;
+    border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
+  .wip-btn:hover { background: var(--accent); color: var(--accent-ink); }
+
+  /* Sticky Tabs */
+  .tabs-wrap { position: sticky; top: 0; z-index: 20; margin: 0 -20px 18px; padding: 0 20px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border); }
+  .tabs { display: flex; gap: 4px; margin: 0; }
+  .tab { display: inline-flex; align-items: center; gap: 7px; padding: 12px 16px; text-decoration: none;
+    font-size: 14.5px; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px;
+    border-radius: 10px 10px 0 0; transition: color .16s, border-color .16s, background .16s; white-space: nowrap; }
+  .tab svg { width: 15px; height: 15px; opacity: .75; flex: none; }
+  .tab:hover { color: var(--text); background: color-mix(in srgb, var(--surface-2) 65%, transparent); }
+  .tab[aria-selected="true"] { color: var(--text); font-weight: 700; border-bottom-color: var(--accent); }
+  .tab[aria-selected="true"] svg { opacity: 1; color: var(--accent); }
+  .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .tab-cnt { font: 600 11px "JetBrains Mono", monospace; padding: 2px 7px; border-radius: 999px;
+    background: var(--surface-2); color: var(--muted); transition: background .16s, color .16s; }
+  .tab[aria-selected="true"] .tab-cnt { background: var(--accent-soft); color: var(--accent); }
+
+  /* Spotlight / Quick-Start Shelf */
+  .spotlight { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 2px 0 18px; }
+  .spotlight[hidden] { display: none; }
+  .spot-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow); min-width: 0;
+    transition: border-color .18s, transform .18s, box-shadow .18s; }
+  .spot-card:hover { border-color: var(--border-strong); transform: translateY(-1px); box-shadow: var(--shadow-hover); }
+  .spot-kicker { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .01em; }
+  .spot-kicker .sk-l { display: inline-flex; align-items: center; gap: 5px; }
+  .spot-kicker.is-web .sk-l { color: var(--ok); }
+  .spot-kicker.is-os .sk-l { color: var(--accent); }
+  .spot-kicker.is-hot .sk-l { color: var(--new); }
+  .spot-main { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .spot-main .app-ico { width: 42px; height: 42px; border-radius: 10px; }
+  .spot-info { min-width: 0; flex: 1; }
+  .spot-title { font-size: 15px; font-weight: 700; margin: 0; line-height: 1.3;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .spot-title a { text-decoration: none; }
+  .spot-title a:hover { color: var(--accent); }
+  .spot-sub { font-size: 12.5px; color: var(--muted); margin: 2px 0 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .spot-acts { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+  .spot-cta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1; min-width: 0;
+    padding: 7px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600; text-decoration: none;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    transition: background .15s, border-color .15s, color .15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .spot-cta:hover { border-color: var(--accent); color: var(--accent); }
+  .spot-cta.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .spot-cta.primary:hover { filter: brightness(1.06); color: var(--accent-ink); }
+  .spot-more { font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); background: none;
+    border: 0; padding: 6px 4px; cursor: pointer; white-space: nowrap; }
+  .spot-more:hover { color: var(--accent); }
+
+  /* Toolbar & Search */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
+  .search-wrap { position: relative; flex: 1 1 240px; display: flex; align-items: center; min-width: 0; }
+  .search-ico { position: absolute; left: 12px; width: 15px; height: 15px; color: var(--muted); pointer-events: none; }
+  .search { width: 100%; padding: 9px 56px 9px 36px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface); color: var(--text); font: inherit; font-size: 14px; transition: border-color .15s, box-shadow .15s; }
+  .search:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .search::-webkit-search-cancel-button { display: none; }
+  .kbd-hint { position: absolute; right: 10px; font: 600 11px "JetBrains Mono", monospace; color: var(--muted);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; pointer-events: none; }
+  .search-wrap.has-val .kbd-hint, .search:focus ~ .kbd-hint { display: none; }
+  .search-clear { position: absolute; right: 8px; width: 24px; height: 24px; border: 0; border-radius: 50%;
+    background: var(--surface-2); color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer;
+    display: grid; place-items: center; }
+  .search-clear:hover { color: var(--text); background: var(--border); }
+  .search-clear[hidden] { display: none; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; }
   .chip { border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-    padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; }
+    padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s; white-space: nowrap; }
+  .chip:hover { color: var(--text); border-color: var(--border-strong); }
   .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .chip[hidden] { display: none; }
+  .sort-sel { border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .sort-sel:hover { border-color: var(--border-strong); }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; padding-bottom: 64px; }
+  .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+  .filter-bar[hidden] { display: none; }
+  .filter-reset { font: inherit; font-size: 12.5px; font-weight: 600; color: var(--accent); background: none;
+    border: 0; padding: 2px 6px; cursor: pointer; }
+  .filter-reset:hover { text-decoration: underline; }
+  .xtab-btn { font: inherit; font-size: 12.5px; font-weight: 600; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+    border-radius: 999px; padding: 3px 10px; cursor: pointer; transition: background .15s, color .15s; }
+  .xtab-btn:hover { background: var(--accent); color: var(--accent-ink); }
+  .empty-acts { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+  /* Product Grid & Visual-First Cards */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; padding-bottom: 40px; }
+  .grid .state { grid-column: 1 / -1; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); min-width: 0;
-    transition: border-color .18s, box-shadow .18s; }
-  .card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
-  .card-top { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
-  .ttl { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .app-ico { width: 40px; height: 40px; border-radius: 10px; flex: none; object-fit: contain; }
-  .app-ico.ph { display: grid; place-items: center; background: var(--surface-2); color: var(--muted); font-weight: 700; }
-  /* 스크린샷 슬라이더: 한 장씩 표시, 스와이프·화살표·점으로 넘김, 클릭 시 크게 보기 */
-  .shots { position: relative; border-radius: 10px; overflow: hidden; background: var(--surface-2);
-    border: 1px solid var(--border); aspect-ratio: 16 / 10; }
+    overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); min-width: 0;
+    transition: border-color .18s, box-shadow .18s, transform .18s; }
+  .card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+  .card-body { padding: 16px 18px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; }
+  .card-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .ttl { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+  .ttl-text { min-width: 0; flex: 1; }
+  .app-ico { width: 44px; height: 44px; border-radius: 11px; flex: none; object-fit: contain;
+    background: var(--surface-2); border: 1px solid var(--border); }
+  .app-ico.ph { display: grid; place-items: center; background: var(--surface-2); color: var(--muted); font-weight: 700; font-size: 18px; }
+  .card h2 { font-size: 17px; font-weight: 700; margin: 0; letter-spacing: -.015em; line-height: 1.28;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card h2 a { text-decoration: none; }
+  .card h2 a:hover { color: var(--accent); }
+  .card-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.35;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Screenshots inside cards */
+  .shots { position: relative; background: var(--surface-2); border-bottom: 1px solid var(--border); aspect-ratio: 16 / 10; overflow: hidden; }
+  .shots.no-shot { display: grid; place-items: center; }
   .shots .track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
     scrollbar-width: none; overscroll-behavior-x: contain; }
   .shots .track::-webkit-scrollbar { display: none; }
-  .shots .slide { all: unset; box-sizing: border-box; flex: 0 0 100%; height: 100%; scroll-snap-align: start; cursor: zoom-in; }
-  .shots .slide img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .shots .slide { all: unset; box-sizing: border-box; flex: 0 0 100%; height: 100%; scroll-snap-align: start; cursor: zoom-in; overflow: hidden; }
+  .shots .slide img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform .35s ease; }
+  .card:hover .shots .slide img { transform: scale(1.025); }
   .shots .slide:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .shots .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 50%;
-    background: rgba(0,0,0,.5); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .2s; }
+    background: rgba(15,17,21,.62); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .18s, background .15s; backdrop-filter: blur(4px); }
+  .shots .nav:hover { background: rgba(15,17,21,.84); }
   .shots .prev { left: 8px; } .shots .next { right: 8px; }
   .shots:hover .nav, .shots .nav:focus-visible { opacity: 1; }
   @media (hover: none) { .shots .nav { display: none; } }
-  .shots .dots { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
-  .shots .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.5); box-shadow: 0 0 2px rgba(0,0,0,.6); transition: all .2s; }
+  .shots .dots { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; gap: 5px; pointer-events: none; }
+  .shots .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.5); box-shadow: 0 0 3px rgba(0,0,0,.55); transition: all .2s; }
   .shots .dot.on { background: #fff; width: 16px; border-radius: 3px; }
-  #lb { position: fixed; inset: 0; background: rgba(0,0,0,.88); z-index: 50; place-items: center; padding: 48px 16px; }
-  #lb:not([hidden]) { display: grid; }
-  #lb img { max-width: 100%; max-height: calc(100vh - 96px); border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
-  #lb button { position: absolute; background: rgba(255,255,255,.12); color: #fff; border: 0; width: 44px; height: 44px;
-    border-radius: 50%; font-size: 26px; line-height: 1; cursor: pointer; }
-  #lb button:hover { background: rgba(255,255,255,.25); }
-  .lb-x { top: 12px; right: 12px; } .lb-p { left: 12px; top: 50%; } .lb-n { right: 12px; top: 50%; }
-  .lb-c { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: #ccc; font-size: 13px; }
-  .card h2 { font-size: 18px; margin: 0; letter-spacing: -.01em; word-break: break-word; }
-  .card h2 a { text-decoration: none; }
-  .card h2 a:hover { text-decoration: underline; }
-  .card-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: none; }
-  .rec-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700;
-    letter-spacing: .01em; padding: 2px 8px; border-radius: 999px; white-space: nowrap; line-height: 1.45; cursor: help; }
-  .rec-badge.upd { background: color-mix(in srgb, var(--ok) 13%, var(--surface)); color: var(--ok);
-    border: 1px solid color-mix(in srgb, var(--ok) 35%, var(--border)); }
-  .rec-badge.new { background: color-mix(in srgb, #8b5cf6 14%, var(--surface)); color: #7c3aed;
-    border: 1px solid color-mix(in srgb, #8b5cf6 35%, var(--border)); }
-  @media (prefers-color-scheme: dark) {
-    .rec-badge.new { color: #c4b5fd; }
-  }
-  .rec-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
-  .rec-time { color: var(--ok); font-weight: 500; }
-  .ver { font: 600 12px "JetBrains Mono", monospace; color: var(--ok); white-space: nowrap; text-decoration: none; }
-  .ver.pre { color: #c98a12; }
-  .desc { color: var(--muted); margin: 0; font-size: 14.5px; line-height: 1.55;
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 4.65em; }
-  .desc.empty { font-style: italic; opacity: .7; }
-  .tags { display: flex; gap: 6px; flex-wrap: nowrap; overflow: hidden; font-size: 12px; }
-  .tag { background: var(--surface-2); color: var(--muted); padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
-  .lang::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-    background: var(--dot, #999); margin-right: 6px; vertical-align: 1px; }
+  .shot-cnt { position: absolute; top: 9px; right: 9px; font: 600 10.5px "JetBrains Mono", monospace;
+    color: #fff; background: rgba(15,17,21,.58); backdrop-filter: blur(6px); padding: 2px 7px; border-radius: 999px; pointer-events: none; }
 
-  .dl { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+  /* Actionable Lightbox */
+  #lb { position: fixed; inset: 0; background: rgba(10,12,16,.92); z-index: 60; place-items: center; padding: 52px 16px 76px; backdrop-filter: blur(6px); }
+  #lb:not([hidden]) { display: grid; }
+  #lb img { max-width: 100%; max-height: calc(100vh - 138px); border-radius: 10px; box-shadow: 0 16px 56px rgba(0,0,0,.6); }
+  #lb .lb-x, #lb .lb-p, #lb .lb-n { position: absolute; background: rgba(255,255,255,.12); color: #fff; border: 0; width: 44px; height: 44px;
+    border-radius: 50%; font-size: 26px; line-height: 1; cursor: pointer; transition: background .15s; }
+  #lb .lb-x:hover, #lb .lb-p:hover, #lb .lb-n:hover { background: rgba(255,255,255,.26); }
+  .lb-x { top: 12px; right: 14px; } .lb-p { left: 14px; top: 50%; transform: translateY(-50%); } .lb-n { right: 14px; top: 50%; transform: translateY(-50%); }
+  .lb-bar { position: absolute; bottom: 16px; left: 16px; right: 16px; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .lb-meta { color: rgba(255,255,255,.88); font-size: 13.5px; font-weight: 500; }
+  .lb-cta { display: inline-flex; align-items: center; gap: 6px; padding: 7px 15px; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink); text-decoration: none; font-size: 13px; font-weight: 600;
+    transition: filter .15s; }
+  .lb-cta:hover { filter: brightness(1.08); }
+  .lb-cta[hidden] { display: none; }
+
+  .card-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: none; }
+  .rec-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700;
+    letter-spacing: .01em; padding: 2px 8px; border-radius: 999px; white-space: nowrap; line-height: 1.45; cursor: help; }
+  .rec-badge.upd { background: var(--ok-soft); color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 30%, var(--border)); }
+  .rec-badge.new { background: var(--new-soft); color: var(--new); border: 1px solid color-mix(in srgb, var(--new) 32%, var(--border)); }
+  .rec-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex: none; }
+  .rec-time { color: var(--ok); font-weight: 500; }
+  .ver { font: 600 11.5px "JetBrains Mono", monospace; color: var(--muted); white-space: nowrap; text-decoration: none; }
+  .ver.pre { color: #c98a12; }
+  .desc { color: var(--muted); margin: 0; font-size: 13.5px; line-height: 1.55;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 3.1em; }
+  .desc.empty { font-style: italic; opacity: .7; }
+  .card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow: hidden; }
+  .os-strip { display: inline-flex; align-items: center; gap: 4px; flex: none; padding-right: 4px; margin-right: 2px; border-right: 1px solid var(--border); }
+  .os-pill { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+    border-radius: 6px; background: var(--surface-2); color: var(--muted); }
+  .os-pill svg { width: 13px; height: 13px; }
+  .os-pill.me { background: var(--accent-soft); color: var(--accent); }
+  .os-pill.web-p { background: var(--ok-soft); color: var(--ok); }
+  .tags { display: flex; gap: 5px; flex-wrap: nowrap; overflow: hidden; font-size: 11.5px; min-width: 0; }
+  .tag { background: var(--surface-2); color: var(--muted); padding: 2px 8px; border-radius: 6px; white-space: nowrap; border: 0; }
+  .tag-btn { cursor: pointer; font: inherit; font-size: 11.5px; transition: background .14s, color .14s; }
+  .tag-btn:hover { background: var(--accent-soft); color: var(--accent); }
+  .lang::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--dot, #999); margin-right: 5px; vertical-align: 1px; }
+
+  .dl { display: flex; flex-direction: column; gap: 7px; margin-top: auto; padding-top: 2px; }
   .btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-decoration: none;
-    padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2);
-    font-size: 14px; min-width: 0; }
+    padding: 9px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2);
+    font-size: 13.5px; font-weight: 500; min-width: 0; transition: border-color .15s, background .15s, filter .15s; }
   .btn:hover { border-color: var(--accent); }
-  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 500; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.06); }
   .btn .l { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .btn .fname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .btn .sz { font: 12px "JetBrains Mono", monospace; opacity: .75; white-space: nowrap; }
-  .os-ico { width: 16px; height: 16px; flex: none; }
-  .more { font-size: 13px; color: var(--muted); }
-  .more summary { cursor: pointer; }
-  .more .dl { margin-top: 8px; }
-  .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--muted);
-    border-top: 1px solid var(--border); padding-top: 12px; flex-wrap: wrap; }
+  .btn .sz { font: 11.5px "JetBrains Mono", monospace; opacity: .78; white-space: nowrap; }
+  .os-ico { width: 15px; height: 15px; flex: none; }
+  .more { font-size: 12.5px; color: var(--muted); }
+  .more summary { cursor: pointer; user-select: none; padding: 2px 0; transition: color .14s; }
+  .more summary:hover { color: var(--text); }
+  .more .dl { margin-top: 7px; }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted);
+    border-top: 1px solid var(--border); padding-top: 10px; flex-wrap: nowrap; }
   .foot a { color: var(--accent); text-decoration: none; }
   .foot a:hover { text-decoration: underline; }
-  .detail-link { font-size: 12.5px; font-weight: 500; white-space: nowrap; }
-  .foot-r { display: flex; align-items: center; gap: 8px; }
-  .dcount { font: 500 12px "JetBrains Mono", monospace; color: var(--ok); background: var(--surface-2); border-radius: 8px; padding: 3px 9px; white-space: nowrap; cursor: help; }
-  .norel { font-size: 13px; color: var(--muted); background: var(--surface-2); border-radius: 10px; padding: 10px 14px; }
+  .detail-link { font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .foot-r { display: flex; align-items: center; gap: 6px; flex: none; }
+  .dcount { font: 600 11.5px "JetBrains Mono", monospace; color: var(--ok); background: var(--ok-soft); border-radius: 7px; padding: 3px 8px; white-space: nowrap; cursor: help; }
+  .norel { font-size: 13px; color: var(--muted); background: var(--surface-2); border-radius: 10px; padding: 9px 13px; }
 
   .star { display: inline-flex; align-items: center; gap: 5px; font: 500 12px "JetBrains Mono", monospace;
     color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
@@ -160,13 +318,15 @@
   .star:hover { border-color: var(--accent); color: var(--text); }
   .star[aria-pressed="true"] { color: #c98a12; border-color: #c98a12; }
   .star:disabled { opacity: .6; cursor: progress; }
-  .share-mini { display: inline-flex; align-items: center; justify-content: center; font: 500 12px "JetBrains Mono", monospace;
-    color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
-    padding: 3px 8px; cursor: pointer; line-height: 1.3; }
-  .share-mini:hover { border-color: var(--accent); color: var(--text); }
-  .share-mini.ok { color: var(--ok); border-color: var(--ok); }
-  .sort-sel { border: 1px solid var(--border); background: var(--surface); color: var(--text);
-    padding: 6px 10px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; }
+  .save-btn, .share-mini { display: inline-flex; align-items: center; justify-content: center; width: 27px; height: 27px;
+    font: 500 13px "JetBrains Mono", monospace; color: var(--muted); background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 7px; padding: 0; cursor: pointer; line-height: 1;
+    transition: border-color .14s, color .14s, background .14s; }
+  .save-btn:hover, .share-mini:hover { border-color: var(--accent); color: var(--text); }
+  .save-btn[aria-pressed="true"] { color: var(--new); border-color: color-mix(in srgb, var(--new) 45%, var(--border)); background: var(--new-soft); }
+  .share-mini.ok { color: var(--ok); border-color: var(--ok); background: var(--ok-soft); }
+  .share-mini svg { width: 13px; height: 13px; display: block; }
+
   .lang-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     margin-top: 14px; padding: 9px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
     background: var(--accent-soft); color: var(--text); font-size: 13.5px; }
@@ -175,7 +335,7 @@
   .lang-banner .lb-go { padding: 4px 11px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
     font-size: 12.5px; font-weight: 600; text-decoration: none; white-space: nowrap; }
   .lang-banner .lb-x2 { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; padding: 2px 6px; cursor: pointer; }
-  .dl-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 45;
+  .dl-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 65;
     width: min(580px, calc(100vw - 24px)); background: var(--surface); color: var(--text);
     border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: 12px;
     padding: 12px 14px; box-shadow: 0 10px 32px rgba(0,0,0,.22); font-size: 13.5px; line-height: 1.5;
@@ -186,15 +346,16 @@
   .dl-toast button { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; padding: 0 4px; cursor: pointer; flex: none; }
   .auth { font-size: 13px; color: var(--muted); margin-top: 6px; }
   .auth button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; }
-  .state { text-align: center; color: var(--muted); padding: 60px 0; }
-  footer { color: var(--muted); font-size: 13px; padding: 24px 0 40px; border-top: 1px solid var(--border);
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+  .state { text-align: center; color: var(--muted); padding: 60px 16px; }
+  footer { color: var(--muted); font-size: 13px; padding: 24px 0 44px; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; }
   footer .credit { color: var(--muted); white-space: nowrap; }
   footer .credit a { color: inherit; }
   footer .credit a:hover { color: var(--text); text-decoration: underline; }
   footer .foot-r { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
   .contact-link { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; text-decoration: none; }
   .contact-link:hover { text-decoration: underline; }
+
   /* 문의하기 창 (contact.js) */
   dialog.contact { width: min(520px, calc(100vw - 32px)); border: 1px solid var(--border); border-radius: var(--radius);
     background: var(--surface); color: var(--text); padding: 24px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
@@ -212,25 +373,13 @@
   dialog.contact .status { min-height: 1.2em; margin: 0 0 12px; font-size: 14px; }
   dialog.contact .status.err { color: #d14343; } dialog.contact .status.ok { color: var(--ok); }
 
-  /* Apps / Thinks 탭 네비게이션 */
-  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 4px 0 20px; }
-  .tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; text-decoration: none;
-    font-size: 15px; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px;
-    border-radius: 10px 10px 0 0; transition: color .18s, border-color .18s, background .18s; }
-  .tab:hover { color: var(--text); background: var(--surface-2); }
-  .tab[aria-selected="true"] { color: var(--text); font-weight: 700; border-bottom-color: var(--accent); }
-  .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .tab-cnt { font: 600 11px "JetBrains Mono", monospace; padding: 2px 7px; border-radius: 999px;
-    background: var(--surface-2); color: var(--muted); transition: background .18s, color .18s; }
-  .tab[aria-selected="true"] .tab-cnt { background: var(--accent-soft); color: var(--accent); }
-
   /* Thinks 글 목록 (세로형 북커버 카드) */
-  .thinks-list { display: grid; gap: 16px; padding-bottom: 64px; }
+  .thinks-list { display: grid; gap: 16px; padding-bottom: 40px; }
   .think-card { display: flex; gap: 22px; align-items: flex-start;
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 22px 24px; box-shadow: var(--shadow); text-decoration: none;
-    transition: border-color .18s, transform .18s; }
-  .think-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    transition: border-color .18s, transform .18s, box-shadow .18s; }
+  .think-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-hover); }
   .think-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .think-cover { position: relative; width: 108px; aspect-ratio: 1 / 1.45; flex: none;
     border-radius: 4px 8px 8px 4px; overflow: hidden; border: 1px solid var(--border);
@@ -287,12 +436,25 @@
     width: 34px; height: 34px; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer; flex: none; }
   dialog.reader-dlg .rd-body { padding: 24px; overflow-y: auto; max-height: calc(100vh - 140px); }
 
+  @media (max-width: 900px) {
+    .spotlight { grid-template-columns: 1fr; }
+    .meta { margin-left: 0; width: 100%; }
+  }
   @media (max-width: 600px) {
+    .wrap { padding: 0 14px; }
+    .tabs-wrap { margin: 0 -14px 14px; padding: 0 14px; }
+    .tab { padding: 10px 11px; font-size: 13.5px; gap: 5px; }
+    .tab svg { display: none; }
     .think-card { padding: 16px; gap: 16px; }
     .think-cover { width: 82px; }
     .think-title { font-size: 18px; }
+    .grid { grid-template-columns: 1fr; gap: 14px; }
+    .kbd-hint { display: none; }
+    .search { padding-right: 36px; }
+    .wip-note { padding: 12px 14px; }
+    .foot { font-size: 12px; }
   }
-  @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } h1 { font-size: 26px; } header { padding-top: 36px; } }
+  @media (max-width: 420px) { h1 { font-size: 25px; } header { padding-top: 28px; } .logo { width: 40px; height: 40px; } }
 </style>
 </head>
 <body>
@@ -302,33 +464,49 @@
     <span class="lb-acts"><a class="lb-go" id="koBannerGo" href="ko/">한국어로 보기 →</a><button type="button" class="lb-x2" id="koBannerClose" aria-label="닫기">×</button></span>
   </div>
   <header>
-    <div class="brand"><img class="logo" src="logo.webp" alt="" width="48" height="48"><h1 id="title">Minary Studio</h1>
-      <div class="head-r"><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a></nav></div></div>
+    <div class="brand"><img class="logo" src="logo.webp" alt="" width="46" height="46"><h1 id="title">Minary Studio</h1>
+      <div class="head-r"><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle color theme" title="Toggle theme"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a></nav></div></div>
     <p class="tagline" id="tagline"></p>
-    <p class="wip-note" id="wipNote"><span id="wipText">These apps are still a work in progress. Your feedback and suggestions help make them better with every update.</span> <button type="button" class="wip-btn" id="wipBtn" data-contact data-contact-custom>Send feedback →</button></p>
-    <div class="meta" id="meta"></div>
+    <div class="hero-strip" id="heroStrip">
+      <span class="hero-pill trust" id="trustPill">✓ 100% Free · No sign-up</span>
+      <button type="button" class="hero-pill" id="heroOsPill" hidden></button>
+      <button type="button" class="hero-pill cta" id="heroXtabBtn" hidden></button>
+      <div class="meta" id="meta"></div>
+    </div>
     <div class="auth" id="auth" hidden></div>
   </header>
 
-  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
-    <a class="tab" href="./" role="tab" id="tabApps" data-tab="apps" aria-controls="panelApps" aria-selected="true">
-      <span id="tabAppsLbl">Apps</span><span class="tab-cnt" id="cntApps" hidden></span>
-    </a>
-    <a class="tab" href="web/" role="tab" id="tabWeb" data-tab="web" aria-controls="panelWeb" aria-selected="false">
-      <span id="tabWebLbl">Web</span><span class="tab-cnt" id="cntWeb" hidden></span>
-    </a>
-    <a class="tab" href="thinks/" role="tab" id="tabThinks" data-tab="thinks" aria-controls="panelThinks" aria-selected="false">
-      <span id="tabThinksLbl">Thinks</span><span class="tab-cnt" id="cntThinks" hidden></span>
-    </a>
-  </nav>
+  <div class="tabs-wrap">
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
+      <a class="tab" href="./" role="tab" id="tabApps" data-tab="apps" aria-controls="panelApps" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span id="tabAppsLbl">Apps</span><span class="tab-cnt" id="cntApps" hidden></span>
+      </a>
+      <a class="tab" href="web/" role="tab" id="tabWeb" data-tab="web" aria-controls="panelWeb" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
+        <span id="tabWebLbl">Web</span><span class="tab-cnt" id="cntWeb" hidden></span>
+      </a>
+      <a class="tab" href="thinks/" role="tab" id="tabThinks" data-tab="thinks" aria-controls="panelThinks" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span id="tabThinksLbl">Thinks</span><span class="tab-cnt" id="cntThinks" hidden></span>
+      </a>
+    </nav>
+  </div>
 
   <main>
     <section id="panelApps" role="tabpanel" aria-labelledby="tabApps">
+      <div class="spotlight" id="appsSpotlight" hidden></div>
       <div class="toolbar">
-        <input class="search" id="q" type="search" placeholder="Search apps…" aria-label="Search apps">
+        <div class="search-wrap" id="qWrap">
+          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="search" id="q" type="search" placeholder="Search apps…" aria-label="Search apps">
+          <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          <button type="button" class="search-clear" data-clear="q" hidden aria-label="Clear search">×</button>
+        </div>
         <div class="chips" id="chips">
           <button class="chip" type="button" data-os="all" aria-pressed="true">All</button>
           <button class="chip" type="button" data-os="recent" aria-pressed="false">Recent</button>
+          <button class="chip" type="button" data-os="saved" aria-pressed="false" hidden>Saved</button>
           <button class="chip" type="button" data-os="win" aria-pressed="false">Windows</button>
           <button class="chip" type="button" data-os="mac" aria-pressed="false">macOS</button>
           <button class="chip" type="button" data-os="linux" aria-pressed="false">Linux</button>
@@ -340,15 +518,23 @@
           <option value="latest">Latest</option>
         </select>
       </div>
+      <div class="filter-bar" id="appsFilterBar" hidden></div>
       <div class="grid" id="grid"><div class="state" id="loading">Loading…</div></div>
     </section>
 
     <section id="panelWeb" role="tabpanel" aria-labelledby="tabWeb" hidden>
+      <div class="spotlight" id="webSpotlight" hidden></div>
       <div class="toolbar">
-        <input class="search" id="wq" type="search" placeholder="Search web apps…" aria-label="Search web apps">
+        <div class="search-wrap" id="wqWrap">
+          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="search" id="wq" type="search" placeholder="Search web apps…" aria-label="Search web apps">
+          <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          <button type="button" class="search-clear" data-clear="wq" hidden aria-label="Clear search">×</button>
+        </div>
         <div class="chips" id="wchips">
           <button class="chip" type="button" data-wg="all" aria-pressed="true">All</button>
           <button class="chip" type="button" data-wg="recent" aria-pressed="false">Recent</button>
+          <button class="chip" type="button" data-wg="saved" aria-pressed="false" hidden>Saved</button>
           <button class="chip" type="button" data-wg="earth" aria-pressed="false">Earth &amp; Live</button>
           <button class="chip" type="button" data-wg="science" aria-pressed="false">Space &amp; Science</button>
           <button class="chip" type="button" data-wg="eng" aria-pressed="false">Engineering &amp; Math</button>
@@ -360,17 +546,26 @@
           <option value="latest">Latest</option>
         </select>
       </div>
+      <div class="filter-bar" id="webFilterBar" hidden></div>
       <div class="grid" id="webGrid"><div class="state" id="webLoading">Loading…</div></div>
     </section>
 
     <section id="panelThinks" role="tabpanel" aria-labelledby="tabThinks" hidden>
       <div class="toolbar">
-        <input class="search" id="tq" type="search" placeholder="Search posts…" aria-label="Search posts">
+        <div class="search-wrap" id="tqWrap">
+          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="search" id="tq" type="search" placeholder="Search posts…" aria-label="Search posts">
+          <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          <button type="button" class="search-clear" data-clear="tq" hidden aria-label="Clear search">×</button>
+        </div>
         <div class="chips" id="tchips"></div>
       </div>
+      <div class="filter-bar" id="thinksFilterBar" hidden></div>
       <div class="thinks-list" id="thinksList"><div class="state" id="thinksLoading">Loading…</div></div>
     </section>
   </main>
+
+  <p class="wip-note" id="wipNote"><span id="wipText">These apps are still a work in progress. Your feedback and suggestions help make them better with every update.</span> <button type="button" class="wip-btn" id="wipBtn" data-contact data-contact-custom>Send feedback →</button></p>
 
   <footer>
     <span><span id="footNote">This page refreshes release info periodically via GitHub Actions.</span></span>
@@ -462,6 +657,19 @@
       thinksMeta: (n, agoStr) => `<b>${n}</b> post${n === 1 ? '' : 's'}` + (agoStr ? ` · updated ${agoStr}` : ''),
       readMin: (m) => `${m} min read`, pages: (n) => `~${Number(n).toLocaleString('en-US')} page${n === 1 ? '' : 's'}`, details: 'Details →', installApp: 'Install app',
       wipNote: 'These apps are still a work in progress. Your feedback and suggestions help make them better with every update.', wipBtn: 'Send feedback →',
+      trustBadge: '✓ 100% Free · No sign-up', themeToggle: 'Toggle color theme', clearSearch: 'Clear search',
+      savedChip: 'Saved', saveAdd: 'Save to bookmarks', saveRemove: 'Remove bookmark',
+      heroWebCta: (n) => `⚡ Try ${n} no-install 3D web apps →`, heroAppsCta: (n) => `Browse ${n} desktop & mobile apps →`,
+      heroOs: (os) => `Your device: ${os}`, heroOsAll: (os) => `Filtering ${os} · Clear`,
+      spotOs: (os) => `Best for ${os}`, spotPick: 'Featured app', spotPopular: 'Most downloaded', spotWeb: 'Run in browser · No install',
+      spotWebMore: (n) => `All ${n} web apps →`, spotOpen: 'Launch now',
+      showing: (n, tot) => `Showing ${n} of ${tot}`, resetFilter: 'Reset filters',
+      xtabWeb: (q, n) => `⚡ ${n} matching web app${n === 1 ? '' : 's'} for “${q}” →`,
+      xtabApps: (q, n) => `${n} matching app${n === 1 ? '' : 's'} for “${q}” →`,
+      xtabThinks: (q, n) => `${n} matching post${n === 1 ? '' : 's'} for “${q}” →`,
+      moreShort: (n) => `Other platforms · +${n}`,
+      noSaved: 'No saved apps yet. Click ☆ on any card to bookmark it.',
+      lbOpenWeb: '▶ Run in browser', lbDownload: (os) => `⬇ Download for ${os}`, lbDetails: 'Details →',
     },
     ko: {
       search: '앱 검색…', webSearch: '웹 앱 검색…', all: '전체', recentChip: '최근 업데이트', loading: '불러오는 중…',
@@ -500,6 +708,19 @@
       thinksMeta: (n, agoStr) => `글 <b>${n}</b>편` + (agoStr ? ` · 정보 갱신 ${agoStr}` : ''),
       readMin: (m) => `약 ${m}분`, pages: (n) => `약 ${Number(n).toLocaleString('ko-KR')}쪽`, details: '자세히 →', installApp: '앱 설치',
       wipNote: '이곳의 앱들은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.', wipBtn: '의견 남기기 →',
+      trustBadge: '✓ 100% 무료 · 회원가입 없음', themeToggle: '라이트/다크 테마 전환', clearSearch: '검색어 지우기',
+      savedChip: '관심', saveAdd: '관심 앱으로 저장', saveRemove: '관심 해제',
+      heroWebCta: (n) => `⚡ 설치 없이 3D 웹 앱 ${n}개 바로 실행 →`, heroAppsCta: (n) => `데스크톱·모바일 앱 ${n}개 보기 →`,
+      heroOs: (os) => `내 환경: ${os}`, heroOsAll: (os) => `${os}만 보는 중 · 해제`,
+      spotOs: (os) => `${os} 추천 앱`, spotPick: '대표 추천 앱', spotPopular: '인기 다운로드', spotWeb: '설치 없이 바로 실행',
+      spotWebMore: (n) => `웹 앱 전체 (${n}) →`, spotOpen: '바로 실행',
+      showing: (n, tot) => `전체 ${tot}개 중 ${n}개 표시`, resetFilter: '필터 초기화',
+      xtabWeb: (q, n) => `⚡ 웹 탭에 “${q}” 일치 결과 ${n}개 보기 →`,
+      xtabApps: (q, n) => `Apps 탭에 “${q}” 일치 결과 ${n}개 보기 →`,
+      xtabThinks: (q, n) => `Thinks 탭에 “${q}” 일치 결과 ${n}개 보기 →`,
+      moreShort: (n) => `다른 플랫폼 · +${n}개`,
+      noSaved: '저장된 관심 앱이 없습니다. 카드 하단의 ☆ 버튼을 눌러 모아보세요.',
+      lbOpenWeb: '▶ 웹에서 바로 실행', lbDownload: (os) => `⬇ ${os}용 다운로드`, lbDetails: '자세히 →',
     },
   };
   const t = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v; };
@@ -731,11 +952,12 @@
     return d;
   }
 
-  function assetBtn(a, primary) {
+  function assetBtn(a, primary, compactLabel = false) {
     const { os, arch } = classify(a.name);
     const archLabel = os === 'mac' ? ({ arm64: 'Apple Silicon', x64: 'Intel', universal: 'Universal' }[arch] || '') : arch;
     const disp = a.label || a.name;
-    const label = primary ? t('dlFor', `${osLabel(os)}${archLabel ? ' ' + archLabel : ''}`) : disp;
+    const osText = `${osLabel(os)}${archLabel ? ' ' + archLabel : ''}`;
+    const label = (primary || compactLabel) ? t('dlFor', osText) : disp;
     return `<a class="btn${primary ? ' primary' : ''}" href="${esc(a.url)}" title="${esc(disp)}" data-file="${esc(a.name)}" data-os="${os}" rel="nofollow">
       <span class="l">${ICONS[os]}<span class="fname">${esc(label)}</span></span><span class="sz">${fmtSize(a.size)}</span></a>`;
   }
@@ -743,13 +965,17 @@
   // 모든 방문자가 IP·로그인·새로고침 여부와 무관하게 100% 동일한 화면을 보도록 빌드된 data/repos.json을 단일 소스로 사용
   const shotsOf = (r) => r.screenshotsByLang?.[lang] || r.screenshots || [];
 
-  function shotsHtml(r) {
+  function shotsHtml(r, ctaMeta = null) {
     const s = shotsOf(r);
-    if (!s.length) return '';
+    const name = loc(r, 'displayName') || r.name;
+    if (!s.length) {
+      return `<div class="shots no-shot">${r.icon ? `<img class="app-ico" src="${esc(r.icon)}" alt="" width="56" height="56" loading="lazy">` : `<span class="app-ico ph">${esc((name || '?')[0])}</span>`}</div>`;
+    }
     const n = s.length;
-    return `<div class="shots" data-shots="${esc(JSON.stringify(s))}">
-      <div class="track">${s.map((u, i) => `<button class="slide" data-i="${i}" aria-label="${esc(t('shotOpen', loc(r, 'displayName'), i + 1, n))}"><img src="${esc(u)}" alt="${esc(t('shotAlt', loc(r, 'displayName'), i + 1))}" loading="lazy" draggable="false"></button>`).join('')}</div>
-      ${n > 1 ? `<button class="nav prev" aria-label="${t('shotPrev')}">‹</button><button class="nav next" aria-label="${t('shotNext')}">›</button>
+    const ctaAttrs = ctaMeta ? ` data-title="${esc(name)}" data-cta-href="${esc(ctaMeta.href)}" data-cta-label="${esc(ctaMeta.label)}" data-cta-ext="${ctaMeta.ext ? '1' : '0'}" data-cta-app="${esc(r.name)}" data-cta-file="${esc(ctaMeta.file || '')}" data-cta-os="${esc(ctaMeta.os || '')}"` : ` data-title="${esc(name)}"`;
+    return `<div class="shots" data-shots="${esc(JSON.stringify(s))}"${ctaAttrs}>
+      <div class="track">${s.map((u, i) => `<button class="slide" data-i="${i}" aria-label="${esc(t('shotOpen', name, i + 1, n))}"><img src="${esc(u)}" alt="${esc(t('shotAlt', name, i + 1))}" loading="lazy" draggable="false"></button>`).join('')}</div>
+      ${n > 1 ? `<span class="shot-cnt" aria-hidden="true">1 / ${n}</span><button class="nav prev" aria-label="${t('shotPrev')}">‹</button><button class="nav next" aria-label="${t('shotNext')}">›</button>
       <div class="dots">${s.map((_, i) => `<span class="dot${i ? '' : ' on'}"></span>`).join('')}</div>` : ''}</div>`;
   }
   const shotIndex = (t) => Math.round(t.scrollLeft / Math.max(1, t.clientWidth));
@@ -757,20 +983,26 @@
   document.addEventListener('scroll', (e) => {
     const t = e.target; if (!t.classList?.contains('track')) return;
     const i = shotIndex(t);
+    const n = t.children.length;
     t.parentElement.querySelectorAll('.dot').forEach((d, k) => d.classList.toggle('on', k === i));
+    const cnt = t.parentElement.querySelector('.shot-cnt');
+    if (cnt) cnt.textContent = `${i + 1} / ${n}`;
   }, true);
 
-  // 스크린샷 라이트박스
+  // 액션 연동 스크린샷 라이트박스
   const lb = document.createElement('div');
   lb.id = 'lb'; lb.hidden = true;
   const lbLabels = () => [['.lb-x', 'close'], ['.lb-p', 'prev'], ['.lb-n', 'next']].forEach(([sel, k]) => lb.querySelector(sel).setAttribute('aria-label', t(k)));
-  lb.innerHTML = '<button class="lb-x">×</button><button class="lb-p">‹</button><img alt=""><button class="lb-n">›</button><div class="lb-c"></div>';
+  lb.innerHTML = '<button class="lb-x">×</button><button class="lb-p">‹</button><img alt=""><button class="lb-n">›</button><div class="lb-bar"><span class="lb-meta"></span><a class="lb-cta" href="#" hidden></a></div>';
   lbLabels();
   document.body.appendChild(lb);
-  let lbList = [], lbI = 0;
+  let lbList = [], lbI = 0, lbTitle = '';
   const lbShow = () => {
     lb.querySelector('img').src = lbList[lbI];
-    lb.querySelector('.lb-c').textContent = lbList.length > 1 ? `${lbI + 1} / ${lbList.length}` : '';
+    const parts = [];
+    if (lbTitle) parts.push(lbTitle);
+    if (lbList.length > 1) parts.push(`${lbI + 1} / ${lbList.length}`);
+    lb.querySelector('.lb-meta').textContent = parts.join(' · ');
     lb.querySelectorAll('.lb-p, .lb-n').forEach((b) => (b.hidden = lbList.length < 2));
   };
   const lbStep = (d) => { lbI = (lbI + d + lbList.length) % lbList.length; lbShow(); };
@@ -778,8 +1010,30 @@
     const nav = e.target.closest('.shots .nav');
     if (nav) { const box = nav.closest('.shots'); shotGo(box, shotIndex(box.querySelector('.track')) + (nav.classList.contains('next') ? 1 : -1)); return; }
     const sl = e.target.closest('.shots .slide');
-    if (sl) { lbList = JSON.parse(sl.closest('.shots').dataset.shots); lbI = +sl.dataset.i; lbShow(); lb.hidden = false; return; }
+    if (sl) {
+      const box = sl.closest('.shots');
+      lbList = JSON.parse(box.dataset.shots);
+      lbI = +sl.dataset.i;
+      lbTitle = box.dataset.title || '';
+      const cta = lb.querySelector('.lb-cta');
+      if (box.dataset.ctaHref && box.dataset.ctaLabel) {
+        cta.href = box.dataset.ctaHref;
+        cta.textContent = box.dataset.ctaLabel;
+        cta.dataset.app = box.dataset.ctaApp || '';
+        cta.dataset.file = box.dataset.ctaFile || '';
+        cta.dataset.os = box.dataset.ctaOs || '';
+        if (box.dataset.ctaExt === '1') { cta.target = '_blank'; cta.rel = 'noopener'; }
+        else { cta.removeAttribute('target'); cta.rel = 'nofollow'; }
+        cta.hidden = false;
+      } else {
+        cta.hidden = true;
+      }
+      lbShow();
+      lb.hidden = false;
+      return;
+    }
     if (lb.hidden) return;
+    if (e.target.closest('.lb-cta')) return;
     if (e.target.closest('.lb-p')) lbStep(-1);
     else if (e.target.closest('.lb-n')) lbStep(1);
     else if (e.target === lb || e.target.closest('.lb-x')) lb.hidden = true;
@@ -790,6 +1044,15 @@
     if (e.key === 'ArrowLeft') lbStep(-1);
     if (e.key === 'ArrowRight') lbStep(1);
   });
+
+  // 관심 앱(북마크) 로컬 저장
+  const SAVED_KEY = 'mh-saved';
+  const savedSet = new Set();
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+    if (Array.isArray(raw)) raw.forEach((x) => { if (typeof x === 'string') savedSet.add(x); });
+  } catch {}
+  const persistSaved = () => { try { localStorage.setItem(SAVED_KEY, JSON.stringify([...savedSet])); } catch {} };
 
   // 설치 파일 없이 웹 링크로만 쓰는 앱은 Web 탭, 나머지(다운로드·소스)는 Apps 탭 (관리자 tab 지정 시 우선)
   const isWebApp = (r) => r.tab === 'web' ? true : r.tab === 'apps' ? false : !!r.web && !(r.release?.assets?.length);
@@ -837,41 +1100,65 @@
     return 'creative';
   }
 
+  const pickMainAsset = (rel) => {
+    if (!rel?.assets?.length) return { best: null, main: null, others: [] };
+    const scored = rel.assets.map((a) => {
+      const c = classify(a.name);
+      const archScore = userOS === 'mac'
+        ? ({ universal: 3, arm64: 2, x64: 1 }[c.arch] || 0)
+        : ({ x64: 2, universal: 2 }[c.arch] || 0);
+      const fmtScore = userOS === 'linux' ? (/\.(appimage|deb|tar\.gz)$/i.test(a.name) ? 1 : 0) : (/\.zip$/i.test(a.name) ? 0.5 : 0);
+      const prefOsScore = ({ win: 4, android: 3, mac: 2, linux: 1 }[c.os] || 0);
+      return { a, s: (c.os === userOS ? 100 : 0) + prefOsScore + archScore + fmtScore + (/setup|install|\.msi$|\.dmg$/i.test(a.name) ? 1 : 0) };
+    }).sort((x, y) => y.s - x.s);
+    const best = scored[0].s >= 100 ? scored[0].a : null;
+    const main = best || scored[0].a;
+    return { best, main, others: rel.assets.filter((a) => a !== main) };
+  };
+
   function card(r, idx = 0) {
     const rel = r.release;
-    const color = LANG_COLORS[r.language] || '#999';
     let dl = '';
     const web = r.web ? `<div class="dl"><a class="btn primary" href="${esc(r.web)}" title="${t('webTitle')}" data-file="web" target="_blank" rel="noopener">
       <span class="l">${ICONS.web}<span class="fname">${t('webRun')}</span></span><span class="sz">${t('noInstall')}</span></a></div>` : '';
     const osTags = [...new Set((rel?.assets || []).map((a) => classify(a.name).os).filter((o) => o !== 'other'))];
+    const picked = pickMainAsset(rel);
+    const name = loc(r, 'displayName') || r.name;
+    const subtitle = loc(r, 'subtitle') || '';
+    const desc = loc(r, 'description');
+    const pageHref = r.page ? `${lang === 'ko' ? 'ko/' : ''}apps/${esc(slugOf(r.name))}/` : '';
+    let ctaMeta = null;
+    if (r.web) {
+      ctaMeta = { href: r.web, label: t('lbOpenWeb'), ext: true, file: 'web', os: 'web' };
+    } else if (picked.main) {
+      const mc = classify(picked.main.name);
+      ctaMeta = { href: picked.main.url, label: t('lbDownload', osLabel(mc.os)), ext: false, file: picked.main.name, os: mc.os };
+    } else if (pageHref) {
+      ctaMeta = { href: pageHref, label: t('lbDetails'), ext: false };
+    }
     if (rel && rel.assets.length) {
-      const scored = rel.assets.map((a) => { const c = classify(a.name);
-        const archScore = userOS === 'mac'
-          ? ({ universal: 3, arm64: 2, x64: 1 }[c.arch] || 0)   // Mac: Apple Silicon 우선
-          : ({ x64: 2, universal: 2 }[c.arch] || 0);
-        const fmtScore = userOS === 'linux' ? (/\.(appimage|deb|tar\.gz)$/i.test(a.name) ? 1 : 0) : (/\.zip$/i.test(a.name) ? 0.5 : 0);
-        return { a, s: (c.os === userOS ? 10 : 0) + archScore + fmtScore + (/setup|install|\.msi$|\.dmg$/i.test(a.name) ? 1 : 0) }; })
-        .sort((x, y) => y.s - x.s);
-      const best = scored[0].s >= 10 ? scored[0].a : null;
-      const rest = rel.assets.filter((a) => a !== best);
-      dl = `<div class="dl">${best ? assetBtn(best, true) : ''}${!best && rest.length <= 3 ? rest.map((a) => assetBtn(a)).join('') : ''}</div>`;
-      if (best || rest.length > 3) {
-        const others = best ? rest : rel.assets;
-        if (others.length) dl += `<details class="more"><summary>${t('more', others.length)}</summary><div class="dl">${others.map((a) => assetBtn(a)).join('')}</div></details>`;
+      // 기기(iOS·macOS 등)에 일치하는 빌드가 없어도 항상 대표 버튼 1개를 보여 주어 빈 .dl 버그와 카드 높이 들쭉날쭉함을 제거
+      const mainBtn = picked.best
+        ? assetBtn(picked.best, true)
+        : assetBtn(picked.main, false, true);
+      dl = `<div class="dl">${mainBtn}`;
+      if (picked.others.length) {
+        dl += `<details class="more"><summary>${t('moreShort', picked.others.length)}</summary><div class="dl">${picked.others.map((a) => assetBtn(a, false)).join('')}</div></details>`;
       }
+      dl += '</div>';
     } else if (rel) {
-      dl = `<div class="norel">${t('noAssets')}</div>`;
+      dl = `<div class="dl"><div class="norel">${t('noAssets')}</div></div>`;
     } else if (!web) {
-      dl = `<div class="norel">${t('noBuild')}</div>`;
+      dl = `<div class="dl"><div class="norel">${t('noBuild')}</div></div>`;
     }
     dl = web + dl;
-    const name = loc(r, 'displayName') || r.name, desc = loc(r, 'description');
-    // 검색은 두 언어 이름·설명 모두에서
-    const q = [name, r.name, r.displayName, r.displayNameEn, r.displayNameKo, desc, r.description, r.descriptionEn, r.descriptionKo,
+    // 검색은 두 언어 이름·부제·설명 모두에서
+    const q = [name, r.name, r.displayName, r.displayNameEn, r.displayNameKo, subtitle, r.subtitleEn, r.subtitleKo, desc, r.description, r.descriptionEn, r.descriptionKo,
       r.language, ...(r.topics || [])].filter(Boolean).join(' ').toLowerCase();
-    const pageHref = r.page ? `${lang === 'ko' ? 'ko/' : ''}apps/${esc(slugOf(r.name))}/` : '';
     const shareHref = pageHref ? new URL(pageHref, ROOT_URL).href : (r.web || r.url || location.href);
-    const shareBtn = `<button class="share-mini" type="button" data-share-url="${esc(shareHref)}" data-share-title="${esc(name)}" title="${esc(t('share'))}" aria-label="${esc(t('share'))}">🔗</button>`;
+    const shareBtn = `<button class="share-mini" type="button" data-share-url="${esc(shareHref)}" data-share-title="${esc(name)}" title="${esc(t('share'))}" aria-label="${esc(t('share'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>`;
+    const isSaved = savedSet.has(r.name);
+    const saveBtn = `<button class="save-btn" type="button" data-save-app="${esc(r.name)}" aria-pressed="${isSaved}" title="${esc(t(isSaved ? 'saveRemove' : 'saveAdd'))}" aria-label="${esc(t(isSaved ? 'saveRemove' : 'saveAdd'))}">${isSaved ? '★' : '☆'}</button>`;
     const rec = recencyMap.get(r.name) || '';
     const updAt = rel ? rel.publishedAt : r.pushedAt;
     const updTs = updAt ? new Date(updAt).getTime() : 0;
@@ -888,15 +1175,22 @@
       ? t('released', isRecent7d ? ago(rel.publishedAt) : fmtDate(rel.publishedAt))
       : r.pushedAt ? t('updated', isRecent7d ? ago(r.pushedAt) : fmtDate(r.pushedAt)) : '';
     const footTimeHtml = `<span${rec ? ' class="rec-time"' : ''}${updAt ? ` title="${esc(fmtDate(updAt))}"` : ''}>${esc(footTimeText)}</span>`;
+    const osStripItems = isWebApp(r)
+      ? `<span class="os-pill web-p" title="${esc(t('noInstall'))}">${ICONS.web}</span>`
+      : osTags.map((o) => `<span class="os-pill${o === userOS ? ' me' : ''}" title="${esc(osLabel(o))}">${ICONS[o]}</span>`).join('');
+    const osStripHtml = osStripItems ? `<span class="os-strip">${osStripItems}</span>` : '';
+    const topicBtns = (r.topics || []).slice(0, 2).map((tp) => `<button type="button" class="tag tag-btn" data-topic="${esc(tp)}">${esc(tp)}</button>`).join('');
     return `<article class="card" data-app="${esc(r.name)}" data-idx="${idx}" data-ts="${updTs}" data-rec="${rec}" data-rel="${rel ? 1 : 0}" data-os="${esc(osTags.join(' '))}" data-wg="${webGroupOf(r)}" data-detail="${esc(pageHref)}" data-q="${esc(q)}">
-      <div class="card-top"><div class="ttl">${r.icon ? `<img class="app-ico" src="${esc(r.icon)}" alt="" width="40" height="40" loading="lazy">` : `<span class="app-ico ph">${esc((name || '?')[0])}</span>`}<h2>${pageHref ? `<a href="${pageHref}">${esc(name)}</a>` : esc(name)}</h2></div>
-        ${badgesHtml}</div>
-      <p class="desc${desc ? '' : ' empty'}">${esc(desc || t('noDesc'))}</p>
-      <div class="tags">${r.language ? `<span class="tag lang" style="--dot:${color}">${esc(r.language)}</span>` : ''}${(r.topics || []).slice(0, 2).map((tp) => `<span class="tag">${esc(tp)}</span>`).join('')}</div>
-      ${shotsHtml(r)}
-      ${dl}
-      <div class="foot">${footTimeHtml}
-        <div class="foot-r">${pageHref ? `<a class="detail-link" href="${pageHref}">${esc(t('details'))}</a>` : ''}<span class="dcount" data-app="${esc(r.name)}" data-kind="${isWebApp(r) ? 'web' : 'app'}"${r.web ? ' data-web="1"' : ''} hidden></span>${shareBtn}${!SHOW_STARS || r.external ? '' : `<button class="star" type="button" data-repo="${esc(r.name)}" aria-pressed="false" title="${t('starGive')}"><span class="si">☆</span><span class="sn">${Number(r.stars) || 0}</span></button>`}</div></div>
+      ${shotsHtml(r, ctaMeta)}
+      <div class="card-body">
+        <div class="card-top"><div class="ttl">${r.icon ? `<img class="app-ico" src="${esc(r.icon)}" alt="" width="44" height="44" loading="lazy">` : `<span class="app-ico ph">${esc((name || '?')[0])}</span>`}<div class="ttl-text"><h2>${pageHref ? `<a href="${pageHref}">${esc(name)}</a>` : esc(name)}</h2>${subtitle ? `<p class="card-sub" title="${esc(subtitle)}">${esc(subtitle)}</p>` : ''}</div></div>
+          ${badgesHtml}</div>
+        <p class="desc${desc ? '' : ' empty'}">${esc(desc || t('noDesc'))}</p>
+        <div class="card-meta">${osStripHtml}<div class="tags">${topicBtns}</div></div>
+        ${dl}
+        <div class="foot">${footTimeHtml}
+          <div class="foot-r">${pageHref ? `<a class="detail-link" href="${pageHref}">${esc(t('details'))}</a>` : ''}<span class="dcount" data-app="${esc(r.name)}" data-kind="${isWebApp(r) ? 'web' : 'app'}"${r.web ? ' data-web="1"' : ''} hidden></span>${saveBtn}${shareBtn}${!SHOW_STARS || r.external ? '' : `<button class="star" type="button" data-repo="${esc(r.name)}" aria-pressed="false" title="${t('starGive')}"><span class="si">☆</span><span class="sn">${Number(r.stars) || 0}</span></button>`}</div></div>
+      </div>
     </article>`;
   }
 
@@ -1058,10 +1352,104 @@
   track({ type: 'visit' });
 
   // 다운로드 후 Windows SmartScreen / macOS Gatekeeper 안내 토스트 & 공유 버튼
+  const SHARE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+  let syncSavedChips = () => {};
+  let syncSpotlights = () => {};
   let dlToastTimer = 0;
   const dlToast = $('#dlToast'), dlToastMsg = $('#dlToastMsg');
   $('#dlToastClose')?.addEventListener('click', () => { if (dlToast) dlToast.hidden = true; });
   document.addEventListener('click', async (e) => {
+    const save = e.target.closest('.save-btn');
+    if (save) {
+      const appName = save.dataset.saveApp || '';
+      if (!appName) return;
+      const adding = !savedSet.has(appName);
+      if (adding) savedSet.add(appName); else savedSet.delete(appName);
+      persistSaved();
+      document.querySelectorAll('.save-btn').forEach((b) => {
+        if (b.dataset.saveApp !== appName) return;
+        b.setAttribute('aria-pressed', String(adding));
+        b.textContent = adding ? '★' : '☆';
+        b.title = t(adding ? 'saveRemove' : 'saveAdd');
+        b.setAttribute('aria-label', t(adding ? 'saveRemove' : 'saveAdd'));
+      });
+      syncSavedChips();
+      if (osFilter === 'saved' && activeTab === 'apps') applyFilter();
+      if (webGroup === 'saved' && activeTab === 'web') applyWebFilter();
+      return;
+    }
+    const tp = e.target.closest('.tag-btn[data-topic]');
+    if (tp) {
+      const topic = tp.dataset.topic || '';
+      const input = activeTab === 'web' ? $('#wq') : $('#q');
+      if (!input) return;
+      input.value = input.value.trim().toLowerCase() === topic.toLowerCase() ? '' : topic;
+      if (activeTab === 'web') {
+        if (webGroup !== 'all') {
+          webGroup = 'all';
+          document.querySelectorAll('#wchips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.wg === 'all')));
+        }
+        applyWebFilter();
+      } else {
+        if (osFilter !== 'all') {
+          osFilter = 'all';
+          document.querySelectorAll('#chips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.os === 'all')));
+        }
+        applyFilter();
+      }
+      input.focus();
+      return;
+    }
+    const clr = e.target.closest('.search-clear[data-clear]');
+    if (clr) {
+      const input = document.getElementById(clr.dataset.clear);
+      if (!input) return;
+      input.value = '';
+      if (input.id === 'q') applyFilter();
+      else if (input.id === 'wq') applyWebFilter();
+      else if (input.id === 'tq') applyThinkFilter();
+      input.focus();
+      return;
+    }
+    const rst = e.target.closest('[data-reset-filter]');
+    if (rst) {
+      const target = rst.dataset.resetFilter;
+      if (target === 'apps') {
+        $('#q').value = ''; osFilter = 'all';
+        document.querySelectorAll('#chips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.os === 'all')));
+        applyFilter();
+      } else if (target === 'web') {
+        if ($('#wq')) $('#wq').value = ''; webGroup = 'all';
+        document.querySelectorAll('#wchips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.wg === 'all')));
+        applyWebFilter();
+      } else if (target === 'thinks') {
+        $('#tq').value = ''; thinkTag = 'all';
+        document.querySelectorAll('#tchips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.tag === 'all')));
+        applyThinkFilter();
+      }
+      return;
+    }
+    const xtab = e.target.closest('[data-xtab]');
+    if (xtab) {
+      const tb = xtab.dataset.xtab;
+      const qv = xtab.dataset.q || '';
+      if (tb === 'apps') {
+        $('#q').value = qv; osFilter = 'all';
+        document.querySelectorAll('#chips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.os === 'all')));
+        applyFilter();
+      } else if (tb === 'web') {
+        if ($('#wq')) $('#wq').value = qv; webGroup = 'all';
+        document.querySelectorAll('#wchips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.wg === 'all')));
+        applyWebFilter();
+      } else if (tb === 'thinks') {
+        $('#tq').value = qv; thinkTag = 'all';
+        document.querySelectorAll('#tchips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.tag === 'all')));
+        applyThinkFilter();
+      }
+      setTab(tb);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const sh = e.target.closest('.share-mini');
     if (sh) {
       const url = sh.dataset.shareUrl || location.href;
@@ -1075,14 +1463,15 @@
         sh.classList.add('ok');
         sh.title = t('copied');
         clearTimeout(sh._shareTimer);
-        sh._shareTimer = setTimeout(() => { sh.textContent = '🔗'; sh.classList.remove('ok'); sh.title = t('share'); }, 1800);
+        sh._shareTimer = setTimeout(() => { sh.innerHTML = SHARE_SVG; sh.classList.remove('ok'); sh.title = t('share'); }, 1800);
       } catch {}
       return;
     }
-    const a = e.target.closest('.card a.btn'); if (!a) return;
+    const a = e.target.closest('.card a.btn, .spot-cta[data-app], .lb-cta[data-app]'); if (!a) return;
     const cardEl = a.closest('.card');
-    const appName = cardEl?.dataset.app || '';
+    const appName = a.dataset.app || cardEl?.dataset.app || '';
     const fileName = a.dataset.file || a.title || '';
+    if (!appName || !fileName) return;
     const sent = track({ type: 'download', app: appName, file: fileName });
     if (sent && appName && WEB_FILE.test(fileName)) {
       webCounts[appName] = (webCounts[appName] || 0) + 1;
@@ -1093,7 +1482,7 @@
     }
     const os = a.dataset.os;
     if ((os === 'win' || os === 'mac') && dlToast && dlToastMsg) {
-      const detail = cardEl?.dataset.detail;
+      const detail = cardEl?.dataset.detail || '';
       const linkHtml = detail ? ` <a href="${esc(detail)}#install-guide">${esc(t('guideLink'))}</a>` : '';
       dlToastMsg.innerHTML = (os === 'win' ? t('winTip') : t('macTip')) + linkHtml;
       dlToast.hidden = false;
@@ -1102,9 +1491,59 @@
     }
   });
 
+  // 전역 검색 단축키 (/ 또는 Cmd/Ctrl+K) 및 ESC 초기화
+  document.addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]') || !lb.hidden) return;
+    const tag = (document.activeElement?.tagName || '').toLowerCase();
+    const editing = tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable;
+    if ((e.key === '/' && !editing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+      const input = activeTab === 'web' ? $('#wq') : activeTab === 'thinks' ? $('#tq') : $('#q');
+      if (input) { e.preventDefault(); input.focus(); input.select(); }
+    } else if (e.key === 'Escape' && editing && document.activeElement?.classList?.contains('search')) {
+      const input = document.activeElement;
+      if (input.value) {
+        input.value = '';
+        if (input.id === 'q') applyFilter();
+        else if (input.id === 'wq') applyWebFilter();
+        else if (input.id === 'tq') applyThinkFilter();
+      } else {
+        input.blur();
+      }
+    }
+  });
+
+  const syncSearchWrap = (inputId) => {
+    const inp = document.getElementById(inputId);
+    const wrap = document.getElementById(inputId + 'Wrap');
+    const clr = wrap?.querySelector('.search-clear');
+    const has = !!(inp && inp.value.trim());
+    if (wrap) wrap.classList.toggle('has-val', has);
+    if (clr) clr.hidden = !has;
+  };
+  const crossTabButtons = (qRaw, currentTab) => {
+    const q = qRaw.trim().toLowerCase();
+    if (!q) return '';
+    const btns = [];
+    if (currentTab !== 'apps') {
+      const n = [...document.querySelectorAll('#grid .card')].filter((el) => (el.dataset.q || '').includes(q)).length;
+      if (n) btns.push(`<button type="button" class="xtab-btn" data-xtab="apps" data-q="${esc(qRaw)}">${esc(t('xtabApps', qRaw, n))}</button>`);
+    }
+    if (currentTab !== 'web') {
+      const n = [...document.querySelectorAll('#webGrid .card')].filter((el) => (el.dataset.q || '').includes(q)).length;
+      if (n) btns.push(`<button type="button" class="xtab-btn" data-xtab="web" data-q="${esc(qRaw)}">${esc(t('xtabWeb', qRaw, n))}</button>`);
+    }
+    if (currentTab !== 'thinks') {
+      const n = [...document.querySelectorAll('#thinksList .think-card')].filter((el) => (el.dataset.q || '').includes(q)).length;
+      if (n) btns.push(`<button type="button" class="xtab-btn" data-xtab="thinks" data-q="${esc(qRaw)}">${esc(t('xtabThinks', qRaw, n))}</button>`);
+    }
+    return btns.join('');
+  };
+
   let osFilter = 'all';
   function applyFilter() {
-    const q = $('#q').value.trim().toLowerCase();
+    const qRaw = $('#q').value.trim();
+    const q = qRaw.toLowerCase();
+    syncSearchWrap('q');
     const grid = $('#grid');
     $('#empty')?.remove();
     const prev = [...grid.querySelectorAll('.card')];
@@ -1115,16 +1554,33 @@
     let shown = 0;
     for (const el of cards) {
       const osList = (el.dataset.os || '').split(' ').filter(Boolean);
-      const matchChip = osFilter === 'all' ? true : osFilter === 'recent' ? !!el.dataset.rec : osList.includes(osFilter);
+      const matchChip = osFilter === 'all' ? true : osFilter === 'recent' ? !!el.dataset.rec : osFilter === 'saved' ? savedSet.has(el.dataset.app) : osList.includes(osFilter);
       const ok = matchChip && (!q || el.dataset.q.includes(q));
       el.hidden = !ok; if (ok) shown++;
     }
-    if (!shown && cards.length) grid.insertAdjacentHTML('beforeend', `<div class="state" id="empty">${t('noMatch')}</div>`);
+    const filtered = osFilter !== 'all' || !!q;
+    const xbtns = crossTabButtons(qRaw, 'apps');
+    const fb = $('#appsFilterBar');
+    if (fb) {
+      fb.hidden = !cards.length || (!filtered && !xbtns);
+      if (!fb.hidden) {
+        fb.innerHTML = `<span>${esc(t('showing', shown, cards.length))}</span>` +
+          `<button type="button" class="filter-reset" data-reset-filter="apps">${esc(t('resetFilter'))}</button>${xbtns}`;
+      }
+    }
+    if (!shown && cards.length) {
+      const msg = osFilter === 'saved' && !q ? t('noSaved') : t('noMatch');
+      grid.insertAdjacentHTML('beforeend', `<div class="state" id="empty"><div>${esc(msg)}</div><div class="empty-acts"><button type="button" class="xtab-btn" data-reset-filter="apps">${esc(t('resetFilter'))}</button>${xbtns}</div></div>`);
+    }
+    syncSpotlights();
+    syncHeader();
   }
 
   let webGroup = 'all';
   function applyWebFilter() {
-    const q = ($('#wq')?.value || '').trim().toLowerCase();
+    const qRaw = ($('#wq')?.value || '').trim();
+    const q = qRaw.toLowerCase();
+    syncSearchWrap('wq');
     const grid = $('#webGrid');
     $('#webEmpty')?.remove();
     const prev = [...grid.querySelectorAll('.card')];
@@ -1134,11 +1590,25 @@
     if (cards.some((el, i) => el !== prev[i])) for (const el of cards) grid.appendChild(el);
     let shown = 0;
     for (const el of cards) {
-      const matchChip = webGroup === 'all' ? true : webGroup === 'recent' ? !!el.dataset.rec : el.dataset.wg === webGroup;
+      const matchChip = webGroup === 'all' ? true : webGroup === 'recent' ? !!el.dataset.rec : webGroup === 'saved' ? savedSet.has(el.dataset.app) : el.dataset.wg === webGroup;
       const ok = matchChip && (!q || el.dataset.q.includes(q));
       el.hidden = !ok; if (ok) shown++;
     }
-    if (!shown && cards.length) grid.insertAdjacentHTML('beforeend', `<div class="state" id="webEmpty">${t('noMatch')}</div>`);
+    const filtered = webGroup !== 'all' || !!q;
+    const xbtns = crossTabButtons(qRaw, 'web');
+    const fb = $('#webFilterBar');
+    if (fb) {
+      fb.hidden = !cards.length || (!filtered && !xbtns);
+      if (!fb.hidden) {
+        fb.innerHTML = `<span>${esc(t('showing', shown, cards.length))}</span>` +
+          `<button type="button" class="filter-reset" data-reset-filter="web">${esc(t('resetFilter'))}</button>${xbtns}`;
+      }
+    }
+    if (!shown && cards.length) {
+      const msg = webGroup === 'saved' && !q ? t('noSaved') : t('noMatch');
+      grid.insertAdjacentHTML('beforeend', `<div class="state" id="webEmpty"><div>${esc(msg)}</div><div class="empty-acts"><button type="button" class="xtab-btn" data-reset-filter="web">${esc(t('resetFilter'))}</button>${xbtns}</div></div>`);
+    }
+    syncSpotlights();
   }
 
   // ── Thinks 탭 상태·렌더링·필터·로컬 미리보기 읽기 창 ──
@@ -1188,15 +1658,28 @@
   }
 
   function applyThinkFilter() {
-    const q = $('#tq').value.trim().toLowerCase();
+    const qRaw = $('#tq').value.trim();
+    const q = qRaw.toLowerCase();
+    syncSearchWrap('tq');
     let shown = 0;
-    document.querySelectorAll('#thinksList .think-card').forEach((el) => {
+    const allCards = [...document.querySelectorAll('#thinksList .think-card')];
+    allCards.forEach((el) => {
       const tags = el.dataset.tags ? el.dataset.tags.split('|') : [];
       const ok = (thinkTag === 'all' || tags.includes(thinkTag)) && (!q || el.dataset.q.includes(q));
       el.hidden = !ok; if (ok) shown++;
     });
+    const filtered = thinkTag !== 'all' || !!q;
+    const xbtns = crossTabButtons(qRaw, 'thinks');
+    const fb = $('#thinksFilterBar');
+    if (fb) {
+      fb.hidden = !allCards.length || (!filtered && !xbtns);
+      if (!fb.hidden) {
+        fb.innerHTML = `<span>${esc(t('showing', shown, allCards.length))}</span>` +
+          `<button type="button" class="filter-reset" data-reset-filter="thinks">${esc(t('resetFilter'))}</button>${xbtns}`;
+      }
+    }
     $('#thinksEmpty')?.remove();
-    if (!shown) $('#thinksList').insertAdjacentHTML('beforeend', `<div class="state" id="thinksEmpty">${t('thinksNoMatch')}</div>`);
+    if (!shown && allCards.length) $('#thinksList').insertAdjacentHTML('beforeend', `<div class="state" id="thinksEmpty"><div>${esc(t('thinksNoMatch'))}</div><div class="empty-acts"><button type="button" class="xtab-btn" data-reset-filter="thinks">${esc(t('resetFilter'))}</button>${xbtns}</div></div>`);
   }
 
   function renderThinks() {
@@ -1323,6 +1806,18 @@
     openLocalReader(cardEl.dataset.slug);
   });
 
+  // 라이트 / 다크 수동 테마 전환
+  const themeBtn = $('#themeBtn');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const cur = document.documentElement.dataset.theme ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('mh-theme', next); } catch {}
+    });
+  }
+
   // 화면의 고정 문구를 지금 언어로 바꾸고, 전환 버튼을 누르면 카드까지 다시 그린다
   let rerender = () => {};
   let recentCounts = null;
@@ -1348,25 +1843,29 @@
       }
     }
   }
-  const WG_KEY = { all: 'wgAll', recent: 'wgRecent', earth: 'wgEarth', science: 'wgScience', eng: 'wgEng', creative: 'wgCreative' };
+  const WG_KEY = { all: 'wgAll', recent: 'wgRecent', saved: 'savedChip', earth: 'wgEarth', science: 'wgScience', eng: 'wgEng', creative: 'wgCreative' };
   function applyLang() {
     document.documentElement.lang = lang;
     $('#tabAppsLbl').textContent = t('tabApps');
     $('#tabWebLbl').textContent = t('tabWeb');
     $('#tabThinksLbl').textContent = t('tabThinks');
     const ib = $('#installBtn'); if (ib) ib.textContent = t('installApp');
+    const tb = $('#themeBtn'); if (tb) { tb.setAttribute('aria-label', t('themeToggle')); tb.title = t('themeToggle'); }
+    const tr = $('#trustPill'); if (tr) tr.textContent = t('trustBadge');
     $('#q').placeholder = t('search'); $('#q').setAttribute('aria-label', t('search').replace('…', ''));
     const wq = $('#wq'); if (wq) { wq.placeholder = t('webSearch'); wq.setAttribute('aria-label', t('webSearch').replace('…', '')); }
     $('#tq').placeholder = t('thinksSearch'); $('#tq').setAttribute('aria-label', t('thinksSearch').replace('…', ''));
+    document.querySelectorAll('.search-clear').forEach((c) => c.setAttribute('aria-label', t('clearSearch')));
     document.querySelectorAll('#chips .chip').forEach((c) => {
-      if (c.dataset.os === 'recent') return;
+      if (c.dataset.os === 'recent' || c.dataset.os === 'saved') return;
       c.textContent = c.dataset.os === 'all' ? t('all') : osLabel(c.dataset.os);
     });
     document.querySelectorAll('#wchips .chip').forEach((c) => {
-      if (c.dataset.wg === 'recent') return;
+      if (c.dataset.wg === 'recent' || c.dataset.wg === 'saved') return;
       c.textContent = t(WG_KEY[c.dataset.wg] || 'wgAll');
     });
     syncRecentChips();
+    syncSavedChips();
     const sortEl = $('#appSort');
     if (sortEl) {
       sortEl.setAttribute('aria-label', t('sortLabel'));
@@ -1566,6 +2065,182 @@
           return ia !== ib ? ia - ib : new Date(b.pushedAt || b.release?.publishedAt || 0) - new Date(a.pushedAt || a.release?.publishedAt || 0);
         });
       };
+      const heroOsPill = $('#heroOsPill');
+      const heroXtabBtn = $('#heroXtabBtn');
+      const applyHeroStrip = () => {
+        if (heroOsPill) {
+          if (userOS !== 'other' && activeTab === 'apps' && repos) {
+            const active = osFilter === userOS;
+            heroOsPill.hidden = false;
+            heroOsPill.textContent = active ? t('heroOsAll', osLabel(userOS)) : t('heroOs', osLabel(userOS));
+            heroOsPill.style.borderColor = active ? 'var(--accent)' : '';
+            heroOsPill.style.color = active ? 'var(--accent)' : '';
+          } else {
+            heroOsPill.hidden = true;
+          }
+        }
+        if (heroXtabBtn) {
+          if (repos && activeTab === 'apps') {
+            const nWeb = repos.filter(isWebApp).length;
+            heroXtabBtn.hidden = !nWeb;
+            heroXtabBtn.textContent = t('heroWebCta', nWeb);
+            heroXtabBtn.dataset.goTab = 'web';
+          } else if (repos && activeTab === 'web') {
+            const nApps = repos.filter((r) => !isWebApp(r)).length;
+            heroXtabBtn.hidden = !nApps;
+            heroXtabBtn.textContent = t('heroAppsCta', nApps);
+            heroXtabBtn.dataset.goTab = 'apps';
+          } else {
+            heroXtabBtn.hidden = true;
+          }
+        }
+      };
+      heroOsPill?.addEventListener('click', () => {
+        if (userOS === 'other') return;
+        osFilter = osFilter === userOS ? 'all' : userOS;
+        document.querySelectorAll('#chips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.os === osFilter)));
+        applyFilter();
+      });
+      heroXtabBtn?.addEventListener('click', () => {
+        const next = heroXtabBtn.dataset.goTab;
+        if (next) setTab(next);
+      });
+
+      syncSavedChips = () => {
+        const dlSet = repos ? new Set(repos.filter((r) => !isWebApp(r)).map((r) => r.name)) : null;
+        const wSet = repos ? new Set(repos.filter(isWebApp).map((r) => r.name)) : null;
+        const nApps = dlSet ? [...savedSet].filter((x) => dlSet.has(x)).length : 0;
+        const nWeb = wSet ? [...savedSet].filter((x) => wSet.has(x)).length : 0;
+        const aSaved = $('#chips .chip[data-os="saved"]');
+        if (aSaved) {
+          aSaved.hidden = nApps === 0 && osFilter !== 'saved';
+          aSaved.textContent = '★ ' + t('savedChip') + (nApps ? ` ${nApps}` : '');
+        }
+        const wSaved = $('#wchips .chip[data-wg="saved"]');
+        if (wSaved) {
+          wSaved.hidden = nWeb === 0 && webGroup !== 'saved';
+          wSaved.textContent = '★ ' + t('savedChip') + (nWeb ? ` ${nWeb}` : '');
+        }
+      };
+
+      const spotCardHtml = (r, { kicker, kickerCls, statText, ctaHref, ctaLabel, ctaPrimary, ctaExt, ctaFile, ctaOs, moreTab, moreLabel }) => {
+        const name = loc(r, 'displayName') || r.name;
+        const sub = loc(r, 'subtitle') || loc(r, 'description') || '';
+        const detailHref = r.page ? `${lang === 'ko' ? 'ko/' : ''}apps/${esc(slugOf(r.name))}/` : '';
+        const ico = r.icon
+          ? `<img class="app-ico" src="${esc(r.icon)}" alt="" width="42" height="42" loading="lazy">`
+          : `<span class="app-ico ph">${esc((name || '?')[0])}</span>`;
+        const ctaAttrs = ctaExt
+          ? `target="_blank" rel="noopener" data-app="${esc(r.name)}" data-file="${esc(ctaFile || 'web')}" data-os="web"`
+          : ctaFile
+          ? `rel="nofollow" data-app="${esc(r.name)}" data-file="${esc(ctaFile)}" data-os="${esc(ctaOs || '')}"`
+          : '';
+        return `<div class="spot-card">
+          <div class="spot-kicker ${kickerCls}"><span class="sk-l">${esc(kicker)}</span>${statText ? `<span class="dcount">${esc(statText)}</span>` : ''}</div>
+          <div class="spot-main">${ico}<div class="spot-info"><p class="spot-title">${detailHref ? `<a href="${detailHref}">${esc(name)}</a>` : esc(name)}</p><p class="spot-sub">${esc(sub)}</p></div></div>
+          <div class="spot-acts"><a class="spot-cta${ctaPrimary ? ' primary' : ''}" href="${esc(ctaHref)}" ${ctaAttrs}>${esc(ctaLabel)}</a>${moreTab ? `<button type="button" class="spot-more" data-go-tab="${esc(moreTab)}">${esc(moreLabel)}</button>` : ''}</div>
+        </div>`;
+      };
+
+      const renderSpotlights = (dlApps, webApps) => {
+        const as = $('#appsSpotlight');
+        if (as) {
+          const cards = [];
+          const osMatch = userOS !== 'other'
+            ? dlApps.find((r) => (r.release?.assets || []).some((a) => classify(a.name).os === userOS))
+            : null;
+          const pick1 = osMatch || dlApps[0];
+          if (pick1) {
+            const p = pickMainAsset(pick1.release);
+            const dHref = pick1.page ? `${lang === 'ko' ? 'ko/' : ''}apps/${esc(slugOf(pick1.name))}/` : '';
+            const mc = p.main ? classify(p.main.name) : null;
+            cards.push(spotCardHtml(pick1, {
+              kicker: osMatch ? t('spotOs', osLabel(userOS)) : t('spotPick'),
+              kickerCls: 'is-os',
+              statText: dlCounts[pick1.name] != null ? '⬇ ' + fmtN(dlCounts[pick1.name]) : '',
+              ctaHref: p.best ? p.best.url : (dHref || (p.main ? p.main.url : '#')),
+              ctaLabel: p.best ? t('dlFor', osLabel(userOS)) : (dHref ? t('details') : (mc ? t('dlFor', osLabel(mc.os)) : t('details'))),
+              ctaPrimary: !!p.best,
+              ctaExt: false,
+              ctaFile: p.best ? p.best.name : '',
+              ctaOs: p.best ? userOS : '',
+            }));
+          }
+          const popApp = [...dlApps]
+            .filter((r) => r !== pick1)
+            .sort((a, b) => (dlCounts[b.name] ?? -1) - (dlCounts[a.name] ?? -1) || (b.stars || 0) - (a.stars || 0))[0];
+          if (popApp) {
+            const p = pickMainAsset(popApp.release);
+            const dHref = popApp.page ? `${lang === 'ko' ? 'ko/' : ''}apps/${esc(slugOf(popApp.name))}/` : '';
+            const mc = p.main ? classify(p.main.name) : null;
+            cards.push(spotCardHtml(popApp, {
+              kicker: t('spotPopular'),
+              kickerCls: 'is-hot',
+              statText: dlCounts[popApp.name] != null ? '⬇ ' + fmtN(dlCounts[popApp.name]) : '',
+              ctaHref: p.best ? p.best.url : (dHref || (p.main ? p.main.url : '#')),
+              ctaLabel: p.best ? t('dlFor', osLabel(userOS)) : (dHref ? t('details') : (mc ? t('dlFor', osLabel(mc.os)) : t('details'))),
+              ctaPrimary: false,
+              ctaExt: false,
+              ctaFile: p.best ? p.best.name : '',
+              ctaOs: p.best ? userOS : '',
+            }));
+          }
+          const topWeb = [...webApps]
+            .sort((a, b) => (webCounts[b.name] ?? -1) - (webCounts[a.name] ?? -1))[0];
+          if (topWeb && topWeb.web) {
+            cards.push(spotCardHtml(topWeb, {
+              kicker: t('spotWeb'),
+              kickerCls: 'is-web',
+              statText: webCountsLoaded ? '▶ ' + fmtN(webCounts[topWeb.name] || 0) : '',
+              ctaHref: topWeb.web,
+              ctaLabel: t('spotOpen'),
+              ctaPrimary: true,
+              ctaExt: true,
+              ctaFile: 'web',
+              moreTab: 'web',
+              moreLabel: t('spotWebMore', webApps.length),
+            }));
+          }
+          as.innerHTML = cards.join('');
+        }
+        const ws = $('#webSpotlight');
+        if (ws) {
+          const top3 = [...webApps]
+            .filter((r) => r.web)
+            .sort((a, b) => (webCounts[b.name] ?? -1) - (webCounts[a.name] ?? -1))
+            .slice(0, 3);
+          ws.innerHTML = top3.map((r, i) => spotCardHtml(r, {
+            kicker: i === 0 ? t('spotPopular') : t('spotWeb'),
+            kickerCls: i === 0 ? 'is-hot' : 'is-web',
+            statText: webCountsLoaded ? '▶ ' + fmtN(webCounts[r.name] || 0) : '',
+            ctaHref: r.web,
+            ctaLabel: t('webRun'),
+            ctaPrimary: i === 0,
+            ctaExt: true,
+            ctaFile: 'web',
+          })).join('');
+        }
+        syncSpotlights();
+      };
+
+      syncSpotlights = () => {
+        const as = $('#appsSpotlight');
+        if (as) as.hidden = !as.innerHTML || osFilter !== 'all' || !!$('#q').value.trim();
+        const ws = $('#webSpotlight');
+        if (ws) ws.hidden = !ws.innerHTML || webGroup !== 'all' || !!($('#wq')?.value || '').trim();
+      };
+
+      document.addEventListener('click', (e) => {
+        const gt = e.target.closest('.spot-more[data-go-tab]');
+        if (!gt) return;
+        setTab(gt.dataset.goTab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      const baseApplyHeader = applyHeader;
+      syncHeader = () => { baseApplyHeader(); applyHeroStrip(); };
+      applyHeroStrip();
+
       const render = (nLive) => {
         lastLive = nLive;
         recencyMap = computeRecency(repos);
@@ -1576,13 +2251,15 @@
           web: webApps.filter((r) => recencyMap.has(r.name)).length,
         };
         syncRecentChips();
+        syncSavedChips();
         const cntEl = $('#cntApps');
         cntEl.textContent = String(dlApps.length);
         cntEl.hidden = !dlApps.length;
         const cntW = $('#cntWeb');
         cntW.textContent = String(webApps.length);
         cntW.hidden = !webApps.length;
-        applyHeader();
+        syncHeader();
+        renderSpotlights(dlApps, webApps);
         $('#grid').innerHTML = dlApps.length ? dlApps.map(card).join('') : `<div class="state">${t('none')}</div>`;
         $('#webGrid').innerHTML = webApps.length ? webApps.map(card).join('') : `<div class="state">${t('noneWeb')}</div>`;
         if (dlApps.length) applyFilter();
@@ -1627,11 +2304,16 @@
         }).catch(() => {});
       }
       onCountsLoaded = (kind) => {
-        if (kind === 'web') applyHeader();
+        if (kind === 'web') syncHeader();
+        if (repos) {
+          const dlApps = sortApps(repos.filter((r) => !isWebApp(r)));
+          const webApps = sortWebApps(repos.filter(isWebApp));
+          renderSpotlights(dlApps, webApps);
+        }
         if ((kind === 'dl' && appSort === 'popular') || (kind === 'web' && webSort === 'popular')) render(lastLive);
       };
       loadCounts();
-      rerender = () => { applyHeader(); render(lastLive); renderThinks(); paintAuth(); };
+      rerender = () => { syncHeader(); render(lastLive); renderThinks(); paintAuth(); };
       paintAuth(); loadStarState();
       $('#q').addEventListener('input', applyFilter);
       $('#chips').addEventListener('click', (e) => {
@@ -1657,7 +2339,7 @@
       });
     } catch (e) {
       const fail = () => {
-        applyHeader();
+        syncHeader();
         $('#grid').innerHTML = `<div class="state">${esc(t('loadFail', e.message))}</div>`;
         renderThinks();
       };

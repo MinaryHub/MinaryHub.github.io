@@ -230,6 +230,26 @@ async function releasesOf(name) {
   list.sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
   return list;
 }
+// 릴리스 본문이 비어 있으면 저장소 CHANGELOG.md의 해당 버전 섹션으로 채운다
+// (본문 없는 릴리스가 버전 변경 내용에서 통째로 빠져 최신 버전이 뒤처져 보이는 문제 방지)
+async function changelogSections(name, branch, treePaths) {
+  const file = ['CHANGELOG.md', 'CHANGELOG', 'docs/CHANGELOG.md'].find((p) => treePaths?.has(p));
+  if (!file) return {};
+  try {
+    const res = await fetch(`https://raw.githubusercontent.com/${ORG}/${name}/${branch}/${file}`);
+    if (!res.ok) return {};
+    const text = await res.text();
+    const sections = {};
+    const parts = text.split(/^##\s+/m).slice(1);
+    for (const part of parts) {
+      const m = part.match(/^\[?v?(\d+(?:\.\d+)+)\]?(?:\s|[-–—]|$)/);
+      if (!m) continue;
+      const body = part.slice(part.indexOf('\n') + 1).trim();
+      if (body) sections[m[1]] = body;
+    }
+    return sections;
+  } catch { return {}; }
+}
 const PLAT_TAG = /^(v?\d+(?:\.\d+)+)-(?:windows|win|android|macos|mac|osx|linux|ios)$/i;
 function pickLatest(list) {
   // 설치 파일이 붙은 정식 릴리스를 우선 (파일 없는 릴리스·빌드 중인 릴리스는 건너뜀)
@@ -300,13 +320,17 @@ for (const r of repos) {
   });
   if (versions.length) downloads.push({ name: r.name, displayName: o.displayName || r.name, url: r.html_url,
     total: versions.reduce((n, v) => n + v.total, 0), releases: versions });
+  const sections = all.some((x) => !String(x.body || '').trim())
+    ? await changelogSections(r.name, branch, _treePaths)
+    : {};
   const notes = all
     .map((x) => ({
       tag: x.tag_name,
       name: x.name || x.tag_name,
       publishedAt: x.published_at,
       prerelease: !!x.prerelease,
-      body: String(x.body || '').trim(),
+      body: String(x.body || '').trim()
+        || sections[String(x.tag_name || '').replace(/^v/i, '')] || '',
     }))
     .filter((x) => x.body)
     .slice(0, 15);

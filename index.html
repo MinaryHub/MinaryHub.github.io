@@ -14,7 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
 <script>(function(){try{var t=localStorage.getItem('mh-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <style>
   :root, [data-theme="light"] {
@@ -49,7 +50,7 @@
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.6 "Plus Jakarta Sans", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    font: 15px/1.6 "Plus Jakarta Sans", "Noto Sans KR", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   a { color: inherit; }
   button { font-family: inherit; }
@@ -506,7 +507,7 @@
     .lang-sw a { padding: 6px 10px; font-size: 12.5px; }
     .tagline { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; }
     .hero-strip { margin-top: 10px; gap: 6px; }
-    .hero-pill { padding: 5px 10px; font-size: 12px; }
+    .hero-pill { padding: 5px 10px; font-size: 12px; max-width: 100%; white-space: normal; text-align: left; }
     .meta { width: 100%; margin-left: 0; margin-top: 2px; font-size: 12px; }
     .tabs-wrap { margin: 0 -14px 14px; padding: 0 14px; }
     .tabs { width: 100%; gap: 2px; }
@@ -554,9 +555,10 @@
     footer .credit { white-space: normal; }
     footer .foot-r { gap: 10px 14px; }
   }
-  @media (max-width: 420px) { header { padding: 14px 0 10px; } h1 { font-size: 20px; } .logo { width: 34px; height: 34px; } }
-  @media (max-width: 380px) { h1 { font-size: 19px; } .head-r { gap: 5px; } .lang-sw a { padding: 5px 8px; font-size: 12px; } }
+  @media (max-width: 420px) { header { padding: 14px 0 10px; } h1 { font-size: 20px; } .logo { width: 34px; height: 34px; } .brand { gap: 8px; } .head-r { flex-wrap: wrap; justify-content: flex-end; gap: 6px; } }
+  @media (max-width: 380px) { h1 { font-size: 19px; } .head-r { gap: 5px; } .lang-sw a { padding: 5px 7px; font-size: 11.5px; } }
   @media (max-width: 340px) { .tab svg { display: none; } }
+  .lang-sw { flex-wrap: wrap; max-width: 100%; }
 </style>
 </head>
 <body>
@@ -567,7 +569,7 @@
   </div>
   <header>
     <div class="brand"><img class="logo" src="logo.webp" alt="" width="46" height="46"><h1 id="title">Minary Studio</h1>
-      <div class="head-r"><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle color theme" title="Toggle theme"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a></nav></div></div>
+      <div class="head-r"><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle color theme" title="Toggle theme"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a><a href="zh/" data-lang="zh" lang="zh-Hans" hreflang="zh-Hans">中文</a><a href="ru/" data-lang="ru" lang="ru" hreflang="ru">RU</a></nav></div></div>
     <p class="tagline" id="tagline"></p>
     <div class="hero-strip" id="heroStrip">
       <span class="hero-pill trust" id="trustPill">✓ 100% Free · No sign-up</span>
@@ -708,20 +710,23 @@
     return (dt === 'thinks' || dt === 'web') ? dt : 'apps';
   };
   const TABS = ['apps', 'web', 'thinks'];
-  const tabHref = (l, tb) => ((l === 'ko' ? 'ko/' : '') + (tb === 'thinks' ? 'thinks/' : tb === 'web' ? 'web/' : '')) || './';
+  const SUPPORTED_LANGS = ['en', 'ko', 'zh', 'ru'];
+  const tabHref = (l, tb) => {
+    if (tb === 'thinks') return ((l === 'ko' ? 'ko/' : '') + 'thinks/');
+    return ((l === 'en' ? '' : `${l}/`) + (tb === 'web' ? 'web/' : '')) || './';
+  };
   let activeTab = detectTab();
 
-  // 언어: 주소의 ?lang=en|ko → 이 페이지의 언어(배포 때 / 는 영어, /ko/ 는 한국어로 만든다) → 기본 영어.
-  // 배포된 페이지에서 기억한 선택이 이 페이지와 다르면 같은 탭의 해당 언어 주소로 옮긴다 (검색엔진은 저장소가 없어 옮겨지지 않는다)
+  // 언어: 주소의 ?lang=en|ko|zh|ru → 이 페이지의 언어 → 기본 영어.
   let lang = pageLang;
   try {
     const q = new URLSearchParams(location.search).get('lang'), saved = localStorage.getItem('mh-lang');
-    if (['en', 'ko'].includes(q)) lang = q;
-    else if (prerendered && ['en', 'ko'].includes(saved) && saved !== pageLang) {
+    if (SUPPORTED_LANGS.includes(q)) lang = q;
+    else if (prerendered && SUPPORTED_LANGS.includes(saved) && saved !== pageLang && !(activeTab === 'thinks' && (saved === 'zh' || saved === 'ru'))) {
       location.replace(new URL(tabHref(saved, activeTab), ROOT_URL).href + location.hash);
       return;
     }
-    else if (!prerendered && ['en', 'ko'].includes(saved)) lang = saved;
+    else if (!prerendered && SUPPORTED_LANGS.includes(saved)) lang = saved;
   } catch {}
   const I18N = {
     en: {
@@ -826,12 +831,120 @@
       noSaved: '저장된 관심 앱이 없습니다. 카드 하단의 ☆ 버튼을 눌러 모아보세요.',
       lbOpenWeb: '▶ 웹에서 바로 실행', lbDownload: (os) => `⬇ ${os}용 다운로드`, lbDetails: '자세히 →',
     },
+    zh: {
+      search: '搜索应用…', webSearch: '搜索网页应用…', all: '全部', recentChip: '近期更新', loading: '加载中…',
+      badgeNew: '✦ 新增', badgeUpd: '已更新',
+      tipNew: (d) => `新发布 (${d})`, tipUpd: (d) => `近期更新 (${d})`,
+      sortLabel: '排序', sortFeatured: '推荐', sortPopular: '下载最多', sortLatest: '最新发布',
+      wgAll: '全部', wgRecent: '近期更新', wgEarth: '地球与实时', wgScience: '宇宙与科学', wgEng: '工程与数学', wgCreative: '创意与游戏',
+      footNote: '此页面由 GitHub Actions 定期刷新版本信息。', other: '其他',
+      min: (n) => `${n} 分钟前`, hour: (n) => `${n} 小时前`, day: (n) => `${n} 天前`,
+      dlFor: (os) => `下载 ${os} 版`,
+      shotOpen: (name, i, n) => `${name} 截图 ${i}/${n} — 查看大图`, shotAlt: (name, i) => `${name} 截图 ${i}`,
+      shotPrev: '上一张截图', shotNext: '下一张截图', close: '关闭', prev: '上一张', next: '下一张',
+      webTitle: '打开网页应用', webRun: '浏览器直接运行', noInstall: '无需安装',
+      more: (n) => `其他平台 · ${n} 个文件`,
+      noAssets: '此版本没有附带文件。', notes: '查看更新日志', noBuild: '暂无公开构建。',
+      noDesc: '暂无说明。', released: (d) => `发布于 ${d}`, updated: (d) => `更新于 ${d}`,
+      starGive: '在 GitHub 上加星', starSet: '加星', starUnset: '取消加星', starLogin: '登录 GitHub 后加星',
+      share: '分享 / 复制链接', copied: '已复制！',
+      winTip: '下载已开始。若出现 Windows SmartScreen 提示，请点击 <b>更多信息 → 仍要运行</b>。',
+      macTip: '下载已开始。若 macOS 拦截打开，请在 <b>系统设置 → 隐私与安全性 → 仍要打开</b> 中允许。',
+      guideLink: '安装说明 →',
+      dlTip: (n) => `累计下载 ${n} 次（全部版本，GitHub Releases）`,
+      signedIn: '已登录', logout: '退出', starFail: (m) => `操作失败：${m}`,
+      loginFail: (m) => `GitHub 登录失败：${m}`, popup: '弹窗被拦截，请允许此站点弹窗。',
+      noMatch: '没有匹配的项目。', none: '暂无公开项目。',
+      meta: (nApps, nTotal, ago, nLive, os) => `<b>${nApps}</b> 款桌面/移动应用（共 <b>${nTotal}</b> 个项目）· 更新于 ${ago}` +
+        (nLive ? ` · ${nLive} 条实时更新` : '') + (os ? ` · 当前系统：<b>${os}</b>` : ''),
+      loadFail: (m) => `加载项目信息失败（${m}）`, viewGitHub: '前往 GitHub →',
+      tabApps: 'Apps', tabWeb: '网页应用', tabThinks: 'Thinks',
+      webMeta: (n, clicks) => `<b>${n}</b> 款网页应用 · 无需安装` + (clicks != null ? ` · <b>${clicks}</b> 次启动` : ''),
+      webTip: (n) => `网页应用启动 ${n} 次`,
+      sortWebPopular: '点击最多', sortWebLatest: '最近更新',
+      noneWeb: '暂无网页应用。',
+      thinksSearch: '搜索文章…', thinksAll: '全部',
+      thinksEmpty: '暂无文章。', thinksNoMatch: '没有匹配的文章。',
+      thinksMeta: (n, agoStr) => `共 <b>${n}</b> 篇文章` + (agoStr ? ` · 更新于 ${agoStr}` : ''),
+      readMin: (m) => `约 ${m} 分钟`, pages: (n) => `约 ${Number(n).toLocaleString('zh-CN')} 页`, details: '详情 →', installApp: '安装应用',
+      wipNote: '这些应用仍在持续完善中，欢迎留下您的意见和建议帮助我们不断改进。', wipBtn: '提交反馈 →',
+      trustBadge: '✓ 100% 免费 · 无需注册', themeToggle: '切换浅色/深色主题', clearSearch: '清除搜索',
+      savedChip: '收藏', saveAdd: '收藏应用', saveRemove: '取消收藏',
+      heroWebCta: (n) => `⚡ 立即体验 ${n} 款免安装 3D 网页应用 →`, heroAppsCta: (n) => `浏览 ${n} 款桌面/移动应用 →`,
+      heroOs: (os) => `当前设备：${os}`, heroOsAll: (os) => `仅显示 ${os} · 清除`,
+      spotOs: (os) => `适合 ${os}`, spotPick: '精选应用', spotPopular: '热门下载', spotWeb: '浏览器即开即用 · 免安装',
+      spotWebMore: (n) => `全部 ${n} 款网页应用 →`, spotOpen: '立即体验',
+      showing: (n, tot) => `显示 ${n} / ${tot}`, resetFilter: '重置筛选',
+      xtabWeb: (q, n) => `⚡ 网页标签中有 ${n} 个匹配 “${q}” →`,
+      xtabApps: (q, n) => `Apps 标签中有 ${n} 个匹配 “${q}” →`,
+      xtabThinks: (q, n) => `Thinks 中有 ${n} 篇匹配 “${q}” →`,
+      moreShort: (n) => `其他平台 · +${n}`,
+      noSaved: '暂无收藏，点击卡片右下角 ☆ 即可收藏。',
+      lbOpenWeb: '▶ 浏览器运行', lbDownload: (os) => `⬇ 下载 ${os} 版`, lbDetails: '详情 →',
+    },
+    ru: {
+      search: 'Поиск приложений…', webSearch: 'Поиск веб-приложений…', all: 'Все', recentChip: 'Недавние', loading: 'Загрузка…',
+      badgeNew: '✦ НОВОЕ', badgeUpd: 'ОБНОВЛЕНО',
+      tipNew: (d) => `Недавно добавлено (${d})`, tipUpd: (d) => `Недавно обновлено (${d})`,
+      sortLabel: 'Сортировка', sortFeatured: 'Рекомендуемые', sortPopular: 'По скачиваниям', sortLatest: 'По дате релиза',
+      wgAll: 'Все', wgRecent: 'Недавние', wgEarth: 'Земля и карты', wgScience: 'Космос и наука', wgEng: 'Инженерия', wgCreative: 'Творчество и игры',
+      footNote: 'Эта страница периодически обновляет релизы через GitHub Actions.', other: 'Другое',
+      min: (n) => `${n} мин назад`, hour: (n) => `${n} ч назад`, day: (n) => `${n} дн назад`,
+      dlFor: (os) => `Скачать для ${os}`,
+      shotOpen: (name, i, n) => `${name} скриншот ${i}/${n} — увеличить`, shotAlt: (name, i) => `${name} скриншот ${i}`,
+      shotPrev: 'Предыдущий', shotNext: 'Следующий', close: 'Закрыть', prev: 'Назад', next: 'Далее',
+      webTitle: 'Открыть веб-приложение', webRun: 'Запустить в браузере', noInstall: 'Без установки',
+      more: (n) => `Другие платформы · ${n} ф.`,
+      noAssets: 'В этом релизе нет файлов.', notes: 'Список изменений', noBuild: 'Публичных сборок пока нет.',
+      noDesc: 'Описание пока отсутствует.', released: (d) => `Релиз ${d}`, updated: (d) => `Обновлено ${d}`,
+      starGive: 'Звезда на GitHub', starSet: 'Звезда', starUnset: 'Убрать звезду', starLogin: 'Войти через GitHub',
+      share: 'Поделиться / Копировать', copied: 'Скопировано!',
+      winTip: 'Загрузка началась. Если появится предупреждение SmartScreen, нажмите <b>Подробнее → Выполнить в любом случае</b>.',
+      macTip: 'Загрузка началась. Если macOS блокирует запуск, разрешите в <b>Системные настройки → Конфиденциальность и безопасность → Открыть</b>.',
+      guideLink: 'Инструкция →',
+      dlTip: (n) => `Всего скачиваний: ${n} (все версии, GitHub Releases)`,
+      signedIn: 'вход выполнен', logout: 'Выйти', starFail: (m) => `Ошибка: ${m}`,
+      loginFail: (m) => `Ошибка входа GitHub: ${m}`, popup: 'Всплывающее окно заблокировано.',
+      noMatch: 'Ничего не найдено.', none: 'Публичных проектов пока нет.',
+      meta: (nApps, nTotal, ago, nLive, os) => `<b>${nApps}</b> программ (всего <b>${nTotal}</b>) · обновлено ${ago}` +
+        (nLive ? ` · ${nLive} свежих` : '') + (os ? ` · ваша ОС: <b>${os}</b>` : ''),
+      loadFail: (m) => `Не удалось загрузить данные (${m})`, viewGitHub: 'Открыть GitHub →',
+      tabApps: 'Apps', tabWeb: 'Веб', tabThinks: 'Thinks',
+      webMeta: (n, clicks) => `<b>${n}</b> веб-приложений · без установки` + (clicks != null ? ` · <b>${clicks}</b> запусков` : ''),
+      webTip: (n) => `Запусков: ${n}`,
+      sortWebPopular: 'По запускам', sortWebLatest: 'По обновлению',
+      noneWeb: 'Веб-приложений пока нет.',
+      thinksSearch: 'Поиск статей…', thinksAll: 'Все',
+      thinksEmpty: 'Статей пока нет.', thinksNoMatch: 'Нет подходящих статей.',
+      thinksMeta: (n, agoStr) => `Статей: <b>${n}</b>` + (agoStr ? ` · обновлено ${agoStr}` : ''),
+      readMin: (m) => `~${m} мин`, pages: (n) => `~${Number(n).toLocaleString('ru-RU')} стр.`, details: 'Подробнее →', installApp: 'Установить',
+      wipNote: 'Эти приложения постоянно дорабатываются. Ваши отзывы и идеи помогают делать их лучше.', wipBtn: 'Оставить отзыв →',
+      trustBadge: '✓ 100% бесплатно · Без регистрации', themeToggle: 'Сменить тему', clearSearch: 'Очистить',
+      savedChip: 'Избранное', saveAdd: 'В избранное', saveRemove: 'Убрать из избранного',
+      heroWebCta: (n) => `⚡ ${n} 3D веб-приложений онлайн →`, heroAppsCta: (n) => `Смотреть ${n} программ →`,
+      heroOs: (os) => `Ваша ОС: ${os}`, heroOsAll: (os) => `Фильтр ${os} · Сбросить`,
+      spotOs: (os) => `Для ${os}`, spotPick: 'Рекомендуем', spotPopular: 'Топ скачиваний', spotWeb: 'В браузере · Без установки',
+      spotWebMore: (n) => `Все ${n} веб-прил. →`, spotOpen: 'Открыть',
+      showing: (n, tot) => `Показано ${n} из ${tot}`, resetFilter: 'Сбросить фильтры',
+      xtabWeb: (q, n) => `⚡ На вкладке «Веб» найдено ${n} для «${q}» →`,
+      xtabApps: (q, n) => `В Apps найдено ${n} для «${q}» →`,
+      xtabThinks: (q, n) => `В Thinks найдено ${n} для «${q}» →`,
+      moreShort: (n) => `Другие ОС · +${n}`,
+      noSaved: 'Избранное пусто. Нажмите ☆ на карточке.',
+      lbOpenWeb: '▶ Открыть в браузере', lbDownload: (os) => `⬇ Скачать для ${os}`, lbDetails: 'Подробнее →',
+    },
   };
-  const t = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v; };
-  // config·저장소 값의 언어별 덮어쓰기: descriptionEn / descriptionKo 처럼 이름 뒤에 En·Ko
-  const loc = (o, k) => (o && o[k + (lang === 'en' ? 'En' : 'Ko')]) || (o && o[k]) || '';
+  const LANG_LOCALE_MAP = { en: 'en-US', ko: 'ko-KR', zh: 'zh-CN', ru: 'ru-RU' };
+  const t = (k, ...a) => { const v = (I18N[lang] || I18N.en)[k] ?? I18N.en[k]; return typeof v === 'function' ? v(...a) : v; };
+  // config·저장소 값의 언어별 덮어쓰기: En / Ko / Zh / Ru (zh·ru 없을 때 en 폴백)
+  const loc = (o, k) => {
+    const suf = lang === 'en' ? 'En' : lang === 'ko' ? 'Ko' : lang === 'zh' ? 'Zh' : 'Ru';
+    if (o && o[k + suf]) return o[k + suf];
+    if ((lang === 'zh' || lang === 'ru') && o && o[k + 'En']) return o[k + 'En'];
+    return (o && o[k]) || '';
+  };
   const slugOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const i18nFields = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => /^(displayName|subtitle|description|features)(En|Ko)$/.test(k)));
+  const i18nFields = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => /^(displayName|subtitle|description|features)(En|Ko|Zh|Ru)$/.test(k)));
   const OS_LABEL = { win: 'Windows', mac: 'macOS', linux: 'Linux', android: 'Android' };
   const osLabel = (os) => OS_LABEL[os] || t('other');
   const ICONS = {
@@ -846,7 +959,7 @@
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmtSize = (b) => !b ? '' : b >= 1<<30 ? (b/(1<<30)).toFixed(1)+' GB' : b >= 1<<20 ? (b/(1<<20)).toFixed(1)+' MB' : Math.max(1, Math.round(b/1024))+' KB';
-  const fmtDate = (d) => d ? new Date(d).toLocaleDateString(lang === 'en' ? 'en-US' : 'ko-KR', { year:'numeric', month:'short', day:'numeric' }) : '';
+  const fmtDate = (d) => d ? new Date(d).toLocaleDateString(LANG_LOCALE_MAP[lang] || 'en-US', { year:'numeric', month:'short', day:'numeric' }) : '';
   const ago = (d) => { const s = Math.max(0, (Date.now() - new Date(d)) / 1000);
     if (s < 3600) return t('min', Math.max(1, Math.round(s/60))); if (s < 86400) return t('hour', Math.round(s/3600));
     return t('day', Math.round(s/86400)); };
@@ -1373,7 +1486,14 @@
     const name = loc(r, 'displayName') || r.name;
     const subtitle = loc(r, 'subtitle') || '';
     const desc = loc(r, 'description');
-    const pageHref = r.page ? `${lang === 'ko' ? 'ko/' : ''}apps/${esc(slugOf(r.name))}/` : '';
+    const appHrefOf = (item) => {
+      if (!item.page) return '';
+      const hasReg = lang === 'en' || lang === 'ko' ||
+        (lang === 'zh' && (item.displayNameZh || item.descriptionZh)) ||
+        (lang === 'ru' && (item.displayNameRu || item.descriptionRu));
+      return `${hasReg && lang !== 'en' ? lang + '/' : ''}apps/${esc(slugOf(item.name))}/`;
+    };
+    const pageHref = appHrefOf(r);
     let ctaMeta = null;
     if (r.web) {
       ctaMeta = { href: r.web, label: t('lbOpenWeb'), ext: true, file: 'web', os: 'web' };
@@ -1452,7 +1572,7 @@
   let webCounts = {};
   let webCountsLoaded = false;
   let onCountsLoaded = () => {};
-  const fmtN = (n) => Number(n || 0).toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US');
+  const fmtN = (n) => Number(n || 0).toLocaleString(LANG_LOCALE_MAP[lang] || 'en-US');
   function paintCounts() {
     document.querySelectorAll('.dcount').forEach((el) => {
       const app = el.dataset.app;
@@ -1981,19 +2101,30 @@
   // ── 탭 전환 & 주소·언어 링크 동기화 ──
   let syncHeader = () => {};
   const koBanner = $('#koBanner'), koBannerGo = $('#koBannerGo');
+  let bannerLang = 'ko';
   function syncKoBanner() {
     if (!koBanner) return;
-    if (koBannerGo) koBannerGo.href = tabHref('ko', activeTab);
     if (lang !== 'en' || isBotClient) { koBanner.hidden = true; return; }
     let saved = '', dismissed = '';
     try {
       saved = localStorage.getItem('mh-lang') || '';
       dismissed = sessionStorage.getItem('mh-ko-dismiss') || '';
     } catch {}
-    const prefersKo = (navigator.languages || [navigator.language || '']).some((l) => /^ko\b/i.test(l));
-    koBanner.hidden = !(!saved && !dismissed && prefersKo);
+    if (saved || dismissed) { koBanner.hidden = true; return; }
+    const prefs = navigator.languages || [navigator.language || ''];
+    let match = null;
+    if (prefs.some((l) => /^ko\b/i.test(l))) match = { code: 'ko', msg: '한국어 페이지로 보시겠어요?', cta: '한국어로 보기 →', close: '닫기' };
+    else if (prefs.some((l) => /^zh\b/i.test(l))) match = { code: 'zh', msg: '切换到简体中文页面？', cta: '前往中文版 →', close: '关闭' };
+    else if (prefs.some((l) => /^(ru|kk|uz|ky|tg|be)\b/i.test(l))) match = { code: 'ru', msg: 'Открыть страницу на русском?', cta: 'Перейти на русский →', close: 'Закрыть' };
+    if (!match || (activeTab === 'thinks' && (match.code === 'zh' || match.code === 'ru'))) { koBanner.hidden = true; return; }
+    bannerLang = match.code;
+    const msgEl = koBanner.querySelector('span');
+    if (msgEl) msgEl.textContent = match.msg;
+    if (koBannerGo) { koBannerGo.textContent = match.cta; koBannerGo.href = tabHref(match.code, activeTab); }
+    const clsEl = $('#koBannerClose'); if (clsEl) clsEl.setAttribute('aria-label', match.close);
+    koBanner.hidden = false;
   }
-  koBannerGo?.addEventListener('click', () => { try { localStorage.setItem('mh-lang', 'ko'); } catch {} });
+  koBannerGo?.addEventListener('click', () => { try { localStorage.setItem('mh-lang', bannerLang); } catch {} });
   $('#koBannerClose')?.addEventListener('click', () => {
     try { sessionStorage.setItem('mh-ko-dismiss', '1'); } catch {}
     if (koBanner) koBanner.hidden = true;
@@ -2004,7 +2135,8 @@
     $('#tabWeb').href = tabHref(lang, 'web');
     $('#tabThinks').href = tabHref(lang, 'thinks');
     document.querySelectorAll('#langSw a[data-lang]').forEach((a) => {
-      a.href = tabHref(a.dataset.lang, activeTab);
+      const target = a.dataset.lang;
+      a.href = (activeTab === 'thinks' && (target === 'zh' || target === 'ru')) ? tabHref(target, 'apps') : tabHref(target, activeTab);
     });
     syncKoBanner();
   }
@@ -2151,10 +2283,10 @@
     const ld = $('#loading'); if (ld) ld.textContent = t('loading');
     const wld = $('#webLoading'); if (wld) wld.textContent = t('loading');
     const tld = $('#thinksLoading'); if (tld) tld.textContent = t('loading');
-    const sp = $('#sponsorBtn .lbl'); if (sp) sp.textContent = lang === 'ko' ? '후원하기' : 'Sponsor';
-    const af = $('#adminFootLink'); if (af) af.textContent = lang === 'ko' ? '관리자' : 'Admin';
+    const sp = $('#sponsorBtn .lbl'); if (sp) sp.textContent = { ko: '후원하기', zh: '赞助', ru: 'Поддержать' }[lang] || 'Sponsor';
+    const af = $('#adminFootLink'); if (af) af.textContent = { ko: '관리자', zh: '管理', ru: 'Админ' }[lang] || 'Admin';
     const dtClose = $('#dlToastClose'); if (dtClose) dtClose.setAttribute('aria-label', t('close'));
-    const topBtnEl = $('#topBtn'); if (topBtnEl) { const lbl = lang === 'ko' ? '맨 위로' : 'Back to top'; topBtnEl.setAttribute('aria-label', lbl); topBtnEl.title = lbl; }
+    const topBtnEl = $('#topBtn'); if (topBtnEl) { const lbl = { ko: '맨 위로', zh: '回到顶部', ru: 'Наверх' }[lang] || 'Back to top'; topBtnEl.setAttribute('aria-label', lbl); topBtnEl.title = lbl; }
     document.querySelectorAll('#langSw a').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
     syncLinks();
     lbLabels();
@@ -2209,13 +2341,18 @@
     const thinksPromise = fetch('data/thinks.json', { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
-    const cfg = await fetch('config.json').then((r) => r.ok ? r.json() : {}).catch(() => ({}));
+    const [cfg, regData] = await Promise.all([
+      fetch('config.json').then((r) => r.ok ? r.json() : {}).catch(() => ({})),
+      fetch('data/regional.json').then((r) => r.ok ? r.json() : {}).catch(() => ({})),
+    ]);
 
     let repos = null, repoData = null, lastLive = 0, appSort = 'featured', webSort = 'featured';
 
     const applyHeader = () => {
       const title = loc(cfg, 'title') || 'Minary Studio';
-      const headline = loc(cfg, 'headline');
+      const siteReg = regData?.site?.[lang] || {};
+      const headline = siteReg.headline || loc(cfg, 'headline');
+      const taglineText = siteReg.tagline || loc(cfg, 'tagline');
       $('#title').textContent = title;
       if (cfg.sponsorUrl) {
         const spBtn = $('#sponsorBtn'); if (spBtn) spBtn.href = cfg.sponsorUrl;
@@ -2226,13 +2363,14 @@
         const cols = Array.isArray(cfg.collections) ? cfg.collections : [];
         const alts = Array.isArray(cfg.alternatives) ? cfg.alternatives : [];
         if ((cols.length || alts.length) && activeTab !== 'thinks') {
-          const prefix = lang === 'ko' ? 'ko/' : '';
-          const lbl = lang === 'ko' ? '주제별 모음' : 'Collections';
-          const allLbl = lang === 'ko' ? '전체 보기 →' : 'View all →';
-          const altLbl = lang === 'ko' ? '무료 대안 비교 →' : 'Free Alternatives →';
+          const prefix = lang === 'en' ? '' : `${lang}/`;
+          const lbl = { ko: '주제별 모음', zh: '精选合集', ru: 'Подборки' }[lang] || 'Collections';
+          const allLbl = { ko: '전체 보기 →', zh: '查看全部 →', ru: 'Смотреть все →' }[lang] || 'View all →';
+          const altLbl = { ko: '무료 대안 비교 →', zh: '免费替代方案 →', ru: 'Бесплатные аналоги →' }[lang] || 'Free Alternatives →';
+          const colTitleOf = (c) => regData?.collections?.[c.slug]?.[lang] || loc(c, 'title');
           cs.setAttribute('aria-label', lbl);
           cs.innerHTML = `<span class="col-strip-lbl">${esc(lbl)}</span>` +
-            cols.map((c) => `<a class="col-chip" href="${esc(`${prefix}collections/${c.slug}/`)}">${esc(loc(c, 'title'))}</a>`).join('') +
+            cols.map((c) => `<a class="col-chip" href="${esc(`${prefix}collections/${c.slug}/`)}">${esc(colTitleOf(c))}</a>`).join('') +
             (cols.length ? `<a class="col-chip all" href="${esc(`${prefix}collections/`)}">${esc(allLbl)}</a>` : '') +
             (alts.length ? `<a class="col-chip alt" href="${esc(`${prefix}alternatives/`)}">⚖️ ${esc(altLbl)}</a>` : '');
           cs.hidden = false;
@@ -2249,7 +2387,7 @@
           : '';
       } else if (activeTab === 'web') {
         document.title = `${title} · ${t('tabWeb')}`;
-        $('#tagline').textContent = loc(cfg, 'tagline');
+        $('#tagline').textContent = taglineText;
         if (repos) {
           const webList = repos.filter(isWebApp);
           const totalClicks = webCountsLoaded
@@ -2261,7 +2399,7 @@
         }
       } else {
         document.title = headline ? `${title} · ${headline}` : title;
-        $('#tagline').textContent = loc(cfg, 'tagline');
+        $('#tagline').textContent = taglineText;
         if (repos && repoData) {
           const nApps = repos.filter((r) => !isWebApp(r)).length;
           $('#meta').innerHTML = t('meta', nApps, repos.length, ago(repoData.generatedAt), lastLive, userOS !== 'other' ? osLabel(userOS) : '');
@@ -2402,10 +2540,18 @@
         }
       };
 
+      const spotAppHref = (item) => {
+        if (!item?.page) return '';
+        const hasReg = lang === 'en' || lang === 'ko' ||
+          (lang === 'zh' && (item.displayNameZh || item.descriptionZh)) ||
+          (lang === 'ru' && (item.displayNameRu || item.descriptionRu));
+        return `${hasReg && lang !== 'en' ? lang + '/' : ''}apps/${esc(slugOf(item.name))}/`;
+      };
+      const spotPlayLbl = () => ({ ko: '▶ 바로 체험', zh: '▶ 在线体验', ru: '▶ 3D Live' }[lang] || '▶ 3D Live');
       const spotCardHtml = (r, { kicker, kickerCls, statText, ctaHref, ctaLabel, ctaPrimary, ctaExt, ctaFile, ctaOs, moreTab, moreLabel, eager = false, playBadge = '' }) => {
         const name = loc(r, 'displayName') || r.name;
         const sub = loc(r, 'subtitle') || loc(r, 'description') || '';
-        const detailHref = r.page ? `${lang === 'ko' ? 'ko/' : ''}apps/${esc(slugOf(r.name))}/` : '';
+        const detailHref = spotAppHref(r);
         const shotThumb = thumbOf(r) || shotsOf(r)[0] || '';
         const ico = r.icon
           ? `<img class="app-ico" src="${esc(r.icon)}" alt="" width="42" height="42" loading="lazy">`
@@ -2459,7 +2605,7 @@
               moreTab: 'web',
               moreLabel: t('spotWebMore', webApps.length),
               eager: true,
-              playBadge: lang === 'ko' ? '▶ 바로 체험' : '▶ 3D Live',
+              playBadge: spotPlayLbl(),
             }));
           }
           const osMatch = userOS !== 'other'
@@ -2468,7 +2614,7 @@
           const pick1 = osMatch || dlApps[0];
           if (pick1) {
             const p = pickMainAsset(pick1.release);
-            const dHref = pick1.page ? `${lang === 'ko' ? 'ko/' : ''}apps/${esc(slugOf(pick1.name))}/` : '';
+            const dHref = spotAppHref(pick1);
             const mc = p.main ? classify(p.main.name) : null;
             cards.push(spotCardHtml(pick1, {
               kicker: osMatch ? t('spotOs', osLabel(userOS)) : t('spotPick'),
@@ -2487,7 +2633,7 @@
             .sort((a, b) => (dlCounts[b.name] ?? -1) - (dlCounts[a.name] ?? -1) || (b.stars || 0) - (a.stars || 0))[0];
           if (popApp) {
             const p = pickMainAsset(popApp.release);
-            const dHref = popApp.page ? `${lang === 'ko' ? 'ko/' : ''}apps/${esc(slugOf(popApp.name))}/` : '';
+            const dHref = spotAppHref(popApp);
             const mc = p.main ? classify(p.main.name) : null;
             cards.push(spotCardHtml(popApp, {
               kicker: t('spotPopular'),
@@ -2519,7 +2665,7 @@
             ctaExt: true,
             ctaFile: 'web',
             eager: i === 0,
-            playBadge: lang === 'ko' ? '▶ 바로 체험' : '▶ 3D Live',
+            playBadge: spotPlayLbl(),
           })).join('');
         }
         syncSpotlights();

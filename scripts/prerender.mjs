@@ -63,17 +63,178 @@ function computeRecency(list, nowMs = Date.now()) {
   return map;
 }
 const recencyMap = computeRecency(repos, data.generatedAt ? new Date(data.generatedAt).getTime() : Date.now());
+const regional = JSON.parse(await readFile('data-i18n/regional.json', 'utf8').catch(() => '{}'));
 const LANGS = ['en', 'ko'];
-const LOCALE = { en: 'en_US', ko: 'ko_KR' };
+const HUB_LANGS = ['en', 'ko', 'zh', 'ru'];
+const ALT_LANGS = ['en', 'ko', 'zh', 'ru', 'vi', 'id'];
+const HREFLANG = { en: 'en', ko: 'ko', zh: 'zh-Hans', ru: 'ru', vi: 'vi', id: 'id' };
+const LOCALE = { en: 'en_US', ko: 'ko_KR', zh: 'zh_CN', ru: 'ru_RU', vi: 'vi_VN', id: 'id_ID' };
+const INTL_LOCALE = { en: 'en-US', ko: 'ko-KR', zh: 'zh-CN', ru: 'ru-RU', vi: 'vi-VN', id: 'id-ID' };
+const LANG_LABEL = { en: 'EN', ko: '한국어', zh: '中文', ru: 'RU', vi: 'VI', id: 'ID' };
+const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap';
+const FONTS_LINK_HTML = `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="${FONTS_URL}" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="${FONTS_URL}"></noscript>`;
 
-// 언어별 값: descriptionEn / descriptionKo 처럼 이름 뒤에 En·Ko, 없으면 기본 값
-const loc = (o, k, lang) => (o && o[k + (lang === 'en' ? 'En' : 'Ko')]) || (o && o[k]) || '';
-const nameOf = (r, lang) => loc(r, 'displayName', lang) || r.name;
+const hubHome = (lang) => (HUB_LANGS.includes(lang) ? home(lang) : '');
+const hubWeb = (lang) => `${hubHome(lang)}web/`;
+const hubCol = (lang) => `${hubHome(lang)}collections/`;
+const UI_MSG = {
+  en: {
+    wipNote: 'These apps are still a work in progress. Your feedback and suggestions help make them better with every update.',
+    wipBtn: 'Send feedback →',
+    appWipNote: 'This app is still a work in progress. Your feedback and suggestions help make it better with every update.',
+    sponsor: 'Sponsor', contact: 'Contact', share: '🔗 Share', viewAll: 'View all →', altChip: 'Free Alternatives →',
+    details: 'Details', launch: 'Launch ↗', download: 'Download',
+    quickCmp: 'Quick Comparison', colApp: 'App', colFeat: 'Highlights', colAction: 'Action',
+    moreCols: 'More collections', moreAlts: 'More free alternatives',
+    colHubTitle: 'Curated App Collections',
+    colHubPageTitle: 'Curated Collections of Free Apps & 3D Simulators',
+    colHubDesc: 'Browse Minary Studio apps grouped by topic: 3D science simulators, free engineering CAD/CAE/CFD tools, live 3D globes, developer & network tools, creative studios, and productivity utilities.',
+    altHubTitle: 'Free Alternatives to Paid Software',
+    altHubPageTitle: 'Free Alternatives to Paid Software',
+    altHubDesc: 'Compare free, no-sign-up alternatives to Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner, and Flightradar24.',
+    freeBadge: (n) => `✓ 100% Free · No sign-up · ${n} apps`,
+    altFreeBadge: (n) => `✓ 100% Free · No sign-up · ${n} alternatives`,
+    webBadge: (n) => `🌐 ${n} in browser`, dlBadge: (n) => `⬇ ${n} desktop/mobile`,
+    exploreCol: (n) => `Explore ${n} free apps →`, compareAlt: (n) => `Compare ${n} free apps →`,
+    browseCols: (n) => `Browse ${n} App Collections →`, browseAlts: (n) => `Browse ${n} Free Alternative Guides →`,
+    cmpTitle: (t, vs) => `Side-by-Side Comparison: ${t} vs ${vs}`, criteria: 'Criteria',
+    recNew: '✦ NEW', recUpd: 'UPDATED', theme: 'Toggle color theme',
+  },
+  ko: {
+    wipNote: '이곳의 앱들은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.',
+    wipBtn: '의견 남기기 →',
+    appWipNote: '이 앱은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.',
+    sponsor: '후원하기', contact: '문의하기', share: '🔗 공유', viewAll: '전체 보기 →', altChip: '무료 대안 비교 →',
+    details: '자세히 보기', launch: '실행 ↗', download: '다운로드',
+    quickCmp: '한눈에 비교하기', colApp: '앱', colFeat: '핵심 특징', colAction: '바로가기',
+    moreCols: '다른 주제별 모음', moreAlts: '다른 무료 대안 비교',
+    colHubTitle: '주제별 무료 앱 모음',
+    colHubPageTitle: '주제별 무료 앱·3D 시뮬레이터 모음',
+    colHubDesc: '과학·우주 3D 시뮬레이터, 무료 CAD/CAE/CFD 공학 도구, 실시간 지구본, 개발자·네트워크 유틸리티, 창작·게임, Windows 생산성 도구까지 주제별로 묶어 탐색하세요.',
+    altHubTitle: '무료 대안 비교 가이드',
+    altHubPageTitle: '무료 대안 비교 — 유료 상용 툴 대신 쓰는 Minary Studio',
+    altHubDesc: '한컴오피스 한글(HWP), SketchUp, ANSYS, PuTTY·Termius, Advanced IP Scanner, Flightradar24 대신 회원가입·구독 없이 바로 쓰는 무료 대안을 비교하세요.',
+    freeBadge: (n) => `✓ 100% 무료 · 회원가입 없음 · 총 ${n}개 앱`,
+    altFreeBadge: (n) => `✓ 100% 무료 · 회원가입 없음 · 대안 앱 ${n}종`,
+    webBadge: (n) => `🌐 브라우저 즉시 실행 ${n}종`, dlBadge: (n) => `⬇ 설치형 앱 ${n}종`,
+    exploreCol: (n) => `무료 앱 ${n}종 보기 →`, compareAlt: (n) => `비교표 & 대안 앱 ${n}종 보기 →`,
+    browseCols: (n) => `주제별 무료 앱 모음 ${n}종 보기 →`, browseAlts: (n) => `무료 대안 비교 가이드 ${n}종 보기 →`,
+    cmpTitle: (t, vs) => `한눈에 비교: ${t} vs ${vs}`, criteria: '비교 항목',
+    recNew: '✦ 신규', recUpd: '최근 업데이트', theme: '라이트/다크 테마 전환',
+  },
+  zh: {
+    wipNote: '这些应用仍在持续完善中，欢迎留下您的意见和建议帮助我们不断改进。',
+    wipBtn: '提交反馈 →',
+    appWipNote: '此应用仍在持续完善中，欢迎留下您的意见和建议帮助我们不断改进。',
+    sponsor: '赞助', contact: '联系我们', share: '🔗 分享', viewAll: '查看全部 →', altChip: '免费替代方案 →',
+    details: '查看详情', launch: '立即启动 ↗', download: '下载',
+    quickCmp: '快速对比', colApp: '应用', colFeat: '核心亮点', colAction: '操作',
+    moreCols: '更多精选合集', moreAlts: '更多免费替代方案',
+    colHubTitle: '精选免费应用合集',
+    colHubPageTitle: '精选免费应用与 3D 模拟器合集',
+    colHubDesc: '按主题浏览 Minary Studio 免费应用：3D 科学模拟器、CAD/CAE/CFD 工程工具、实时 3D 地球仪、开发者与网络工具、创意游戏与效率工具。',
+    altHubTitle: '付费软件免费替代方案对比',
+    altHubPageTitle: '付费软件免费替代方案 — Minary Studio',
+    altHubDesc: '对比 Hancom HWP、SketchUp/Fusion 360、ANSYS/SimScale、PuTTY/Termius、Advanced IP Scanner 与 Flightradar24 的免注册免费替代方案。',
+    freeBadge: (n) => `✓ 100% 免费 · 无需注册 · 共 ${n} 款应用`,
+    altFreeBadge: (n) => `✓ 100% 免费 · 无需注册 · ${n} 款替代应用`,
+    webBadge: (n) => `🌐 浏览器直接运行 ${n} 款`, dlBadge: (n) => `⬇ 桌面/移动应用 ${n} 款`,
+    exploreCol: (n) => `浏览 ${n} 款免费应用 →`, compareAlt: (n) => `查看对比表与 ${n} 款替代应用 →`,
+    browseCols: (n) => `浏览 ${n} 个精选合集 →`, browseAlts: (n) => `浏览 ${n} 份免费替代方案 →`,
+    cmpTitle: (t, vs) => `对比一览：${t} vs ${vs}`, criteria: '对比项目',
+    recNew: '✦ 新增', recUpd: '已更新', theme: '切换浅色/深色主题',
+  },
+  ru: {
+    wipNote: 'Эти приложения постоянно дорабатываются. Ваши отзывы и идеи помогают делать их лучше.',
+    wipBtn: 'Оставить отзыв →',
+    appWipNote: 'Это приложение постоянно дорабатывается. Ваши отзывы и идеи помогают делать его лучше.',
+    sponsor: 'Поддержать', contact: 'Связаться', share: '🔗 Поделиться', viewAll: 'Смотреть все →', altChip: 'Бесплатные аналоги →',
+    details: 'Подробнее', launch: 'Открыть ↗', download: 'Скачать',
+    quickCmp: 'Краткое сравнение', colApp: 'Приложение', colFeat: 'Особенности', colAction: 'Действие',
+    moreCols: 'Другие подборки', moreAlts: 'Другие бесплатные аналоги',
+    colHubTitle: 'Подборки бесплатных приложений',
+    colHubPageTitle: 'Подборки бесплатных программ и 3D-симуляторов',
+    colHubDesc: 'Подборки Minary Studio по темам: 3D-симуляторы науки, CAD/CAE/CFD инженерия, живые 3D-глобусы, инструменты разработчика и сети, творчество и утилиты.',
+    altHubTitle: 'Бесплатные аналоги платных программ',
+    altHubPageTitle: 'Бесплатные аналоги платного ПО — Minary Studio',
+    altHubDesc: 'Сравните бесплатные альтернативы Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner и Flightradar24 без регистрации.',
+    freeBadge: (n) => `✓ 100% бесплатно · Без регистрации · ${n} прил.`,
+    altFreeBadge: (n) => `✓ 100% бесплатно · Без регистрации · ${n} аналогов`,
+    webBadge: (n) => `🌐 В браузере: ${n}`, dlBadge: (n) => `⬇ Программы: ${n}`,
+    exploreCol: (n) => `Смотреть ${n} бесплатных прил. →`, compareAlt: (n) => `Сравнить ${n} бесплатных аналога →`,
+    browseCols: (n) => `Смотреть ${n} подборок →`, browseAlts: (n) => `Смотреть ${n} сравнений аналогов →`,
+    cmpTitle: (t, vs) => `Сравнение: ${t} vs ${vs}`, criteria: 'Критерий',
+    recNew: '✦ НОВОЕ', recUpd: 'ОБНОВЛЕНО', theme: 'Сменить тему',
+  },
+  vi: {
+    wipNote: 'Các ứng dụng này đang tiếp tục được hoàn thiện. Rất mong nhận được góp ý của bạn.',
+    wipBtn: 'Gửi góp ý →', appWipNote: 'Ứng dụng này đang tiếp tục được hoàn thiện.',
+    sponsor: 'Ủng hộ', contact: 'Liên hệ', share: '🔗 Chia sẻ', viewAll: 'Xem tất cả →', altChip: 'Thay thế miễn phí →',
+    details: 'Chi tiết', launch: 'Mở ngay ↗', download: 'Tải xuống',
+    quickCmp: 'So sánh nhanh', colApp: 'Ứng dụng', colFeat: 'Nổi bật', colAction: 'Thao tác',
+    moreCols: 'Bộ sưu tập khác', moreAlts: 'So sánh thay thế miễn phí khác',
+    colHubTitle: 'Bộ sưu tập ứng dụng miễn phí', colHubPageTitle: 'Bộ sưu tập ứng dụng miễn phí', colHubDesc: '',
+    altHubTitle: 'Phần mềm thay thế miễn phí',
+    altHubPageTitle: 'Phần mềm thay thế miễn phí không cần crack — Minary Studio',
+    altHubDesc: 'So sánh giải pháp thay thế miễn phí, không đăng ký cho Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner và Flightradar24.',
+    freeBadge: (n) => `✓ Miễn phí 100% · Không đăng ký · ${n} ứng dụng`,
+    altFreeBadge: (n) => `✓ Miễn phí 100% · Không đăng ký · ${n} lựa chọn`,
+    webBadge: (n) => `🌐 Trình duyệt: ${n}`, dlBadge: (n) => `⬇ Máy tính/Di động: ${n}`,
+    exploreCol: (n) => `Xem ${n} ứng dụng →`, compareAlt: (n) => `Xem bảng so sánh & ${n} ứng dụng →`,
+    browseCols: (n) => `Xem ${n} bộ sưu tập →`, browseAlts: (n) => `Xem ${n} hướng dẫn thay thế →`,
+    cmpTitle: (t, vs) => `So sánh: ${t} vs ${vs}`, criteria: 'Tiêu chí',
+    recNew: '✦ MỚI', recUpd: 'CẬP NHẬT', theme: 'Đổi giao diện',
+  },
+  id: {
+    wipNote: 'Aplikasi ini terus dikembangkan. Masukan Anda sangat membantu perbaikan berikutnya.',
+    wipBtn: 'Kirim masukan →', appWipNote: 'Aplikasi ini terus dikembangkan.',
+    sponsor: 'Dukung', contact: 'Kontak', share: '🔗 Bagikan', viewAll: 'Lihat semua →', altChip: 'Alternatif Gratis →',
+    details: 'Detail', launch: 'Buka ↗', download: 'Unduh',
+    quickCmp: 'Perbandingan Cepat', colApp: 'Aplikasi', colFeat: 'Fitur Utama', colAction: 'Aksi',
+    moreCols: 'Koleksi lainnya', moreAlts: 'Alternatif gratis lainnya',
+    colHubTitle: 'Koleksi Aplikasi Gratis', colHubPageTitle: 'Koleksi Aplikasi Gratis', colHubDesc: '',
+    altHubTitle: 'Alternatif Gratis Software Berbayar',
+    altHubPageTitle: 'Alternatif Gratis Tanpa Crack & Login — Minary Studio',
+    altHubDesc: 'Bandingkan alternatif gratis tanpa registrasi untuk Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner, dan Flightradar24.',
+    freeBadge: (n) => `✓ 100% Gratis · Tanpa login · ${n} aplikasi`,
+    altFreeBadge: (n) => `✓ 100% Gratis · Tanpa login · ${n} alternatif`,
+    webBadge: (n) => `🌐 Browser: ${n}`, dlBadge: (n) => `⬇ Desktop/Mobile: ${n}`,
+    exploreCol: (n) => `Lihat ${n} aplikasi →`, compareAlt: (n) => `Bandingkan ${n} aplikasi gratis →`,
+    browseCols: (n) => `Lihat ${n} koleksi →`, browseAlts: (n) => `Lihat ${n} panduan alternatif →`,
+    cmpTitle: (t, vs) => `Perbandingan: ${t} vs ${vs}`, criteria: 'Kriteria',
+    recNew: '✦ BARU', recUpd: 'DIPERBARUI', theme: 'Ganti tema',
+  },
+};
+const ui = (lang) => UI_MSG[lang] || UI_MSG.en;
+
+const langSwHtml = (alt, lang, idAttr = '') => {
+  const entries = Object.entries(alt || {});
+  return `<nav class="lang-sw"${idAttr ? ` id="${idAttr}"` : ''} aria-label="Language">${entries.map(([l, href]) =>
+    `<a href="${esc(href)}" data-lang="${esc(l)}" lang="${esc(HREFLANG[l] || l)}" hreflang="${esc(HREFLANG[l] || l)}"${l === lang ? ' aria-current="page"' : ''}>${esc(LANG_LABEL[l] || l.toUpperCase())}</a>`
+  ).join('')}</nav>`;
+};
+
+// 언어별 값: descriptionEn / descriptionKo / regional.json (zh/ru/vi/id -> en 폴백)
+const regAppOf = (r, lang) => (r && regional.apps?.[r.name]?.[lang]) || null;
+const loc = (o, k, lang) => {
+  if (!o) return '';
+  if (lang === 'en' || lang === 'ko') return o[k + (lang === 'en' ? 'En' : 'Ko')] || o[k] || '';
+  if (o.name && regional.apps?.[o.name]?.[lang]?.[k]) return regional.apps[o.name][lang][k];
+  if (o.slug && regional.alternatives?.[o.slug]?.[lang]?.[k]) return regional.alternatives[o.slug][lang][k];
+  if (o.slug && regional.collections?.[o.slug]?.[lang]?.[k]) return regional.collections[o.slug][lang][k];
+  return o[k + 'En'] || o[k] || '';
+};
+const siteLoc = (k, lang) => regional.site?.[lang]?.[k] || loc(cfg, k, lang);
+const nameOf = (r, lang) => regAppOf(r, lang)?.displayName || loc(r, 'displayName', lang) || r.name;
 const slugOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const abs = (u) => (!u ? '' : /^https?:/.test(u) ? u : siteUrl + u.replace(/^\.?\//, ''));
-const home = (lang) => (lang === 'ko' ? 'ko/' : '');               // 사이트 루트 기준 경로
-const appPath = (r, lang) => `${home(lang)}apps/${slugOf(r.name)}/`;
-const thinksHome = (lang) => `${home(lang)}thinks/`;
+const home = (lang) => (lang === 'en' ? '' : `${lang}/`);
+const appHasLang = (r, lang) => lang === 'en' || lang === 'ko' || Boolean(regAppOf(r, lang));
+const appPath = (r, lang) => `${appHasLang(r, lang) ? home(lang) : ''}apps/${slugOf(r.name)}/`;
+const thinksHome = (lang) => `${lang === 'ko' ? 'ko/' : ''}thinks/`;
 const webHome = (lang) => `${home(lang)}web/`;
 const postPathDisk = (p, lang) => `${home(lang)}thinks/${p.slug}/`;
 const postPathUrl = (p, lang) => `${home(lang)}thinks/${encodeURIComponent(p.slug)}/`;
@@ -106,28 +267,48 @@ const thumbFor = (r, lang) => {
   if (existsSync(`${SITE_DIR}/thumbs/${s}.webp`)) return `thumbs/${s}.webp`;
   return '';
 };
-// Emit slim catalog index JSON for index.html (strips build-time features/faq arrays, attaches local WebP thumbs)
+// Emit slim catalog index JSON for index.html (strips build-time features/faq arrays, attaches local WebP thumbs & zh/ru flagship metadata)
 const slimRepos = repos.map((r) => {
   const { featuresEn, featuresKo, faqEn, faqKo, ...rest } = r;
+  const regZh = regAppOf(r, 'zh');
+  const regRu = regAppOf(r, 'ru');
+  const regExtra = {
+    ...(regZh?.displayName ? { displayNameZh: regZh.displayName } : {}),
+    ...(regZh?.subtitle ? { subtitleZh: regZh.subtitle } : {}),
+    ...(regZh?.description ? { descriptionZh: regZh.description } : {}),
+    ...(regRu?.displayName ? { displayNameRu: regRu.displayName } : {}),
+    ...(regRu?.subtitle ? { subtitleRu: regRu.subtitle } : {}),
+    ...(regRu?.description ? { descriptionRu: regRu.description } : {}),
+  };
   const s = slugOf(r.name);
   const sharedThumb = existsSync(`${SITE_DIR}/thumbs/${s}.webp`) ? `thumbs/${s}.webp` : '';
   if (sharedThumb) {
-    return { ...rest, thumb: sharedThumb };
+    return { ...rest, ...regExtra, thumb: sharedThumb };
   }
   const tEn = existsSync(`${SITE_DIR}/thumbs/${s}-en.webp`) ? `thumbs/${s}-en.webp` : '';
   const tKo = existsSync(`${SITE_DIR}/thumbs/${s}-ko.webp`) ? `thumbs/${s}-ko.webp` : '';
   if (tEn || tKo) {
-    return { ...rest, thumbByLang: { ...(tEn ? { en: tEn } : {}), ...(tKo ? { ko: tKo } : {}) } };
+    return { ...rest, ...regExtra, thumbByLang: { ...(tEn ? { en: tEn } : {}), ...(tKo ? { ko: tKo } : {}) } };
   }
-  return rest;
+  return { ...rest, ...regExtra };
 });
 await mkdir(`${SITE_DIR}/data`, { recursive: true });
 await writeFile(
   `${SITE_DIR}/data/repos-index.json`,
   JSON.stringify({ org: data.org, generatedAt: data.generatedAt, repos: slimRepos }),
 );
+// Compact regional metadata for client-side zh/ru header & collection strip
+const clientRegional = {
+  site: regional.site || {},
+  collections: Object.fromEntries(Object.entries(regional.collections || {}).map(([slug, langs]) => [
+    slug,
+    Object.fromEntries(Object.entries(langs).map(([l, v]) => [l, v.title || ''])),
+  ])),
+};
+await writeFile(`${SITE_DIR}/data/regional.json`, JSON.stringify(clientRegional));
+
 const clip = (s, n = 158) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s);
-const fmtDate = (d, lang) => (d ? new Date(d).toLocaleDateString(lang === 'en' ? 'en-US' : 'ko-KR', { year: 'numeric', month: 'short', day: 'numeric' }) : '');
+const fmtDate = (d, lang) => (d ? new Date(d).toLocaleDateString(INTL_LOCALE[lang] || 'en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '');
 const fmtSize = (b) => (!b ? '' : b >= 1 << 30 ? (b / (1 << 30)).toFixed(1) + ' GB' : b >= 1 << 20 ? (b / (1 << 20)).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
 
 // 언어별 스크린샷 폴더(screenshots/en, /ko)가 있으면 그 언어 것을
@@ -179,12 +360,66 @@ const T = {
     changelog: '버전 변경 내용', latestBadge: '최신', olderReleases: (n) => `이전 버전 ${n}개 더 보기`,
     faq: '자주 묻는 질문', collections: '주제별 모음', alternatives: '무료 대안',
   },
+  zh: {
+    headline: siteLoc('headline', 'zh') || '免费桌面应用与3D网页模拟器',
+    projects: '项目', allApps: '全部应用', run: '浏览器直接运行', noInstall: '无需安装',
+    features: '主要功能', shots: '截图预览', downloads: '下载', noBuild: '暂无公开构建。',
+    latest: (tag, d) => `最新版本 ${tag} · ${d}`, updated: (d) => `更新于 ${d}`, more: '相关应用',
+    platforms: '支持平台', shotAlt: (n, i) => `${n} 截图 ${i}`, dl: (v) => `下载 ${v}`,
+    kind: (r) => (r.category === 'GameApplication' ? (r.web ? '免费网页游戏' : '免费游戏')
+      : r.release?.assets?.length ? `${osList(r).filter((o) => o !== 'Web').join(' / ')} 免费下载` : r.web ? '免费网页应用' : '开源应用'),
+    thinks: 'Thinks', web: '网页应用', allPosts: '全部文章', readMin: (m) => `约 ${m} 分钟`,
+    pages: (n) => `约 ${Number(n).toLocaleString('zh-CN')} 页`,
+    postUpdated: (d) => `${d} 更新`, prevPost: '上一篇', nextPost: '下一篇', morePosts: '更多文章',
+    backToThinks: '← 返回 Thinks', toc: '目录',
+    changelog: '更新日志', latestBadge: '最新', olderReleases: (n) => `展开其余 ${n} 个旧版本`,
+    faq: '常见问题', collections: '精选合集', alternatives: '免费替代',
+  },
+  ru: {
+    headline: siteLoc('headline', 'ru') || 'Бесплатные программы и 3D веб-симуляторы',
+    projects: 'Проекты', allApps: 'Все приложения', run: 'Открыть в браузере', noInstall: 'Без установки',
+    features: 'Возможности', shots: 'Скриншоты', downloads: 'Скачать', noBuild: 'Публичных сборок пока нет.',
+    latest: (tag, d) => `Последний релиз ${tag} · ${d}`, updated: (d) => `Обновлено ${d}`, more: 'Похожие приложения',
+    platforms: 'Платформы', shotAlt: (n, i) => `${n} скриншот ${i}`, dl: (v) => `Скачать ${v}`,
+    kind: (r) => (r.category === 'GameApplication' ? (r.web ? 'Бесплатная веб-игра' : 'Бесплатная игра')
+      : r.release?.assets?.length ? `Бесплатно для ${osList(r).filter((o) => o !== 'Web').join(', ')}` : r.web ? 'Бесплатное веб-приложение' : 'Open-source'),
+    thinks: 'Thinks', web: 'Веб', allPosts: 'Все статьи', readMin: (m) => `~${m} мин`,
+    pages: (n) => `~${Number(n).toLocaleString('ru-RU')} стр.`,
+    postUpdated: (d) => `Обновлено ${d}`, prevPost: 'Назад', nextPost: 'Далее', morePosts: 'Другие статьи',
+    backToThinks: '← К Thinks', toc: 'Содержание',
+    changelog: 'История версий', latestBadge: 'Последняя', olderReleases: (n) => `Показать старые релизы (${n})`,
+    faq: 'Частые вопросы', collections: 'Подборки', alternatives: 'Аналоги',
+  },
+  vi: {
+    headline: 'Ứng dụng miễn phí & mô phỏng 3D',
+    projects: 'Dự án', allApps: 'Tất cả ứng dụng', run: 'Chạy trên trình duyệt', noInstall: 'Không cài đặt',
+    features: 'Tính năng', shots: 'Ảnh chụp', downloads: 'Tải xuống', noBuild: 'Chưa có bản dựng công khai.',
+    latest: (tag, d) => `Bản mới ${tag} · ${d}`, updated: (d) => `Cập nhật ${d}`, more: 'Ứng dụng khác',
+    platforms: 'Nền tảng', shotAlt: (n, i) => `${n} ảnh ${i}`, dl: (v) => `Tải ${v}`,
+    kind: (r) => (r.category === 'GameApplication' ? 'Trò chơi miễn phí' : r.release?.assets?.length ? `Miễn phí cho ${osList(r).filter((o) => o !== 'Web').join(', ')}` : r.web ? 'Web app miễn phí' : 'Mã nguồn mở'),
+    thinks: 'Thinks', web: 'Web', allPosts: 'Tất cả bài viết', readMin: (m) => `${m} phút đọc`,
+    pages: (n) => `~${n} trang`, postUpdated: (d) => `Cập nhật ${d}`, prevPost: 'Trước', nextPost: 'Sau', morePosts: 'Bài viết khác',
+    backToThinks: '← Về Thinks', toc: 'Mục lục', changelog: 'Ghi chú phát hành', latestBadge: 'Mới nhất', olderReleases: (n) => `Xem ${n} bản cũ`,
+    faq: 'Câu hỏi thường gặp', collections: 'Bộ sưu tập', alternatives: 'Thay thế miễn phí',
+  },
+  id: {
+    headline: 'Aplikasi gratis & simulator 3D',
+    projects: 'Proyek', allApps: 'Semua aplikasi', run: 'Buka di browser', noInstall: 'Tanpa instalasi',
+    features: 'Fitur', shots: 'Tangkapan layar', downloads: 'Unduh', noBuild: 'Belum ada build publik.',
+    latest: (tag, d) => `Rilis terbaru ${tag} · ${d}`, updated: (d) => `Diperbarui ${d}`, more: 'Aplikasi lainnya',
+    platforms: 'Platform', shotAlt: (n, i) => `${n} tangkapan layar ${i}`, dl: (v) => `Unduh ${v}`,
+    kind: (r) => (r.category === 'GameApplication' ? 'Game gratis' : r.release?.assets?.length ? `Gratis untuk ${osList(r).filter((o) => o !== 'Web').join(', ')}` : r.web ? 'Web app gratis' : 'Sumber terbuka'),
+    thinks: 'Thinks', web: 'Web', allPosts: 'Semua artikel', readMin: (m) => `${m} mnt baca`,
+    pages: (n) => `~${n} hal`, postUpdated: (d) => `Diperbarui ${d}`, prevPost: 'Sebelumnya', nextPost: 'Berikutnya', morePosts: 'Artikel lain',
+    backToThinks: '← Kembali ke Thinks', toc: 'Daftar isi', changelog: 'Catatan rilis', latestBadge: 'Terbaru', olderReleases: (n) => `Lihat ${n} versi lama`,
+    faq: 'Pertanyaan Umum', collections: 'Koleksi', alternatives: 'Alternatif Gratis',
+  },
 };
 
 // Google asks for an organization logo of at least 112 px: logo.webp is 96 px, so the 180 px icon stands in
 const org = { '@type': 'Organization', '@id': siteUrl + '#org', name: title, alternateName: cfg.alternateNames || undefined, url: siteUrl, logo: siteUrl + 'apple-touch-icon.png', sameAs: ['https://github.com/MinaryHub'] };
 // name / alternateName feed the "site name" Google shows above the result
-const website = { '@type': 'WebSite', '@id': siteUrl + '#website', name: title, alternateName: cfg.alternateNames || undefined, url: siteUrl, inLanguage: LANGS, publisher: { '@id': siteUrl + '#org' } };
+const website = { '@type': 'WebSite', '@id': siteUrl + '#website', name: title, alternateName: cfg.alternateNames || undefined, url: siteUrl, inLanguage: ALT_LANGS.map((l) => HREFLANG[l] || l), publisher: { '@id': siteUrl + '#org' } };
 
 const postLangOf = (p) => {
   if (p?.lang === 'ko' || p?.lang === 'en') return p.lang;
@@ -245,8 +480,8 @@ function headTags({
     `<meta name="robots" content="${esc(robots)}">`,
     `<link rel="canonical" href="${esc(canonicalUrl)}">`,
     ...(includeHreflang && alt ? [
-      ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(siteUrl + alt[l])}">`),
-      `<link rel="alternate" hreflang="x-default" href="${esc(siteUrl + alt.en)}">`,
+      ...Object.entries(alt).map(([l, href]) => `<link rel="alternate" hreflang="${HREFLANG[l] || l}" href="${esc(siteUrl + href)}">`),
+      alt.en !== undefined && `<link rel="alternate" hreflang="x-default" href="${esc(siteUrl + alt.en)}">`,
     ] : []),
     `<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS" href="${esc(siteUrl)}rss.xml">`,
     `<link rel="sitemap" type="application/xml" href="${esc(siteUrl)}sitemap.xml">`,
@@ -261,7 +496,7 @@ function headTags({
     (image === ogImage || /\/og\/[^/]+\.png(\?|$)/i.test(image)) && `<meta property="og:image:height" content="630">`,
     `<meta property="og:image:alt" content="${esc(pageTitle)}">`,
     `<meta property="og:locale" content="${LOCALE[lang]}">`,
-    ...(includeHreflang ? LANGS.filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${LOCALE[l]}">`) : []),
+    ...(includeHreflang && alt ? Object.keys(alt).filter((l) => l !== lang && LOCALE[l]).map((l) => `<meta property="og:locale:alternate" content="${LOCALE[l]}">`) : []),
     ...extraMeta,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${esc(pageTitle)}">`,
@@ -273,6 +508,8 @@ function headTags({
     ...(Array.isArray(v.google) ? v.google : [v.google]).filter(Boolean).map((c) => `<meta name="google-site-verification" content="${esc(c)}">`),
     ...(Array.isArray(v.naver) ? v.naver : [v.naver]).filter(Boolean).map((c) => `<meta name="naver-site-verification" content="${esc(c)}">`),
     ...(Array.isArray(v.bing) ? v.bing : [v.bing]).filter(Boolean).map((c) => `<meta name="msvalidate.01" content="${esc(c)}">`),
+    ...(Array.isArray(v.yandex) ? v.yandex : [v.yandex]).filter(Boolean).map((c) => `<meta name="yandex-verification" content="${esc(c)}">`),
+    ...(Array.isArray(v.baidu) ? v.baidu : [v.baidu]).filter(Boolean).map((c) => `<meta name="baidu-site-verification" content="${esc(c)}">`),
   ].filter(Boolean).join('\n');
 }
 // 하위 폴더 페이지가 사이트 루트 기준 상대 경로(logo.webp, screenshots/…)를 그대로 쓰도록
@@ -297,13 +534,12 @@ const ver = Date.now().toString(36);
 const tabPathFor = (lang, tab) => (tab === 'thinks' ? thinksHome(lang) : tab === 'web' ? webHome(lang) : home(lang)) || './';
 // 크롤러(JS 미실행)도 현재 언어·탭에 맞는 정확한 내부 링크를 따라가도록 정적 네비게이션 주소 보정
 function syncHubChrome(html, lang, tab) {
-  const wipText = lang === 'ko'
-    ? '이곳의 앱들은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.'
-    : 'These apps are still a work in progress. Your feedback and suggestions help make them better with every update.';
-  const wipBtn = lang === 'ko' ? '의견 남기기 →' : 'Send feedback →';
-  const colStripHtml = collections.length
-    ? `<nav class="col-strip" id="colStrip" aria-label="${esc(T[lang].collections)}"${tab === 'thinks' ? ' hidden' : ''}><span class="col-strip-lbl">${esc(T[lang].collections)}</span>${collections.map((c) => `<a class="col-chip" href="${esc(colPath(c, lang))}" data-col="${esc(c.slug)}">${esc(loc(c, 'title', lang))}</a>`).join('')}<a class="col-chip all" href="${esc(colHome(lang))}" data-col-all>${lang === 'ko' ? '전체 보기 →' : 'View all →'}</a></nav>`
+  const m = ui(lang);
+  const colStripHtml = (collections.length || alternatives.length)
+    ? `<nav class="col-strip" id="colStrip" aria-label="${esc(T[lang].collections)}"${tab === 'thinks' ? ' hidden' : ''}><span class="col-strip-lbl">${esc(T[lang].collections)}</span>${collections.map((c) => `<a class="col-chip" href="${esc(colPath(c, lang))}" data-col="${esc(c.slug)}">${esc(loc(c, 'title', lang))}</a>`).join('')}${collections.length ? `<a class="col-chip all" href="${esc(colHome(lang))}" data-col-all>${esc(m.viewAll)}</a>` : ''}${alternatives.length ? `<a class="col-chip alt" href="${esc(altHome(lang))}">⚖️ ${esc(m.altChip)}</a>` : ''}</nav>`
     : '';
+  const swLangs = tab === 'thinks' ? LANGS : HUB_LANGS;
+  const swAlt = Object.fromEntries(swLangs.map((l) => [l, tabPathFor(l, tab)]));
   return html
     .replace('href="./" role="tab" id="tabApps"', `href="${esc(home(lang) || './')}" role="tab" id="tabApps"`)
     .replace('href="web/" role="tab" id="tabWeb"', `href="${esc(webHome(lang))}" role="tab" id="tabWeb"`)
@@ -315,11 +551,11 @@ function syncHubChrome(html, lang, tab) {
     )
     .replace(
       /<p class="wip-note" id="wipNote">[\s\S]*?<\/p>/,
-      `<p class="wip-note" id="wipNote"${tab === 'thinks' ? ' hidden' : ''}><span id="wipText">${esc(wipText)}</span> <button type="button" class="wip-btn" id="wipBtn" data-contact data-contact-custom>${esc(wipBtn)}</button></p>`
+      `<p class="wip-note" id="wipNote"${tab === 'thinks' ? ' hidden' : ''}><span id="wipText">${esc(m.wipNote)}</span> <button type="button" class="wip-btn" id="wipBtn" data-contact data-contact-custom>${esc(m.wipBtn)}</button></p>`
     )
     .replace(
       /<nav class="lang-sw" id="langSw" aria-label="Language">[\s\S]*?<\/nav>/,
-      `<nav class="lang-sw" id="langSw" aria-label="Language"><a href="${esc(tabPathFor('en', tab))}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${esc(tabPathFor('ko', tab))}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav>`
+      langSwHtml(swAlt, lang, 'langSw')
     );
 }
 
@@ -344,34 +580,38 @@ const thinksStaticList = (lang) => {
   return `<div class="state" id="thinksLoading"><h2 style="font-size:16px;margin:0 0 8px">${esc(h2)}</h2><ul style="text-align:left;margin:0;padding-left:20px">${list}</ul></div>`;
 };
 
-// ── 첫 페이지 (영어 /, 한국어 /ko/) — Apps 탭 기본 (타 탭 정적 덤프 제거로 중복·자기잠식 방지) ──
-for (const lang of LANGS) {
+// ── 첫 페이지 (en /, ko /ko/, zh /zh/, ru /ru/) — Apps 탭 기본 ──
+const hubAppsAlt = Object.fromEntries(HUB_LANGS.map((l) => [l, home(l)]));
+const hubAppsHeading = {
+  en: `Free Desktop Software, CAD/CAE & Engineering Tools — ${title}`,
+  ko: `무료 데스크톱 프로그램 · CAD/CAE · 유틸리티 다운로드 — ${title}`,
+  zh: `免费桌面软件、CAD/CAE/CFD 工程工具下载 — ${title}`,
+  ru: `Бесплатные программы, CAD/CAE/CFD и утилиты — ${title}`,
+};
+for (const lang of HUB_LANGS) {
   const t = T[lang], path = home(lang);
-  const tagline = loc(cfg, 'tagline', lang);
+  const tagline = siteLoc('tagline', lang);
   const pageTitle = `${title} · ${t.headline}`;
   const desc = clip(tagline || `${title} — ${t.headline}`);
   const graph = [org, website, {
-    '@type': 'CollectionPage', '@id': siteUrl + path + '#page', url: siteUrl + path, name: pageTitle, description: desc, inLanguage: lang,
+    '@type': 'CollectionPage', '@id': siteUrl + path + '#page', url: siteUrl + path, name: pageTitle, description: desc, inLanguage: HREFLANG[lang] || lang,
     isPartOf: { '@id': siteUrl + '#website' },
     mainEntity: { '@type': 'ItemList', itemListElement: dlRepos.map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: siteUrl + appPath(r, lang), name: nameOf(r, lang) })) },
   }];
   let html = indexSrc
-    .replace(/<html lang="[^"]*"/, `<html lang="${lang}" data-lang="${lang}" data-tab="apps" data-prerendered="1"`)
+    .replace(/<html lang="[^"]*"/, `<html lang="${HREFLANG[lang] || lang}" data-lang="${lang}" data-tab="apps" data-prerendered="1"`)
     .replace('<meta charset="utf-8">', `<meta charset="utf-8">${baseFor(path) ? `\n<base href="${baseFor(path)}">` : ''}`)
     .replace(/<title>[\s\S]*?<\/title>\s*(<meta name="description"[^>]*>)?/,
-      headTags({ lang, path, pageTitle, desc, image: ogImage, alt: { en: home('en'), ko: home('ko') }, keywords: siteKeywords }) + '\n' + ld({ '@context': 'https://schema.org', '@graph': graph }))
+      headTags({ lang, path, pageTitle, desc, image: ogImage, alt: hubAppsAlt, keywords: siteKeywords }) + '\n' + ld({ '@context': 'https://schema.org', '@graph': graph }))
     .replace('<script src="contact.js" defer>', `<script src="contact.js?v=${ver}" defer>`)
     .replace(/(<h1 id="title">)[\s\S]*?(<\/h1>)/, `$1${esc(title)}$2`)
     .replace(/(<p class="tagline" id="tagline">)[\s\S]*?(<\/p>)/, `$1${esc(tagline)}$2`);
   html = syncHubChrome(html, lang, 'apps');
-  const appsH2 = lang === 'ko'
-    ? `무료 데스크톱 프로그램 · CAD/CAE · 유틸리티 다운로드 — ${title}`
-    : `Free Desktop Software, CAD/CAE & Engineering Tools — ${title}`;
-  if (dlRepos.length) html = html.replace(/<div class="state" id="loading">[^<]*<\/div>/, appsStaticList(lang, dlRepos, appsH2, 'loading'));
+  if (dlRepos.length) html = html.replace(/<div class="state" id="loading">[^<]*<\/div>/, appsStaticList(lang, dlRepos, hubAppsHeading[lang] || hubAppsHeading.en, 'loading'));
   await mkdir(`${SITE_DIR}/${path}`, { recursive: true });
   await writeFile(`${SITE_DIR}/${path}index.html`, html);
 }
-pages.push({ alt: { en: home('en'), ko: home('ko') }, lastmod: appsLastmod, priority: '1.0' });
+pages.push({ alt: hubAppsAlt, lastmod: appsLastmod, priority: '1.0' });
 
 // ── Thinks 탭 첫 페이지 (영어 /thinks/, 한국어 /ko/thinks/) ──
 for (const lang of LANGS) {
@@ -416,32 +656,48 @@ for (const lang of LANGS) {
 }
 pages.push({ alt: { en: thinksHome('en'), ko: thinksHome('ko') }, lastmod: thinksLastmod, priority: '0.9' });
 
-// ── Web 탭 첫 페이지 (영어 /web/, 한국어 /ko/web/) ──
-for (const lang of LANGS) {
+// ── Web 탭 첫 페이지 (en /web/, ko /ko/web/, zh /zh/web/, ru /ru/web/) ──
+const hubWebAlt = Object.fromEntries(HUB_LANGS.map((l) => [l, webHome(l)]));
+const hubWebTitle = {
+  en: `Free Browser & 3D Web Apps (No Install) | ${title}`,
+  ko: `무료 3D 웹 앱 · 시뮬레이션 모음 (설치 없음) | ${title}`,
+  zh: `免费免安装 3D 网页应用与模拟器合集 | ${title}`,
+  ru: `Бесплатные 3D веб-приложения и симуляторы без установки | ${title}`,
+};
+const hubWebHeading = {
+  en: 'Free No-Install 3D Web Apps & Interactive Simulations',
+  ko: '설치 없이 바로 실행하는 무료 3D 웹 앱 · 시뮬레이터',
+  zh: '无需安装、浏览器即开即用的免费 3D 网页应用与模拟器',
+  ru: 'Бесплатные 3D веб-приложения и симуляторы прямо в браузере',
+};
+for (const lang of HUB_LANGS) {
   const t = T[lang], path = webHome(lang);
-  const tagline = loc(cfg, 'tagline', lang);
-  const pageTitle = lang === 'ko'
-    ? `무료 3D 웹 앱 · 시뮬레이션 모음 (설치 없음) | ${title}`
-    : `Free Browser & 3D Web Apps (No Install) | ${title}`;
+  const tagline = siteLoc('tagline', lang);
+  const pageTitle = hubWebTitle[lang] || hubWebTitle.en;
   const webNames = webRepos.slice(0, 5).map((r) => nameOf(r, lang)).join(', ');
-  const desc = clip(
-    lang === 'ko'
-      ? `설치 없이 브라우저에서 바로 실행하는 무료 웹 앱 모음${webNames ? ` — ${webNames} 등` : ''}. PC와 모바일에서 바로 사용할 수 있습니다.`
-      : `Free interactive web apps and 3D simulations you can run right in your browser with no install${webNames ? ` — including ${webNames}` : ''}.`,
-  );
+  const desc = clip({
+    en: `Free interactive web apps and 3D simulations you can run right in your browser with no install${webNames ? ` — including ${webNames}` : ''}.`,
+    ko: `설치 없이 브라우저에서 바로 실행하는 무료 웹 앱 모음${webNames ? ` — ${webNames} 등` : ''}. PC와 모바일에서 바로 사용할 수 있습니다.`,
+    zh: `无需安装、浏览器即开即用的免费 3D 网页应用与模拟器${webNames ? ` — 包含 ${webNames} 等` : ''}，支持电脑与手机。`,
+    ru: `Бесплатные интерактивные веб-приложения и 3D-симуляторы без установки${webNames ? ` — включая ${webNames}` : ''}.`,
+  }[lang] || '');
   const webKeywords = lang === 'ko'
     ? `${title}, MinaryHub, 무료 웹 앱, 3D 시뮬레이션, 풍동 실험, 실시간 지구본, 브라우저 앱, 설치 없음`
+    : lang === 'zh'
+    ? `${title}, 免费网页应用, 3D模拟器, 在线风洞, 实时地球仪, 免安装`
+    : lang === 'ru'
+    ? `${title}, бесплатные веб-приложения, 3D симуляторы, аэродинамическая труба, 3D глобус`
     : `${title}, MinaryHub, free web apps, 3D simulations, wind tunnel CFD, live 3D globe, browser apps, no install`;
   const graph = [org, website, {
-    '@type': 'CollectionPage', '@id': siteUrl + path + '#page', url: siteUrl + path, name: pageTitle, description: desc, inLanguage: lang,
+    '@type': 'CollectionPage', '@id': siteUrl + path + '#page', url: siteUrl + path, name: pageTitle, description: desc, inLanguage: HREFLANG[lang] || lang,
     isPartOf: { '@id': siteUrl + '#website' },
     mainEntity: { '@type': 'ItemList', itemListElement: webRepos.map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: siteUrl + appPath(r, lang), name: nameOf(r, lang) })) },
   }];
   let html = indexSrc
-    .replace(/<html lang="[^"]*"/, `<html lang="${lang}" data-lang="${lang}" data-tab="web" data-prerendered="1"`)
+    .replace(/<html lang="[^"]*"/, `<html lang="${HREFLANG[lang] || lang}" data-lang="${lang}" data-tab="web" data-prerendered="1"`)
     .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<base href="${baseFor(path)}">`)
     .replace(/<title>[\s\S]*?<\/title>\s*(<meta name="description"[^>]*>)?/,
-      headTags({ lang, path, pageTitle, desc, image: ogImage, alt: { en: webHome('en'), ko: webHome('ko') }, keywords: webKeywords }) + '\n' + ld({ '@context': 'https://schema.org', '@graph': graph }))
+      headTags({ lang, path, pageTitle, desc, image: ogImage, alt: hubWebAlt, keywords: webKeywords }) + '\n' + ld({ '@context': 'https://schema.org', '@graph': graph }))
     .replace('<script src="contact.js" defer>', `<script src="contact.js?v=${ver}" defer>`)
     .replace(/(<h1 id="title">)[\s\S]*?(<\/h1>)/, `$1${esc(title)}$2`)
     .replace(/(<p class="tagline" id="tagline">)[\s\S]*?(<\/p>)/, `$1${esc(tagline)}$2`)
@@ -454,14 +710,11 @@ for (const lang of LANGS) {
     .replace('<section id="panelWeb" role="tabpanel" aria-labelledby="tabWeb" hidden>',
       '<section id="panelWeb" role="tabpanel" aria-labelledby="tabWeb">');
   html = syncHubChrome(html, lang, 'web');
-  const webH2 = lang === 'ko'
-    ? '설치 없이 바로 실행하는 무료 3D 웹 앱 · 시뮬레이터'
-    : 'Free No-Install 3D Web Apps & Interactive Simulations';
-  if (webRepos.length) html = html.replace(/<div class="state" id="webLoading">[^<]*<\/div>/, appsStaticList(lang, webRepos, webH2, 'webLoading'));
+  if (webRepos.length) html = html.replace(/<div class="state" id="webLoading">[^<]*<\/div>/, appsStaticList(lang, webRepos, hubWebHeading[lang] || hubWebHeading.en, 'webLoading'));
   await mkdir(`${SITE_DIR}/${path}`, { recursive: true });
   await writeFile(`${SITE_DIR}/${path}index.html`, html);
 }
-if (webRepos.length) pages.push({ alt: { en: webHome('en'), ko: webHome('ko') }, lastmod: webLastmod, priority: '0.9' });
+if (webRepos.length) pages.push({ alt: hubWebAlt, lastmod: webLastmod, priority: '0.9' });
 
 // ── 앱 소개 페이지 ──
 const style = (indexSrc.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
@@ -476,7 +729,8 @@ const APP_CSS = `
     padding: 5px 10px; border-radius: 8px; transition: color .18s, background .18s; }
   .top-nav a:hover { color: var(--text); background: var(--surface-2); }
   .top-nav a[aria-current="section"] { color: var(--text); font-weight: 700; }
-  .top-r { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .top-r { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
+  .top-r .lang-sw { flex-wrap: wrap; max-width: 100%; }
   .top-r .lang-sw { margin-left: 0; }
   .crumbs { font-size: 13px; color: var(--muted); margin: 10px 0 20px; }
   .crumbs a { color: var(--accent); text-decoration: none; }
@@ -555,6 +809,7 @@ const APP_CSS = `
     .top .home { font-size: 16px; gap: 8px; }
     .top .logo { width: 28px; height: 28px; }
     .top-r { gap: 6px; }
+    .top-r .lang-sw a { padding: 5px 7px; font-size: 11.5px; }
     .top-nav { order: 3; flex: 1 0 calc(100% + 40px); margin: 4px -20px 0; padding: 6px 20px 4px;
       border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); gap: 4px; }
     .top-nav a { flex: 1; text-align: center; padding: 8px 6px; min-height: 38px;
@@ -665,9 +920,13 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
 (() => {
   const S = 'https://minaryhub-star.vercel.app/api/track';
   let saved = '';
+  const ALT = ${JSON.stringify(alt || {})};
   try {
     saved = localStorage.getItem('mh-lang') || '';
-    if (saved && saved !== '${lang}' && !/[?&]lang=/.test(location.search)) { location.replace(new URL(((saved === 'ko' ? '${alt.ko}' : '${alt.en}') || './'), document.baseURI).href + location.hash); return; }
+    if (saved && saved !== '${lang}' && Object.prototype.hasOwnProperty.call(ALT, saved) && !/[?&]lang=/.test(location.search)) {
+      location.replace(new URL(ALT[saved] || './', document.baseURI).href + location.hash);
+      return;
+    }
   } catch {}
   document.querySelectorAll('.lang-sw a').forEach((a) => a.addEventListener('click', () => { try { localStorage.setItem('mh-lang', a.dataset.lang); } catch {} }));
   const BOT_UA = /\\b(bot|crawler|spider|slurp|yeti|daumoa|lighthouse|headlesschrome|phantomjs|playwright|puppeteer|bingpreview|google-inspectiontool|googleother|facebookexternalhit|kakaotalk-scrap|whatsapp|telegrambot|slackbot|discordbot|bytespider|gptbot|claudebot|perplexitybot|applebot|semrushbot|ahrefsbot|dotbot|petalbot|yandexbot|bingbot|googlebot)\\b|googlebot|bingbot|yandex|headless/i;
@@ -677,17 +936,21 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
     if (nt === '1') localStorage.setItem('mh-notrack', '1'); else if (nt === '0') localStorage.removeItem('mh-notrack');
     off = off || localStorage.getItem('mh-notrack') === '1'; vid = localStorage.getItem('mh-vid');
     if (!vid) { vid = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); localStorage.setItem('mh-vid', vid); } } catch {}
-  if ('${lang}' === 'en' && '${alt.ko || ''}' && !isBot && !saved) {
+  if ('${lang}' === 'en' && !isBot && !saved) {
     try {
       const dis = sessionStorage.getItem('mh-ko-dismiss');
-      const koPref = (navigator.languages || [navigator.language || '']).some((l) => /^ko\\b/i.test(l));
+      const prefs = navigator.languages || [navigator.language || ''];
       const wrap = document.querySelector('.wrap');
-      if (!dis && koPref && wrap) {
+      let pick = null;
+      if (ALT.ko && prefs.some((l) => /^ko\\b/i.test(l))) pick = { code: 'ko', msg: '한국어 페이지로 보시겠어요?', cta: '한국어로 보기 →', close: '닫기' };
+      else if (ALT.zh && prefs.some((l) => /^zh\\b/i.test(l))) pick = { code: 'zh', msg: '切换到简体中文页面？', cta: '前往中文版 →', close: '关闭' };
+      else if (ALT.ru && prefs.some((l) => /^(ru|kk|uz|ky|tg|be)\\b/i.test(l))) pick = { code: 'ru', msg: 'Открыть страницу на русском?', cta: 'Перейти на русский →', close: 'Закрыть' };
+      if (!dis && pick && wrap) {
         const b = document.createElement('div');
         b.className = 'lang-banner';
         b.setAttribute('data-nosnippet', '');
-        b.innerHTML = '<span>한국어 페이지로 보시겠어요?</span><span class="lb-acts"><a class="lb-go" href="${alt.ko}">한국어로 보기 →</a><button type="button" class="lb-x2" aria-label="닫기">×</button></span>';
-        b.querySelector('.lb-go').onclick = () => { try { localStorage.setItem('mh-lang', 'ko'); } catch {} };
+        b.innerHTML = '<span>' + pick.msg + '</span><span class="lb-acts"><a class="lb-go" href="' + ALT[pick.code] + '">' + pick.cta + '</a><button type="button" class="lb-x2" aria-label="' + pick.close + '">×</button></span>';
+        b.querySelector('.lb-go').onclick = () => { try { localStorage.setItem('mh-lang', pick.code); } catch {} };
         b.querySelector('.lb-x2').onclick = () => { try { sessionStorage.setItem('mh-ko-dismiss', '1'); } catch {} b.remove(); };
         wrap.prepend(b);
       }
@@ -1219,7 +1482,8 @@ function appPage(r, lang, idx = 0) {
   const t = T[lang], path = appPath(r, lang), name = nameOf(r, lang);
   const desc = loc(r, 'description', lang);
   const subtitle = loc(r, 'subtitle', lang);
-  const alt = { en: appPath(r, 'en'), ko: appPath(r, 'ko') };
+  const appLangs = HUB_LANGS.filter((l) => appHasLang(r, l));
+  const alt = Object.fromEntries(appLangs.map((l) => [l, appPath(r, l)]));
   const kindText = t.kind(r);
   const fullTitle = subtitle ? `${name} — ${subtitle} · ${kindText} | ${title}` : `${name} — ${kindText} | ${title}`;
   const pageTitle = fullTitle.length <= 72 ? fullTitle : (subtitle ? `${name} — ${subtitle} | ${title}` : `${name} — ${kindText} | ${title}`);
@@ -1232,16 +1496,20 @@ function appPage(r, lang, idx = 0) {
   const shots = shotsFor(r, lang);
   // Share previews: prefer generated 1200x630 OG card PNG, then PNG/JPEG/GIF screenshot, WebP screenshot/icon, or site og.png.
   const ogRel = `og/app-${slugOf(r.name)}-${lang}.png`;
+  const ogFallback = `og/app-${slugOf(r.name)}-en.png`;
   const common = (u) => /\.(png|jpe?g|gif)(\?|$)/i.test(u || '');
   const imgOk = (u) => /\.(png|jpe?g|gif|webp)(\?|$)/i.test(u || '');
   const image = existsSync(`${SITE_DIR}/${ogRel}`)
     ? siteUrl + ogRel
+    : existsSync(`${SITE_DIR}/${ogFallback}`)
+    ? siteUrl + ogFallback
     : abs(shots.find(common) || shots.find(imgOk)) || (imgOk(r.icon) ? abs(r.icon) : '') || ogImage;
   const rel = r.release;
   const platforms = osList(r);
   const hasWin = platforms.includes('Windows');
   const hasMac = platforms.includes('macOS');
-  const shareLabel = lang === 'ko' ? '🔗 공유' : '🔗 Share';
+  const m = ui(lang);
+  const shareLabel = m.share;
   const actions = [
     r.web && `<a class="btn primary" href="${esc(r.web)}" data-app="${esc(r.name)}" data-file="web" title="${esc(t.run)}" target="_blank" rel="noopener"><span class="l">${esc(t.run)}</span><span class="sz">${esc(t.noInstall)}</span></a>`,
     rel?.assets?.length && `<a class="btn${r.web ? '' : ' primary'}" href="${path}#downloads"><span class="l">${esc(t.dl(rel.tag))}</span></a>`,
@@ -1319,7 +1587,7 @@ function appPage(r, lang, idx = 0) {
     }] : []),
   ];
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${HREFLANG[lang] || lang}">
 <head>
 <meta charset="utf-8">
 <base href="${baseFor(path)}">
@@ -1333,22 +1601,20 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="${esc(title)}">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${FONTS_LINK_HTML}
 ${THEME_INIT_SCRIPT}
 <style>${style}${APP_CSS}</style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="home" href="${home(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
+    <a class="home" href="${hubHome(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
     <nav class="top-nav" aria-label="Sections">
-      <a href="${home(lang) || './'}"${webApp ? '' : ' aria-current="section"'}>Apps</a>
-      ${webRepos.length ? `<a href="${webHome(lang)}"${webApp ? ' aria-current="section"' : ''}>${esc(t.web)}</a>` : ''}
+      <a href="${hubHome(lang) || './'}"${webApp ? '' : ' aria-current="section"'}>Apps</a>
+      ${webRepos.length ? `<a href="${hubWeb(lang)}"${webApp ? ' aria-current="section"' : ''}>${esc(t.web)}</a>` : ''}
       <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
     </nav>
-    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
+    <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(alt, lang)}</div>
   </header>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${webApp ? webHome(lang) : (home(lang) || './')}">${esc(webApp ? t.web : t.allApps)}</a> › ${esc(name)}</nav>
   <main class="app">
@@ -1356,8 +1622,8 @@ ${THEME_INIT_SCRIPT}
       const rec = recencyMap.get(r.name) || '';
       const uStr = fmtDate(rel ? rel.publishedAt : r.pushedAt, lang);
       const cStr = fmtDate(r.createdAt || (rel ? rel.publishedAt : r.pushedAt), lang);
-      if (rec === 'new') return `<span class="rec-badge new"${cStr ? ` title="${esc(cStr)}"` : ''}>${lang === 'ko' ? '✦ 신규' : '✦ NEW'}</span>`;
-      if (rec === 'upd') return `<span class="rec-badge upd"${uStr ? ` title="${esc(uStr)}"` : ''}><span class="rec-dot" aria-hidden="true"></span>${lang === 'ko' ? '최근 업데이트' : 'UPDATED'}</span>`;
+      if (rec === 'new') return `<span class="rec-badge new"${cStr ? ` title="${esc(cStr)}"` : ''}>${esc(m.recNew)}</span>`;
+      if (rec === 'upd') return `<span class="rec-badge upd"${uStr ? ` title="${esc(uStr)}"` : ''}><span class="rec-dot" aria-hidden="true"></span>${esc(m.recUpd)}</span>`;
       return '';
     })()}</h1><p class="kind">${esc(subtitle ? `${subtitle} · ${kindText}` : kindText)}</p></div></div>
     ${desc ? `<p class="lead">${esc(desc)}</p>` : ''}
@@ -1368,9 +1634,7 @@ ${THEME_INIT_SCRIPT}
     ${files}
     ${changelog}
     ${faqHtml}
-    <p class="wip-note"><span>${lang === 'ko'
-      ? '이 앱은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.'
-      : 'This app is still a work in progress. Your feedback and suggestions help make it better with every update.'}</span> <button type="button" class="wip-btn" data-contact data-contact-custom data-app="${esc(r.name)}">${lang === 'ko' ? '의견 남기기 →' : 'Send feedback →'}</button></p>
+    <p class="wip-note"><span>${esc(m.appWipNote)}</span> <button type="button" class="wip-btn" data-contact data-contact-custom data-app="${esc(r.name)}">${esc(m.wipBtn)}</button></p>
     ${others ? (() => {
       const myCols = collectionsByApp.get(r.name.toLowerCase()) || [];
       const myAlts = alternativesByApp.get(r.name.toLowerCase()) || [];
@@ -1384,9 +1648,9 @@ ${THEME_INIT_SCRIPT}
   </main>
   <footer>
     <span></span>
-    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${esc(m.sponsor)}</span></a>
     <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
-    <button type="button" class="contact-link" data-contact data-app="${esc(r.name)}">${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <button type="button" class="contact-link" data-contact data-app="${esc(r.name)}">${esc(m.contact)}</button>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
@@ -1399,16 +1663,17 @@ ${appScript(lang, alt, !r.external && !webApp ? { name: r.name, tag: rel?.tag ||
 
 for (let i = 0; i < repos.length; i++) {
   const r = repos[i];
-  for (const lang of LANGS) {
+  const appLangs = HUB_LANGS.filter((l) => appHasLang(r, l));
+  for (const lang of appLangs) {
     const path = appPath(r, lang);
     await mkdir(`${SITE_DIR}/${path}`, { recursive: true });
     await writeFile(`${SITE_DIR}/${path}index.html`, appPage(r, lang, i));
   }
   pages.push({
-    alt: { en: appPath(r, 'en'), ko: appPath(r, 'ko') },
+    alt: Object.fromEntries(appLangs.map((l) => [l, appPath(r, l)])),
     lastmod: (r.release?.publishedAt || r.pushedAt || generated).slice(0, 10),
     priority: '0.8',
-    images: Object.fromEntries(LANGS.map((l) => [l, shotsFor(r, l).slice(0, 5).map(abs)])),
+    images: Object.fromEntries(appLangs.map((l) => [l, shotsFor(r, l).slice(0, 5).map(abs)])),
   });
 }
 
@@ -1418,18 +1683,19 @@ function collectionMembers(c) {
 }
 
 function collectionPage(c, lang) {
-  const t = T[lang], path = colPath(c, lang);
-  const alt = { en: colPath(c, 'en'), ko: colPath(c, 'ko') };
+  const t = T[lang], msg = ui(lang), path = colPath(c, lang);
+  const alt = Object.fromEntries(HUB_LANGS.map((l) => [l, colPath(c, l)]));
   const members = collectionMembers(c);
   const colTitle = loc(c, 'title', lang);
   const subtitle = loc(c, 'subtitle', lang);
   const desc = loc(c, 'description', lang) || subtitle;
   const pageTitle = `${colTitle} | ${title}`;
-  const keywords = (lang === 'ko' ? c.keywordsKo : c.keywordsEn) || '';
+  const keywords = (lang === 'ko' ? c.keywordsKo : (regional.collections?.[c.slug]?.[lang]?.keywords || c.keywordsEn)) || '';
   const ogRel = `og/col-${c.slug}-${lang}.png`;
+  const ogFallback = `og/col-${c.slug}-en.png`;
   const firstShot = members.map((m) => shotsFor(m, lang)[0]).find(Boolean) || '';
-  const image = existsSync(`${SITE_DIR}/${ogRel}`) ? siteUrl + ogRel : abs(firstShot) || ogImage;
-  const faqs = ((lang === 'ko' ? c.faqKo : c.faqEn) || []).filter((x) => x && x.q && x.a);
+  const image = existsSync(`${SITE_DIR}/${ogRel}`) ? siteUrl + ogRel : existsSync(`${SITE_DIR}/${ogFallback}`) ? siteUrl + ogFallback : abs(firstShot) || ogImage;
+  const faqs = (lang === 'ko' ? c.faqKo : (lang === 'en' ? c.faqEn : []))?.filter((x) => x && x.q && x.a) || [];
   const webCount = members.filter((m) => m.web).length;
   const dlCount = members.filter((m) => m.release?.assets?.length).length;
 
@@ -1446,7 +1712,7 @@ function collectionPage(c, lang) {
         <p class="col-cdesc">${esc(md)}</p>
         <div class="col-cacts">
           ${m.web ? `<a class="btn primary" href="${esc(m.web)}" data-app="${esc(m.name)}" data-file="web" target="_blank" rel="noopener">${esc(t.run)}</a>` : ''}
-          <a class="btn${m.web ? '' : ' primary'}" href="${esc(href)}">${lang === 'ko' ? '자세히 보기' : 'Details'}</a>
+          <a class="btn${m.web ? '' : ' primary'}" href="${esc(href)}">${esc(msg.details)}</a>
         </div>
       </div>
     </article>`;
@@ -1457,8 +1723,8 @@ function collectionPage(c, lang) {
     const ms = loc(m, 'subtitle', lang) || loc(m, 'description', lang);
     const plats = osList(m).join(', ') || (m.web ? 'Web' : '-');
     const act = m.web
-      ? `<a href="${esc(m.web)}" data-app="${esc(m.name)}" data-file="web" target="_blank" rel="noopener">${lang === 'ko' ? '실행 ↗' : 'Launch ↗'}</a>`
-      : `<a href="${esc(appPath(m, lang))}#downloads">${lang === 'ko' ? '다운로드' : 'Download'}</a>`;
+      ? `<a href="${esc(m.web)}" data-app="${esc(m.name)}" data-file="web" target="_blank" rel="noopener">${esc(msg.launch)}</a>`
+      : `<a href="${esc(appPath(m, lang))}#downloads">${esc(msg.download)}</a>`;
     return `<tr><td><a href="${esc(appPath(m, lang))}">${esc(mn)}</a></td><td>${esc(ms)}</td><td>${esc(plats)}</td><td>${act}</td></tr>`;
   }).join('');
 
@@ -1497,7 +1763,7 @@ function collectionPage(c, lang) {
   ];
 
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${HREFLANG[lang] || lang}">
 <head>
 <meta charset="utf-8">
 <base href="${baseFor(path)}">
@@ -1507,46 +1773,44 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <link rel="icon" type="image/webp" href="logo.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${FONTS_LINK_HTML}
 ${THEME_INIT_SCRIPT}
 <style>${style}${APP_CSS}${COL_CSS}</style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="home" href="${home(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
+    <a class="home" href="${hubHome(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
     <nav class="top-nav" aria-label="Sections">
-      <a href="${home(lang) || './'}">Apps</a>
-      ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
+      <a href="${hubHome(lang) || './'}">Apps</a>
+      ${webRepos.length ? `<a href="${hubWeb(lang)}">${esc(t.web)}</a>` : ''}
       <a href="${colHome(lang)}" aria-current="section">${esc(t.collections)}</a>
       <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
     </nav>
-    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
+    <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(alt, lang)}</div>
   </header>
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="${home(lang) || './'}">${esc(title)}</a> › <a href="${colHome(lang)}">${esc(t.collections)}</a> › ${esc(colTitle)}</nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${hubHome(lang) || './'}">${esc(title)}</a> › <a href="${colHome(lang)}">${esc(t.collections)}</a> › ${esc(colTitle)}</nav>
   <main class="app">
     <section class="col-hero">
       <h1>${esc(colTitle)}</h1>
       <p class="lead">${esc(desc)}</p>
       <div class="col-meta">
-        <span class="hero-pill trust">${lang === 'ko' ? `✓ 100% 무료 · 회원가입 없음 · 총 ${members.length}개 앱` : `✓ 100% Free · No sign-up · ${members.length} apps`}</span>
-        ${webCount ? `<span class="hero-pill">${lang === 'ko' ? `🌐 브라우저 즉시 실행 ${webCount}종` : `🌐 ${webCount} in browser`}</span>` : ''}
-        ${dlCount ? `<span class="hero-pill">${lang === 'ko' ? `⬇ 설치형 앱 ${dlCount}종` : `⬇ ${dlCount} desktop/mobile`}</span>` : ''}
+        <span class="hero-pill trust">${esc(msg.freeBadge(members.length))}</span>
+        ${webCount ? `<span class="hero-pill">${esc(msg.webBadge(webCount))}</span>` : ''}
+        ${dlCount ? `<span class="hero-pill">${esc(msg.dlBadge(dlCount))}</span>` : ''}
       </div>
     </section>
     <div class="col-grid">${cards}</div>
-    <h2>${lang === 'ko' ? '한눈에 비교하기' : 'Quick Comparison'}</h2>
-    <div class="col-tbl-wrap"><table class="col-tbl"><thead><tr><th>${lang === 'ko' ? '앱' : 'App'}</th><th>${lang === 'ko' ? '핵심 특징' : 'Highlights'}</th><th>${esc(t.platforms)}</th><th>${lang === 'ko' ? '바로가기' : 'Action'}</th></tr></thead><tbody>${tblRows}</tbody></table></div>
+    <h2>${esc(msg.quickCmp)}</h2>
+    <div class="col-tbl-wrap"><table class="col-tbl"><thead><tr><th>${esc(msg.colApp)}</th><th>${esc(msg.colFeat)}</th><th>${esc(t.platforms)}</th><th>${esc(msg.colAction)}</th></tr></thead><tbody>${tblRows}</tbody></table></div>
     ${faqHtml}
-    ${otherCols ? `<h2>${lang === 'ko' ? '다른 주제별 모음' : 'More collections'}</h2><div class="col-links">${otherCols}</div>` : ''}
+    ${otherCols ? `<h2>${esc(msg.moreCols)}</h2><div class="col-links">${otherCols}</div>` : ''}
   </main>
   <footer>
     <span></span>
-    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${esc(ui(lang).sponsor)}</span></a>
     <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
-    <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <button type="button" class="contact-link" data-contact>${esc(ui(lang).contact)}</button>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
@@ -1558,26 +1822,25 @@ ${appScript(lang, alt)}
 }
 
 function collectionHubPage(lang) {
-  const t = T[lang], path = colHome(lang);
-  const alt = { en: colHome('en'), ko: colHome('ko') };
-  const pageTitle = lang === 'ko'
-    ? `주제별 무료 앱·3D 시뮬레이터 모음 | ${title}`
-    : `Curated Collections of Free Apps & 3D Simulators | ${title}`;
-  const desc = lang === 'ko'
-    ? '과학·우주 3D 시뮬레이터, 무료 CAD/CAE/CFD 공학 도구, 실시간 지구본, 개발자·네트워크 유틸리티, 창작·게임, Windows 생산성 도구까지 주제별로 묶어 탐색하세요.'
-    : 'Browse Minary Studio apps grouped by topic: 3D science simulators, free engineering CAD/CAE/CFD tools, live 3D globes, developer & network tools, creative studios, and productivity utilities.';
+  const t = T[lang], msg = ui(lang), path = colHome(lang);
+  const alt = Object.fromEntries(HUB_LANGS.map((l) => [l, colHome(l)]));
+  const pageTitle = `${msg.colHubPageTitle} | ${title}`;
+  const desc = msg.colHubDesc;
   const cards = collections.map((c) => {
     const members = collectionMembers(c);
     const ogRel = `og/col-${c.slug}-${lang}.png`;
+    const ogFallback = `og/col-${c.slug}-en.png`;
     const thumb = existsSync(`${SITE_DIR}/${ogRel}`)
       ? ogRel
-      : (members.map((m) => shotsFor(m, lang)[0]).find(Boolean) || '');
+      : existsSync(`${SITE_DIR}/${ogFallback}`)
+      ? ogFallback
+      : (members.map((m) => thumbFor(m, lang) || shotsFor(m, lang)[0]).find(Boolean) || '');
     return `<a class="col-hub-card" href="${esc(colPath(c, lang))}">
       <div class="col-thumb">${thumb ? `<img src="${esc(thumb)}" alt="${esc(loc(c, 'title', lang))}" loading="lazy">` : `<span class="col-thumb-ph">📂</span>`}</div>
       <div class="col-hub-body">
         <h2>${esc(loc(c, 'title', lang))}</h2>
         <p>${esc(loc(c, 'subtitle', lang))}</p>
-        <span class="col-hub-cnt">${lang === 'ko' ? `무료 앱 ${members.length}종 보기 →` : `Explore ${members.length} free apps →`}</span>
+        <span class="col-hub-cnt">${esc(msg.exploreCol(members.length))}</span>
       </div>
     </a>`;
   }).join('');
@@ -1594,7 +1857,7 @@ function collectionHubPage(lang) {
     },
   ];
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${HREFLANG[lang] || lang}">
 <head>
 <meta charset="utf-8">
 <base href="${baseFor(path)}">
@@ -1604,38 +1867,36 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <link rel="icon" type="image/webp" href="logo.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${FONTS_LINK_HTML}
 ${THEME_INIT_SCRIPT}
 <style>${style}${APP_CSS}${COL_CSS}</style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="home" href="${home(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
+    <a class="home" href="${hubHome(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
     <nav class="top-nav" aria-label="Sections">
-      <a href="${home(lang) || './'}">Apps</a>
-      ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
+      <a href="${hubHome(lang) || './'}">Apps</a>
+      ${webRepos.length ? `<a href="${hubWeb(lang)}">${esc(t.web)}</a>` : ''}
       <a href="${colHome(lang)}" aria-current="section">${esc(t.collections)}</a>
       <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
     </nav>
-    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
+    <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(alt, lang)}</div>
   </header>
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="${home(lang) || './'}">${esc(title)}</a> › ${esc(t.collections)}</nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${hubHome(lang) || './'}">${esc(title)}</a> › ${esc(t.collections)}</nav>
   <main class="app">
     <section class="col-hero">
-      <h1>${lang === 'ko' ? '주제별 무료 앱 모음' : 'Curated App Collections'}</h1>
+      <h1>${esc(msg.colHubTitle)}</h1>
       <p class="lead">${esc(desc)}</p>
     </section>
     <div class="col-hub-grid">${cards}</div>
-    ${alternatives.length ? `<p class="col-meta"><a class="col-pill alt-link" href="${esc(altHome(lang))}">⚖️ ${lang === 'ko' ? `무료 대안 비교 가이드 ${alternatives.length}종 보기 →` : `Browse ${alternatives.length} Free Alternative Guides →`}</a></p>` : ''}
+    ${alternatives.length ? `<p class="col-meta"><a class="col-pill alt-link" href="${esc(altHome(lang))}">⚖️ ${esc(msg.browseAlts(alternatives.length))}</a></p>` : ''}
   </main>
   <footer>
     <span></span>
-    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${esc(ui(lang).sponsor)}</span></a>
     <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
-    <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <button type="button" class="contact-link" data-contact>${esc(ui(lang).contact)}</button>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
@@ -1647,21 +1908,22 @@ ${appScript(lang, alt)}
 }
 
 if (collections.length) {
-  for (const lang of LANGS) {
+  const colHubAlt = Object.fromEntries(HUB_LANGS.map((l) => [l, colHome(l)]));
+  for (const lang of HUB_LANGS) {
     const hubPath = colHome(lang);
     await mkdir(`${SITE_DIR}/${hubPath}`, { recursive: true });
     await writeFile(`${SITE_DIR}/${hubPath}index.html`, collectionHubPage(lang));
   }
-  pages.push({ alt: { en: colHome('en'), ko: colHome('ko') }, lastmod: maxDate([appsLastmod, webLastmod], generated), priority: '0.85' });
+  pages.push({ alt: colHubAlt, lastmod: maxDate([appsLastmod, webLastmod], generated), priority: '0.85' });
   for (const c of collections) {
-    for (const lang of LANGS) {
+    for (const lang of HUB_LANGS) {
       const p = colPath(c, lang);
       await mkdir(`${SITE_DIR}/${p}`, { recursive: true });
       await writeFile(`${SITE_DIR}/${p}index.html`, collectionPage(c, lang));
     }
     const members = collectionMembers(c);
     pages.push({
-      alt: { en: colPath(c, 'en'), ko: colPath(c, 'ko') },
+      alt: Object.fromEntries(HUB_LANGS.map((l) => [l, colPath(c, l)])),
       lastmod: maxDate(members.map((r) => r.release?.publishedAt || r.pushedAt), generated),
       priority: '0.85',
     });
@@ -1674,20 +1936,22 @@ function alternativeMembers(a) {
 }
 
 function alternativePage(a, lang) {
-  const t = T[lang], path = altPath(a, lang);
-  const alt = { en: altPath(a, 'en'), ko: altPath(a, 'ko') };
+  const t = T[lang], msg = ui(lang), path = altPath(a, lang);
+  const alt = Object.fromEntries(ALT_LANGS.map((l) => [l, altPath(a, l)]));
   const members = alternativeMembers(a);
-  const altTitle = loc(a, 'title', lang);
-  const vs = loc(a, 'vs', lang);
-  const subtitle = loc(a, 'subtitle', lang);
-  const desc = loc(a, 'description', lang) || subtitle;
+  const regAlt = regional.alternatives?.[a.slug]?.[lang] || null;
+  const altTitle = regAlt?.title || loc(a, 'title', lang);
+  const vs = regAlt?.vs || loc(a, 'vs', lang);
+  const subtitle = regAlt?.subtitle || loc(a, 'subtitle', lang);
+  const desc = regAlt?.description || loc(a, 'description', lang) || subtitle;
   const pageTitle = `${altTitle} | ${title}`;
-  const keywords = (lang === 'ko' ? a.keywordsKo : a.keywordsEn) || '';
+  const keywords = regAlt?.keywords || (lang === 'ko' ? a.keywordsKo : a.keywordsEn) || '';
   const ogRel = `og/alt-${a.slug}-${lang}.png`;
+  const ogFallback = `og/alt-${a.slug}-en.png`;
   const firstShot = members.map((m) => shotsFor(m, lang)[0]).find(Boolean) || '';
-  const image = existsSync(`${SITE_DIR}/${ogRel}`) ? siteUrl + ogRel : abs(firstShot) || ogImage;
-  const faqs = ((lang === 'ko' ? a.faqKo : a.faqEn) || []).filter((x) => x && x.q && x.a);
-  const rows = Array.isArray(a.comparisonRows) ? a.comparisonRows : [];
+  const image = existsSync(`${SITE_DIR}/${ogRel}`) ? siteUrl + ogRel : existsSync(`${SITE_DIR}/${ogFallback}`) ? siteUrl + ogFallback : abs(firstShot) || ogImage;
+  const faqs = (regAlt?.faq || (lang === 'ko' ? a.faqKo : a.faqEn) || []).filter((x) => x && x.q && x.a);
+  const rows = Array.isArray(regAlt?.comparisonRows) ? regAlt.comparisonRows : (Array.isArray(a.comparisonRows) ? a.comparisonRows : []);
   const webCount = members.filter((m) => m.web).length;
   const dlCount = members.filter((m) => m.release?.assets?.length).length;
 
@@ -1704,16 +1968,16 @@ function alternativePage(a, lang) {
         <p class="col-cdesc">${esc(md)}</p>
         <div class="col-cacts">
           ${m.web ? `<a class="btn primary" href="${esc(m.web)}" data-app="${esc(m.name)}" data-file="web" target="_blank" rel="noopener">${esc(t.run)}</a>` : ''}
-          <a class="btn${m.web ? '' : ' primary'}" href="${esc(href)}">${lang === 'ko' ? '자세히 보기' : 'Details'}</a>
+          <a class="btn${m.web ? '' : ' primary'}" href="${esc(href)}">${esc(msg.details)}</a>
         </div>
       </div>
     </article>`;
   }).join('');
 
   const cmpHtml = rows.length
-    ? `<h2>${lang === 'ko' ? `한눈에 비교: ${title} vs ${vs}` : `Side-by-Side Comparison: ${title} vs ${vs}`}</h2>
-      <div class="col-tbl-wrap"><table class="col-tbl alt-tbl"><thead><tr><th>${lang === 'ko' ? '비교 항목' : 'Criteria'}</th><th class="alt-col-ms">${esc(title)}</th><th>${esc(vs)}</th></tr></thead><tbody>${rows.map((row) =>
-        `<tr><td>${esc(loc(row, 'criteria', lang))}</td><td class="alt-win">${esc(loc(row, 'minary', lang))}</td><td>${esc(loc(row, 'other', lang))}</td></tr>`
+    ? `<h2>${esc(msg.cmpTitle(title, vs))}</h2>
+      <div class="col-tbl-wrap"><table class="col-tbl alt-tbl"><thead><tr><th>${esc(msg.criteria)}</th><th class="alt-col-ms">${esc(title)}</th><th>${esc(vs)}</th></tr></thead><tbody>${rows.map((row) =>
+        `<tr><td>${esc(row.criteria || loc(row, 'criteria', lang))}</td><td class="alt-win">${esc(row.minary || loc(row, 'minary', lang))}</td><td>${esc(row.other || loc(row, 'other', lang))}</td></tr>`
       ).join('')}</tbody></table></div>`
     : '';
 
@@ -1752,7 +2016,7 @@ function alternativePage(a, lang) {
   ];
 
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${HREFLANG[lang] || lang}">
 <head>
 <meta charset="utf-8">
 <base href="${baseFor(path)}">
@@ -1762,47 +2026,45 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <link rel="icon" type="image/webp" href="logo.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${FONTS_LINK_HTML}
 ${THEME_INIT_SCRIPT}
 <style>${style}${APP_CSS}${COL_CSS}${ALT_CSS}</style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="home" href="${home(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
+    <a class="home" href="${hubHome(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
     <nav class="top-nav" aria-label="Sections">
-      <a href="${home(lang) || './'}">Apps</a>
-      ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
-      ${collections.length ? `<a href="${colHome(lang)}">${esc(t.collections)}</a>` : ''}
+      <a href="${hubHome(lang) || './'}">Apps</a>
+      ${webRepos.length ? `<a href="${hubWeb(lang)}">${esc(t.web)}</a>` : ''}
+      ${collections.length ? `<a href="${hubCol(lang)}">${esc(t.collections)}</a>` : ''}
       <a href="${altHome(lang)}" aria-current="section">${esc(t.alternatives)}</a>
       <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
     </nav>
-    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
+    <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(alt, lang)}</div>
   </header>
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="${home(lang) || './'}">${esc(title)}</a> › <a href="${altHome(lang)}">${esc(t.alternatives)}</a> › ${esc(altTitle)}</nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${hubHome(lang) || './'}">${esc(title)}</a> › <a href="${altHome(lang)}">${esc(t.alternatives)}</a> › ${esc(altTitle)}</nav>
   <main class="app">
     <section class="col-hero">
       ${vs ? `<span class="alt-vs">⚖️ vs ${esc(vs)}</span>` : ''}
       <h1>${esc(altTitle)}</h1>
       <p class="lead">${esc(desc)}</p>
       <div class="col-meta">
-        <span class="hero-pill trust">${lang === 'ko' ? `✓ 100% 무료 · 회원가입 없음 · 대안 앱 ${members.length}종` : `✓ 100% Free · No sign-up · ${members.length} alternatives`}</span>
-        ${webCount ? `<span class="hero-pill">${lang === 'ko' ? `🌐 브라우저 즉시 실행 ${webCount}종` : `🌐 ${webCount} in browser`}</span>` : ''}
-        ${dlCount ? `<span class="hero-pill">${lang === 'ko' ? `⬇ 설치형 앱 ${dlCount}종` : `⬇ ${dlCount} desktop/mobile`}</span>` : ''}
+        <span class="hero-pill trust">${esc(msg.altFreeBadge(members.length))}</span>
+        ${webCount ? `<span class="hero-pill">${esc(msg.webBadge(webCount))}</span>` : ''}
+        ${dlCount ? `<span class="hero-pill">${esc(msg.dlBadge(dlCount))}</span>` : ''}
       </div>
     </section>
     <div class="col-grid">${cards}</div>
     ${cmpHtml}
     ${faqHtml}
-    ${otherAlts ? `<h2>${lang === 'ko' ? '다른 무료 대안 비교' : 'More free alternatives'}</h2><div class="col-links">${otherAlts}${collections.length ? `<a class="col-pill" href="${esc(colHome(lang))}">📂 ${esc(t.collections)} →</a>` : ''}</div>` : ''}
+    ${otherAlts ? `<h2>${esc(msg.moreAlts)}</h2><div class="col-links">${otherAlts}${collections.length ? `<a class="col-pill" href="${esc(hubCol(lang))}">📂 ${esc(t.collections)} →</a>` : ''}</div>` : ''}
   </main>
   <footer>
     <span></span>
-    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${esc(ui(lang).sponsor)}</span></a>
     <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
-    <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <button type="button" class="contact-link" data-contact>${esc(ui(lang).contact)}</button>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
@@ -1814,28 +2076,30 @@ ${appScript(lang, alt)}
 }
 
 function alternativeHubPage(lang) {
-  const t = T[lang], path = altHome(lang);
-  const alt = { en: altHome('en'), ko: altHome('ko') };
-  const pageTitle = lang === 'ko'
-    ? `무료 대안 비교 — 유료 상용 툴 대신 쓰는 Minary Studio | ${title}`
-    : `Free Alternatives to Paid Software | ${title}`;
-  const desc = lang === 'ko'
-    ? '한컴오피스 한글(HWP), SketchUp, ANSYS, PuTTY·Termius, Advanced IP Scanner, Flightradar24 대신 회원가입·구독 없이 바로 쓰는 무료 대안을 비교하세요.'
-    : 'Compare free, no-sign-up alternatives to Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner, and Flightradar24.';
+  const t = T[lang], msg = ui(lang), path = altHome(lang);
+  const alt = Object.fromEntries(ALT_LANGS.map((l) => [l, altHome(l)]));
+  const pageTitle = `${msg.altHubPageTitle} | ${title}`;
+  const desc = msg.altHubDesc;
   const cards = alternatives.map((a) => {
     const members = alternativeMembers(a);
     const ogRel = `og/alt-${a.slug}-${lang}.png`;
+    const ogFallback = `og/alt-${a.slug}-en.png`;
     const thumb = existsSync(`${SITE_DIR}/${ogRel}`)
       ? ogRel
+      : existsSync(`${SITE_DIR}/${ogFallback}`)
+      ? ogFallback
       : (members.map((m) => thumbFor(m, lang) || shotsFor(m, lang)[0]).find(Boolean) || '');
-    const vs = loc(a, 'vs', lang);
+    const regAlt = regional.alternatives?.[a.slug]?.[lang] || null;
+    const vs = regAlt?.vs || loc(a, 'vs', lang);
+    const cTitle = regAlt?.title || loc(a, 'title', lang);
+    const cSub = regAlt?.subtitle || loc(a, 'subtitle', lang);
     return `<a class="col-hub-card" href="${esc(altPath(a, lang))}">
-      <div class="col-thumb">${thumb ? `<img src="${esc(thumb)}" alt="${esc(loc(a, 'title', lang))}" loading="lazy">` : `<span class="col-thumb-ph">⚖️</span>`}</div>
+      <div class="col-thumb">${thumb ? `<img src="${esc(thumb)}" alt="${esc(cTitle)}" loading="lazy">` : `<span class="col-thumb-ph">⚖️</span>`}</div>
       <div class="col-hub-body">
         ${vs ? `<span class="alt-vs">vs ${esc(vs)}</span>` : ''}
-        <h2>${esc(loc(a, 'title', lang))}</h2>
-        <p>${esc(loc(a, 'subtitle', lang))}</p>
-        <span class="col-hub-cnt">${lang === 'ko' ? `비교표 & 대안 앱 ${members.length}종 보기 →` : `Compare ${members.length} free apps →`}</span>
+        <h2>${esc(cTitle)}</h2>
+        <p>${esc(cSub)}</p>
+        <span class="col-hub-cnt">${esc(msg.compareAlt(members.length))}</span>
       </div>
     </a>`;
   }).join('');
@@ -1859,7 +2123,7 @@ function alternativeHubPage(lang) {
     },
   ];
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${HREFLANG[lang] || lang}">
 <head>
 <meta charset="utf-8">
 <base href="${baseFor(path)}">
@@ -1869,39 +2133,37 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <link rel="icon" type="image/webp" href="logo.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${FONTS_LINK_HTML}
 ${THEME_INIT_SCRIPT}
 <style>${style}${APP_CSS}${COL_CSS}${ALT_CSS}</style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="home" href="${home(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
+    <a class="home" href="${hubHome(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
     <nav class="top-nav" aria-label="Sections">
-      <a href="${home(lang) || './'}">Apps</a>
-      ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
-      ${collections.length ? `<a href="${colHome(lang)}">${esc(t.collections)}</a>` : ''}
+      <a href="${hubHome(lang) || './'}">Apps</a>
+      ${webRepos.length ? `<a href="${hubWeb(lang)}">${esc(t.web)}</a>` : ''}
+      ${collections.length ? `<a href="${hubCol(lang)}">${esc(t.collections)}</a>` : ''}
       <a href="${altHome(lang)}" aria-current="section">${esc(t.alternatives)}</a>
       <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
     </nav>
-    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
+    <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(alt, lang)}</div>
   </header>
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="${home(lang) || './'}">${esc(title)}</a> › ${esc(t.alternatives)}</nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${hubHome(lang) || './'}">${esc(title)}</a> › ${esc(t.alternatives)}</nav>
   <main class="app">
     <section class="col-hero">
-      <h1>${lang === 'ko' ? '무료 대안 비교 가이드' : 'Free Alternatives to Paid Software'}</h1>
+      <h1>${esc(msg.altHubTitle)}</h1>
       <p class="lead">${esc(desc)}</p>
     </section>
     <div class="col-hub-grid">${cards}</div>
-    ${collections.length ? `<p class="col-meta"><a class="col-pill" href="${esc(colHome(lang))}">📂 ${lang === 'ko' ? `주제별 무료 앱 모음 ${collections.length}종 보기 →` : `Browse ${collections.length} App Collections →`}</a></p>` : ''}
+    ${collections.length ? `<p class="col-meta"><a class="col-pill" href="${esc(hubCol(lang))}">📂 ${esc(msg.browseCols(collections.length))}</a></p>` : ''}
   </main>
   <footer>
     <span></span>
-    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${esc(ui(lang).sponsor)}</span></a>
     <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
-    <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <button type="button" class="contact-link" data-contact>${esc(ui(lang).contact)}</button>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
@@ -1913,21 +2175,22 @@ ${appScript(lang, alt)}
 }
 
 if (alternatives.length) {
-  for (const lang of LANGS) {
+  const altHubAlt = Object.fromEntries(ALT_LANGS.map((l) => [l, altHome(l)]));
+  for (const lang of ALT_LANGS) {
     const hubPath = altHome(lang);
     await mkdir(`${SITE_DIR}/${hubPath}`, { recursive: true });
     await writeFile(`${SITE_DIR}/${hubPath}index.html`, alternativeHubPage(lang));
   }
-  pages.push({ alt: { en: altHome('en'), ko: altHome('ko') }, lastmod: maxDate([appsLastmod, webLastmod], generated), priority: '0.85' });
+  pages.push({ alt: altHubAlt, lastmod: maxDate([appsLastmod, webLastmod], generated), priority: '0.85' });
   for (const a of alternatives) {
-    for (const lang of LANGS) {
+    for (const lang of ALT_LANGS) {
       const p = altPath(a, lang);
       await mkdir(`${SITE_DIR}/${p}`, { recursive: true });
       await writeFile(`${SITE_DIR}/${p}index.html`, alternativePage(a, lang));
     }
     const members = alternativeMembers(a);
     pages.push({
-      alt: { en: altPath(a, 'en'), ko: altPath(a, 'ko') },
+      alt: Object.fromEntries(ALT_LANGS.map((l) => [l, altPath(a, l)])),
       lastmod: maxDate(members.map((r) => r.release?.publishedAt || r.pushedAt), generated),
       priority: '0.85',
     });
@@ -2267,7 +2530,7 @@ const postFontLinks = (fonts) => {
     .map((f) => {
       const param = encodeURIComponent(f).replace(/%20/g, '+');
       const w = MULTI_WEIGHT_GFONTS.has(f.toLowerCase()) ? ':wght@400;700' : '';
-      return `<link href="https://fonts.googleapis.com/css2?family=${param}${w}&display=swap" rel="stylesheet">`;
+      return `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${param}${w}&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${param}${w}&display=swap"></noscript>`;
     })
     .join('\n');
 };
@@ -2377,9 +2640,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="${esc(title)}">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${FONTS_LINK_HTML}
 ${THEME_INIT_SCRIPT}
 ${extraFontLinks}
 <style>${style}${APP_CSS}${POST_CSS}${fontCss}</style>
@@ -2430,9 +2691,9 @@ ${extraFontLinks}
   </div>
   <footer>
     <span></span>
-    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${esc(ui(lang).sponsor)}</span></a>
     <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
-    <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <button type="button" class="contact-link" data-contact>${esc(ui(lang).contact)}</button>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
@@ -2597,9 +2858,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="${esc(title)}">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${FONTS_LINK_HTML}
 ${THEME_INIT_SCRIPT}
 ${extraFontLinks}
 <style>${style}${APP_CSS}${POST_CSS}${fontCss}</style>
@@ -2639,9 +2898,9 @@ ${extraFontLinks}
   </div>
   <footer>
     <span></span>
-    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${esc(ui(lang).sponsor)}</span></a>
     <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
-    <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <button type="button" class="contact-link" data-contact>${esc(ui(lang).contact)}</button>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
@@ -2749,9 +3008,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="${esc(title)}">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${FONTS_LINK_HTML}
 ${THEME_INIT_SCRIPT}
 ${extraFontLinks}
 <style>${style}${APP_CSS}${POST_CSS}${fontCss}</style>
@@ -2801,9 +3058,9 @@ ${extraFontLinks}
   </div>
   <footer>
     <span></span>
-    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${esc(ui(lang).sponsor)}</span></a>
     <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
-    <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <button type="button" class="contact-link" data-contact>${esc(ui(lang).contact)}</button>
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
@@ -2885,9 +3142,10 @@ const urlEntries = pages.flatMap((p) => {
     <image:image><image:loc>${esc(u)}</image:loc></image:image>`).join('')}
   </url>`];
   }
-  return LANGS.map((lang) => `  <url>
+  const pLangs = Object.keys(p.alt);
+  return pLangs.map((lang) => `  <url>
     <loc>${esc(siteUrl + p.alt[lang])}</loc>
-${LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${esc(siteUrl + p.alt[l])}"/>`).join('\n')}
+${pLangs.map((l) => `    <xhtml:link rel="alternate" hreflang="${HREFLANG[l] || l}" href="${esc(siteUrl + p.alt[l])}"/>`).join('\n')}
     <xhtml:link rel="alternate" hreflang="x-default" href="${esc(siteUrl + p.alt.en)}"/>
     <lastmod>${p.lastmod}</lastmod>
     <priority>${p.priority}</priority>${(p.images?.[lang] || []).map((u) => `
@@ -2949,9 +3207,11 @@ const llmsLines = [
   '',
   `- Site (EN): ${siteUrl}`,
   `- Site (KO): ${siteUrl}ko/`,
-  ...(webRepos.length ? [`- Web apps (EN/KO): ${siteUrl}web/ · ${siteUrl}ko/web/`] : []),
-  ...(collections.length ? [`- Collections (EN/KO): ${siteUrl}collections/ · ${siteUrl}ko/collections/`] : []),
-  ...(alternatives.length ? [`- Free Alternatives (EN/KO): ${siteUrl}alternatives/ · ${siteUrl}ko/alternatives/`] : []),
+  `- Site (ZH-Hans): ${siteUrl}zh/`,
+  `- Site (RU): ${siteUrl}ru/`,
+  ...(webRepos.length ? [`- Web apps (EN/KO/ZH/RU): ${siteUrl}web/ · ${siteUrl}ko/web/ · ${siteUrl}zh/web/ · ${siteUrl}ru/web/`] : []),
+  ...(collections.length ? [`- Collections (EN/KO/ZH/RU): ${siteUrl}collections/ · ${siteUrl}ko/collections/ · ${siteUrl}zh/collections/ · ${siteUrl}ru/collections/`] : []),
+  ...(alternatives.length ? [`- Free Alternatives (EN/KO/ZH/RU/VI/ID): ${siteUrl}alternatives/ · ${siteUrl}ko/alternatives/ · ${siteUrl}zh/alternatives/ · ${siteUrl}ru/alternatives/ · ${siteUrl}vi/alternatives/ · ${siteUrl}id/alternatives/`] : []),
   `- Thinks (EN/KO): ${siteUrl}thinks/ · ${siteUrl}ko/thinks/`,
   `- Sitemap: ${siteUrl}sitemap.xml`,
   `- RSS Feed: ${siteUrl}rss.xml`,

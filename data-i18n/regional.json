@@ -1,0 +1,630 @@
+{
+  "site": {
+    "zh": {
+      "headline": "免费桌面应用与3D网页模拟器",
+      "tagline": "无需注册、无广告的免费工程 CAD/CAE/CFD 工具、开发者实用程序与浏览器即开即用的 3D 模拟器。"
+    },
+    "ru": {
+      "headline": "Бесплатные программы и 3D веб-симуляторы",
+      "tagline": "Бесплатные инженерные CAD/CAE/CFD программы, утилиты для разработчиков и интерактивные 3D-симуляторы в браузере — без рекламы и регистрации."
+    }
+  },
+  "collections": {
+    "3d-science-simulators": {
+      "zh": {
+        "title": "免费 3D 科学、宇宙、物理与化学模拟器",
+        "subtitle": "无需安装，在浏览器中探索宇宙尺度、相对论、3D 分子实验、神经科学、数学与算法之美。",
+        "description": "精选 10 款免费浏览器 3D 科学模拟应用：从量子到可观测宇宙的 Cosmic Scale 3D、相对论时空模拟、3D 化学实验室、秀丽隐杆线虫神经连接组、大脑皮层可视化与经典算法动画。",
+        "keywords": "免费3D科学模拟, 宇宙尺度3D, 相对论模拟器, 3D化学实验, 算法可视化, 在线物理模拟"
+      },
+      "ru": {
+        "title": "Бесплатные 3D-симуляторы науки, космоса, физики и химии",
+        "subtitle": "Исследуйте масштабы Вселенной, теорию относительности, 3D-химию, нейробиологию и алгоритмы прямо в браузере.",
+        "description": "Подборка бесплатных веб-симуляторов без установки: Cosmic Scale 3D, симуляторы относительности, 3D-лаборатория химии, коннектом C. elegans, визуализация математики и алгоритмов.",
+        "keywords": "бесплатные 3D симуляторы, масштаб Вселенной 3D, симулятор физики онлайн, 3D химия, визуализация алгоритмов"
+      }
+    },
+    "free-engineering-cae": {
+      "zh": {
+        "title": "免费 CAD、CAE、CFD、结构与热力学工程工具",
+        "subtitle": "无需高昂商业许可证，在本地桌面或浏览器中运行 3D 建模、有限元、流体、热传导与工业机器人仿真。",
+        "description": "面向工程师、学生与创客的免费工程软件集合：Kreate（轻量 3D CAD）、KStruct（向导式 FEA）、KFlow（CFD 流体）、KThermo（热分析）、BIM 应力仿真、RobotEmulator（7 大品牌工业机器人）以及浏览器 3D 风洞。",
+        "keywords": "免费CAD软件, 免费CFD流体仿真, 免费有限元FEA, ANSYS免费替代, 工业机器人仿真, 在线风洞"
+      },
+      "ru": {
+        "title": "Бесплатные CAD, CAE, CFD и инженерные симуляторы",
+        "subtitle": "3D-моделирование, расчёты прочности (FEA), гидрогазодинамики (CFD), теплообмена и промышленной робототехники без дорогих лицензий.",
+        "description": "Бесплатный набор для инженеров и студентов: Kreate (лёгкий 3D CAD), KStruct (FEA по шагам), KFlow (CFD), KThermo (теплообмен), RobotEmulator (93 робота от 7 производителей) и браузерная аэродинамическая труба.",
+        "keywords": "бесплатный CAD, бесплатный CFD, бесплатный FEA, аналог ANSYS, симулятор промышленных роботов, аэродинамическая труба онлайн"
+      }
+    },
+    "live-3d-globes": {
+      "zh": {
+        "title": "实时 3D 地球仪合集 — 航班、船舶、卫星与海底光缆",
+        "subtitle": "在交互式 3D WebGL 地球上实时追踪全球 ADS-B 航班、AIS 船舶、卫星轨道、地震与 735 条海底光缆。",
+        "description": "无需安装与注册，直接在电脑或手机浏览器中打开 8 款免费实时 3D 地球仪和交互式地图。",
+        "keywords": "实时3D地球仪, 实时航班追踪3D, 实时船舶AIS, 卫星追踪3D, 海底光缆地图, 实时地震地图"
+      },
+      "ru": {
+        "title": "Живые 3D-глобусы — рейсы, суда, спутники и кабели",
+        "subtitle": "Отслеживайте реальные самолёты ADS-B, суда AIS, спутники, землетрясения и 735 подводных кабелей в реальном времени.",
+        "description": "8 бесплатных интерактивных 3D-глобусов и карт в браузере без установки и регистрации — работает на ПК и смартфонах.",
+        "keywords": "3D глобус онлайн, отслеживание самолётов 3D, карта судов AIS, спутники онлайн 3D, подводные кабели карта"
+      }
+    },
+    "developer-network-tools": {
+      "zh": {
+        "title": "免费开发者、SSH、网络扫描与数据库工具",
+        "subtitle": "跨平台 SSH/SFTP 终端、无广告局域网扫描器、被动式工控网络安全监控与多数据库 GUI。",
+        "description": "面向开发者与运维人员的本地优先免费工具：Kerminal、KetworkScanner、NetEye、BangDB 与 BangDB Manager，无需强制云账号。",
+        "keywords": "免费SSH客户端, PuTTY替代, 免费IP扫描器, 工控安全监控, 免费数据库GUI, 运维工具"
+      },
+      "ru": {
+        "title": "Бесплатные инструменты разработчика, SSH, сети и БД",
+        "subtitle": "Кроссплатформенный SSH/SFTP-клиент, сканер LAN без рекламы, пассивный мониторинг OT/ICS и GUI для нескольких БД.",
+        "description": "Локальные бесплатные утилиты без облачной привязки: Kerminal, KetworkScanner, NetEye, BangDB и BangDB Manager.",
+        "keywords": "бесплатный SSH клиент, аналог PuTTY, сканер IP портов, мониторинг OT ICS, бесплатный GUI для БД"
+      }
+    },
+    "creative-3d-games": {
+      "zh": {
+        "title": "免费 3D 创意工作室、网页游戏与视觉工具",
+        "subtitle": "3D 折纸与积木拼搭、城市建设模拟、潜行小游戏、LED 点阵屏与曲面投影校正工具。",
+        "description": "无广告、无内购的免费创意与娱乐应用合集，支持导出 3D GIF 动图和拼搭说明书。",
+        "keywords": "免费3D折纸, 在线积木拼搭, 城市建设模拟, 免费网页游戏, LED点阵时钟, 投影校正软件"
+      },
+      "ru": {
+        "title": "Бесплатные 3D-студии творчества, веб-игры и визуал",
+        "subtitle": "3D-оригами и конструктор блоков, градостроительный симулятор, стелс-игра, LED-табло и коррекция проекторов.",
+        "description": "Бесплатные творческие приложения и игры без рекламы и покупок, с экспортом GIF-анимаций.",
+        "keywords": "3D оригами онлайн, конструктор блоков 3D, градостроительная игра, бесплатные веб игры, LED часы"
+      }
+    },
+    "windows-productivity-tools": {
+      "zh": {
+        "title": "免费 HWP 文档编辑器与 Windows 效率工具",
+        "subtitle": "免费 HWP/HWPX/DOCX 编辑器、输入法光标指示、虚拟桌面切换、分屏与多显示器控制工具。",
+        "description": "无捆绑广告的轻量级桌面效率工具集合，由 GitHub Actions 从公开源码自动构建。",
+        "keywords": "免费HWP编辑器, HWPX查看器, Windows效率工具, 多显示器管理, 虚拟桌面切换, 无广告工具"
+      },
+      "ru": {
+        "title": "Бесплатный редактор HWP и утилиты для Windows",
+        "subtitle": "Локальный редактор HWP/HWPX/DOCX, индикатор раскладки, переключение рабочих столов и управление мониторами.",
+        "description": "Лёгкие утилиты без рекламных установщиков и обязательной регистрации — чистые сборки из GitHub Actions.",
+        "keywords": "бесплатный редактор HWP, утилиты Windows, управление мониторами, виртуальные рабочие столы, без рекламы"
+      }
+    }
+  },
+  "alternatives": {
+    "free-hwp-editor": {
+      "zh": {
+        "title": "免费 HWP / HWPX 韩文文档编辑器 — Hancom Office 替代方案",
+        "vs": "Hancom Office (Hangul) / Polaris Office",
+        "subtitle": "无需购买昂贵办公套件，在本地免费打开并编辑 HWP、HWPX 和 DOCX 文档。",
+        "description": "需要查看或修改韩国 HWP/HWPX 文件但不想购买 Hancom Office？Kite-Writer 是一款无广告、无订阅、完全本地运行的免费文档编辑器，搭配 HanEng 光标输入法指示器，减少中/韩/英输入误操作。",
+        "keywords": "免费HWP编辑器, HWPX打开工具, Hancom Office免费替代, 韩文文档免费编辑, 本地文档编辑器",
+        "comparisonRows": [
+          { "criteria": "价格与许可", "minary": "100% 免费，无广告无订阅", "other": "需付费购买或年度订阅" },
+          { "criteria": "账号与隐私", "minary": "无需注册，文件仅在本地处理", "other": "常提示登录云账号并同步" },
+          { "criteria": "安装与体积", "minary": "轻量独立程序，启动迅速", "other": "数 GB 大型办公套件" },
+          { "criteria": "格式支持", "minary": "日常 HWP、HWPX、DOCX 编辑", "other": "完整企业级旧版宏与排版" },
+          { "criteria": "适用场景", "minary": "快速查阅、日常修改、学生与个人", "other": "政府公文插件与专业出版" }
+        ],
+        "faq": [
+          { "q": "Kite-Writer 可以免费打开和编辑 HWPX 文件吗？", "a": "可以。无需 Hancom Office 许可证或云端上传，直接在本地电脑打开并编辑 HWP、HWPX 和 DOCX 文档。" },
+          { "q": "敏感文件会被上传到外部服务器吗？", "a": "不会。所有编辑都在本地完成，不要求登录或联网上传。" },
+          { "q": "什么情况下仍需要使用官方 Hancom Office？", "a": "如果涉及政企专属电子审批插件、复杂旧版宏或毫米级固定打印表格，官方套件更稳妥；日常查阅与编辑则用 Kite-Writer 更轻快。" }
+        ]
+      },
+      "ru": {
+        "title": "Бесплатный редактор HWP и HWPX — аналог Hancom Office",
+        "vs": "Hancom Office (Hangul) / Polaris Office",
+        "subtitle": "Открывайте и редактируйте документы HWP, HWPX и DOCX локально без платных подписок.",
+        "description": "Нужно открыть корейские файлы HWP или HWPX без покупки Hancom Office? Kite-Writer позволяет работать с ними бесплатно и локально без рекламы и облачных аккаунтов.",
+        "keywords": "бесплатный редактор HWP, открыть HWPX бесплатно, аналог Hancom Office, корейские документы",
+        "comparisonRows": [
+          { "criteria": "Цена и лицензия", "minary": "100% бесплатно, без рекламы и подписок", "other": "Платная лицензия или годовая подписка" },
+          { "criteria": "Аккаунт и приватность", "minary": "Без регистрации, файлы остаются локально", "other": "Часто требует вход в облачный аккаунт" },
+          { "criteria": "Размер и скорость", "minary": "Лёгкое приложение, быстрый запуск", "other": "Многогигабайтный офисный пакет" },
+          { "criteria": "Поддержка форматов", "minary": "Повседневное чтение и правка HWP/HWPX/DOCX", "other": "Полная поддержка старых корпоративных макросов" },
+          { "criteria": "Для чего лучше", "minary": "Быстрый просмотр, учёба и личные задачи", "other": "Официальные госплагины и сложная вёрстка" }
+        ],
+        "faq": [
+          { "q": "Можно ли бесплатно редактировать HWPX без Hancom Office?", "a": "Да. Kite-Writer открывает и сохраняет HWP, HWPX и DOCX локально без подписки." },
+          { "q": "Безопасно ли открывать конфиденциальные файлы?", "a": "Да. Документы не загружаются на сторонние серверы и обрабатываются на вашем ПК." }
+        ]
+      },
+      "vi": {
+        "title": "Trình chỉnh sửa HWP & HWPX miễn phí — Thay thế Hancom Office",
+        "vs": "Hancom Office (Hangul) / Polaris Office",
+        "subtitle": "Mở và chỉnh sửa tài liệu HWP, HWPX, DOCX miễn phí ngay trên máy tính, không quảng cáo.",
+        "description": "Cần mở file HWP/HWPX của đối tác Hàn Quốc mà không muốn mua Hancom Office? Kite-Writer hoạt động hoàn toàn miễn phí, cục bộ, không cần đăng nhập.",
+        "keywords": "mở file HWP miễn phí, chỉnh sửa HWPX, thay thế Hancom Office, phần mềm đọc HWP",
+        "comparisonRows": [
+          { "criteria": "Giá & Bản quyền", "minary": "Miễn phí 100%, không quảng cáo", "other": "Trả phí bản quyền hoặc thuê bao năm" },
+          { "criteria": "Tài khoản & Bảo mật", "minary": "Không đăng ký, xử lý hoàn toàn cục bộ", "other": "Thường yêu cầu tài khoản đám mây" },
+          { "criteria": "Dung lượng & Tốc độ", "minary": "Nhẹ, khởi động nhanh", "other": "Bộ ứng dụng nhiều GB" },
+          { "criteria": "Định dạng hỗ trợ", "minary": "Đọc/sửa HWP, HWPX, DOCX hằng ngày", "other": "Hỗ trợ macro doanh nghiệp cũ" },
+          { "criteria": "Phù hợp nhất", "minary": "Xem nhanh, sinh viên, cá nhân", "other": "Hệ thống phê duyệt chuyên dụng" }
+        ],
+        "faq": [
+          { "q": "Kite-Writer có mở file HWPX miễn phí không?", "a": "Có. Bạn có thể mở và chỉnh sửa HWP, HWPX và DOCX ngay trên máy mà không cần mua Hancom Office." },
+          { "q": "Tài liệu có bị tải lên mạng không?", "a": "Không. Mọi thao tác diễn ra cục bộ trên máy tính của bạn." }
+        ]
+      },
+      "id": {
+        "title": "Editor HWP & HWPX Gratis — Alternatif Hancom Office",
+        "vs": "Hancom Office (Hangul) / Polaris Office",
+        "subtitle": "Buka dan edit dokumen HWP, HWPX, dan DOCX secara gratis tanpa langganan atau iklan.",
+        "description": "Perlu membuka file HWP/HWPX dari dokumen Korea tanpa membeli Hancom Office? Kite-Writer gratis, ringan, berjalan offline di PC, dan tanpa login.",
+        "keywords": "editor HWP gratis, buka file HWPX, alternatif Hancom Office, baca dokumen Hangul",
+        "comparisonRows": [
+          { "criteria": "Harga & Lisensi", "minary": "100% gratis, tanpa iklan/langganan", "other": "Lisensi berbayar atau langganan tahunan" },
+          { "criteria": "Akun & Privasi", "minary": "Tanpa login, file tetap di PC lokal", "other": "Sering meminta akun cloud" },
+          { "criteria": "Ukuran & Kecepatan", "minary": "Ringan dan cepat dibuka", "other": "Paket office berukuran beberapa GB" },
+          { "criteria": "Dukungan Format", "minary": "Edit HWP, HWPX, DOCX harian", "other": "Dukungan makro lama & enterprise" },
+          { "criteria": "Cocok Untuk", "minary": "Lihat cepat, pelajar, pengguna pribadi", "other": "Administrasi resmi & penerbitan berat" }
+        ],
+        "faq": [
+          { "q": "Apakah Kite-Writer bisa mengedit file HWPX secara gratis?", "a": "Ya. Mendukung HWP, HWPX, dan DOCX secara lokal tanpa perlu lisensi Hancom Office." },
+          { "q": "Apakah file pribadi aman?", "a": "Ya. Tidak ada unggahan cloud atau kewajiban membuat akun." }
+        ]
+      }
+    },
+    "free-3d-cad-modeling": {
+      "zh": {
+        "title": "免费轻量 3D CAD 建模软件 — SketchUp 与 Fusion 360 替代方案",
+        "vs": "SketchUp / Fusion 360 / Blender",
+        "subtitle": "无需高昂订阅与庞大安装包，免费进行 3D 建模、工厂布局与多品牌工业机器人仿真。",
+        "description": "觉得商业 3D CAD 价格太高或 Blender 上手太重？Minary Studio 提供轻量 3D 建模工具 Kreate、工厂与机器人仿真 Kynex，以及支持 7 大品牌 93 款机型的 RobotEmulator。",
+        "keywords": "免费3D建模, SketchUp免费替代, Fusion 360替代, 轻量CAD软件, 免费机器人仿真, 工业机器人模拟器",
+        "comparisonRows": [
+          { "criteria": "价格与许可", "minary": "100% 免费，无水印与商用陷阱", "other": "付费订阅或免费版功能受限" },
+          { "criteria": "账号与云绑定", "minary": "无需注册，文件完全本地掌握", "other": "常需登录云账号才可启动保存" },
+          { "criteria": "安装与启动", "minary": "轻量原生程序，冷启动快", "other": "数 GB 安装包与后台驻留更新器" },
+          { "criteria": "机器人仿真", "minary": "内置 Kynex 与 7 品牌机器人仿真", "other": "通常需额外购买昂贵插件" },
+          { "criteria": "适用场景", "minary": "快速建模、创客、机器人实验与教学", "other": "超大型企业 PLM 装配与电影特效" }
+        ],
+        "faq": [
+          { "q": "Kreate 相比 Blender 或 SketchUp 有什么优势？", "a": "专注于轻量、直观、启动快的 3D 建模体验，没有繁琐菜单，适合快速概念验证与创客。" },
+          { "q": "RobotEmulator 支持哪些工业机器人品牌？", "a": "支持安川、川崎、现代、ABB、KUKA、斗山和优傲（UR）共 7 大品牌 93 款机型，并支持 Modbus TCP 与 OPC UA 测试。" },
+          { "q": "什么时候仍推荐使用 Fusion 360 或 Blender？", "a": "大型企业 PLM 管理、数千零件参数化装配或影视级雕刻/VFX 仍以成熟商业套件或完整版 Blender 为主。" }
+        ]
+      },
+      "ru": {
+        "title": "Бесплатный лёгкий 3D CAD — аналог SketchUp и Fusion 360",
+        "vs": "SketchUp / Fusion 360 / Blender",
+        "subtitle": "3D-моделирование, макеты цехов и симуляция промышленных роботов без подписок и тяжёлых установщиков.",
+        "description": "Ищете лёгкую бесплатную замену SketchUp или Fusion 360? Minary Studio объединяет Kreate (3D CAD), Kynex (симулятор завода и роботов) и RobotEmulator (93 модели от 7 брендов).",
+        "keywords": "бесплатный 3D CAD, аналог SketchUp, аналог Fusion 360, лёгкое 3D моделирование, симулятор роботов",
+        "comparisonRows": [
+          { "criteria": "Цена и лицензия", "minary": "100% бесплатно, без водяных знаков", "other": "Подписки или ограниченные тарифы" },
+          { "criteria": "Облако и аккаунт", "minary": "Без регистрации, файлы локально", "other": "Часто требуется вход в облако" },
+          { "criteria": "Установка и запуск", "minary": "Компактные нативные сборки", "other": "Многогигабайтные пакеты" },
+          { "criteria": "Робототехника", "minary": "Kynex и RobotEmulator (7 брендов)", "other": "Нужны дорогие платные модули" },
+          { "criteria": "Для чего лучше", "minary": "Быстрое моделирование, обучение, роботы", "other": "Крупные PLM-сборки и кино-VFX" }
+        ],
+        "faq": [
+          { "q": "Подходит ли Kreate вместо SketchUp?", "a": "Да, для быстрого 3D-моделирования, прототипов и учебных задач без перегруженного интерфейса." },
+          { "q": "Какие роботы есть в RobotEmulator?", "a": "Yaskawa, Kawasaki, Hyundai, ABB, KUKA, Doosan и Universal Robots (93 модели), включая тесты Modbus TCP и OPC UA." }
+        ]
+      },
+      "vi": {
+        "title": "Phần mềm 3D CAD nhẹ miễn phí — Thay thế SketchUp & Fusion 360",
+        "vs": "SketchUp / Fusion 360 / Blender",
+        "subtitle": "Thiết kế 3D, bố trí nhà xưởng và mô phỏng robot công nghiệp miễn phí không cần thuê bao.",
+        "description": "Minary Studio cung cấp Kreate (CAD 3D nhẹ), Kynex (mô phỏng robot/nhà máy) và RobotEmulator (7 hãng robot lớn) hoàn toàn miễn phí.",
+        "keywords": "phần mềm CAD 3D miễn phí, thay thế SketchUp, thay thế Fusion 360, mô phỏng robot công nghiệp",
+        "comparisonRows": [
+          { "criteria": "Giá & Bản quyền", "minary": "Miễn phí 100%, không watermark", "other": "Thuê bao hoặc giới hạn bản miễn phí" },
+          { "criteria": "Tài khoản Cloud", "minary": "Không đăng nhập, lưu cục bộ", "other": "Thường bắt buộc tài khoản đám mây" },
+          { "criteria": "Cài đặt & Tốc độ", "minary": "Nhẹ, mở nhanh", "other": "Bộ cài nhiều GB" },
+          { "criteria": "Robot công nghiệp", "minary": "Tích hợp 7 hãng (93 mẫu robot)", "other": "Cần mua add-on đắt tiền" },
+          { "criteria": "Phù hợp nhất", "minary": "Tạo mẫu nhanh, sinh viên, lab robot", "other": "PLM doanh nghiệp lớn & VFX" }
+        ],
+        "faq": [
+          { "q": "Kreate có dễ dùng hơn Blender không?", "a": "Có. Kreate tập trung vào quy trình dựng hình 3D nhanh, gọn và dễ tiếp cận cho người mới và maker." },
+          { "q": "RobotEmulator hỗ trợ giao tiếp PLC không?", "a": "Có, hỗ trợ Modbus TCP và OPC UA để kiểm thử logic trước khi chạy robot thật." }
+        ]
+      },
+      "id": {
+        "title": "Software CAD 3D Ringan Gratis — Alternatif SketchUp & Fusion 360",
+        "vs": "SketchUp / Fusion 360 / Blender",
+        "subtitle": "Buat model 3D, tata letak pabrik, dan simulasi robot industri gratis tanpa langganan.",
+        "description": "Minary Studio menyediakan Kreate (CAD 3D ringan), Kynex (simulasi pabrik/robot), dan RobotEmulator (7 merek robot, 93 model) secara gratis tanpa watermark.",
+        "keywords": "software CAD 3D gratis, alternatif SketchUp, alternatif Fusion 360, simulator robot industri gratis",
+        "comparisonRows": [
+          { "criteria": "Harga & Lisensi", "minary": "100% gratis tanpa watermark", "other": "Berlangganan atau fitur dibatasi" },
+          { "criteria": "Akun & Cloud", "minary": "Tanpa login, file lokal", "other": "Sering wajib akun cloud" },
+          { "criteria": "Instalasi", "minary": "Ringan dan cepat dijalankan", "other": "Installer berukuran multi-GB" },
+          { "criteria": "Robotika", "minary": "Bawaan Kynex & RobotEmulator", "other": "Perlu lisensi add-on mahal" },
+          { "criteria": "Cocok Untuk", "minary": "Prototyping cepat, maker, mahasiswa", "other": "PLM perusahaan besar & VFX film" }
+        ],
+        "faq": [
+          { "q": "Apakah Kreate cocok sebagai alternatif ringan SketchUp?", "a": "Ya, Kreate fokus pada pemodelan 3D cepat tanpa antarmuka yang rumit." },
+          { "q": "Merek robot apa saja yang didukung RobotEmulator?", "a": "Yaskawa, Kawasaki, Hyundai, ABB, KUKA, Doosan, dan Universal Robots dengan dukungan Modbus TCP & OPC UA." }
+        ]
+      }
+    },
+    "free-cfd-fea-cae": {
+      "zh": {
+        "title": "免费 CFD 流体、FEA 结构与热仿真 — ANSYS 与 SimScale 替代方案",
+        "vs": "ANSYS / SolidWorks Simulation / SimScale",
+        "subtitle": "无需昂贵年费与云端排队，在本地桌面或浏览器中免费进行 3D 流体、应力与热传导仿真。",
+        "description": "商业 CAE 套件动辄每年数万元。Minary Studio 提供向导式本地桌面求解器 KFlow（CFD）、KStruct（FEA）、KThermo（热分析）和 BIM 应力仿真，以及浏览器即开即用的 3D 风洞与室内制冷气流模拟。",
+        "keywords": "免费CFD软件, 免费有限元FEA, ANSYS免费替代, SimScale替代, 在线3D风洞, 热力学仿真软件",
+        "comparisonRows": [
+          { "criteria": "价格与许可", "minary": "100% 免费，无席位或核数限制", "other": "高昂年费或云端计算额度" },
+          { "criteria": "账号与安全", "minary": "无需注册，CAD 模型留在本地", "other": "常需上传云端或连接许可服务器" },
+          { "criteria": "浏览器体验", "minary": "3D 风洞与室内制冷即开即用", "other": "需大体积安装或排队等待" },
+          { "criteria": "上手难度", "minary": "7 步向导，通俗语言给出安全结论", "other": "复杂网格参数与专业培训" },
+          { "criteria": "适用场景", "minary": "早期方案验证、教学、直觉评估", "other": "航空/核电等法规认证级求解" }
+        ],
+        "faq": [
+          { "q": "哪些仿真可以直接在浏览器里运行？", "a": "wind-tunnel-3d（3D 风洞）与 room-cooling-simulator-3d（室内制冷气流）无需安装，点开即玩。" },
+          { "q": "KStruct 支持导入真实 3D CAD 文件吗？", "a": "支持。可导入 STEP/STL 模型，按 7 步向导自动生成网格并输出应力云图、安全判定与 PDF/CSV/VTU 报告。" },
+          { "q": "能完全替代 ANSYS 做认证签核吗？", "a": "航空、核电、医疗等安全认证项目仍需经认证的商业求解器；Minary Studio 专注于早期概念校验、教学与快速迭代。" }
+        ]
+      },
+      "ru": {
+        "title": "Бесплатный CFD, FEA и тепловой расчёт — аналог ANSYS и SimScale",
+        "vs": "ANSYS / SolidWorks Simulation / SimScale",
+        "subtitle": "Запускайте 3D-расчёты обтекания, прочности и теплообмена локально на ПК или прямо в браузере.",
+        "description": "Коммерческие CAE-пакеты стоят тысячи долларов в год. Minary Studio предлагает бесплатные альтернативы: KFlow (CFD), KStruct (FEA), KThermo (тепло), BIM StressSim 3D, а также браузерные аэродинамическую трубу и симулятор охлаждения комнаты.",
+        "keywords": "бесплатный CFD, бесплатный FEA, аналог ANSYS, аналог SimScale, расчёт прочности 3D, аэродинамическая труба онлайн",
+        "comparisonRows": [
+          { "criteria": "Цена и лицензия", "minary": "100% бесплатно, без лимита ядер", "other": "Дорогие лицензии или облачные кредиты" },
+          { "criteria": "Аккаунт и данные", "minary": "Без регистрации, CAD остаётся на ПК", "other": "Загрузка в облако или сервер лицензий" },
+          { "criteria": "Веб-симуляторы", "minary": "3D-аэротруба и охлаждение в браузере", "other": "Тяжёлая установка или очереди в облаке" },
+          { "criteria": "Порог входа", "minary": "7 шагов и понятный вердикт безопасности", "other": "Сложная настройка сеток и обучение" },
+          { "criteria": "Для чего лучше", "minary": "Ранняя проверка идей, учёба, инженерия", "other": "Сертификация авиации и атомной отрасли" }
+        ],
+        "faq": [
+          { "q": "Какие симуляторы работают прямо в браузере?", "a": "wind-tunnel-3d и room-cooling-simulator-3d открываются мгновенно в WebGL без установки." },
+          { "q": "Поддерживает ли KStruct файлы STEP и STL?", "a": "Да. Программа строит сетку автоматически и помогает пройти расчёт прочности, вибрации и теплопередачи за 7 шагов." },
+          { "q": "Заменяет ли это ANSYS для сертификации?", "a": "Для официальной сертификации критичных объектов нужны сертифицированные пакеты. Minary Studio создан для быстрой оценки, обучения и прототипирования." }
+        ]
+      },
+      "vi": {
+        "title": "Phần mềm CFD, FEA & Mô phỏng nhiệt miễn phí — Thay thế ANSYS & SimScale",
+        "vs": "ANSYS / SolidWorks Simulation / SimScale",
+        "subtitle": "Chạy mô phỏng dòng chảy 3D, ứng suất kết cấu và truyền nhiệt miễn phí trên PC hoặc trình duyệt.",
+        "description": "Minary Studio cung cấp KFlow (CFD), KStruct (FEA theo 7 bước), KThermo (nhiệt) và mô phỏng hầm gió 3D chạy ngay trên trình duyệt — không cần bản quyền đắt đỏ.",
+        "keywords": "phần mềm CFD miễn phí, phần mềm FEA miễn phí, thay thế ANSYS, thay thế SimScale, hầm gió 3D online",
+        "comparisonRows": [
+          { "criteria": "Giá & Bản quyền", "minary": "Miễn phí 100%, không giới hạn", "other": "Chi phí năm rất cao hoặc tín dụng cloud" },
+          { "criteria": "Tài khoản & Bảo mật", "minary": "Không đăng ký, file CAD ở trên máy", "other": "Thường tải mô hình lên cloud" },
+          { "criteria": "Chạy trên trình duyệt", "minary": "Hầm gió 3D & làm mát phòng chạy ngay", "other": "Cài đặt nặng hoặc chờ hàng đợi" },
+          { "criteria": "Độ dễ dùng", "minary": "Hướng dẫn 7 bước dễ hiểu", "other": "Thiết lập lưới phức tạp" },
+          { "criteria": "Phù hợp nhất", "minary": "Kiểm tra nhanh, học tập, sinh viên kỹ thuật", "other": "Chứng nhận hàng không/hạt nhân" }
+        ],
+        "faq": [
+          { "q": "Ứng dụng nào chạy ngay trên trình duyệt?", "a": "wind-tunnel-3d và room-cooling-simulator-3d mở trực tiếp không cần cài đặt." },
+          { "q": "KStruct có đọc file STEP/STL không?", "a": "Có. KStruct tự tạo lưới và xuất kết quả màu ứng suất, đánh giá an toàn cùng báo cáo PDF/CSV/VTU." }
+        ]
+      },
+      "id": {
+        "title": "Software CFD, FEA & Simulasi Termal Gratis — Alternatif ANSYS & SimScale",
+        "vs": "ANSYS / SolidWorks Simulation / SimScale",
+        "subtitle": "Jalankan simulasi aliran fluida 3D, tegangan struktur, dan perpindahan panas gratis di PC atau browser.",
+        "description": "Minary Studio menghadirkan alternatif gratis untuk teknik mesin & sipil: KFlow (CFD), KStruct (FEA 7 langkah), KThermo (termal), plus simulator terowongan angin 3D di browser.",
+        "keywords": "software CFD gratis, software FEA gratis, alternatif ANSYS, alternatif SimScale, simulasi teknik mesin gratis",
+        "comparisonRows": [
+          { "criteria": "Harga & Lisensi", "minary": "100% gratis tanpa batas inti", "other": "Lisensi tahunan mahal atau kredit cloud" },
+          { "criteria": "Akun & Keamanan", "minary": "Tanpa login, file CAD tetap lokal", "other": "Sering butuh unggah cloud" },
+          { "criteria": "Demo Browser", "minary": "Terowongan angin 3D langsung jalan", "other": "Installer besar atau antrean cloud" },
+          { "criteria": "Kemudahan", "minary": "Panduan 7 langkah dengan vonis jelas", "other": "Pengaturan mesh kompleks" },
+          { "criteria": "Cocok Untuk", "minary": "Validasi awal, kuliah, mahasiswa teknik", "other": "Sertifikasi dirgantara & nuklir" }
+        ],
+        "faq": [
+          { "q": "Simulator mana yang bisa langsung dibuka di browser?", "a": "wind-tunnel-3d dan room-cooling-simulator-3d berjalan langsung di WebGL tanpa instalasi." },
+          { "q": "Apakah KStruct bisa membuka file STEP/STL?", "a": "Ya, lengkap dengan pembuatan mesh otomatis, indikator aman/bahaya, dan ekspor PDF/CSV/VTU." }
+        ]
+      }
+    },
+    "free-ssh-terminal-client": {
+      "zh": {
+        "title": "免费现代 SSH 与 SFTP 客户端 — PuTTY 与 Termius 替代方案",
+        "vs": "PuTTY / Termius / MobaXterm",
+        "subtitle": "无需云账号与付费订阅的跨平台 SSH、SFTP 与串口终端，附带免费多数据库 GUI。",
+        "description": "厌倦了陈旧的 PuTTY 或 Termius 订阅弹窗？Kerminal 提供简洁的标签页 SSH/SFTP/串口工作流，完全本地直连；搭配 BangDB Manager 免费管理 SQL、MongoDB 和 Redis。",
+        "keywords": "免费SSH客户端, PuTTY替代, Termius免费替代, Xshell免费替代, 免费SFTP工具, 数据库GUI",
+        "comparisonRows": [
+          { "criteria": "价格与许可", "minary": "100% 免费，商用无弹窗", "other": "SFTP、标签页或商用常需 Pro 订阅" },
+          { "criteria": "云账号绑定", "minary": "无需账号，本地直接连接服务器", "other": "多款新版工具强制云端账户同步" },
+          { "criteria": "界面体验", "minary": "现代标签页 UI，集成 SSH/SFTP/串口", "other": "PuTTY 界面较老，新工具功能分层" },
+          { "criteria": "数据库配套", "minary": "免费提供多数据库 GUI", "other": "通常需另外购买数据库客户端" },
+          { "criteria": "适用场景", "minary": "开发者、家庭实验室与内网运维", "other": "大型企业 SSO 集中凭证审计" }
+        ],
+        "faq": [
+          { "q": "Kerminal 需要像 Termius 一样注册云账号吗？", "a": "不需要。Kerminal 直接从您的设备连接服务器或串口硬件，无强制云端中转。" },
+          { "q": "公司办公环境可以免费使用吗？", "a": "可以。Kerminal 与 BangDB Manager 均无席位许可限制。" }
+        ]
+      },
+      "ru": {
+        "title": "Бесплатный современный SSH и SFTP клиент — аналог PuTTY и Termius",
+        "vs": "PuTTY / Termius / MobaXterm",
+        "subtitle": "Кроссплатформенный SSH, SFTP и COM-терминал без облачных подписок плюс бесплатный GUI для БД.",
+        "description": "Устали от старого PuTTY или платных ограничений Termius? Kerminal обеспечивает прямое локальное подключение с удобными вкладками, а BangDB Manager объединяет SQL, MongoDB и Redis.",
+        "keywords": "бесплатный SSH клиент, аналог PuTTY, аналог Termius, бесплатный SFTP, GUI для SQL MongoDB Redis",
+        "comparisonRows": [
+          { "criteria": "Цена и лицензия", "minary": "100% бесплатно, включая коммерцию", "other": "Платные тарифы Pro за SFTP и вкладки" },
+          { "criteria": "Облачный аккаунт", "minary": "Не нужен, прямое подключение", "other": "Многие клиенты требуют облачный вход" },
+          { "criteria": "Интерфейс", "minary": "Современные вкладки SSH/SFTP/Serial", "other": "PuTTY устарел, новые прячут удобство в Pro" },
+          { "criteria": "Работа с БД", "minary": "Бесплатный BangDB Manager в комплекте", "other": "Требуются отдельные платные программы" },
+          { "criteria": "Для чего лучше", "minary": "Разработчики, homelab, закрытые сети", "other": "Корпоративный SSO и аудит команд" }
+        ],
+        "faq": [
+          { "q": "Нужен ли облачный аккаунт как в Termius?", "a": "Нет. Kerminal подключается напрямую с вашего устройства без обязательного облака." },
+          { "q": "Можно ли использовать на работе бесплатно?", "a": "Да, без всплывающих окон покупки корпоративной лицензии." }
+        ]
+      },
+      "vi": {
+        "title": "Trình SSH & SFTP hiện đại miễn phí — Thay thế PuTTY & Termius",
+        "vs": "PuTTY / Termius / MobaXterm",
+        "subtitle": "Terminal SSH, SFTP và Serial đa nền tảng không bắt buộc tài khoản cloud, kèm GUI đa cơ sở dữ liệu.",
+        "description": "Kerminal thay thế PuTTY lỗi thời và phí thuê bao của Termius bằng giao diện tab hiện đại, kết nối trực tiếp từ máy bạn. Dùng kèm BangDB Manager cho SQL, MongoDB & Redis.",
+        "keywords": "SSH client miễn phí, thay thế PuTTY, thay thế Termius, phần mềm SFTP miễn phí",
+        "comparisonRows": [
+          { "criteria": "Giá & Bản quyền", "minary": "Miễn phí 100%, không gói Pro", "other": "Tính phí SFTP/tab hoặc dùng doanh nghiệp" },
+          { "criteria": "Tài khoản Cloud", "minary": "Không cần tài khoản, kết nối trực tiếp", "other": "Nhiều app bắt đồng bộ đám mây" },
+          { "criteria": "Giao diện", "minary": "Tab hiện đại (SSH/SFTP/Serial)", "other": "PuTTY cũ kỹ, app mới giới hạn bản free" },
+          { "criteria": "Quản lý DB", "minary": "Kèm BangDB Manager miễn phí", "other": "Phải mua thêm công cụ DB riêng" },
+          { "criteria": "Phù hợp nhất", "minary": "Dev, homelab, mạng nội bộ", "other": "Quản trị SSO đội nhóm lớn" }
+        ],
+        "faq": [
+          { "q": "Kerminal có bắt tạo tài khoản như Termius không?", "a": "Không. Kết nối đi trực tiếp từ máy bạn tới máy chủ." }
+        ]
+      },
+      "id": {
+        "title": "Klien SSH & SFTP Modern Gratis — Alternatif PuTTY & Termius",
+        "vs": "PuTTY / Termius / MobaXterm",
+        "subtitle": "Terminal SSH, SFTP, dan serial lintas platform tanpa akun cloud, plus GUI multi-database gratis.",
+        "description": "Kerminal menawarkan alur kerja tab modern tanpa paywall atau sinkronisasi cloud wajib. Padukan dengan BangDB Manager untuk mengelola SQL, MongoDB, dan Redis gratis.",
+        "keywords": "klien SSH gratis, alternatif PuTTY, alternatif Termius, aplikasi SFTP gratis",
+        "comparisonRows": [
+          { "criteria": "Harga & Lisensi", "minary": "100% gratis tanpa tier Pro", "other": "Fitur SFTP/tab sering berbayar" },
+          { "criteria": "Akun Cloud", "minary": "Tanpa akun, koneksi langsung lokal", "other": "Banyak klien memaksa login cloud" },
+          { "criteria": "Antarmuka", "minary": "Tab modern SSH/SFTP/Serial", "other": "PuTTY lawas, lainnya membatasi fitur" },
+          { "criteria": "Pendamping DB", "minary": "Termasuk BangDB Manager gratis", "other": "Perlu aplikasi DB terpisah" },
+          { "criteria": "Cocok Untuk", "minary": "Developer, homelab, jaringan tertutup", "other": "Audit SSO tim enterprise besar" }
+        ],
+        "faq": [
+          { "q": "Apakah Kerminal wajib membuat akun cloud?", "a": "Tidak. Koneksi dilakukan langsung dari perangkat Anda ke server." }
+        ]
+      }
+    },
+    "free-network-ip-scanner": {
+      "zh": {
+        "title": "免费 IP、端口与工控网络扫描器 — Advanced IP Scanner 替代方案",
+        "vs": "Advanced IP Scanner / Angry IP Scanner / Wireshark",
+        "subtitle": "无捆绑广告的快速局域网设备发现、端口扫描与被动式 OT/ICS 安全监控工具。",
+        "description": "需要干净、现代的局域网扫描工具？KetworkScanner 快速探测在线主机与开放端口，NetEye 则提供对工业控制设备零干扰的被动流量监控。",
+        "keywords": "免费IP扫描器, 端口扫描工具, Advanced IP Scanner替代, 局域网设备查找, OT工控安全监控",
+        "comparisonRows": [
+          { "criteria": "价格与广告", "minary": "100% 免费，干净构建无捆绑", "other": "部分免费工具安装包老旧或含推广" },
+          { "criteria": "隐私与遥测", "minary": "仅在本地局域网内运行", "other": "因厂商与版本而异" },
+          { "criteria": "OT/ICS 被动安全", "minary": "NetEye 支持无侵入被动监控", "other": "商业工控探针成本极高" },
+          { "criteria": "部署与速度", "minary": "轻量桌面程序，启动即扫", "other": "部分抓包工具依赖复杂驱动" },
+          { "criteria": "适用场景", "minary": "日常局域网排查、运维与工控实验", "other": "字节级协议取证（Wireshark）" }
+        ],
+        "faq": [
+          { "q": "KetworkScanner 是否含广告捆绑？", "a": "不含。全部发布版通过 GitHub Actions 从源码自动构建。" },
+          { "q": "KetworkScanner 和 NetEye 有什么区别？", "a": "前者主动扫描在线 IP 与开放端口，后者被动监听工业网络（OT/ICS）流量，避免影响敏感设备。" }
+        ]
+      },
+      "ru": {
+        "title": "Бесплатный сканер IP, портов и OT-сетей — аналог Advanced IP Scanner",
+        "vs": "Advanced IP Scanner / Angry IP Scanner / Wireshark",
+        "subtitle": "Быстрое обнаружение устройств в LAN, сканирование портов и пассивный мониторинг OT/ICS без рекламы.",
+        "description": "Чистая современная альтернатива Advanced IP Scanner: KetworkScanner быстро находит активные хосты и порты, а NetEye пассивно контролирует промышленный трафик OT/ICS.",
+        "keywords": "сканер IP бесплатно, аналог Advanced IP Scanner, сканер портов, мониторинг OT ICS, сеть LAN",
+        "comparisonRows": [
+          { "criteria": "Цена и чистота", "minary": "100% бесплатно, без рекламы и бандлов", "other": "Встречаются устаревшие установщики" },
+          { "criteria": "Приватность", "minary": "Работает строго внутри вашей LAN", "other": "Зависит от вендора и редакции" },
+          { "criteria": "Безопасность OT/ICS", "minary": "NetEye — пассивный мониторинг", "other": "Коммерческие OT-сенсоры очень дороги" },
+          { "criteria": "Запуск", "minary": "Лёгкие бинарники, быстрый старт", "other": "Часто нужны доп. драйверы захвата" },
+          { "criteria": "Для чего лучше", "minary": "Проверка LAN, админы и OT-лаборатории", "other": "Побайтовый разбор пакетов (Wireshark)" }
+        ],
+        "faq": [
+          { "q": "В чём разница между KetworkScanner и NetEye?", "a": "KetworkScanner активно сканирует IP и порты в локальной сети, а NetEye пассивно анализирует трафик АСУ ТП (OT/ICS), не нагружая оборудование." }
+        ]
+      },
+      "vi": {
+        "title": "Công cụ quét IP, cổng & mạng OT miễn phí — Thay thế Advanced IP Scanner",
+        "vs": "Advanced IP Scanner / Angry IP Scanner / Wireshark",
+        "subtitle": "Tìm thiết bị LAN nhanh, quét cổng và giám sát thụ động mạng công nghiệp OT/ICS không quảng cáo.",
+        "description": "KetworkScanner giúp kiểm tra IP và cổng mở sạch sẽ, không phần mềm kèm theo; NetEye giám sát thụ động mạng OT/ICS an toàn cho thiết bị.",
+        "keywords": "quét IP mạng LAN miễn phí, thay thế Advanced IP Scanner, quét cổng miễn phí, giám sát OT",
+        "comparisonRows": [
+          { "criteria": "Giá & Quảng cáo", "minary": "Miễn phí 100%, không phần mềm rác", "other": "Một số bộ cài cũ hoặc kèm quảng cáo" },
+          { "criteria": "Bảo mật nội bộ", "minary": "Chạy hoàn toàn trong mạng LAN", "other": "Tùy nhà cung cấp" },
+          { "criteria": "An toàn OT/ICS", "minary": "NetEye giám sát thụ động không xâm lấn", "other": "Cảm biến OT thương mại rất đắt" },
+          { "criteria": "Cài đặt", "minary": "Nhẹ, chạy ngay", "other": "Cần driver phức tạp" },
+          { "criteria": "Phù hợp nhất", "minary": "Kiểm tra LAN văn phòng/nhà, sysadmin", "other": "Phân tích gói tin sâu (Wireshark)" }
+        ],
+        "faq": [
+          { "q": "KetworkScanner có kèm phần mềm quảng cáo không?", "a": "Không. Mọi bản build được tạo tự động từ GitHub Actions sạch sẽ." }
+        ]
+      },
+      "id": {
+        "title": "Scanner IP, Port & Jaringan OT Gratis — Alternatif Advanced IP Scanner",
+        "vs": "Advanced IP Scanner / Angry IP Scanner / Wireshark",
+        "subtitle": "Penemuan perangkat LAN cepat, pemindai port, dan pemantauan pasif OT/ICS tanpa adware.",
+        "description": "KetworkScanner memindai IP aktif dan port terbuka dengan cepat tanpa iklan, sedangkan NetEye memantau lalu lintas industri OT/ICS secara pasif dan aman.",
+        "keywords": "scanner IP LAN gratis, alternatif Advanced IP Scanner, cek port terbuka gratis, monitoring OT ICS",
+        "comparisonRows": [
+          { "criteria": "Harga & Adware", "minary": "100% gratis, tanpa bundel iklan", "other": "Beberapa installer lama/beriklan" },
+          { "criteria": "Privasi", "minary": "Hanya berjalan di jaringan lokal", "other": "Bervariasi antar vendor" },
+          { "criteria": "Keamanan OT/ICS", "minary": "NetEye mendukung monitoring pasif", "other": "Sensor OT komersial sangat mahal" },
+          { "criteria": "Instalasi", "minary": "Ringan dan siap pakai", "other": "Sering butuh driver khusus" },
+          { "criteria": "Cocok Untuk", "minary": "Cek LAN rumah/kantor & admin sistem", "other": "Forensik paket byte (Wireshark)" }
+        ],
+        "faq": [
+          { "q": "Apa beda KetworkScanner dan NetEye?", "a": "KetworkScanner aktif mencari IP dan port di LAN, sementara NetEye memantau trafik OT/ICS secara pasif tanpa mengganggu perangkat." }
+        ]
+      }
+    },
+    "free-3d-flight-earth-tracker": {
+      "zh": {
+        "title": "免费 3D 实时航班、船舶与地球追踪 — Flightradar24 替代方案",
+        "vs": "Flightradar24 / MarineTraffic / FlightAware",
+        "subtitle": "在浏览器中免费以 3D 地球视角实时观看航班 ADS-B、船舶 AIS、卫星、地震与海底光缆。",
+        "description": "厌倦了 3D 视角收费墙与广告弹窗？Minary Studio 提供 5 款免安装、无广告的 WebGL 实时 3D 地球仪。",
+        "keywords": "Flightradar24免费替代, 实时3D航班追踪, 免费AIS船舶地图, 卫星轨道3D, 海底光缆3D地图",
+        "comparisonRows": [
+          { "criteria": "3D 地球视角", "minary": "WebGL 3D 视图永久免费", "other": "3D 视角常需付费订阅解锁" },
+          { "criteria": "广告与注册", "minary": "零广告、零登录，打开即看", "other": "横幅广告与频繁升级弹窗" },
+          { "criteria": "多维地球数据", "minary": "航班、船舶、卫星、地震、光缆 5 合 1", "other": "按行业拆分成多个付费应用" },
+          { "criteria": "手机与桌面", "minary": "现代浏览器直接触控使用", "other": "常引导下载原生客户端" },
+          { "criteria": "适用场景", "minary": "实时探索、课堂教学与科普好奇", "other": "商业航司调度与多年历史档案" }
+        ],
+        "faq": [
+          { "q": "不注册也能免费看 3D 航班地球吗？", "a": "可以。flight-tracker-3d 打开即进入完整的交互式 3D 地球视图。" },
+          { "q": "船舶和航班数据是真实的吗？", "a": "是的。MarineGlobe 3D 使用公开 AIS 实时数据，其他地球仪同样对接公开实时遥测源。" }
+        ]
+      },
+      "ru": {
+        "title": "Бесплатный 3D-трекер рейсов, судов и Земли — аналог Flightradar24",
+        "vs": "Flightradar24 / MarineTraffic / FlightAware",
+        "subtitle": "Живые самолёты ADS-B, суда AIS, спутники, землетрясения и подводные кабели на бесплатных 3D-глобусах.",
+        "description": "Устали от платного 3D-режима и рекламы на сайтах трекинга? Minary Studio предлагает 5 бесплатных WebGL-глобусов прямо в браузере без регистрации.",
+        "keywords": "аналог Flightradar24 бесплатно, отслеживание самолётов 3D, карта судов AIS 3D, спутники онлайн",
+        "comparisonRows": [
+          { "criteria": "3D-вид глобуса", "minary": "Всегда бесплатно в WebGL", "other": "Часто закрыт платной подпиской" },
+          { "criteria": "Реклама и вход", "minary": "Без рекламы и регистрации", "other": "Баннеры и окна покупки тарифа" },
+          { "criteria": "Слои данных", "minary": "Рейсы, суда, спутники, кабели, землетрясения", "other": "Разделены по разным платным сервисам" },
+          { "criteria": "Доступ с телефона", "minary": "Сразу в мобильном браузере", "other": "Часто требует установку приложения" },
+          { "criteria": "Для чего лучше", "minary": "Визуальное изучение и обучение", "other": "Коммерческая диспетчеризация и архивы" }
+        ],
+        "faq": [
+          { "q": "Данные о судах и самолётах реальные?", "a": "Да. MarineGlobe 3D показывает реальные позиции судов из открытых AIS-потоков, а остальные глобусы используют публичные живые данные." }
+        ]
+      },
+      "vi": {
+        "title": "Theo dõi chuyến bay, tàu biển & Trái Đất 3D miễn phí — Thay thế Flightradar24",
+        "vs": "Flightradar24 / MarineTraffic / FlightAware",
+        "subtitle": "Xem máy bay ADS-B, tàu AIS, vệ tinh, động đất và cáp quang biển trên quả địa cầu 3D miễn phí.",
+        "description": "Không còn quảng cáo hay khóa chế độ 3D trả phí. Minary Studio mở ngay 5 quả địa cầu 3D WebGL miễn phí trên trình duyệt PC và điện thoại.",
+        "keywords": "thay thế Flightradar24 miễn phí, theo dõi máy bay 3D, bản đồ tàu biển AIS, vệ tinh trực tuyến",
+        "comparisonRows": [
+          { "criteria": "Chế độ 3D", "minary": "Luôn miễn phí trên WebGL", "other": "Thường phải trả phí nâng cấp" },
+          { "criteria": "Quảng cáo & Login", "minary": "Không quảng cáo, không đăng nhập", "other": "Banner và popup nâng cấp" },
+          { "criteria": "Dữ liệu đa lớp", "minary": "Máy bay, tàu, vệ tinh, động đất, cáp biển", "other": "Tách riêng từng app trả phí" },
+          { "criteria": "Di động & PC", "minary": "Mở ngay trong trình duyệt", "other": "Thường ép cài app riêng" },
+          { "criteria": "Phù hợp nhất", "minary": "Khám phá trực quan & giáo dục", "other": "Điều vận hàng không thương mại" }
+        ],
+        "faq": [
+          { "q": "Có cần cài ứng dụng trên điện thoại không?", "a": "Không. Cả 5 quả địa cầu 3D đều chạy mượt trên trình duyệt di động bằng cảm ứng." }
+        ]
+      },
+      "id": {
+        "title": "Pelacak Penerbangan, Kapal & Bumi 3D Gratis — Alternatif Flightradar24",
+        "vs": "Flightradar24 / MarineTraffic / FlightAware",
+        "subtitle": "Pantau pesawat ADS-B, kapal AIS, satelit, gempa, dan kabel laut di globe 3D gratis langsung di browser.",
+        "description": "Tanpa paywall tampilan 3D dan tanpa iklan. Minary Studio menyediakan 5 globe WebGL interaktif gratis untuk desktop dan ponsel.",
+        "keywords": "alternatif Flightradar24 gratis, lacak pesawat 3D, peta kapal AIS gratis, pelacak satelit 3D",
+        "comparisonRows": [
+          { "criteria": "Tampilan 3D", "minary": "Selalu gratis di WebGL", "other": "Sering terkunci di paket berbayar" },
+          { "criteria": "Iklan & Akun", "minary": "Tanpa iklan, tanpa login", "other": "Iklan banner & popup upgrade" },
+          { "criteria": "Data Multi-Lapis", "minary": "Pesawat, kapal, satelit, gempa, kabel laut", "other": "Terpisah di banyak aplikasi berbayar" },
+          { "criteria": "Ponsel & PC", "minary": "Langsung jalan di browser", "other": "Sering mendorong instal aplikasi" },
+          { "criteria": "Cocok Untuk", "minary": "Eksplorasi visual & edukasi", "other": "Operasional maskapai & arsip lama" }
+        ],
+        "faq": [
+          { "q": "Apakah datanya asli?", "a": "Ya. MarineGlobe 3D menampilkan posisi kapal nyata dari feed AIS terbuka tanpa simulasi." }
+        ]
+      }
+    }
+  },
+  "apps": {
+    "Kite-Writer": {
+      "zh": { "displayName": "Kite-Writer", "subtitle": "免费 HWP/HWPX/DOCX 文档编辑器", "description": "无需付费办公套件或云账号，在本地免费打开、编辑与保存韩文 HWP、HWPX 及 DOCX 文档。" },
+      "ru": { "displayName": "Kite-Writer", "subtitle": "Бесплатный редактор HWP, HWPX и DOCX", "description": "Локальный редактор документов HWP, HWPX и DOCX без рекламы, подписок и обязательного входа в облако." }
+    },
+    "HanEng": {
+      "zh": { "displayName": "HanEng", "subtitle": "Windows 光标旁韩/英输入法状态提示", "description": "在输入光标旁实时显示当前韩文/英文输入状态，大幅减少打错语言的烦恼。" },
+      "ru": { "displayName": "HanEng", "subtitle": "Индикатор раскладки KR/EN у курсора", "description": "Показывает текущую раскладку (корейский/английский) прямо возле курсора в Windows." }
+    },
+    "Kreate": {
+      "zh": { "displayName": "Kreate", "subtitle": "免费轻量 3D CAD 与建模工具", "description": "启动迅速、界面直观的桌面 3D 建模软件，适合创客、快速原型设计与日常结构设计。" },
+      "ru": { "displayName": "Kreate", "subtitle": "Лёгкий бесплатный 3D CAD и моделирование", "description": "Быстрое и понятное настольное приложение для 3D-моделирования, прототипов и мейкеров." }
+    },
+    "KFlow": {
+      "zh": { "displayName": "KFlow", "subtitle": "免费本地 3D CFD 流体仿真软件", "description": "无需商业许可或云端队列，在本地电脑快速进行流体动力学（CFD）模拟与流场可视化。" },
+      "ru": { "displayName": "KFlow", "subtitle": "Бесплатный локальный 3D CFD симулятор", "description": "Быстрое моделирование гидрогазодинамики (CFD) на локальном ПК без лицензий и облачных очередей." }
+    },
+    "KStruct": {
+      "zh": { "displayName": "KStruct", "subtitle": "向导式 3D 有限元结构分析 (FEA)", "description": "导入 STEP/STL 模型后按 7 步向导自动生成网格，支持强度、振动与热分析并给出安全/注意/危险判定。" },
+      "ru": { "displayName": "KStruct", "subtitle": "Пошаговый 3D FEA-расчёт прочности", "description": "Импорт STEP/STL, автоматическая тетраэдрическая сетка, расчёты прочности, вибрации и тепла с понятным вердиктом." }
+    },
+    "KThermo": {
+      "zh": { "displayName": "KThermo", "subtitle": "免费 3D 热传导与热分析工具", "description": "无需高昂商业 CAE 订阅，在本地直观模拟导热、对流与温度分布。" },
+      "ru": { "displayName": "KThermo", "subtitle": "Бесплатный 3D-расчёт теплообмена", "description": "Локальное моделирование теплопроводности и распределения температур без дорогих лицензий." }
+    },
+    "Kynex": {
+      "zh": { "displayName": "Kynex", "subtitle": "3D 机器人与智能工厂仿真器", "description": "搭建工厂布局、产线与机器人动作，在虚拟环境中低成本验证流程。" },
+      "ru": { "displayName": "Kynex", "subtitle": "3D-симулятор роботов и завода", "description": "Проектирование роботизированных линий и проверка компоновки производства в 3D." }
+    },
+    "RobotEmulator": {
+      "zh": { "displayName": "RobotEmulator", "subtitle": "7 大品牌工业机器人虚拟控制器", "description": "仿真安川、川崎、现代、ABB、KUKA、斗山与优傲共 93 款机器人，原生运行厂商语言并支持 Modbus TCP 与 OPC UA。" },
+      "ru": { "displayName": "RobotEmulator", "subtitle": "Эмулятор 7 брендов промышленных роботов", "description": "93 модели Yaskawa, Kawasaki, Hyundai, ABB, KUKA, Doosan и UR с нативными языками, Modbus TCP и OPC UA." }
+    },
+    "bim-stress-sim-3d": {
+      "zh": { "displayName": "BIM StressSim 3D", "subtitle": "3D 建筑结构应力仿真工具", "description": "在 3D 视图中直观查看建筑构件受力、变形与应力集中区域。" },
+      "ru": { "displayName": "BIM StressSim 3D", "subtitle": "3D-симулятор напряжений конструкций", "description": "Наглядный расчёт нагрузок и деформаций строительных конструкций в 3D." }
+    },
+    "wind-tunnel-3d": {
+      "zh": { "displayName": "3D 风洞模拟器", "subtitle": "浏览器实时气流与涡流仿真", "description": "无需安装，在网页中实时观察不同物体周围的风速分布、流线与卡门涡街。" },
+      "ru": { "displayName": "3D Аэродинамическая труба", "subtitle": "Живая симуляция обтекания в браузере", "description": "Интерактивный поток воздуха, линии тока и вихри прямо в WebGL без установки." }
+    },
+    "room-cooling-simulator-3d": {
+      "zh": { "displayName": "室内制冷气流模拟 3D", "subtitle": "空调冷气扩散与温度分布仿真", "description": "自由调整空调位置与风向，在浏览器中实时观察冷气粒子流动和死角温度。" },
+      "ru": { "displayName": "Симулятор охлаждения комнаты 3D", "subtitle": "Поток воздуха от кондиционера в 3D", "description": "Меняйте положение кондиционера и наблюдайте распространение холода в реальном времени." }
+    },
+    "Kerminal": {
+      "zh": { "displayName": "Kerminal", "subtitle": "免费现代 SSH / SFTP / 串口客户端", "description": "无需云账号与付费订阅，以简洁标签页界面直连服务器与串口设备。" },
+      "ru": { "displayName": "Kerminal", "subtitle": "Бесплатный SSH / SFTP / Serial клиент", "description": "Современный терминал с вкладками и прямым подключением без обязательного облачного аккаунта." }
+    },
+    "NetworkScanner": {
+      "zh": { "displayName": "KetworkScanner", "subtitle": "无广告局域网 IP 与端口扫描器", "description": "快速发现局域网内在线设备、MAC/IP 与开放端口，干净轻量。" },
+      "ru": { "displayName": "KetworkScanner", "subtitle": "Сканер IP и портов LAN без рекламы", "description": "Быстрое обнаружение активных устройств и открытых портов в локальной сети." }
+    },
+    "NetEye": {
+      "zh": { "displayName": "NetEye", "subtitle": "被动式工业网络 (OT/ICS) 监控", "description": "在不向敏感设备发送侵入数据包的前提下，被动可视化工业网络流量与资产。" },
+      "ru": { "displayName": "NetEye", "subtitle": "Пассивный мониторинг сетей OT/ICS", "description": "Наглядный контроль промышленного трафика без вмешательства в работу оборудования." }
+    },
+    "BangDB": {
+      "zh": { "displayName": "BangDB", "subtitle": "纯 Go 嵌入式与服务化 SQL 数据库", "description": "轻量零依赖的纯 Go SQL 数据库，适合本地应用、测试与小型服务。" },
+      "ru": { "displayName": "BangDB", "subtitle": "Лёгкая SQL БД на чистом Go", "description": "Встраиваемая и серверная база данных без внешних зависимостей." }
+    },
+    "BangDB.Manager": {
+      "zh": { "displayName": "BangDB Manager", "subtitle": "SQL / MongoDB / Redis 多数据库 GUI", "description": "在一个免费桌面客户端中统一管理多种主流数据库，无付费门槛。" },
+      "ru": { "displayName": "BangDB Manager", "subtitle": "Единый GUI для SQL, MongoDB и Redis", "description": "Бесплатное управление разными базами данных в одном приложении." }
+    },
+    "flight-tracker-3d": {
+      "zh": { "displayName": "3D 实时航班追踪", "subtitle": "全球 ADS-B 航班 3D 地球仪", "description": "免费无广告，直接在浏览器中以立体 3D 视角观看全球实时航线与航班。" },
+      "ru": { "displayName": "3D Трекер рейсов", "subtitle": "Живые самолёты ADS-B на 3D-глобусе", "description": "Наблюдайте за мировыми авиарейсами в реальном времени без рекламы и подписок." }
+    },
+    "global-ship-tracker-3d": {
+      "zh": { "displayName": "MarineGlobe 3D", "subtitle": "全球真实 AIS 船舶 3D 地球仪", "description": "仅展示公开 AIS 实时船舶数据与 24 小时航迹，零模拟数据、免安装。" },
+      "ru": { "displayName": "MarineGlobe 3D", "subtitle": "Реальные суда AIS на 3D-глобусе", "description": "Только живые позиции судов из открытых AIS-потоков и трек за 24 часа." }
+    },
+    "satellite-tracker-3d": {
+      "zh": { "displayName": "3D 实时卫星追踪", "subtitle": "TLE 卫星轨道立体可视化", "description": "在浏览器 3D 地球上实时查看近地卫星、空间站与轨道倾角。" },
+      "ru": { "displayName": "3D Трекер спутников", "subtitle": "Орбиты спутников TLE в реальном времени", "description": "Отслеживайте движение спутников и космических станций на 3D-глобусе." }
+    },
+    "terra-pulse-3d": {
+      "zh": { "displayName": "TerraPulse 3D", "subtitle": "全球实时地震、气象与空气质量", "description": "整合 USGS 地震与天气/空气监测数据的交互式 3D 地球仪。" },
+      "ru": { "displayName": "TerraPulse 3D", "subtitle": "Землетрясения, погода и воздух в 3D", "description": "Интерактивный глобус с живыми данными USGS, погоды и качества воздуха." }
+    },
+    "netpulse-globe-3d": {
+      "zh": { "displayName": "NetPulse Globe 3D", "subtitle": "全球 735 条海底光缆 3D 地图", "description": "在交互式 3D 地球上探索承载全球互联网流量的真实海底光缆与登陆站。" },
+      "ru": { "displayName": "NetPulse Globe 3D", "subtitle": "735 подводных кабелей в 3D", "description": "Интерактивная карта магистральных подводных оптоволоконных кабелей Земли." }
+    },
+    "cosmic-scale-3d": {
+      "zh": { "displayName": "Cosmic Scale 3D", "subtitle": "从量子到可观测宇宙的尺度之旅", "description": "滑动滚轮即可从普朗克长度无缝缩放至银河系与可观测宇宙。" },
+      "ru": { "displayName": "Cosmic Scale 3D", "subtitle": "От кванта до наблюдаемой Вселенной", "description": "Плавный 3D-зум от субатомных частиц до галактик и границ Вселенной." }
+    }
+  }
+}

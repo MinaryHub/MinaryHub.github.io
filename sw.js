@@ -1,5 +1,5 @@
 // Minary Studio PWA Service Worker — network-first for pages/data, cache-fallback for offline
-const CACHE = 'minary-studio-pwa-v7';
+const CACHE = 'minary-studio-pwa-v8';
 const CORE = [
   './',
   './manifest.webmanifest',
@@ -32,6 +32,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   // 외부 API(GitHub, 통계, 댓글 Apps Script 등)는 서비스 워커 캐시를 거치지 않음
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/webapps/')) return;
 
   // JSON 데이터: 네트워크 우선, 오프라인 시 같은 JSON 캐시만 반환 (HTML 폴백 금지)
   if (url.pathname.endsWith('.json')) {

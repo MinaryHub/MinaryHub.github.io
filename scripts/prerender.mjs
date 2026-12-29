@@ -80,6 +80,9 @@ const postPathUrl = (p, lang) => `${home(lang)}thinks/${encodeURIComponent(p.slu
 const collections = Array.isArray(cfg.collections) ? cfg.collections.filter((c) => c && c.slug && Array.isArray(c.apps)) : [];
 const colHome = (lang) => `${home(lang)}collections/`;
 const colPath = (c, lang) => `${home(lang)}collections/${c.slug}/`;
+const alternatives = Array.isArray(cfg.alternatives) ? cfg.alternatives.filter((a) => a && a.slug && Array.isArray(a.apps)) : [];
+const altHome = (lang) => `${home(lang)}alternatives/`;
+const altPath = (a, lang) => `${home(lang)}alternatives/${a.slug}/`;
 const repoByName = new Map(repos.map((r) => [r.name.toLowerCase(), r]));
 const collectionsByApp = new Map();
 for (const c of collections) {
@@ -89,6 +92,40 @@ for (const c of collections) {
     collectionsByApp.get(k).push(c);
   }
 }
+const alternativesByApp = new Map();
+for (const a of alternatives) {
+  for (const n of a.apps) {
+    const k = String(n).toLowerCase();
+    if (!alternativesByApp.has(k)) alternativesByApp.set(k, []);
+    alternativesByApp.get(k).push(a);
+  }
+}
+const thumbFor = (r, lang) => {
+  const s = slugOf(r.name);
+  if (existsSync(`${SITE_DIR}/thumbs/${s}-${lang}.webp`)) return `thumbs/${s}-${lang}.webp`;
+  if (existsSync(`${SITE_DIR}/thumbs/${s}.webp`)) return `thumbs/${s}.webp`;
+  return '';
+};
+// Emit slim catalog index JSON for index.html (strips build-time features/faq arrays, attaches local WebP thumbs)
+const slimRepos = repos.map((r) => {
+  const { featuresEn, featuresKo, faqEn, faqKo, ...rest } = r;
+  const s = slugOf(r.name);
+  const sharedThumb = existsSync(`${SITE_DIR}/thumbs/${s}.webp`) ? `thumbs/${s}.webp` : '';
+  if (sharedThumb) {
+    return { ...rest, thumb: sharedThumb };
+  }
+  const tEn = existsSync(`${SITE_DIR}/thumbs/${s}-en.webp`) ? `thumbs/${s}-en.webp` : '';
+  const tKo = existsSync(`${SITE_DIR}/thumbs/${s}-ko.webp`) ? `thumbs/${s}-ko.webp` : '';
+  if (tEn || tKo) {
+    return { ...rest, thumbByLang: { ...(tEn ? { en: tEn } : {}), ...(tKo ? { ko: tKo } : {}) } };
+  }
+  return rest;
+});
+await mkdir(`${SITE_DIR}/data`, { recursive: true });
+await writeFile(
+  `${SITE_DIR}/data/repos-index.json`,
+  JSON.stringify({ org: data.org, generatedAt: data.generatedAt, repos: slimRepos }),
+);
 const clip = (s, n = 158) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s);
 const fmtDate = (d, lang) => (d ? new Date(d).toLocaleDateString(lang === 'en' ? 'en-US' : 'ko-KR', { year: 'numeric', month: 'short', day: 'numeric' }) : '');
 const fmtSize = (b) => (!b ? '' : b >= 1 << 30 ? (b / (1 << 30)).toFixed(1) + ' GB' : b >= 1 << 20 ? (b / (1 << 20)).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
@@ -125,7 +162,7 @@ const T = {
     postUpdated: (d) => `Updated ${d}`, prevPost: 'Previous', nextPost: 'Next', morePosts: 'More posts',
     backToThinks: '← Back to Thinks', toc: 'Contents',
     changelog: 'Release notes', latestBadge: 'Latest', olderReleases: (n) => `Show ${n} older release${n === 1 ? '' : 's'}`,
-    faq: 'Frequently Asked Questions', collections: 'Collections',
+    faq: 'Frequently Asked Questions', collections: 'Collections', alternatives: 'Alternatives',
   },
   ko: {
     headline: loc(cfg, 'headline', 'ko') || '무료 데스크톱·웹 앱',
@@ -140,7 +177,7 @@ const T = {
     postUpdated: (d) => `${d} 수정`, prevPost: '이전 글', nextPost: '다음 글', morePosts: '다른 글',
     backToThinks: '← Thinks 목록으로', toc: '목차',
     changelog: '버전 변경 내용', latestBadge: '최신', olderReleases: (n) => `이전 버전 ${n}개 더 보기`,
-    faq: '자주 묻는 질문', collections: '주제별 모음',
+    faq: '자주 묻는 질문', collections: '주제별 모음', alternatives: '무료 대안',
   },
 };
 
@@ -605,6 +642,22 @@ const COL_CSS = `
   @media (max-width: 640px) {
     .col-grid, .col-hub-grid { grid-template-columns: minmax(0, 1fr); gap: 13px; }
     .col-cacts .btn { min-height: 42px; }
+  }
+`;
+const ALT_CSS = `
+  .alt-vs { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; color: var(--new); background: var(--new-soft);
+    border: 1px solid color-mix(in srgb, var(--new) 30%, var(--border)); margin-bottom: 10px; max-width: 100%; }
+  .alt-win { color: var(--ok); font-weight: 600; background: color-mix(in srgb, var(--ok-soft) 55%, transparent); }
+  .alt-tbl th.alt-col-ms { color: var(--ok); }
+  .alt-tbl td { vertical-align: top; line-height: 1.5; }
+  .alt-tbl td:first-child { font-weight: 600; color: var(--text); white-space: nowrap; }
+  .col-pill.alt-link { color: var(--new); background: var(--new-soft); border-color: color-mix(in srgb, var(--new) 28%, var(--border)); }
+  .col-pill.alt-link:hover { background: var(--new); color: #fff; }
+  @media (max-width: 640px) {
+    .top-nav { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: 2px; max-width: calc(100% + 28px); }
+    .top-nav::-webkit-scrollbar { display: none; }
+    .top-nav a { flex: 1 0 auto; white-space: nowrap; font-size: 12.5px; padding: 8px 6px; }
   }
 `;
 // 방문·다운로드 통계(첫 페이지와 같은 방식)와, 기억한 언어가 이 페이지와 다르면 그 언어 페이지로 이동
@@ -1320,9 +1373,12 @@ ${THEME_INIT_SCRIPT}
       : 'This app is still a work in progress. Your feedback and suggestions help make it better with every update.'}</span> <button type="button" class="wip-btn" data-contact data-contact-custom data-app="${esc(r.name)}">${lang === 'ko' ? '의견 남기기 →' : 'Send feedback →'}</button></p>
     ${others ? (() => {
       const myCols = collectionsByApp.get(r.name.toLowerCase()) || [];
-      const colPills = myCols.length
-        ? `<div class="col-pills">${myCols.map((c) => `<a class="col-pill" href="${esc(colPath(c, lang))}">📂 ${esc(loc(c, 'title', lang))}</a>`).join('')}</div>`
-        : '';
+      const myAlts = alternativesByApp.get(r.name.toLowerCase()) || [];
+      const pills = [
+        ...myCols.map((c) => `<a class="col-pill" href="${esc(colPath(c, lang))}">📂 ${esc(loc(c, 'title', lang))}</a>`),
+        ...myAlts.map((a) => `<a class="col-pill alt-link" href="${esc(altPath(a, lang))}">⚖️ ${esc(loc(a, 'title', lang))}</a>`),
+      ];
+      const colPills = pills.length ? `<div class="col-pills">${pills.join('')}</div>` : '';
       return `<h2>${esc(t.more)}</h2>${colPills}<ul class="others">${others}</ul>`;
     })() : ''}
   </main>
@@ -1381,7 +1437,7 @@ function collectionPage(c, lang) {
     const mn = nameOf(m, lang);
     const ms = loc(m, 'subtitle', lang) || t.kind(m);
     const md = loc(m, 'description', lang) || ms;
-    const shot = shotsFor(m, lang)[0] || '';
+    const shot = thumbFor(m, lang) || shotsFor(m, lang)[0] || '';
     const href = appPath(m, lang);
     return `<article class="col-card">
       <a class="col-thumb" href="${esc(href)}">${shot ? `<img src="${esc(shot)}" alt="${esc(t.shotAlt(mn, 1))}" loading="lazy">` : `<span class="col-thumb-ph">${esc((mn || '?')[0])}</span>`}</a>
@@ -1573,6 +1629,7 @@ ${THEME_INIT_SCRIPT}
       <p class="lead">${esc(desc)}</p>
     </section>
     <div class="col-hub-grid">${cards}</div>
+    ${alternatives.length ? `<p class="col-meta"><a class="col-pill alt-link" href="${esc(altHome(lang))}">⚖️ ${lang === 'ko' ? `무료 대안 비교 가이드 ${alternatives.length}종 보기 →` : `Browse ${alternatives.length} Free Alternative Guides →`}</a></p>` : ''}
   </main>
   <footer>
     <span></span>
@@ -1605,6 +1662,272 @@ if (collections.length) {
     const members = collectionMembers(c);
     pages.push({
       alt: { en: colPath(c, 'en'), ko: colPath(c, 'ko') },
+      lastmod: maxDate(members.map((r) => r.release?.publishedAt || r.pushedAt), generated),
+      priority: '0.85',
+    });
+  }
+}
+
+// ── 무료 대안 비교 페이지 (/alternatives/, /alternatives/<slug>/, /ko/...) ──
+function alternativeMembers(a) {
+  return (a.apps || []).map((n) => repoByName.get(String(n).toLowerCase())).filter(Boolean);
+}
+
+function alternativePage(a, lang) {
+  const t = T[lang], path = altPath(a, lang);
+  const alt = { en: altPath(a, 'en'), ko: altPath(a, 'ko') };
+  const members = alternativeMembers(a);
+  const altTitle = loc(a, 'title', lang);
+  const vs = loc(a, 'vs', lang);
+  const subtitle = loc(a, 'subtitle', lang);
+  const desc = loc(a, 'description', lang) || subtitle;
+  const pageTitle = `${altTitle} | ${title}`;
+  const keywords = (lang === 'ko' ? a.keywordsKo : a.keywordsEn) || '';
+  const ogRel = `og/alt-${a.slug}-${lang}.png`;
+  const firstShot = members.map((m) => shotsFor(m, lang)[0]).find(Boolean) || '';
+  const image = existsSync(`${SITE_DIR}/${ogRel}`) ? siteUrl + ogRel : abs(firstShot) || ogImage;
+  const faqs = ((lang === 'ko' ? a.faqKo : a.faqEn) || []).filter((x) => x && x.q && x.a);
+  const rows = Array.isArray(a.comparisonRows) ? a.comparisonRows : [];
+  const webCount = members.filter((m) => m.web).length;
+  const dlCount = members.filter((m) => m.release?.assets?.length).length;
+
+  const cards = members.map((m) => {
+    const mn = nameOf(m, lang);
+    const ms = loc(m, 'subtitle', lang) || t.kind(m);
+    const md = loc(m, 'description', lang) || ms;
+    const shot = thumbFor(m, lang) || shotsFor(m, lang)[0] || '';
+    const href = appPath(m, lang);
+    return `<article class="col-card">
+      <a class="col-thumb" href="${esc(href)}">${shot ? `<img src="${esc(shot)}" alt="${esc(t.shotAlt(mn, 1))}" loading="lazy">` : `<span class="col-thumb-ph">${esc((mn || '?')[0])}</span>`}</a>
+      <div class="col-cbody">
+        <div class="col-ctop">${m.icon ? `<img src="${esc(m.icon)}" alt="" loading="lazy">` : `<span class="o-ph">${esc((mn || '?')[0])}</span>`}<div class="col-cttl"><h3><a href="${esc(href)}">${esc(mn)}</a></h3><p>${esc(ms)}</p></div></div>
+        <p class="col-cdesc">${esc(md)}</p>
+        <div class="col-cacts">
+          ${m.web ? `<a class="btn primary" href="${esc(m.web)}" data-app="${esc(m.name)}" data-file="web" target="_blank" rel="noopener">${esc(t.run)}</a>` : ''}
+          <a class="btn${m.web ? '' : ' primary'}" href="${esc(href)}">${lang === 'ko' ? '자세히 보기' : 'Details'}</a>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+
+  const cmpHtml = rows.length
+    ? `<h2>${lang === 'ko' ? `한눈에 비교: ${title} vs ${vs}` : `Side-by-Side Comparison: ${title} vs ${vs}`}</h2>
+      <div class="col-tbl-wrap"><table class="col-tbl alt-tbl"><thead><tr><th>${lang === 'ko' ? '비교 항목' : 'Criteria'}</th><th class="alt-col-ms">${esc(title)}</th><th>${esc(vs)}</th></tr></thead><tbody>${rows.map((row) =>
+        `<tr><td>${esc(loc(row, 'criteria', lang))}</td><td class="alt-win">${esc(loc(row, 'minary', lang))}</td><td>${esc(loc(row, 'other', lang))}</td></tr>`
+      ).join('')}</tbody></table></div>`
+    : '';
+
+  const faqHtml = faqs.length
+    ? `<section class="faq"><h2 id="faq">${esc(t.faq)}</h2><div class="changelog">${faqs.map((f) =>
+        `<details class="rel-note" open><summary><span class="rel-tag">${esc(f.q)}</span></summary><div class="rel-note-body"><p>${esc(f.a)}</p></div></details>`
+      ).join('')}</div></section>`
+    : '';
+
+  const otherAlts = alternatives.filter((x) => x.slug !== a.slug)
+    .map((x) => `<a class="col-pill alt-link" href="${esc(altPath(x, lang))}">${esc(loc(x, 'title', lang))}</a>`).join('');
+
+  const graph = [
+    org,
+    website,
+    {
+      '@type': 'CollectionPage', '@id': siteUrl + path + '#page', url: siteUrl + path, name: pageTitle, description: clip(desc), inLanguage: lang,
+      isPartOf: { '@id': siteUrl + '#website' },
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: members.map((m, idx) => ({ '@type': 'ListItem', position: idx + 1, url: siteUrl + appPath(m, lang), name: nameOf(m, lang) })),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: title, item: siteUrl + home(lang) },
+        { '@type': 'ListItem', position: 2, name: t.alternatives, item: siteUrl + altHome(lang) },
+        { '@type': 'ListItem', position: 3, name: altTitle, item: siteUrl + path },
+      ],
+    },
+    ...(faqs.length ? [{
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    }] : []),
+  ];
+
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<base href="${baseFor(path)}">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+${headTags({ lang, path, pageTitle, desc: clip(desc), image, alt, keywords })}
+${ld({ '@context': 'https://schema.org', '@graph': graph })}
+<link rel="icon" type="image/webp" href="logo.webp">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${THEME_INIT_SCRIPT}
+<style>${style}${APP_CSS}${COL_CSS}${ALT_CSS}</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="home" href="${home(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
+    <nav class="top-nav" aria-label="Sections">
+      <a href="${home(lang) || './'}">Apps</a>
+      ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
+      ${collections.length ? `<a href="${colHome(lang)}">${esc(t.collections)}</a>` : ''}
+      <a href="${altHome(lang)}" aria-current="section">${esc(t.alternatives)}</a>
+      <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
+    </nav>
+    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
+  </header>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${home(lang) || './'}">${esc(title)}</a> › <a href="${altHome(lang)}">${esc(t.alternatives)}</a> › ${esc(altTitle)}</nav>
+  <main class="app">
+    <section class="col-hero">
+      ${vs ? `<span class="alt-vs">⚖️ vs ${esc(vs)}</span>` : ''}
+      <h1>${esc(altTitle)}</h1>
+      <p class="lead">${esc(desc)}</p>
+      <div class="col-meta">
+        <span class="hero-pill trust">${lang === 'ko' ? `✓ 100% 무료 · 회원가입 없음 · 대안 앱 ${members.length}종` : `✓ 100% Free · No sign-up · ${members.length} alternatives`}</span>
+        ${webCount ? `<span class="hero-pill">${lang === 'ko' ? `🌐 브라우저 즉시 실행 ${webCount}종` : `🌐 ${webCount} in browser`}</span>` : ''}
+        ${dlCount ? `<span class="hero-pill">${lang === 'ko' ? `⬇ 설치형 앱 ${dlCount}종` : `⬇ ${dlCount} desktop/mobile`}</span>` : ''}
+      </div>
+    </section>
+    <div class="col-grid">${cards}</div>
+    ${cmpHtml}
+    ${faqHtml}
+    ${otherAlts ? `<h2>${lang === 'ko' ? '다른 무료 대안 비교' : 'More free alternatives'}</h2><div class="col-links">${otherAlts}${collections.length ? `<a class="col-pill" href="${esc(colHome(lang))}">📂 ${esc(t.collections)} →</a>` : ''}</div>` : ''}
+  </main>
+  <footer>
+    <span></span>
+    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
+    <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
+  </footer>
+</div>
+${appScript(lang, alt)}
+<script src="contact.js?v=${ver}" defer></script>
+</body>
+</html>
+`;
+}
+
+function alternativeHubPage(lang) {
+  const t = T[lang], path = altHome(lang);
+  const alt = { en: altHome('en'), ko: altHome('ko') };
+  const pageTitle = lang === 'ko'
+    ? `무료 대안 비교 — 유료 상용 툴 대신 쓰는 Minary Studio | ${title}`
+    : `Free Alternatives to Paid Software | ${title}`;
+  const desc = lang === 'ko'
+    ? '한컴오피스 한글(HWP), SketchUp, ANSYS, PuTTY·Termius, Advanced IP Scanner, Flightradar24 대신 회원가입·구독 없이 바로 쓰는 무료 대안을 비교하세요.'
+    : 'Compare free, no-sign-up alternatives to Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner, and Flightradar24.';
+  const cards = alternatives.map((a) => {
+    const members = alternativeMembers(a);
+    const ogRel = `og/alt-${a.slug}-${lang}.png`;
+    const thumb = existsSync(`${SITE_DIR}/${ogRel}`)
+      ? ogRel
+      : (members.map((m) => thumbFor(m, lang) || shotsFor(m, lang)[0]).find(Boolean) || '');
+    const vs = loc(a, 'vs', lang);
+    return `<a class="col-hub-card" href="${esc(altPath(a, lang))}">
+      <div class="col-thumb">${thumb ? `<img src="${esc(thumb)}" alt="${esc(loc(a, 'title', lang))}" loading="lazy">` : `<span class="col-thumb-ph">⚖️</span>`}</div>
+      <div class="col-hub-body">
+        ${vs ? `<span class="alt-vs">vs ${esc(vs)}</span>` : ''}
+        <h2>${esc(loc(a, 'title', lang))}</h2>
+        <p>${esc(loc(a, 'subtitle', lang))}</p>
+        <span class="col-hub-cnt">${lang === 'ko' ? `비교표 & 대안 앱 ${members.length}종 보기 →` : `Compare ${members.length} free apps →`}</span>
+      </div>
+    </a>`;
+  }).join('');
+  const graph = [
+    org,
+    website,
+    {
+      '@type': 'CollectionPage', '@id': siteUrl + path + '#page', url: siteUrl + path, name: pageTitle, description: clip(desc), inLanguage: lang,
+      isPartOf: { '@id': siteUrl + '#website' },
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: alternatives.map((a, idx) => ({ '@type': 'ListItem', position: idx + 1, url: siteUrl + altPath(a, lang), name: loc(a, 'title', lang) })),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: title, item: siteUrl + home(lang) },
+        { '@type': 'ListItem', position: 2, name: t.alternatives, item: siteUrl + path },
+      ],
+    },
+  ];
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<base href="${baseFor(path)}">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+${headTags({ lang, path, pageTitle, desc: clip(desc), image: ogImage, alt })}
+${ld({ '@context': 'https://schema.org', '@graph': graph })}
+<link rel="icon" type="image/webp" href="logo.webp">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${THEME_INIT_SCRIPT}
+<style>${style}${APP_CSS}${COL_CSS}${ALT_CSS}</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="home" href="${home(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
+    <nav class="top-nav" aria-label="Sections">
+      <a href="${home(lang) || './'}">Apps</a>
+      ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
+      ${collections.length ? `<a href="${colHome(lang)}">${esc(t.collections)}</a>` : ''}
+      <a href="${altHome(lang)}" aria-current="section">${esc(t.alternatives)}</a>
+      <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
+    </nav>
+    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
+  </header>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${home(lang) || './'}">${esc(title)}</a> › ${esc(t.alternatives)}</nav>
+  <main class="app">
+    <section class="col-hero">
+      <h1>${lang === 'ko' ? '무료 대안 비교 가이드' : 'Free Alternatives to Paid Software'}</h1>
+      <p class="lead">${esc(desc)}</p>
+    </section>
+    <div class="col-hub-grid">${cards}</div>
+    ${collections.length ? `<p class="col-meta"><a class="col-pill" href="${esc(colHome(lang))}">📂 ${lang === 'ko' ? `주제별 무료 앱 모음 ${collections.length}종 보기 →` : `Browse ${collections.length} App Collections →`}</a></p>` : ''}
+  </main>
+  <footer>
+    <span></span>
+    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
+    <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
+  </footer>
+</div>
+${appScript(lang, alt)}
+<script src="contact.js?v=${ver}" defer></script>
+</body>
+</html>
+`;
+}
+
+if (alternatives.length) {
+  for (const lang of LANGS) {
+    const hubPath = altHome(lang);
+    await mkdir(`${SITE_DIR}/${hubPath}`, { recursive: true });
+    await writeFile(`${SITE_DIR}/${hubPath}index.html`, alternativeHubPage(lang));
+  }
+  pages.push({ alt: { en: altHome('en'), ko: altHome('ko') }, lastmod: maxDate([appsLastmod, webLastmod], generated), priority: '0.85' });
+  for (const a of alternatives) {
+    for (const lang of LANGS) {
+      const p = altPath(a, lang);
+      await mkdir(`${SITE_DIR}/${p}`, { recursive: true });
+      await writeFile(`${SITE_DIR}/${p}index.html`, alternativePage(a, lang));
+    }
+    const members = alternativeMembers(a);
+    pages.push({
+      alt: { en: altPath(a, 'en'), ko: altPath(a, 'ko') },
       lastmod: maxDate(members.map((r) => r.release?.publishedAt || r.pushedAt), generated),
       priority: '0.85',
     });
@@ -2628,6 +2951,7 @@ const llmsLines = [
   `- Site (KO): ${siteUrl}ko/`,
   ...(webRepos.length ? [`- Web apps (EN/KO): ${siteUrl}web/ · ${siteUrl}ko/web/`] : []),
   ...(collections.length ? [`- Collections (EN/KO): ${siteUrl}collections/ · ${siteUrl}ko/collections/`] : []),
+  ...(alternatives.length ? [`- Free Alternatives (EN/KO): ${siteUrl}alternatives/ · ${siteUrl}ko/alternatives/`] : []),
   `- Thinks (EN/KO): ${siteUrl}thinks/ · ${siteUrl}ko/thinks/`,
   `- Sitemap: ${siteUrl}sitemap.xml`,
   `- RSS Feed: ${siteUrl}rss.xml`,
@@ -2642,6 +2966,20 @@ const llmsLines = [
       `- Summary (EN): ${loc(c, 'subtitle', 'en')}`,
       `- 요약 (KO): ${loc(c, 'subtitle', 'ko')}`,
       `- Apps (${collectionMembers(c).length}): ${collectionMembers(c).map((m) => m.name).join(', ')}`,
+      '',
+    ].join('\n')),
+  ] : []),
+  ...(alternatives.length ? [
+    '## Free Alternatives',
+    '',
+    ...alternatives.map((a) => [
+      `### ${loc(a, 'title', 'en')} (${loc(a, 'title', 'ko')})`,
+      `- vs: ${loc(a, 'vs', 'en')}`,
+      `- EN: ${siteUrl}${altPath(a, 'en')}`,
+      `- KO: ${siteUrl}${altPath(a, 'ko')}`,
+      `- Summary (EN): ${loc(a, 'subtitle', 'en')}`,
+      `- 요약 (KO): ${loc(a, 'subtitle', 'ko')}`,
+      `- Apps (${alternativeMembers(a).length}): ${alternativeMembers(a).map((m) => m.name).join(', ')}`,
       '',
     ].join('\n')),
   ] : []),

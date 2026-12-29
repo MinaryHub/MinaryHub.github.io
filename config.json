@@ -2918,5 +2918,537 @@
         "BarkTranslator"
       ]
     }
+  ],
+  "alternatives": [
+    {
+      "slug": "free-hwp-editor",
+      "titleEn": "Free HWP & HWPX Editor — Hancom Office Alternative",
+      "titleKo": "무료 한글(HWP·HWPX) 편집기 — 한컴오피스 대안",
+      "vsEn": "Hancom Office (Hangul) / Polaris Office",
+      "vsKo": "한컴오피스 한글 / 폴라리스 오피스",
+      "subtitleEn": "View and edit Korean HWP, HWPX, and DOCX documents free without a paid office suite, plus a live Hangul/English cursor indicator.",
+      "subtitleKo": "유료 오피스 구독 없이 한글(HWP·HWPX)·DOCX 문서를 무료로 열어 편집하고, 한/영 입력 상태를 커서 옆에 바로 표시하세요.",
+      "descriptionEn": "Need to open or edit HWP and HWPX files without buying Hancom Office? Kite-Writer is a free desktop word processor supporting HWP, HWPX, and DOCX locally with no subscription, ads, or forced cloud login. Pair it with HanEng so you never accidentally type Korean or English in the wrong IME mode again.",
+      "descriptionKo": "한컴오피스 라이선스 없이 HWP·HWPX 문서를 열거나 수정해야 할 때 바로 쓸 수 있는 무료 대안입니다. Kite-Writer는 광고·구독·강제 로그인 없이 내 PC에서 HWP·HWPX·DOCX 문서를 직접 읽고 편집할 수 있으며, HanEng은 커서 옆에 한/영 상태를 즉시 표시해 오타를 줄여 줍니다.",
+      "keywordsEn": "free HWP editor, free HWPX viewer, Hancom Office alternative, open HWP without Hancom, free Hangul word processor, Korean IME indicator",
+      "keywordsKo": "무료 한글 편집기, 무료 HWP 뷰어, HWPX 편집기, 한컴오피스 대안, 한글 프로그램 무료, 한영 전환 표시기",
+      "comparisonRows": [
+        {
+          "criteriaEn": "Price & License",
+          "criteriaKo": "가격·라이선스",
+          "minaryEn": "100% free, no ads or subscription",
+          "minaryKo": "100% 무료 · 광고·구독 없음",
+          "otherEn": "Paid license or annual subscription",
+          "otherKo": "유료 패키지 구매 또는 연간 구독"
+        },
+        {
+          "criteriaEn": "Account & Privacy",
+          "criteriaKo": "계정·개인정보",
+          "minaryEn": "No sign-up; documents stay local on your PC",
+          "minaryKo": "회원가입 없음 · 내 PC 로컬에서만 처리",
+          "otherEn": "Often prompts for cloud account login",
+          "otherKo": "클라우드 계정 로그인·동기화 요구가 잦음"
+        },
+        {
+          "criteriaEn": "Install & Footprint",
+          "criteriaKo": "설치 용량·속도",
+          "minaryEn": "Lightweight standalone utility, fast launch",
+          "minaryKo": "가벼운 단일 유틸리티 · 빠른 실행",
+          "otherEn": "Large multi-gigabyte office suite",
+          "otherKo": "수 GB 규모의 대형 오피스 패키지"
+        },
+        {
+          "criteriaEn": "Supported Formats",
+          "criteriaKo": "문서 호환",
+          "minaryEn": "Everyday HWP, HWPX, and DOCX editing",
+          "minaryKo": "일상적인 HWP·HWPX·DOCX 열람 및 편집",
+          "otherEn": "Full legacy enterprise HWP macros & layout",
+          "otherKo": "기업·공공기관용 복잡한 매크로·서식 완벽 호환"
+        },
+        {
+          "criteriaEn": "Best For",
+          "criteriaKo": "추천 대상",
+          "minaryEn": "Quick viewing, editing, students & personal PCs",
+          "minaryKo": "문서 열람·간단한 작성·학생·개인 PC",
+          "otherEn": "Heavy institutional publishing & e-approval",
+          "otherKo": "공공기관 전자결재·대량 출판급 정밀 편집"
+        }
+      ],
+      "faqEn": [
+        {
+          "q": "Can Kite-Writer open and save HWPX documents for free?",
+          "a": "Yes. Kite-Writer supports HWP, HWPX, and DOCX documents locally without requiring a Hancom Office license, paid subscription, or cloud upload."
+        },
+        {
+          "q": "Is it safe to use on confidential personal or work files?",
+          "a": "Yes. All editing runs locally on your own computer with zero account login or mandatory cloud relay."
+        },
+        {
+          "q": "When might I still need official Hancom Office?",
+          "a": "If you rely on proprietary government e-approval plugins, complex legacy HWP macros, or pixel-exact print forms, official Hancom Office remains the safest option. For everyday reading, drafting, and lightweight edits, Kite-Writer covers the essentials free."
+        }
+      ],
+      "faqKo": [
+        {
+          "q": "한컴오피스 없이 HWP·HWPX 파일을 무료로 편집할 수 있나요?",
+          "a": "네. Kite-Writer는 유료 라이선스나 광고 없이 내 PC에서 HWP·HWPX·DOCX 문서를 바로 열고 편집할 수 있도록 제공합니다."
+        },
+        {
+          "q": "민감한 개인·업무 문서를 열어도 외부 서버로 전송되지 않나요?",
+          "a": "네. 클라우드 업로드나 회원가입 없이 내 PC 로컬 환경에서만 동작합니다."
+        },
+        {
+          "q": "어떤 경우에는 공식 한컴오피스가 더 적합한가요?",
+          "a": "공공기관 전용 전자결재 플러그인, 복잡한 구형 매크로, 인쇄 양식이 1mm 단위로 고정된 공식 서식은 한컴오피스가 유리합니다. 일반적인 열람·작성·수정은 Kite-Writer로 가볍고 무료로 해결할 수 있습니다."
+        }
+      ],
+      "apps": [
+        "Kite-Writer",
+        "HanEng"
+      ]
+    },
+    {
+      "slug": "free-3d-cad-modeling",
+      "titleEn": "Free Lightweight 3D CAD & Modeling — SketchUp & Fusion 360 Alternative",
+      "titleKo": "무료 경량 3D CAD·모델링 — 스케치업·퓨전360 대안",
+      "vsEn": "SketchUp / Fusion 360 / Blender",
+      "vsKo": "SketchUp / Fusion 360 / Blender",
+      "subtitleEn": "Build 3D geometry, factory layouts, and multi-vendor robot cells free without steep subscription fees or bloated installers.",
+      "subtitleKo": "비싼 구독료나 무거운 설치 없이 3D 모델링·로봇 공장 시뮬레이션·산업용 로봇 가상 컨트롤러를 무료로 사용해 보세요.",
+      "descriptionEn": "Looking for a fast, free alternative to SketchUp, Fusion 360, or heavy DCC suites? Minary Studio pairs Kreate (lightweight desktop 3D modeling & CAD) with Kynex (factory & robotics simulation) and RobotEmulator (7-vendor industrial robot controller in the browser).",
+      "descriptionKo": "SketchUp·Fusion 360·Blender가 무겁거나 라이선스 비용이 부담스럽다면 Minary Studio의 무료 3D·로보틱스 도구 조합을 살펴보세요. 경량 3D CAD·모델링 도구 Kreate, 로봇·공장 시뮬레이터 Kynex, 7대 제조사 로봇 에뮬레이터 RobotEmulator를 무료로 제공합니다.",
+      "keywordsEn": "free 3D CAD software, SketchUp free alternative, Fusion 360 free alternative, lightweight Blender alternative, free robotics simulator, industrial robot emulator",
+      "keywordsKo": "무료 3D CAD, 스케치업 무료 대안, 퓨전360 무료 대안, 가벼운 3D 모델링, 무료 로봇 시뮬레이터, 산업용 로봇 에뮬레이터",
+      "comparisonRows": [
+        {
+          "criteriaEn": "Price & License",
+          "criteriaKo": "가격·라이선스",
+          "minaryEn": "100% free, no commercial-use traps or watermarks",
+          "minaryKo": "100% 무료 · 워터마크·기능 제한 없음",
+          "otherEn": "Subscriptions or restricted free hobby tiers",
+          "otherKo": "월/연 구독료 또는 비상업용 기능 제한"
+        },
+        {
+          "criteriaEn": "Account & Cloud Lock-in",
+          "criteriaKo": "계정·클라우드 종속",
+          "minaryEn": "No sign-up; local files stay yours",
+          "minaryKo": "회원가입 없음 · 로컬 파일 직접 보관",
+          "otherEn": "Cloud account often required to launch or save",
+          "otherKo": "실행·저장에 클라우드 로그인 필수인 경우 다수"
+        },
+        {
+          "criteriaEn": "Install & Startup",
+          "criteriaKo": "설치·실행 속도",
+          "minaryEn": "Compact native builds; fast cold start",
+          "minaryKo": "경량 네이티브 빌드 · 빠른 초기 실행",
+          "otherEn": "Multi-GB suites with heavy background updaters",
+          "otherKo": "수 GB 설치 및 백그라운드 업데이터 상주"
+        },
+        {
+          "criteriaEn": "Robotics & Automation",
+          "criteriaKo": "로보틱스·공정 연동",
+          "minaryEn": "Built-in Kynex & 7-vendor RobotEmulator",
+          "minaryKo": "Kynex·7대 제조사 로봇 에뮬레이터 통합 제공",
+          "otherEn": "Requires expensive add-ons or separate licenses",
+          "otherKo": "별도 고가 애드온·시뮬레이션 라이선스 필요"
+        },
+        {
+          "criteriaEn": "Best For",
+          "criteriaKo": "추천 대상",
+          "minaryEn": "Rapid modeling, makers, robotics labs & learning",
+          "minaryKo": "빠른 3D 모델링·메이커·로봇 제어 검증·학습",
+          "otherEn": "Full enterprise PLM assemblies & movie VFX",
+          "otherKo": "대규모 기업 PLM 어셈블리·영화급 VFX 제작"
+        }
+      ],
+      "faqEn": [
+        {
+          "q": "Is Kreate a good lightweight alternative to Blender or SketchUp?",
+          "a": "Yes. Kreate focuses on approachable, fast 3D modeling without the steep learning curve or heavy UI bloat, making it ideal for quick concepts, prototypes, and makers."
+        },
+        {
+          "q": "Does RobotEmulator really support multiple industrial robot brands?",
+          "a": "Yes. It emulates 93 models across 7 major vendors (Yaskawa, Kawasaki, Hyundai, ABB, KUKA, Doosan, and Universal Robots) with Modbus TCP and OPC UA testing."
+        },
+        {
+          "q": "When should I stick with Fusion 360 or Blender?",
+          "a": "For enterprise PLM version control, massive parametric assemblies, or Hollywood-grade sculpting/VFX pipelines, established commercial suites or full Blender remain the standard. For fast modeling and robotics prototyping, Minary Studio lets you start free in minutes."
+        }
+      ],
+      "faqKo": [
+        {
+          "q": "Kreate는 스케치업이나 Blender 대신 쓰기에 어떤 장점이 있나요?",
+          "a": "복잡한 메뉴와 무거운 설치 없이 빠르게 3D 형상을 만들고 시안·프로토타입을 검증할 수 있는 경량 워크플로에 집중했습니다."
+        },
+        {
+          "q": "RobotEmulator는 실제 산업용 로봇 언어와 통신도 지원하나요?",
+          "a": "네. 야스카와·카와사키·현대로보틱스·ABB·KUKA·두산·UR 등 7대 제조사 93개 기종과 각 제조사 언어, Modbus TCP·OPC UA 통신 테스트를 무료로 지원합니다."
+        },
+        {
+          "q": "상용 툴(Fusion 360 등)이 여전히 유리한 영역은 어디인가요?",
+          "a": "대규모 기업 PLM 협업·수천 개 부품의 파라메트릭 어셈블리·영화급 스컬프팅/VFX는 상용 패키지나 Blender 풀버전이 강점입니다. 빠른 모델링과 로봇 셀 검증은 Minary Studio가 간편합니다."
+        }
+      ],
+      "apps": [
+        "Kreate",
+        "Kynex",
+        "RobotEmulator"
+      ]
+    },
+    {
+      "slug": "free-cfd-fea-cae",
+      "titleEn": "Free CFD, FEA & Thermal Simulation — ANSYS & SimScale Alternative",
+      "titleKo": "무료 유동(CFD)·구조(FEA)·열해석(CAE) — ANSYS·SimScale 대안",
+      "vsEn": "ANSYS / SolidWorks Simulation / SimScale",
+      "vsKo": "ANSYS / SolidWorks Simulation / SimScale",
+      "subtitleEn": "Run guided 3D fluid flow, structural stress, and heat transfer simulations free on your desktop or instantly in your browser.",
+      "subtitleKo": "고가 라이선스 없이 데스크톱과 브라우저에서 바로 실행하는 무료 3D 유동(CFD)·구조(FEA)·열해석(CAE) 시뮬레이터 모음.",
+      "descriptionEn": "Commercial CAE suites cost thousands of dollars per year. Minary Studio offers free, approachable alternatives: desktop solvers KFlow (CFD), KStruct (FEA), KThermo (thermal), and BIM StressSim 3D, plus zero-install browser simulators wind-tunnel-3d and room-cooling-simulator-3d.",
+      "descriptionKo": "ANSYS·SimScale 같은 상용 해석 툴은 비용과 진입 장벽이 높습니다. Minary Studio는 가이드형 무료 데스크톱 해석기(KFlow·KStruct·KThermo·BIM 응력 해석)와 브라우저에서 바로 돌리는 3D 풍동·실내 냉방 시뮬레이터를 제공합니다.",
+      "keywordsEn": "free CFD software, free FEA software, ANSYS free alternative, SimScale alternative, SolidWorks Simulation alternative, browser wind tunnel simulator, thermal analysis tool",
+      "keywordsKo": "무료 CFD 프로그램, 무료 구조해석 FEA, ANSYS 무료 대안, SimScale 대안, 열해석 시뮬레이터, 웹 풍동 시뮬레이터",
+      "comparisonRows": [
+        {
+          "criteriaEn": "Price & License",
+          "criteriaKo": "가격·라이선스",
+          "minaryEn": "100% free — no seat license or core limits",
+          "minaryKo": "100% 무료 · 시트 비용·해석 횟수 제한 없음",
+          "otherEn": "High annual license or cloud-hour credits",
+          "otherKo": "연 수백~수천만 원 라이선스 또는 클라우드 크레딧"
+        },
+        {
+          "criteriaEn": "Account & Cloud",
+          "criteriaKo": "계정·보안",
+          "minaryEn": "No sign-up; CAD models stay on your PC",
+          "minaryKo": "회원가입 없음 · 설계 파일 외부 업로드 없음",
+          "otherEn": "Often requires cloud uploads or license servers",
+          "otherKo": "클라우드 모델 업로드 또는 라이선스 서버 필수"
+        },
+        {
+          "criteriaEn": "Browser Demos",
+          "criteriaKo": "웹 즉시 체험",
+          "minaryEn": "Instant 3D wind tunnel & room cooling in browser",
+          "minaryKo": "설치 없이 3D 풍동·실내 냉방 시뮬레이터 바로 실행",
+          "otherEn": "Desktop installs or cloud queue waiting times",
+          "otherKo": "대용량 설치 또는 클라우드 해석 대기열 발생"
+        },
+        {
+          "criteriaEn": "Learning Curve",
+          "criteriaKo": "입문 난이도",
+          "minaryEn": "Step-by-step guided setup with plain-language verdicts",
+          "minaryKo": "7단계 가이드·쉬운 말로 안전/주의/위험 판정",
+          "otherEn": "Complex meshing parameters & specialist training",
+          "otherKo": "복잡한 격자 설정·전문 교육 필수"
+        },
+        {
+          "criteriaEn": "Best For",
+          "criteriaKo": "추천 대상",
+          "minaryEn": "Early design checks, education, SMEs & intuition",
+          "minaryKo": "초기 설계 검증·교육·중소기업·직관적 검토",
+          "otherEn": "Certified aerospace/nuclear sign-off solvers",
+          "otherKo": "항공·원자력 등 공식 인증용 대규모 정밀 해석"
+        }
+      ],
+      "faqEn": [
+        {
+          "q": "Which free simulation apps can I run right in my browser?",
+          "a": "wind-tunnel-3d and room-cooling-simulator-3d launch instantly in your browser with no install, letting you explore live airflow, vortices, and HVAC cooling."
+        },
+        {
+          "q": "Do KFlow, KStruct, and KThermo support real 3D CAD files?",
+          "a": "Yes. KStruct imports STEP and STL geometry with guided meshing, material selection, loads, and safety verdicts, while KFlow and KThermo run fast local CFD and thermal simulations."
+        },
+        {
+          "q": "Can these replace ANSYS for regulatory certification?",
+          "a": "For safety-critical regulatory sign-off (aerospace, medical implants, nuclear), certified enterprise solvers remain necessary. Minary Studio excels at rapid concept validation, teaching, engineering intuition, and everyday design sanity checks."
+        }
+      ],
+      "faqKo": [
+        {
+          "q": "설치 없이 브라우저에서 바로 체험할 수 있는 해석 앱이 있나요?",
+          "a": "네. wind-tunnel-3d(3D 풍동 시뮬레이터)와 room-cooling-simulator-3d(실내 냉방 기류 시뮬레이터)는 웹에서 즉시 실행됩니다."
+        },
+        {
+          "q": "실제 3D CAD 파일(STEP·STL 등)을 불러와 해석할 수 있나요?",
+          "a": "네. KStruct는 STEP·STL 모델을 불러와 자동 메시 생성과 7단계 가이드로 강도·진동·열전달 해석을 수행하며, KFlow·KThermo도 로컬 환경에서 빠르게 결과를 확인할 수 있습니다."
+        },
+        {
+          "q": "법규·인증용 정밀 해석에도 ANSYS를 완전히 대체하나요?",
+          "a": "항공·원전·의료기기 등 공식 인증이 필요한 초정밀 해석은 상용 인증 솔버가 필수입니다. Minary Studio는 초기 설계 검토, 물리적 직관 확인, 교육·연구, 빠른 대안 비교에 최적화되어 있습니다."
+        }
+      ],
+      "apps": [
+        "KFlow",
+        "KStruct",
+        "KThermo",
+        "wind-tunnel-3d",
+        "bim-stress-sim-3d",
+        "room-cooling-simulator-3d"
+      ]
+    },
+    {
+      "slug": "free-ssh-terminal-client",
+      "titleEn": "Free Modern SSH & SFTP Client — PuTTY & Termius Alternative",
+      "titleKo": "무료 SSH·SFTP 클라이언트 — PuTTY·Termius·Xshell 대안",
+      "vsEn": "PuTTY / Termius / MobaXterm",
+      "vsKo": "PuTTY / Termius / Xshell",
+      "subtitleEn": "Cross-platform SSH, SFTP, and serial terminal with zero cloud account or subscription paywall, plus a unified multi-DB GUI.",
+      "subtitleKo": "클라우드 계정·유료 구독 없이 바로 쓰는 크로스플랫폼 SSH·SFTP·시리얼 터미널과 통합 멀티 DB 관리 도구.",
+      "descriptionEn": "Outgrown dated PuTTY windows or annoyed by Termius subscription prompts? Kerminal gives developers and sysadmins a clean, fast SSH, SFTP, and serial terminal across desktop platforms with no mandatory cloud sync or account lock-in. Pair it with BangDB Manager for SQL, MongoDB, and Redis management in one free app.",
+      "descriptionKo": "오래된 PuTTY 화면이나 Termius·Xshell의 유료 제한이 불편하셨나요? Kerminal은 강제 클라우드 동기화 없이 깔끔한 UI로 SSH·SFTP·시리얼 접속을 지원하는 무료 클라이언트입니다. BangDB Manager를 함께 쓰면 SQL·MongoDB·Redis까지 한곳에서 무료로 관리할 수 있습니다.",
+      "keywordsEn": "free SSH client, PuTTY alternative, Termius free alternative, MobaXterm alternative, free SFTP client, Xshell alternative, free multi database GUI",
+      "keywordsKo": "무료 SSH 클라이언트, PuTTY 대안, Termius 무료 대안, Xshell 무료 대안, 무료 SFTP 프로그램, 무료 DB 관리 툴",
+      "comparisonRows": [
+        {
+          "criteriaEn": "Price & License",
+          "criteriaKo": "가격·라이선스",
+          "minaryEn": "100% free — no Pro tier or commercial fee",
+          "minaryKo": "100% 무료 · 기업/상업용 추가 비용 없음",
+          "otherEn": "Paid Pro tiers for SFTP, tabs, or company use",
+          "otherKo": "상업용 라이선스 또는 SFTP·탭 등 Pro 유료 제한"
+        },
+        {
+          "criteriaEn": "Account & Cloud Sync",
+          "criteriaKo": "계정·보안",
+          "minaryEn": "No cloud account required; direct local connections",
+          "minaryKo": "계정 불필요 · 서버와 내 PC 직접 연결",
+          "otherEn": "Many modern clients force cloud vault accounts",
+          "otherKo": "클라우드 볼트 회원가입·동기화 유도"
+        },
+        {
+          "criteriaEn": "Interface & UX",
+          "criteriaKo": "화면·사용성",
+          "minaryEn": "Modern tabbed SSH/SFTP/serial workflow",
+          "minaryKo": "깔끔한 최신 탭 UI (SSH·SFTP·시리얼 통합)",
+          "otherEn": "PuTTY lacks modern UX; others gate polish",
+          "otherKo": "PuTTY는 구식 UI, 신형 툴은 유료 플랜 편중"
+        },
+        {
+          "criteriaEn": "Database Companion",
+          "criteriaKo": "DB 관리 연동",
+          "minaryEn": "Includes free multi-DB GUI (BangDB Manager)",
+          "minaryKo": "SQL·MongoDB·Redis 통합 관리 앱 무료 제공",
+          "otherEn": "Requires separate paid DB tools",
+          "otherKo": "별도 유료 DB 클라이언트 필요"
+        },
+        {
+          "criteriaEn": "Best For",
+          "criteriaKo": "추천 대상",
+          "minaryEn": "Developers, homelabs, ops & air-gapped networks",
+          "minaryKo": "개발자·홈랩·서버 운영·폐쇄망 환경",
+          "otherEn": "Enterprise SSO team vault governance",
+          "otherKo": "대기업 중앙 SSO·감사 로그 기반 팀 볼트"
+        }
+      ],
+      "faqEn": [
+        {
+          "q": "Does Kerminal force me to create a cloud account like Termius?",
+          "a": "No. Kerminal connects directly from your machine to your servers and serial devices with zero mandatory cloud account or relay."
+        },
+        {
+          "q": "Can I use Kerminal and BangDB Manager at work for free?",
+          "a": "Yes. Both tools are free to use with no seat-based commercial licensing popups."
+        },
+        {
+          "q": "Which platforms are supported?",
+          "a": "Visit the Kerminal and BangDB Manager detail pages to download the latest prebuilt binaries available for your operating system."
+        }
+      ],
+      "faqKo": [
+        {
+          "q": "Termius처럼 클라우드 계정을 꼭 만들어야 하나요?",
+          "a": "아니요. Kerminal은 별도 회원가입이나 클라우드 중계 없이 내 기기에서 대상 서버·시리얼 장비로 직접 접속합니다."
+        },
+        {
+          "q": "회사나 업무 환경에서도 라이선스 걱정 없이 쓸 수 있나요?",
+          "a": "네. Kerminal과 BangDB Manager 모두 유료 구독 팝업이나 상업용 제한 없이 무료로 사용할 수 있습니다."
+        },
+        {
+          "q": "어느 운영체제를 지원하나요?",
+          "a": "각 앱 상세 페이지에서 Windows·macOS·Linux·Android 등 현재 제공되는 최신 설치 파일을 바로 확인할 수 있습니다."
+        }
+      ],
+      "apps": [
+        "Kerminal",
+        "BangDB.Manager"
+      ]
+    },
+    {
+      "slug": "free-network-ip-scanner",
+      "titleEn": "Free IP, Port & OT Network Scanner — Advanced IP Scanner Alternative",
+      "titleKo": "무료 IP·포트·산업망 스캐너 — Advanced IP Scanner 대안",
+      "vsEn": "Advanced IP Scanner / Angry IP Scanner / Wireshark",
+      "vsKo": "Advanced IP Scanner / Angry IP Scanner / Wireshark",
+      "subtitleEn": "Fast LAN host discovery, port scanning, and passive OT/ICS network monitoring with zero adware or bundled installers.",
+      "subtitleKo": "번들 광고 없이 빠른 LAN 호스트·포트 스캔과 수동형 산업망(OT/ICS) 보안 모니터링을 무료로 사용하세요.",
+      "descriptionEn": "Looking for a clean, modern alternative to Advanced IP Scanner or Angry IP Scanner? KetworkScanner discovers active devices and open ports across your LAN quickly, while NetEye passively monitors OT/ICS industrial traffic without injecting risky packets.",
+      "descriptionKo": "Advanced IP Scanner·Angry IP Scanner 대신 깔끔하고 광고 없는 도구를 찾고 있다면 KetworkScanner를 써 보세요. 빠른 LAN 장치·포트 스캔은 물론, 산업망(OT/ICS) 트래픽을 장비 부담 없이 수동으로 감시하는 NetEye까지 무료로 제공합니다.",
+      "keywordsEn": "free IP scanner, Advanced IP Scanner alternative, Angry IP Scanner alternative, LAN port scanner, passive OT ICS monitor, free network discovery tool",
+      "keywordsKo": "무료 IP 스캐너, Advanced IP Scanner 대안, 포트 스캐너 무료, 내부망 장치 찾기, OT 보안 모니터, 산업망 트래픽 분석",
+      "comparisonRows": [
+        {
+          "criteriaEn": "Price & License",
+          "criteriaKo": "가격·라이선스",
+          "minaryEn": "100% free, clean public builds, no adware",
+          "minaryKo": "100% 무료 · 광고·번들 프로그램 없음",
+          "otherEn": "Free tiers exist, some with dated installers",
+          "otherKo": "무료 도구도 있으나 일부 구식·번들 우려 존재"
+        },
+        {
+          "criteriaEn": "Account & Telemetry",
+          "criteriaKo": "계정·보안",
+          "minaryEn": "Runs strictly locally inside your own LAN",
+          "minaryKo": "외부 전송 없이 사내·로컬망 내에서만 동작",
+          "otherEn": "Varies by vendor and enterprise edition",
+          "otherKo": "벤더별 클라우드 보고·계정 연동 여부 상이"
+        },
+        {
+          "criteriaEn": "Passive OT/ICS Safety",
+          "criteriaKo": "산업망(OT) 안전성",
+          "minaryEn": "NetEye supports passive, non-intrusive monitoring",
+          "minaryKo": "NetEye로 설비 영향 없는 수동(Passive) 감시 지원",
+          "otherEn": "Enterprise OT sensors cost heavily",
+          "otherKo": "상용 OT 보안 센서는 고가 라이선스 필요"
+        },
+        {
+          "criteriaEn": "Setup & Portability",
+          "criteriaKo": "설치·휴대성",
+          "minaryEn": "Lightweight desktop binaries, fast startup",
+          "minaryKo": "가벼운 데스크톱 빌드 · 즉각 실행",
+          "otherEn": "Heavy packet-analysis setups & drivers",
+          "otherKo": "별도 드라이버·복잡한 초기 설정이 필요한 경우 많음"
+        },
+        {
+          "criteriaEn": "Best For",
+          "criteriaKo": "추천 대상",
+          "minaryEn": "Home/office LAN checks, sysadmins & OT labs",
+          "minaryKo": "가정·사무실 LAN 점검, 시스템 관리자, OT 실험실",
+          "otherEn": "Deep hex-level packet forensics (Wireshark)",
+          "otherKo": "패킷 1바이트 단위 정밀 포렌식(Wireshark 등)"
+        }
+      ],
+      "faqEn": [
+        {
+          "q": "Is KetworkScanner safe from bundled adware?",
+          "a": "Yes. Every release is cleanly built via GitHub Actions with no adware, toolbars, or unwanted offers."
+        },
+        {
+          "q": "What is the difference between KetworkScanner and NetEye?",
+          "a": "KetworkScanner actively scans your LAN for live IP addresses and open ports. NetEye is designed for passive OT/ICS network monitoring so you can inspect traffic without disturbing sensitive industrial controllers."
+        },
+        {
+          "q": "When should I still use Wireshark alongside these tools?",
+          "a": "Use Wireshark when you need deep byte-level packet decoding and custom protocol dissectors. Use KetworkScanner and NetEye for quick everyday discovery and clean passive visibility."
+        }
+      ],
+      "faqKo": [
+        {
+          "q": "광고 프로그램이나 제휴 번들이 같이 설치되지는 않나요?",
+          "a": "아니요. 모든 배포본은 GitHub Actions로 깨끗하게 자동 빌드되며 광고·툴바·불필요한 번들이 전혀 없습니다."
+        },
+        {
+          "q": "KetworkScanner와 NetEye의 차이는 무엇인가요?",
+          "a": "KetworkScanner는 LAN 내 활성 장치와 열린 포트를 빠르게 탐색하는 능동 스캐너이고, NetEye는 민감한 산업용 장비(OT/ICS)에 영향을 주지 않고 트래픽을 감시하는 수동형 모니터입니다."
+        },
+        {
+          "q": "Wireshark와 함께 쓰면 좋은가요?",
+          "a": "네. 바이트 단위 심층 패킷 분석은 Wireshark가 강점이며, 평소 빠른 장치 확인과 깔끔한 수동 감시는 KetworkScanner·NetEye 조합이 편리합니다."
+        }
+      ],
+      "apps": [
+        "NetworkScanner",
+        "NetEye"
+      ]
+    },
+    {
+      "slug": "free-3d-flight-earth-tracker",
+      "titleEn": "Free 3D Live Flight, Ship & Earth Trackers — Flightradar24 Alternative",
+      "titleKo": "무료 실시간 3D 항공기·선박·위성 추적 — Flightradar24 대안",
+      "vsEn": "Flightradar24 / MarineTraffic / FlightAware",
+      "vsKo": "Flightradar24 / MarineTraffic / FlightAware",
+      "subtitleEn": "Explore real-time ADS-B flights, AIS ships, satellites, earthquakes, and submarine fiber cables on interactive 3D globes — free in your browser.",
+      "subtitleKo": "실시간 항공기(ADS-B)·선박(AIS)·인공위성·지진·해저 광케이블을 무료 3D 지구본으로 브라우저에서 바로 탐색하세요.",
+      "descriptionEn": "Tired of 3D view paywalls and intrusive ads on tracking sites? Minary Studio offers five free, no-install WebGL 3D globes: flight-tracker-3d (live ADS-B aircraft), global-ship-tracker-3d (real AIS vessels), satellite-tracker-3d (TLE orbits), terra-pulse-3d (quakes, weather & air quality), and netpulse-globe-3d (735 submarine cables).",
+      "descriptionKo": "항공·선박 추적 사이트의 3D 보기 유료 잠금과 광고가 답답하셨나요? Minary Studio는 설치 없이 브라우저에서 바로 열리는 무료 실시간 3D 지구본 5종(항공기·선박·인공위성·지진/기상·해저 광케이블 735개 노선)을 제공합니다.",
+      "keywordsEn": "Flightradar24 free alternative, free 3D flight tracker, free AIS ship tracker 3D, live satellite tracker globe, submarine cable map 3D, live earthquake globe",
+      "keywordsKo": "Flightradar24 무료 대안, 무료 실시간 항공기 추적 3D, 무료 선박 추적 AIS, 실시간 인공위성 3D, 해저 광케이블 지도 3D, 실시간 지진 지구본",
+      "comparisonRows": [
+        {
+          "criteriaEn": "3D Globe View",
+          "criteriaKo": "3D 지구본 보기",
+          "minaryEn": "Always free in WebGL — no paywall",
+          "minaryKo": "무료 WebGL 3D 뷰 기본 제공 (잠금 없음)",
+          "otherEn": "3D view often gated behind paid tiers",
+          "otherKo": "3D 보기·고급 레이어가 유료 구독에 묶임"
+        },
+        {
+          "criteriaEn": "Ads & Account",
+          "criteriaKo": "광고·회원가입",
+          "minaryEn": "Zero ads, zero login, instant launch",
+          "minaryKo": "광고 없음 · 로그인 없음 · 즉시 실행",
+          "otherEn": "Banner ads and frequent upgrade popups",
+          "otherKo": "배너 광고와 유료 업그레이드 팝업 노출"
+        },
+        {
+          "criteriaEn": "Multi-Layer Earth Data",
+          "criteriaKo": "통합 지구 데이터",
+          "minaryEn": "Flights, ships, satellites, quakes & subsea cables",
+          "minaryKo": "항공·선박·위성·지진/기상·해저케이블 5종",
+          "otherEn": "Split across separate paid apps per domain",
+          "otherKo": "항공·해운·기상별로 앱과 구독이 분리됨"
+        },
+        {
+          "criteriaEn": "Mobile & Desktop",
+          "criteriaKo": "PC·모바일 접근성",
+          "minaryEn": "Works instantly in any modern browser",
+          "minaryKo": "설치 없이 PC·스마트폰 브라우저에서 바로 실행",
+          "otherEn": "Often pushes native app installs for key views",
+          "otherKo": "주요 기능 이용 시 앱 설치 유도"
+        },
+        {
+          "criteriaEn": "Best For",
+          "criteriaKo": "추천 대상",
+          "minaryEn": "Live visual exploration, classrooms & curiosity",
+          "minaryKo": "실시간 지구 탐색·교육·시각화·취미 관제",
+          "otherEn": "Commercial airline dispatch & historical archives",
+          "otherKo": "상업 항공 운항 관리·수년치 유료 아카이브 조회"
+        }
+      ],
+      "faqEn": [
+        {
+          "q": "Is the 3D flight tracker view free without signing up?",
+          "a": "Yes. flight-tracker-3d opens straight into a full interactive 3D globe in your browser with no account or paid plan required."
+        },
+        {
+          "q": "Are the ship and aircraft positions real data?",
+          "a": "Yes. MarineGlobe 3D (global-ship-tracker-3d) displays real vessel positions from open AIS feeds with no simulated ships, and the other globes pull live public telemetry feeds."
+        },
+        {
+          "q": "Do these 3D globes work on phones?",
+          "a": "Yes. All five globes work in modern mobile browsers with touch controls to rotate, pinch-zoom, and inspect live targets."
+        }
+      ],
+      "faqKo": [
+        {
+          "q": "회원가입이나 결제 없이 3D 항공기 뷰를 바로 볼 수 있나요?",
+          "a": "네. flight-tracker-3d는 별도 계정·구독 없이 브라우저에서 즉시 입체 3D 지구본 화면으로 열립니다."
+        },
+        {
+          "q": "선박·항공기·위성 위치는 실제 데이터인가요?",
+          "a": "네. 공개 AIS·ADS-B·TLE·USGS 등 실제 공개 피드 데이터를 기반으로 실시간 지구 위 움직임을 시각화합니다."
+        },
+        {
+          "q": "스마트폰에서도 설치 없이 사용할 수 있나요?",
+          "a": "네. 5종 모두 모바일 브라우저에서 터치 회전·확대로 쾌적하게 탐색할 수 있습니다."
+        }
+      ],
+      "apps": [
+        "flight-tracker-3d",
+        "global-ship-tracker-3d",
+        "satellite-tracker-3d",
+        "terra-pulse-3d",
+        "netpulse-globe-3d"
+      ]
+    }
   ]
 }

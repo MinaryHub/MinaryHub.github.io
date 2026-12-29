@@ -1,14 +1,25 @@
 #!/usr/bin/env python3
-"""Generate 1200x630 PNG Open Graph share cards for every app and collection (EN & KO).
+"""Generate 1200x630 PNG Open Graph share cards and 640x400 WebP card thumbnails.
 
-Reads data/repos.json and config.json, writes PNGs into _site/og/ (configurable via SITE_DIR).
+Reads data/repos.json and config.json, writes:
+  - _site/og/app-<slug>-<lang>.png
+  - _site/og/col-<slug>-<lang>.png
+  - _site/og/alt-<slug>-<lang>.png
+  - _site/thumbs/<slug>.webp (or <slug>-<lang>.webp when EN/KO shots differ)
+
+Supports incremental SHA-256 caching via OG_CACHE_DIR (default: .og-cache):
+  - --cache-key     Print a deterministic 16-char cache key (no Pillow required).
+  - --check-needed  Restore all outputs from cache if valid and exit 0, else exit 2
+                    (no Pillow required on cache hit!).
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
 import re
+import shutil
 import sys
 import urllib.parse
 import urllib.request
@@ -16,14 +27,14 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
-
+SCRIPT_VER = "2"
 W, H = 1200, 630
+THUMB_W, THUMB_H = 640, 400
 DATA_PATH = Path(os.environ.get("REPOS_JSON", "data/repos.json"))
 CFG_PATH = Path(os.environ.get("CONFIG_JSON", "config.json"))
 SITE_DIR = Path(os.environ.get("SITE_DIR", "_site"))
-OUT_DIR = SITE_DIR / "og"
-CACHE_DIR = None
+CACHE_DIR = Path(os.environ.get("OG_CACHE_DIR", ".og-cache"))
+MANIFEST_PATH = CACHE_DIR / "manifest.json"
 TIMEOUT = 8
 MAX_WORKERS = 8
 
@@ -42,11 +53,38 @@ REG_CANDIDATES = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
 ]
 
+# Lazy-loaded Pillow handles so --cache-key and --check-needed run on stdlib only
+Image = ImageDraw = ImageFilter = ImageFont = ImageOps = None
+BOLD_FONT_PATH = REG_FONT_PATH = None
+BOLD_FONT_IDX = REG_FONT_IDX = 0
+BASE_BG = None
+_FONT_CACHE: Dict[Tuple[str, int], object] = {}
+
+
+def _load_pil() -> None:
+    global Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+    global BOLD_FONT_PATH, BOLD_FONT_IDX, REG_FONT_PATH, REG_FONT_IDX, BASE_BG
+    if Image is not None:
+        return
+    from PIL import Image as _Image
+    from PIL import ImageDraw as _ImageDraw
+    from PIL import ImageFilter as _ImageFilter
+    from PIL import ImageFont as _ImageFont
+    from PIL import ImageOps as _ImageOps
+
+    Image = _Image
+    ImageDraw = _ImageDraw
+    ImageFilter = _ImageFilter
+    ImageFont = _ImageFont
+    ImageOps = _ImageOps
+    BOLD_FONT_PATH, BOLD_FONT_IDX = _pick_font_path(FONT_CANDIDATES)
+    REG_FONT_PATH, REG_FONT_IDX = _pick_font_path(REG_CANDIDATES)
+    BASE_BG = make_base_bg()
+
 
 def _pick_font_path(candidates: List[str]) -> Tuple[Optional[str], int]:
     for p in candidates:
         if os.path.exists(p):
-            # In NotoSansCJK TTC: index 0=JP, 1=KR, 2=SC, 3=TC (verify safely)
             if p.endswith(".ttc"):
                 for idx in (1, 0):
                     try:
@@ -60,12 +98,7 @@ def _pick_font_path(candidates: List[str]) -> Tuple[Optional[str], int]:
     return None, 0
 
 
-BOLD_FONT_PATH, BOLD_FONT_IDX = _pick_font_path(FONT_CANDIDATES)
-REG_FONT_PATH, REG_FONT_IDX = _pick_font_path(REG_CANDIDATES)
-_FONT_CACHE: Dict[Tuple[str, int], ImageFont.ImageFont] = {}
-
-
-def get_font(size: int, bold: bool = True) -> ImageFont.ImageFont:
+def get_font(size: int, bold: bool = True):
     key = ("b" if bold else "r", size)
     if key in _FONT_CACHE:
         return _FONT_CACHE[key]
@@ -79,11 +112,248 @@ def get_font(size: int, bold: bool = True) -> ImageFont.ImageFont:
     return font
 
 
-def make_base_bg() -> Image.Image:
+def slug_of(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", str(name).lower()).strip("-")
+
+
+def is_web_app(r: dict, ov: dict) -> bool:
+    tab = r.get("tab") or ov.get("tab")
+    if tab == "web":
+        return True
+    if tab == "apps":
+        return False
+    web = r.get("web") or ov.get("web") or ""
+    assets = (r.get("release") or {}).get("assets") or []
+    return bool(web) and len(assets) == 0
+
+
+def os_list_of(r: dict) -> List[str]:
+    assets = (r.get("release") or {}).get("assets") or []
+    names = " ".join(a.get("name", "") for a in assets).lower()
+    out = []
+    if re.search(r"\.(exe|msi|msixbundle|msix|appx)", names) or "win" in names:
+        out.append("Windows")
+    if re.search(r"\.(dmg|pkg)", names) or re.search(r"mac|darwin|osx", names):
+        out.append("macOS")
+    if re.search(r"\.(appimage|deb|rpm|flatpak|snap|tar\.gz|tar\.xz)", names) or "linux" in names:
+        out.append("Linux")
+    if ".apk" in names or "android" in names:
+        out.append("Android")
+    return out
+
+
+def pick_shot_url(r: dict, lang: str) -> str:
+    by_lang = r.get("screenshotsByLang") or {}
+    shots = by_lang.get(lang) or r.get("screenshots") or by_lang.get("en") or by_lang.get("ko") or []
+    return shots[0] if shots else ""
+
+
+def app_display_name(r: dict, ov: dict, lang: str) -> str:
+    return (
+        ov.get("displayNameKo") or r.get("displayNameKo")
+        if lang == "ko"
+        else ov.get("displayNameEn") or r.get("displayNameEn")
+    ) or r.get("displayName") or r.get("name") or ""
+
+
+def app_subtitle(r: dict, ov: dict, lang: str) -> str:
+    return (
+        ov.get("subtitleKo") or r.get("subtitleKo") or ov.get("descriptionKo") or r.get("descriptionKo")
+        if lang == "ko"
+        else ov.get("subtitleEn") or r.get("subtitleEn") or ov.get("descriptionEn") or r.get("descriptionEn")
+    ) or r.get("description") or ""
+
+
+def item_hash(payload: dict) -> str:
+    raw = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()[:20]
+
+
+def build_tasks(data: dict, cfg: dict) -> List[dict]:
+    repos = data.get("repos") or []
+    overrides = cfg.get("overrides") or {}
+    app_map = {a.get("name"): a for a in (cfg.get("apps") or []) if a.get("name")}
+    repo_by_name = {r.get("name"): r for r in repos if r.get("name")}
+    collections = cfg.get("collections") or []
+    alternatives = cfg.get("alternatives") or []
+
+    tasks: List[dict] = []
+
+    for r in repos:
+        name = r.get("name")
+        if not name:
+            continue
+        ov = {**app_map.get(name, {}), **overrides.get(name, {})}
+        slug = slug_of(name)
+        icon_url = r.get("icon") or ov.get("icon") or ""
+        web_app = is_web_app(r, ov)
+        oses = os_list_of(r)
+
+        for lang in ("en", "ko"):
+            disp = app_display_name(r, ov, lang)
+            sub = app_subtitle(r, ov, lang)
+            shot_url = pick_shot_url(r, lang)
+            rel = f"og/app-{slug}-{lang}.png"
+            h = item_hash({
+                "v": SCRIPT_VER,
+                "k": "app",
+                "lang": lang,
+                "name": disp,
+                "sub": sub,
+                "icon": icon_url,
+                "shot": shot_url,
+                "web": web_app,
+                "oses": oses,
+            })
+            tasks.append({
+                "kind": "app",
+                "rel": rel,
+                "hash": h,
+                "r": r,
+                "ov": ov,
+                "lang": lang,
+                "urls": [u for u in (icon_url, shot_url) if u],
+            })
+
+        shot_en = pick_shot_url(r, "en")
+        shot_ko = pick_shot_url(r, "ko")
+        if shot_en and shot_en == shot_ko:
+            tasks.append({
+                "kind": "thumb",
+                "rel": f"thumbs/{slug}.webp",
+                "hash": item_hash({"v": SCRIPT_VER, "k": "thumb", "shot": shot_en}),
+                "shot": shot_en,
+                "urls": [shot_en],
+            })
+        else:
+            if shot_en:
+                tasks.append({
+                    "kind": "thumb",
+                    "rel": f"thumbs/{slug}-en.webp",
+                    "hash": item_hash({"v": SCRIPT_VER, "k": "thumb", "shot": shot_en}),
+                    "shot": shot_en,
+                    "urls": [shot_en],
+                })
+            if shot_ko:
+                tasks.append({
+                    "kind": "thumb",
+                    "rel": f"thumbs/{slug}-ko.webp",
+                    "hash": item_hash({"v": SCRIPT_VER, "k": "thumb", "shot": shot_ko}),
+                    "shot": shot_ko,
+                    "urls": [shot_ko],
+                })
+
+    for col in collections:
+        slug = col.get("slug")
+        if not slug:
+            continue
+        members = [repo_by_name[n] for n in (col.get("apps") or []) if n in repo_by_name]
+        for lang in ("en", "ko"):
+            title = col.get("titleKo" if lang == "ko" else "titleEn") or col.get("titleEn") or slug
+            sub = col.get("subtitleKo" if lang == "ko" else "subtitleEn") or col.get("subtitleEn") or ""
+            m_shots = [pick_shot_url(m, lang) for m in members]
+            m_shots = [u for u in m_shots if u][:4]
+            rel = f"og/col-{slug}-{lang}.png"
+            h = item_hash({
+                "v": SCRIPT_VER,
+                "k": "col",
+                "lang": lang,
+                "title": title,
+                "sub": sub,
+                "count": len(members),
+                "shots": m_shots,
+            })
+            tasks.append({
+                "kind": "col",
+                "rel": rel,
+                "hash": h,
+                "col": col,
+                "members": members,
+                "lang": lang,
+                "urls": m_shots,
+            })
+
+    for alt in alternatives:
+        slug = alt.get("slug")
+        if not slug:
+            continue
+        members = [repo_by_name[n] for n in (alt.get("apps") or []) if n in repo_by_name]
+        for lang in ("en", "ko"):
+            title = alt.get("titleKo" if lang == "ko" else "titleEn") or alt.get("titleEn") or slug
+            vs = alt.get("vsKo" if lang == "ko" else "vsEn") or alt.get("vsEn") or ""
+            sub = alt.get("subtitleKo" if lang == "ko" else "subtitleEn") or alt.get("subtitleEn") or ""
+            m_shots = [pick_shot_url(m, lang) for m in members]
+            m_shots = [u for u in m_shots if u][:4]
+            rel = f"og/alt-{slug}-{lang}.png"
+            h = item_hash({
+                "v": SCRIPT_VER,
+                "k": "alt",
+                "lang": lang,
+                "title": title,
+                "vs": vs,
+                "sub": sub,
+                "count": len(members),
+                "shots": m_shots,
+            })
+            tasks.append({
+                "kind": "alt",
+                "rel": rel,
+                "hash": h,
+                "alt": alt,
+                "members": members,
+                "lang": lang,
+                "urls": m_shots,
+            })
+
+    return tasks
+
+
+def load_manifest() -> Dict[str, str]:
+    if not MANIFEST_PATH.is_file():
+        return {}
+    try:
+        raw = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        if isinstance(raw, dict) and raw.get("ver") == SCRIPT_VER and isinstance(raw.get("items"), dict):
+            return raw["items"]
+    except Exception:
+        pass
+    return {}
+
+
+def save_manifest(items: Dict[str, str]) -> None:
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    MANIFEST_PATH.write_text(
+        json.dumps({"ver": SCRIPT_VER, "items": items}, sort_keys=True, separators=(",", ":")),
+        encoding="utf-8",
+    )
+
+
+def cache_key_of(tasks: List[dict]) -> str:
+    pairs = sorted((t["rel"], t["hash"]) for t in tasks)
+    raw = json.dumps({"v": SCRIPT_VER, "p": pairs}, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()[:16]
+
+
+def restore_from_cache(tasks: List[dict]) -> Tuple[List[dict], List[dict]]:
+    manifest = load_manifest()
+    hits: List[dict] = []
+    misses: List[dict] = []
+    for t in tasks:
+        cached = CACHE_DIR / t["rel"]
+        if manifest.get(t["rel"]) == t["hash"] and cached.is_file():
+            dst = SITE_DIR / t["rel"]
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(cached, dst)
+            hits.append(t)
+        else:
+            misses.append(t)
+    return hits, misses
+
+
+def make_base_bg():
     """Create sleek dark navy-slate vertical gradient with subtle radial glow & top accent bar."""
     img = Image.new("RGB", (W, H), (15, 20, 32))
     px = img.load()
-    # Vertical gradient: #0f1420 -> #172033 with subtle corner tint
     for y in range(H):
         t = y / (H - 1)
         r = int(15 + (23 - 15) * t)
@@ -92,7 +362,6 @@ def make_base_bg() -> Image.Image:
         for x in range(W):
             px[x, y] = (r, g, b)
 
-    # Subtle ambient glow on right side behind screenshot
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
     gd.ellipse((620, 40, 1240, 600), fill=(59, 108, 255, 42))
@@ -100,21 +369,17 @@ def make_base_bg() -> Image.Image:
     glow = glow.filter(ImageFilter.GaussianBlur(90))
     img = Image.alpha_composite(img.convert("RGBA"), glow).convert("RGB")
 
-    # Crisp top accent bar (#3b6cff)
     draw = ImageDraw.Draw(img)
     draw.rectangle((0, 0, W, 6), fill=(59, 108, 255))
     return img
 
 
-BASE_BG = make_base_bg()
-
-
-def load_image_local_or_remote(src: str) -> Optional[Image.Image]:
+def load_image_local_or_remote(src: str):
     if not src:
         return None
     try:
         if re.match(r"^https?://", src):
-            req = urllib.request.Request(src, headers={"User-Agent": "MinaryStudio-OG-Gen/1.0"})
+            req = urllib.request.Request(src, headers={"User-Agent": "MinaryStudio-OG-Gen/2.0"})
             with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
                 raw = resp.read()
             im = Image.open(io.BytesIO(raw))
@@ -132,13 +397,13 @@ def load_image_local_or_remote(src: str) -> Optional[Image.Image]:
     return None
 
 
-def round_rect_mask(w: int, h: int, r: int) -> Image.Image:
+def round_rect_mask(w: int, h: int, r: int):
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=r, fill=255)
     return mask
 
 
-def paste_rounded(canvas: Image.Image, im: Image.Image, box: Tuple[int, int, int, int], radius: int = 16,
+def paste_rounded(canvas, im, box: Tuple[int, int, int, int], radius: int = 16,
                   border_color=(45, 58, 85), bg_color=(24, 32, 48), contain_portrait: bool = True) -> None:
     x1, y1, x2, y2 = box
     tw, th = x2 - x1, y2 - y1
@@ -160,7 +425,7 @@ def paste_rounded(canvas: Image.Image, im: Image.Image, box: Tuple[int, int, int
         ImageDraw.Draw(canvas).rounded_rectangle((x1, y1, x2 - 1, y2 - 1), radius=radius, outline=border_color, width=2)
 
 
-def text_width(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont) -> int:
+def text_width(draw, text: str, font) -> int:
     try:
         bb = draw.textbbox((0, 0), text, font=font)
         return bb[2] - bb[0]
@@ -168,7 +433,7 @@ def text_width(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont) 
         return len(text) * 14
 
 
-def wrap_lines(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont, max_w: int, max_lines: int) -> List[str]:
+def wrap_lines(draw, text: str, font, max_w: int, max_lines: int) -> List[str]:
     text = re.sub(r"\s+", " ", (text or "").strip())
     if not text:
         return []
@@ -214,7 +479,6 @@ def wrap_lines(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont, 
     if cur and len(lines) < max_lines:
         lines.append(cur)
 
-    # Truncate overflow cleanly with ellipsis
     rejoined = sep.join(lines)
     if len(lines) == max_lines and len(rejoined) < len(text) - (1 if has_spaces else 0):
         last = lines[-1]
@@ -224,7 +488,7 @@ def wrap_lines(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont, 
     return lines[:max_lines]
 
 
-def draw_pill(draw: ImageDraw.ImageDraw, x: int, y: int, text: str, font: ImageFont.ImageFont,
+def draw_pill(draw, x: int, y: int, text: str, font,
               bg=(30, 44, 72), fg=(226, 234, 248), border=(56, 78, 120), pad_x: int = 14, pad_y: int = 7) -> int:
     tw = text_width(draw, text, font)
     bb = draw.textbbox((0, 0), text, font=font)
@@ -236,67 +500,35 @@ def draw_pill(draw: ImageDraw.ImageDraw, x: int, y: int, text: str, font: ImageF
     return x + pw
 
 
-def slug_of(name: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", str(name).lower()).strip("-")
+def render_thumb(im):
+    """Create a lightweight 640x400 WebP card thumbnail (preserving portrait aspect ratio)."""
+    if im.height > im.width * 1.15:
+        out = im.copy()
+        out.thumbnail((THUMB_W, THUMB_H), Image.Resampling.LANCZOS)
+    else:
+        out = ImageOps.fit(im, (THUMB_W, THUMB_H), method=Image.Resampling.LANCZOS, centering=(0.5, 0.0))
+
+    if out.mode in ("RGBA", "LA") or (out.mode == "P" and "transparency" in out.info):
+        rgba = out.convert("RGBA")
+        bg = Image.new("RGB", rgba.size, (20, 26, 40))
+        bg.paste(rgba, (0, 0), rgba)
+        return bg
+    return out.convert("RGB")
 
 
-def is_web_app(r: dict, ov: dict) -> bool:
-    tab = r.get("tab") or ov.get("tab")
-    if tab == "web":
-        return True
-    if tab == "apps":
-        return False
-    web = r.get("web") or ov.get("web") or ""
-    assets = (r.get("release") or {}).get("assets") or []
-    return bool(web) and len(assets) == 0
-
-
-def os_list_of(r: dict) -> List[str]:
-    assets = (r.get("release") or {}).get("assets") or []
-    names = " ".join(a.get("name", "") for a in assets).lower()
-    out = []
-    if re.search(r"\.(exe|msi|msixbundle|msix|appx)", names) or "win" in names:
-        out.append("Windows")
-    if re.search(r"\.(dmg|pkg)", names) or re.search(r"mac|darwin|osx", names):
-        out.append("macOS")
-    if re.search(r"\.(appimage|deb|rpm|flatpak|snap|tar\.gz|tar\.xz)", names) or "linux" in names:
-        out.append("Linux")
-    if ".apk" in names or "android" in names:
-        out.append("Android")
-    return out
-
-
-def pick_shot_url(r: dict, lang: str) -> str:
-    by_lang = r.get("screenshotsByLang") or {}
-    shots = by_lang.get(lang) or r.get("screenshots") or by_lang.get("en") or by_lang.get("ko") or []
-    return shots[0] if shots else ""
-
-
-def render_app_card(r: dict, ov: dict, lang: str, logo_im: Optional[Image.Image],
-                    img_cache: Dict[str, Optional[Image.Image]]) -> Image.Image:
+def render_app_card(r: dict, ov: dict, lang: str, logo_im, img_cache: dict):
     card = BASE_BG.copy()
     draw = ImageDraw.Draw(card)
 
-    # Top brand header
     bx, by = 56, 48
     if logo_im is not None:
         lg = logo_im.resize((32, 32), Image.Resampling.LANCZOS)
         card.paste(lg, (bx, by), lg if lg.mode == "RGBA" else None)
         bx += 42
-    brand_font = get_font(20, bold=True)
-    draw.text((bx, by + 4), "Minary Studio", font=brand_font, fill=(214, 224, 242))
+    draw.text((bx, by + 4), "Minary Studio", font=get_font(20, bold=True), fill=(214, 224, 242))
 
-    # App icon + title area
-    name = (
-        ov.get("displayNameKo") or r.get("displayNameKo")
-        if lang == "ko"
-        else ov.get("displayNameEn") or r.get("displayNameEn")
-    ) or r.get("displayName") or r.get("name") or ""
-    sub = (
-        ov.get("subtitleKo") or r.get("subtitleKo") or ov.get("descriptionKo") or r.get("descriptionKo")
-        if lang == "ko"
-        else ov.get("subtitleEn") or r.get("subtitleEn") or ov.get("descriptionEn") or r.get("descriptionEn")
-    ) or r.get("description") or ""
+    name = app_display_name(r, ov, lang)
+    sub = app_subtitle(r, ov, lang)
 
     icon_url = r.get("icon") or ov.get("icon") or ""
     icon_im = img_cache.get(icon_url)
@@ -314,7 +546,6 @@ def render_app_card(r: dict, ov: dict, lang: str, logo_im: Optional[Image.Image]
         bb = draw.textbbox((0, 0), init, font=f_init)
         draw.text((ix + (isz - (bb[2] - bb[0])) // 2, iy + (isz - (bb[3] - bb[1])) // 2 - bb[1]), init, font=f_init, fill=(255, 255, 255))
 
-    # Title (up to 2 lines, auto-sized)
     title_max_w = 570
     title_font = get_font(42, bold=True)
     t_lines = wrap_lines(draw, name, title_font, title_max_w, 2)
@@ -330,7 +561,6 @@ def render_app_card(r: dict, ov: dict, lang: str, logo_im: Optional[Image.Image]
         draw.text((56, ty), ln, font=title_font, fill=(246, 248, 252))
         ty += int(title_font.size * 1.28)
 
-    # Subtitle (up to 3 lines)
     sub_font = get_font(22, bold=False)
     s_lines = wrap_lines(draw, sub, sub_font, title_max_w, 3)
     sy = max(ty + 14, 304)
@@ -340,13 +570,11 @@ def render_app_card(r: dict, ov: dict, lang: str, logo_im: Optional[Image.Image]
         draw.text((56, sy), ln, font=sub_font, fill=(182, 194, 216))
         sy += 34
 
-    # Bottom pills
     pill_font = get_font(17, bold=True)
     free_txt = "무료 · 회원가입 없음" if lang == "ko" else "100% Free · No Sign-up"
     px_end = draw_pill(draw, 56, 518, free_txt, pill_font, bg=(20, 58, 42), fg=(92, 224, 152), border=(42, 118, 82))
 
-    web_app = is_web_app(r, ov)
-    if web_app:
+    if is_web_app(r, ov):
         mode_txt = "브라우저 바로 실행" if lang == "ko" else "Try in Browser"
         draw_pill(draw, px_end + 12, 518, mode_txt, pill_font, bg=(30, 52, 108), fg=(146, 186, 255), border=(59, 108, 255))
     else:
@@ -354,7 +582,6 @@ def render_app_card(r: dict, ov: dict, lang: str, logo_im: Optional[Image.Image]
         os_txt = " · ".join(oses[:3]) if oses else ("무료 다운로드" if lang == "ko" else "Free Download")
         draw_pill(draw, px_end + 12, 518, os_txt, pill_font, bg=(30, 44, 72), fg=(214, 226, 248), border=(58, 78, 122))
 
-    # Right screenshot panel
     shot_url = pick_shot_url(r, lang)
     shot_im = img_cache.get(shot_url)
     box = (660, 84, 1144, 546)
@@ -370,8 +597,23 @@ def render_app_card(r: dict, ov: dict, lang: str, logo_im: Optional[Image.Image]
     return card
 
 
-def render_collection_card(col: dict, members: List[dict], lang: str, logo_im: Optional[Image.Image],
-                           img_cache: Dict[str, Optional[Image.Image]]) -> Image.Image:
+def _draw_shot_grid(card, draw, shots: list) -> None:
+    if len(shots) == 1:
+        paste_rounded(card, shots[0], (660, 84, 1144, 544), radius=18, border_color=(52, 68, 102), bg_color=(20, 26, 40))
+    elif shots:
+        slots = [
+            (660, 84, 894, 306),
+            (910, 84, 1144, 306),
+            (660, 322, 894, 544),
+            (910, 322, 1144, 544),
+        ]
+        for i, slot in enumerate(slots):
+            paste_rounded(card, shots[i % len(shots)], slot, radius=14, border_color=(52, 68, 102), bg_color=(20, 26, 40))
+    else:
+        draw.rounded_rectangle((660, 84, 1144, 544), radius=18, fill=(24, 32, 50), outline=(48, 62, 94), width=2)
+
+
+def render_collection_card(col: dict, members: List[dict], lang: str, logo_im, img_cache: dict):
     card = BASE_BG.copy()
     draw = ImageDraw.Draw(card)
 
@@ -413,96 +655,172 @@ def render_collection_card(col: dict, members: List[dict], lang: str, logo_im: O
     px_end = draw_pill(draw, 56, 518, cnt_txt, pill_font, bg=(20, 58, 42), fg=(92, 224, 152), border=(42, 118, 82))
     draw_pill(draw, px_end + 12, 518, "minary.studio", pill_font, bg=(30, 44, 72), fg=(214, 226, 248), border=(58, 78, 122))
 
-    # Right 2x2 collage of up to 4 member screenshots
-    shots: List[Image.Image] = []
-    for m in members:
-        u = pick_shot_url(m, lang)
-        im = img_cache.get(u)
-        if im is not None:
-            shots.append(im)
-        if len(shots) >= 4:
-            break
-
-    slots = [
-        (660, 84, 894, 306),
-        (910, 84, 1144, 306),
-        (660, 322, 894, 544),
-        (910, 322, 1144, 544),
-    ]
-    if shots:
-        for i, slot in enumerate(slots):
-            im = shots[i % len(shots)]
-            paste_rounded(card, im, slot, radius=14, border_color=(52, 68, 102), bg_color=(20, 26, 40))
-    else:
-        draw.rounded_rectangle((660, 84, 1144, 544), radius=18, fill=(24, 32, 50), outline=(48, 62, 94), width=2)
+    shots = [img_cache.get(pick_shot_url(m, lang)) for m in members]
+    shots = [im for im in shots if im is not None][:4]
+    _draw_shot_grid(card, draw, shots)
     return card
 
 
-def main() -> int:
+def render_alternative_card(alt: dict, members: List[dict], lang: str, logo_im, img_cache: dict):
+    card = BASE_BG.copy()
+    draw = ImageDraw.Draw(card)
+
+    bx, by = 56, 48
+    if logo_im is not None:
+        lg = logo_im.resize((32, 32), Image.Resampling.LANCZOS)
+        card.paste(lg, (bx, by), lg if lg.mode == "RGBA" else None)
+        bx += 42
+    draw.text((bx, by + 4), "Minary Studio", font=get_font(20, bold=True), fill=(214, 224, 242))
+
+    kicker_txt = "무료 대안 비교" if lang == "ko" else "Free Alternative"
+    draw_pill(draw, 56, 126, kicker_txt, get_font(17, bold=True), bg=(54, 38, 96), fg=(196, 174, 255), border=(120, 92, 210))
+
+    title = alt.get("titleKo" if lang == "ko" else "titleEn") or alt.get("titleEn") or alt["slug"]
+    vs = alt.get("vsKo" if lang == "ko" else "vsEn") or alt.get("vsEn") or ""
+    sub = alt.get("subtitleKo" if lang == "ko" else "subtitleEn") or alt.get("subtitleEn") or ""
+
+    t_font = get_font(36, bold=True)
+    t_lines = wrap_lines(draw, title, t_font, 570, 3)
+    if len(t_lines) >= 3:
+        t_font = get_font(31, bold=True)
+        t_lines = wrap_lines(draw, title, t_font, 570, 3)
+
+    ty = 188
+    for ln in t_lines:
+        draw.text((56, ty), ln, font=t_font, fill=(246, 248, 252))
+        ty += int(t_font.size * 1.28)
+
+    sy = ty + 10
+    if vs:
+        vs_font = get_font(19, bold=True)
+        for ln in wrap_lines(draw, f"vs {vs}", vs_font, 570, 2):
+            if sy > 430:
+                break
+            draw.text((56, sy), ln, font=vs_font, fill=(146, 186, 255))
+            sy += 28
+        sy += 8
+
+    s_font = get_font(20, bold=False)
+    for ln in wrap_lines(draw, sub, s_font, 570, 3):
+        if sy > 476:
+            break
+        draw.text((56, sy), ln, font=s_font, fill=(182, 194, 216))
+        sy += 30
+
+    pill_font = get_font(17, bold=True)
+    free_txt = "100% 무료 · 회원가입 없음" if lang == "ko" else "100% Free · No Sign-up"
+    px_end = draw_pill(draw, 56, 518, free_txt, pill_font, bg=(20, 58, 42), fg=(92, 224, 152), border=(42, 118, 82))
+    draw_pill(draw, px_end + 12, 518, "minary.studio", pill_font, bg=(30, 44, 72), fg=(214, 226, 248), border=(58, 78, 122))
+
+    shots = [img_cache.get(pick_shot_url(m, lang)) for m in members]
+    shots = [im for im in shots if im is not None][:4]
+    _draw_shot_grid(card, draw, shots)
+    return card
+
+
+def main(argv: List[str]) -> int:
     if not DATA_PATH.exists():
+        if "--cache-key" in argv:
+            print("no-data")
+            return 0
         print(f"ℹ {DATA_PATH} not found — skipping OG generation")
         return 0
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     cfg = json.loads(CFG_PATH.read_text(encoding="utf-8")) if CFG_PATH.exists() else {}
-    repos = data.get("repos") or []
-    overrides = cfg.get("overrides") or {}
-    app_map = {a.get("name"): a for a in (cfg.get("apps") or []) if a.get("name")}
-    repo_by_name = {r.get("name"): r for r in repos if r.get("name")}
-    collections = cfg.get("collections") or []
+    tasks = build_tasks(data, cfg)
 
-    # Gather unique image URLs to download once
+    if "--cache-key" in argv:
+        print(cache_key_of(tasks))
+        return 0
+
+    if "--check-needed" in argv:
+        manifest = load_manifest()
+        misses = [t for t in tasks if manifest.get(t["rel"]) != t["hash"] or not (CACHE_DIR / t["rel"]).is_file()]
+        if not misses:
+            for t in tasks:
+                dst = SITE_DIR / t["rel"]
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(CACHE_DIR / t["rel"], dst)
+            print(f"✓ OG & thumbnail cache hit: restored {len(tasks)}/{len(tasks)} files (0 rendered)")
+            return 0
+        print(f"ℹ OG & thumbnail cache miss: {len(misses)}/{len(tasks)} items need rendering")
+        return 2
+
+    _load_pil()
+    (SITE_DIR / "og").mkdir(parents=True, exist_ok=True)
+    (SITE_DIR / "thumbs").mkdir(parents=True, exist_ok=True)
+
+    hits, misses = restore_from_cache(tasks)
+    manifest = load_manifest()
+    new_manifest: Dict[str, str] = {t["rel"]: t["hash"] for t in hits}
+
+    # Download only images needed for cache-missed items
     urls = set()
-    for r in repos:
-        ov = {**app_map.get(r.get("name"), {}), **overrides.get(r.get("name"), {})}
-        icon_u = r.get("icon") or ov.get("icon") or ""
-        if icon_u:
-            urls.add(icon_u)
-        for lang in ("en", "ko"):
-            su = pick_shot_url(r, lang)
-            if su:
-                urls.add(su)
+    for t in misses:
+        for u in t.get("urls") or []:
+            if u:
+                urls.add(u)
 
-    img_cache: Dict[str, Optional[Image.Image]] = {}
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-        futures = {ex.submit(load_image_local_or_remote, u): u for u in urls}
-        for fut, u in futures.items():
-            try:
-                img_cache[u] = fut.result()
-            except Exception:
-                img_cache[u] = None
+    img_cache: dict = {}
+    if urls:
+        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+            futures = {ex.submit(load_image_local_or_remote, u): u for u in urls}
+            for fut, u in futures.items():
+                try:
+                    img_cache[u] = fut.result()
+                except Exception:
+                    img_cache[u] = None
 
-    logo_im = load_image_local_or_remote("logo.webp")
+    logo_im = load_image_local_or_remote("logo.webp") if any(t["kind"] != "thumb" for t in misses) else None
 
-    app_count = 0
-    for r in repos:
-        name = r.get("name")
-        if not name:
+    rendered = 0
+    thumb_skipped = 0
+    for t in misses:
+        kind = t["kind"]
+        rel = t["rel"]
+        dst = SITE_DIR / rel
+        cached = CACHE_DIR / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        cached.parent.mkdir(parents=True, exist_ok=True)
+
+        if kind == "thumb":
+            im = img_cache.get(t["shot"])
+            if im is None:
+                thumb_skipped += 1
+                continue
+            thumb = render_thumb(im)
+            thumb.save(dst, "WEBP", quality=82, method=4)
+        elif kind == "app":
+            card = render_app_card(t["r"], t["ov"], t["lang"], logo_im, img_cache)
+            card.save(dst, "PNG", optimize=True)
+        elif kind == "col":
+            card = render_collection_card(t["col"], t["members"], t["lang"], logo_im, img_cache)
+            card.save(dst, "PNG", optimize=True)
+        elif kind == "alt":
+            card = render_alternative_card(t["alt"], t["members"], t["lang"], logo_im, img_cache)
+            card.save(dst, "PNG", optimize=True)
+        else:
             continue
-        ov = {**app_map.get(name, {}), **overrides.get(name, {})}
-        slug = slug_of(name)
-        for lang in ("en", "ko"):
-            card = render_app_card(r, ov, lang, logo_im, img_cache)
-            out_path = OUT_DIR / f"app-{slug}-{lang}.png"
-            card.save(out_path, "PNG", optimize=True)
-            app_count += 1
 
-    col_count = 0
-    for col in collections:
-        slug = col.get("slug")
-        if not slug:
-            continue
-        members = [repo_by_name[n] for n in (col.get("apps") or []) if n in repo_by_name]
-        for lang in ("en", "ko"):
-            card = render_collection_card(col, members, lang, logo_im, img_cache)
-            out_path = OUT_DIR / f"col-{slug}-{lang}.png"
-            card.save(out_path, "PNG", optimize=True)
-            col_count += 1
+        shutil.copy2(dst, cached)
+        new_manifest[rel] = t["hash"]
+        rendered += 1
 
+    save_manifest(new_manifest)
+
+    n_app = sum(1 for t in tasks if t["kind"] == "app")
+    n_col = sum(1 for t in tasks if t["kind"] == "col")
+    n_alt = sum(1 for t in tasks if t["kind"] == "alt")
+    n_th = sum(1 for t in tasks if t["kind"] == "thumb") - thumb_skipped
     ok_imgs = sum(1 for v in img_cache.values() if v is not None)
-    print(f"✓ generate-og: {app_count} app cards + {col_count} collection cards (assets loaded: {ok_imgs}/{len(img_cache)}, font: {BOLD_FONT_PATH}#{BOLD_FONT_IDX})")
+    print(
+        f"✓ generate-og: {n_app} app OG + {n_col} col OG + {n_alt} alt OG + {n_th} WebP thumbs "
+        f"(cache hits: {len(hits)}, rendered: {rendered}, skipped thumbs: {thumb_skipped}, "
+        f"assets fetched: {ok_imgs}/{len(img_cache)}, font: {BOLD_FONT_PATH}#{BOLD_FONT_IDX})"
+    )
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

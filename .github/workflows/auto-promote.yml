@@ -1,0 +1,113 @@
+name: Auto Promote & SEO Sync
+
+on:
+  schedule:
+    - cron: '0 1 * * 1,3,5' # 월/수/금 10:00 KST — 자동 SNS 발행
+    - cron: '0 0 * * 1'     # 월요일 09:00 KST — 주간 홍보 브리핑 Issue 생성
+  repository_dispatch:
+    types: [release-published]
+  push:
+    branches: [main]
+    paths: ['config.json']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '실행 모드'
+        type: choice
+        options: [social, weekly, seo-sync]
+        default: social
+      dry_run:
+        description: 'Dry run (외부 발행·수정 없이 로그만 확인)'
+        type: boolean
+        default: true
+      app:
+        description: '특정 앱 슬러그 지정 (선택 사항, 예: cosmic-scale-3d)'
+        type: string
+        required: false
+        default: ''
+
+concurrency:
+  group: auto-promote-${{ github.event.inputs.mode || github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  social-promote:
+    if: >
+      github.event_name == 'repository_dispatch' ||
+      (github.event_name == 'schedule' && github.event.schedule == '0 1 * * 1,3,5') ||
+      (github.event_name == 'workflow_dispatch' && inputs.mode == 'social')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run automated social promotion
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+          TARGET_APP: ${{ github.event_name == 'workflow_dispatch' && inputs.app || '' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_RU_CHAT_ID: ${{ secrets.TELEGRAM_RU_CHAT_ID }}
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          BLUESKY_PDS: ${{ secrets.BLUESKY_PDS }}
+          MASTODON_INSTANCE: ${{ secrets.MASTODON_INSTANCE }}
+          MASTODON_ACCESS_TOKEN: ${{ secrets.MASTODON_ACCESS_TOKEN }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+          DEVTO_DRAFT: ${{ secrets.DEVTO_DRAFT }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: node scripts/auto-promote.mjs --mode=social
+
+  weekly-digest:
+    if: >
+      (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 1') ||
+      (github.event_name == 'workflow_dispatch' && inputs.mode == 'weekly')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate weekly promotion digest issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+          TARGET_APP: ${{ github.event_name == 'workflow_dispatch' && inputs.app || '' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+        run: node scripts/auto-promote.mjs --mode=weekly
+
+  seo-sync:
+    if: >
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && inputs.mode == 'seo-sync')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sync GitHub repo topics, descriptions, homepages & org README
+        env:
+          ORG_ADMIN_PAT: ${{ secrets.ORG_ADMIN_PAT }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+        run: |
+          if [ -z "$ORG_ADMIN_PAT" ]; then
+            echo "ORG_ADMIN_PAT not set — skipping GitHub org SEO sync"
+            exit 0
+          fi
+          node scripts/sync-github-topics.mjs

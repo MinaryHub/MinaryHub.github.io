@@ -267,6 +267,15 @@ const thumbFor = (r, lang) => {
   if (existsSync(`${SITE_DIR}/thumbs/${s}.webp`)) return `thumbs/${s}.webp`;
   return '';
 };
+// Unify all web app launch URLs under https://minary.studio/webapps/<slug>/ while preserving upstream webOrigin
+const webappPath = (r) => `webapps/${slugOf(r.name)}/`;
+const webappFullUrl = (r) => `${siteUrl}${webappPath(r)}`;
+for (const r of repos) {
+  if (!r.web) continue;
+  const pubUrl = webappFullUrl(r);
+  if (!r.webOrigin && r.web !== pubUrl) r.webOrigin = r.web;
+  r.web = pubUrl;
+}
 // Emit slim catalog index JSON for index.html (strips build-time features/faq arrays, attaches local WebP thumbs & zh/ru flagship metadata)
 const slimRepos = repos.map((r) => {
   const { featuresEn, featuresKo, faqEn, faqKo, ...rest } = r;
@@ -293,6 +302,10 @@ const slimRepos = repos.map((r) => {
   return { ...rest, ...regExtra };
 });
 await mkdir(`${SITE_DIR}/data`, { recursive: true });
+await writeFile(
+  `${SITE_DIR}/data/repos.json`,
+  JSON.stringify({ ...data, repos }),
+);
 await writeFile(
   `${SITE_DIR}/data/repos-index.json`,
   JSON.stringify({ org: data.org, generatedAt: data.generatedAt, repos: slimRepos }),
@@ -3136,6 +3149,105 @@ for (let i = 0; i < posts.length; i++) {
   }
 }
 
+// ── 통합 웹 앱 호스팅 (/webapps/<slug>/): 네이티브 번들은 유지, 나머지는 풀-뷰포트 무크롬 셸 생성 ──
+const isWebappImg = (u) => /\.(png|jpe?g|gif|webp)(\?|$)/i.test(u || '');
+let nativeWebapps = 0;
+let framedWebapps = 0;
+for (const r of repos) {
+  if (!r.web || !r.webOrigin) continue;
+  const slug = slugOf(r.name);
+  const wp = webappPath(r);
+  const dir = `${SITE_DIR}/${wp}`;
+  const lastmod = (r.release?.publishedAt || r.pushedAt || data.generatedAt || new Date().toISOString()).slice(0, 10);
+  if (existsSync(`${dir}index.html`)) {
+    nativeWebapps++;
+  } else {
+    await mkdir(dir, { recursive: true });
+    const dName = nameOf(r, 'en');
+    const desc = clip(loc(r, 'description', 'en') || loc(r, 'subtitle', 'en') || dName, 160);
+    const ogRel = `og/${slug}-en.png`;
+    const thumbRel = `thumbs/${slug}.webp`;
+    const shot0 = (shotsFor(r, 'en') || [])[0] || '';
+    const img = existsSync(`${SITE_DIR}/${ogRel}`) ? `${siteUrl}${ogRel}`
+      : existsSync(`${SITE_DIR}/${thumbRel}`) ? `${siteUrl}${thumbRel}`
+      : (isWebappImg(shot0) ? abs(shot0) : ogImage);
+    const canon = `${siteUrl}${wp}`;
+    const shell = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(dName)} — ${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${esc(canon)}">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(title)}">
+<meta property="og:title" content="${esc(dName)} — ${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(canon)}">
+<meta property="og:image" content="${esc(img)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(dName)} — ${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${esc(img)}">
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #0b0e18; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #e2e8f0; }
+  iframe { display: block; width: 100%; height: 100%; height: 100dvh; border: 0; background: #0b0e18; }
+  .loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #0b0e18; transition: opacity .35s ease; z-index: 10; }
+  .loader.done { opacity: 0; pointer-events: none; }
+  .spin { width: 32px; height: 32px; border: 3px solid rgba(255,255,255,.16); border-top-color: #6b8cff; border-radius: 50%; animation: sp .8s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .lbl { font-size: 13px; color: #94a3b8; }
+  .fb { display: none; margin-top: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.22); color: #f8fafc; background: rgba(255,255,255,.08); font-size: 13px; text-decoration: none; }
+  .fb:hover { background: rgba(255,255,255,.16); }
+  .fb.show { display: inline-flex; }
+</style>
+</head>
+<body>
+<div class="loader" id="loader" aria-live="polite">
+  <div class="spin" aria-hidden="true"></div>
+  <div class="lbl">${esc(dName)}…</div>
+  <a class="fb" id="fb" href="${esc(r.webOrigin)}" rel="noopener">Open directly ↗</a>
+</div>
+<iframe id="appFrame" src="${esc(r.webOrigin)}" title="${esc(dName)}" allow="fullscreen; autoplay; geolocation; clipboard-read; clipboard-write; accelerometer; gyroscope; magnetometer; xr-spatial-tracking; web-share" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+<script>
+(() => {
+  const loader = document.getElementById('loader');
+  const frame = document.getElementById('appFrame');
+  const fb = document.getElementById('fb');
+  let loaded = false;
+  const done = () => { loaded = true; loader.classList.add('done'); setTimeout(() => loader.remove(), 400); };
+  frame.addEventListener('load', done, { once: true });
+  setTimeout(() => { if (!loaded) fb.classList.add('show'); }, 12000);
+})();
+</script>
+</body>
+</html>
+`;
+    await writeFile(`${dir}index.html`, shell);
+    framedWebapps++;
+  }
+  // 대소문자 섞인 저장소 이름(Dotty, DoNotDisturb 등) 호환 리다이렉트
+  if (r.name !== slug && /^[a-zA-Z0-9._-]+$/.test(r.name)) {
+    const aliasDir = `${SITE_DIR}/webapps/${r.name}/`;
+    await mkdir(aliasDir, { recursive: true });
+    await writeFile(`${aliasDir}index.html`, `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0;url=../${slug}/">
+<link rel="canonical" href="${esc(siteUrl + wp)}">
+<script>location.replace('../${slug}/' + location.search + location.hash);</script>
+<title>Redirecting…</title>
+</head>
+<body><a href="../${slug}/">Continue to ${esc(nameOf(r, 'en'))}</a></body>
+</html>
+`);
+  }
+  pages.push({ singleLang: 'en', loc: wp, lastmod, priority: '0.8' });
+}
+
 // ── sitemap.xml (다국어 페이지는 hreflang 묶음, 단일 언어 글은 대표 URL 1개만) / robots.txt ──
 const urlEntries = pages.flatMap((p) => {
   if (p.singleLang) {
@@ -3252,6 +3364,7 @@ const llmsLines = [
   `- Thinks (EN/KO): ${siteUrl}thinks/ · ${siteUrl}ko/thinks/`,
   `- Sitemap: ${siteUrl}sitemap.xml`,
   `- RSS Feeds: ${siteUrl}rss.xml · ${siteUrl}rss-en.xml · ${siteUrl}ko/rss.xml · ${siteUrl}zh/rss.xml · ${siteUrl}ru/rss.xml`,
+  `- Direct Web App URLs: ${siteUrl}webapps/<app-slug>/ (${nativeWebapps + framedWebapps} unified apps)`,
   '',
   ...(collections.length ? [
     '## Collections',
@@ -3343,4 +3456,4 @@ await writeFile(`${SITE_DIR}/404.html`, `<!doctype html>
 </html>
 `);
 
-console.log(`✓ prerender: ${repos.length} apps + ${posts.length} thinks posts (${totalChapters} chapters, ${totalTocHeadings} toc headings), ${urlEntries.length} sitemap URLs, ${rssOutputs.length} RSS feeds (rss.xml: ${rssItems.length} items), llms.txt, canonical ${siteUrl}`);
+console.log(`✓ prerender: ${repos.length} apps + ${posts.length} thinks posts (${totalChapters} chapters, ${totalTocHeadings} toc headings), webapps (${nativeWebapps} native + ${framedWebapps} framed), ${urlEntries.length} sitemap URLs, ${rssOutputs.length} RSS feeds (rss.xml: ${rssItems.length} items), llms.txt, canonical ${siteUrl}`);

@@ -54,14 +54,16 @@ const truncateDesc = (raw) => {
 
 function desiredHomepageFor(repo, ov, isHub) {
   if (isHub) return siteUrl.replace(/\/$/, '');
+  const slug = slugOf(repo.name);
+  if (ov.tab === 'web' || ov.web) return `${siteUrl}webapps/${slug}/`;
   const cur = String(repo.homepage || '').trim();
-  const appUrl = `${siteUrl}apps/${slugOf(repo.name)}/`;
+  const appUrl = `${siteUrl}apps/${slug}/`;
   if (!cur) return appUrl;
   if (/contact\.vercel\.app/i.test(cur)) return appUrl;
   if (/kimserv\.com/i.test(cur)) return appUrl;
   if (/github\.com\/.*\/releases/i.test(cur)) return appUrl;
   if (/^https?:\/\/minary\.studio\//i.test(cur)) return cur;
-  if (/^https?:\/\/([^/]+\.vercel\.app|minaryhub\.github\.io\/)/i.test(cur)) return cur;
+  if (/^https?:\/\/([^/]+\.vercel\.app|minaryhub\.github\.io\/)/i.test(cur)) return `${siteUrl}webapps/${slug}/`;
   return ov.web || appUrl;
 }
 

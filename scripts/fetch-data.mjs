@@ -15,6 +15,9 @@ const isVisible = (name) => {
 };
 const overrides = config.overrides || {};
 const order = (config.order || []).map((s) => s.toLowerCase());
+const siteUrl = (config.siteUrl || 'https://minary.studio').replace(/\/+$/, '') + '/';
+const slugOf = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const webappUrl = (name) => `${siteUrl}webapps/${slugOf(name)}/`;
 
 async function gh(path) {
   const res = await fetch(`https://api.github.com${path}`, {
@@ -341,7 +344,10 @@ for (const r of repos) {
     description: o.description ?? r.description ?? '',
     url: r.html_url,
     homepage: o.homepage || r.homepage || '',
-    web: o.web || (o.tab === 'web' ? (o.homepage || r.homepage || '') : ''),
+    ...(() => {
+      const rawWeb = o.web || (o.tab === 'web' ? (o.homepage || r.homepage || '') : '');
+      return { web: rawWeb ? webappUrl(r.name) : '', ...(rawWeb ? { webOrigin: rawWeb } : {}) };
+    })(),
     tab: o.tab || undefined,
     ...i18nFields(o),
     ...(webVersion ? { version: webVersion } : {}),
@@ -394,7 +400,10 @@ for (const a of config.apps || []) {
     description: a.description || '',
     url: a.url || a.web || a.homepage || '',
     homepage: a.homepage || a.web || '',
-    web: a.web || '',
+    ...(() => {
+      const rawWeb = a.web || '';
+      return { web: rawWeb ? webappUrl(a.name) : '', ...(rawWeb ? { webOrigin: rawWeb } : {}) };
+    })(),
     tab: a.tab || undefined,
     ...i18nFields(a),
     ...(extVersion ? { version: extVersion } : {}),

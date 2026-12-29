@@ -1092,12 +1092,13 @@
       const calcTab = (explicitTab, webUrl, hasRel) =>
         explicitTab === 'web' ? 'web' : explicitTab === 'apps' ? 'apps' : (webUrl && !hasRel ? 'web' : 'apps');
 
+      const rawOriginOf = (ovWeb, live) => ovWeb || live?.webOrigin || (live?.web && !/\/webapps\//i.test(live.web) ? live.web : '');
       for (const r of (Array.isArray(orgRepos) ? orgRepos : [])) {
         const key = r.name.toLowerCase();
         if (r.archived || r.fork || SYSTEM_REPOS.has(key)) continue;
         const live = liveMap.get(key);
         const ov = overrides[r.name] || {};
-        const webUrl = ov.web || live?.web || '';
+        const webUrl = rawOriginOf(ov.web, live);
         const hasRelease = !!(live?.release?.assets?.length);
         const tab = calcTab(ov.tab || live?.tab, webUrl, hasRelease);
         byKey.set(key, {
@@ -1115,7 +1116,7 @@
       for (const live of (reposJson.repos || [])) {
         const key = live.name.toLowerCase();
         if (byKey.has(key) || SYSTEM_REPOS.has(key)) continue;
-        const webUrl = live.web || '';
+        const webUrl = rawOriginOf('', live);
         const hasRelease = !!(live.release?.assets?.length);
         byKey.set(key, {
           name: live.name,
@@ -1277,8 +1278,10 @@
       const chBadge = changed ? '<span class="badge warn">변경됨</span>' : '';
       const showWebInput = isWeb;
       const validWebHref = /^https?:\/\//i.test(webVal.trim()) ? webVal.trim() : '';
+      const webSlug = String(a.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const pubWebUrl = `https://minary.studio/webapps/${webSlug}/`;
       const webInputHtml = showWebInput
-        ? `<div class="web-url-row"><input type="url" class="web-url-input" data-web-app="${esc(k)}" value="${esc(webVal)}" placeholder="웹 앱 실행 주소 (예: https://...vercel.app/)">${validWebHref ? `<a href="${esc(validWebHref)}" target="_blank" rel="noopener" title="새 탭에서 열기" style="font-size:12px;white-space:nowrap">열기 ↗</a>` : ''}</div>`
+        ? `<div class="web-url-row"><input type="url" class="web-url-input" data-web-app="${esc(k)}" value="${esc(webVal)}" placeholder="원본 배포 주소 (예: https://...vercel.app/)">${validWebHref ? `<a href="${esc(validWebHref)}" target="_blank" rel="noopener" title="원본 주소 열기" style="font-size:12px;white-space:nowrap">원본 ↗</a>` : ''}</div><div class="hint" style="margin:3px 0 0;font-size:11.5px">공개 주소: <a href="${esc(pubWebUrl)}" target="_blank" rel="noopener">${esc(pubWebUrl)} ↗</a></div>`
         : '';
       return `<div class="row${isPub ? '' : ' is-hidden'}${changed ? ' changed' : ''}">
         <div class="app-left">

@@ -484,6 +484,10 @@ function headTags({
       alt.en !== undefined && `<link rel="alternate" hreflang="x-default" href="${esc(siteUrl + alt.en)}">`,
     ] : []),
     `<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS" href="${esc(siteUrl)}rss.xml">`,
+    ...(lang === 'en' ? [`<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS (EN)" href="${esc(siteUrl)}rss-en.xml">`] : []),
+    ...(lang === 'ko' ? [`<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS (KO)" href="${esc(siteUrl)}ko/rss.xml">`] : []),
+    ...(lang === 'zh' ? [`<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS (ZH)" href="${esc(siteUrl)}zh/rss.xml">`] : []),
+    ...(lang === 'ru' ? [`<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS (RU)" href="${esc(siteUrl)}ru/rss.xml">`] : []),
     `<link rel="sitemap" type="application/xml" href="${esc(siteUrl)}sitemap.xml">`,
     `<meta property="og:type" content="${type}">`,
     `<meta property="og:site_name" content="${esc(title)}">`,
@@ -3156,36 +3160,51 @@ await writeFile(`${SITE_DIR}/sitemap.xml`,
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urlEntries.join('\n')}\n</urlset>\n`);
 await writeFile(`${SITE_DIR}/robots.txt`, `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`);
 
-// ── RSS 2.0 피드 (/rss.xml) — 네이버 서치어드바이저 RSS 제출 및 피드 구독용 ──
-const rssItems = [
-  ...posts.map((p) => ({
+// ── 다국어 RSS 2.0 피드 (/rss.xml, /rss-en.xml, /ko/rss.xml, /zh/rss.xml, /ru/rss.xml) ──
+const RSS_LANG_TAG = { en: 'en', ko: 'ko', zh: 'zh-Hans', ru: 'ru' };
+const RSS_CHANNEL_SUFFIX = { en: ' (EN)', ko: ' (KO)', zh: ' (中文)', ru: ' (RU)' };
+const buildRssItems = ({ lang, includeThinks = false }) => {
+  const thinkItems = includeThinks ? posts.map((p) => ({
     title: p.title,
     link: siteUrl + postCanonicalPath(p),
     guid: siteUrl + postCanonicalPath(p),
     pubDate: new Date(p.publishedAt || thinksFull.generatedAt || Date.now()),
     desc: p.excerpt || p.title,
     categories: ['Thinks', ...(p.tags || [])],
-  })),
-  ...repos.map((r) => ({
-    title: `${nameOf(r, 'ko')}${loc(r, 'subtitle', 'ko') ? ` — ${loc(r, 'subtitle', 'ko')}` : ''}`,
-    link: siteUrl + appPath(r, 'ko'),
-    guid: `${siteUrl}${appPath(r, 'ko')}#${r.release?.tag || 'latest'}`,
-    pubDate: new Date(r.release?.publishedAt || r.pushedAt || data.generatedAt || Date.now()),
-    desc: loc(r, 'description', 'ko') || loc(r, 'description', 'en') || nameOf(r, 'ko'),
-    categories: ['Apps', ...(r.topics || []).slice(0, 4)],
-  })),
-].sort((a, b) => b.pubDate - a.pubDate).slice(0, 50);
-
-const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
+  })) : [];
+  const appItems = repos.map((r) => {
+    const useLang = (lang === 'zh' || lang === 'ru') ? (appHasLang(r, lang) ? lang : 'en') : lang;
+    const reg = (lang === 'zh' || lang === 'ru') ? regAppOf(r, lang) : null;
+    const appTitle = reg?.displayName || nameOf(r, useLang);
+    const sub = reg?.subtitle || loc(r, 'subtitle', useLang);
+    const desc = reg?.description || loc(r, 'description', useLang) || loc(r, 'description', 'en') || appTitle;
+    const linkPath = appPath(r, useLang);
+    return {
+      title: `${appTitle}${sub ? ` — ${sub}` : ''}`,
+      link: siteUrl + linkPath,
+      guid: `${siteUrl}${linkPath}#${r.release?.tag || 'latest'}`,
+      pubDate: new Date(r.release?.publishedAt || r.pushedAt || data.generatedAt || Date.now()),
+      desc,
+      categories: ['Apps', ...(r.topics || []).slice(0, 4)],
+    };
+  });
+  return [...thinkItems, ...appItems].sort((a, b) => b.pubDate - a.pubDate).slice(0, 50);
+};
+const buildRssXml = ({ lang, selfPath, includeThinks = false, channelTitle = title }) => {
+  const items = buildRssItems({ lang, includeThinks });
+  const regSite = (lang === 'zh' || lang === 'ru') ? regional.site?.[lang] : null;
+  const channelDesc = regSite?.tagline || loc(cfg, 'tagline', lang) || loc(cfg, 'tagline', 'en') || title;
+  const homePath = lang === 'en' ? '' : `${lang}/`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-  <title>${esc(title)}</title>
-  <link>${esc(siteUrl)}</link>
-  <description>${esc(loc(cfg, 'tagline', 'ko') || loc(cfg, 'tagline', 'en') || title)}</description>
-  <language>ko</language>
+  <title>${esc(channelTitle)}</title>
+  <link>${esc(siteUrl + homePath)}</link>
+  <description>${esc(channelDesc)}</description>
+  <language>${RSS_LANG_TAG[lang] || lang}</language>
   <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
-  <atom:link href="${esc(siteUrl)}rss.xml" rel="self" type="application/rss+xml"/>
-${rssItems.map((it) => `  <item>
+  <atom:link href="${esc(siteUrl + selfPath)}" rel="self" type="application/rss+xml"/>
+${items.map((it) => `  <item>
     <title>${esc(it.title)}</title>
     <link>${esc(it.link)}</link>
     <guid isPermaLink="${it.guid === it.link ? 'true' : 'false'}">${esc(it.guid)}</guid>
@@ -3196,7 +3215,25 @@ ${rssItems.map((it) => `  <item>
 </channel>
 </rss>
 `;
-await writeFile(`${SITE_DIR}/rss.xml`, rssXml);
+  return { xml, count: items.length };
+};
+
+const rssOutputs = [
+  { file: 'rss.xml', lang: 'ko', includeThinks: true, channelTitle: title },
+  { file: 'rss-en.xml', lang: 'en', includeThinks: true, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.en}` },
+  { file: 'ko/rss.xml', lang: 'ko', includeThinks: true, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.ko}` },
+  { file: 'zh/rss.xml', lang: 'zh', includeThinks: false, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.zh}` },
+  { file: 'ru/rss.xml', lang: 'ru', includeThinks: false, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.ru}` },
+];
+let rssItems = { length: 0 };
+for (const out of rssOutputs) {
+  const { xml, count } = buildRssXml({ lang: out.lang, selfPath: out.file, includeThinks: out.includeThinks, channelTitle: out.channelTitle });
+  if (out.file.includes('/')) {
+    await mkdir(`${SITE_DIR}/${out.file.split('/').slice(0, -1).join('/')}`, { recursive: true });
+  }
+  await writeFile(`${SITE_DIR}/${out.file}`, xml);
+  if (out.file === 'rss.xml') rssItems = { length: count };
+}
 
 // ── AI 검색(GEO)용 /llms.txt ──
 const llmsLines = [
@@ -3214,7 +3251,7 @@ const llmsLines = [
   ...(alternatives.length ? [`- Free Alternatives (EN/KO/ZH/RU/VI/ID): ${siteUrl}alternatives/ · ${siteUrl}ko/alternatives/ · ${siteUrl}zh/alternatives/ · ${siteUrl}ru/alternatives/ · ${siteUrl}vi/alternatives/ · ${siteUrl}id/alternatives/`] : []),
   `- Thinks (EN/KO): ${siteUrl}thinks/ · ${siteUrl}ko/thinks/`,
   `- Sitemap: ${siteUrl}sitemap.xml`,
-  `- RSS Feed: ${siteUrl}rss.xml`,
+  `- RSS Feeds: ${siteUrl}rss.xml · ${siteUrl}rss-en.xml · ${siteUrl}ko/rss.xml · ${siteUrl}zh/rss.xml · ${siteUrl}ru/rss.xml`,
   '',
   ...(collections.length ? [
     '## Collections',
@@ -3306,4 +3343,4 @@ await writeFile(`${SITE_DIR}/404.html`, `<!doctype html>
 </html>
 `);
 
-console.log(`✓ prerender: ${repos.length} apps + ${posts.length} thinks posts (${totalChapters} chapters, ${totalTocHeadings} toc headings), ${urlEntries.length} sitemap URLs, rss.xml (${rssItems.length} items), llms.txt, canonical ${siteUrl}`);
+console.log(`✓ prerender: ${repos.length} apps + ${posts.length} thinks posts (${totalChapters} chapters, ${totalTocHeadings} toc headings), ${urlEntries.length} sitemap URLs, ${rssOutputs.length} RSS feeds (rss.xml: ${rssItems.length} items), llms.txt, canonical ${siteUrl}`);

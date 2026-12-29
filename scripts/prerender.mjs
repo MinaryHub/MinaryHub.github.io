@@ -423,9 +423,10 @@ const APP_CSS = `
   .crumbs { font-size: 13px; color: var(--muted); margin: 10px 0 20px; }
   .crumbs a { color: var(--accent); text-decoration: none; }
   .app-head { display: flex; gap: 18px; align-items: center; }
+  .app-head > div { min-width: 0; flex: 1; }
   .app-head .app-ico { width: 76px; height: 76px; border-radius: 18px; }
   .app-head .app-ico.ph { font-size: 32px; }
-  .app-head h1 { font-size: clamp(25px, 3.6vw, 32px); margin: 0; letter-spacing: -.025em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .app-head h1 { font-size: clamp(25px, 3.6vw, 32px); margin: 0; letter-spacing: -.025em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; overflow-wrap: anywhere; }
   .app-head .rec-badge { font-size: 11.5px; padding: 3px 9px; }
   .kind { color: var(--muted); margin: 4px 0 0; font-size: 14.5px; }
   .lead { font-size: 16.5px; line-height: 1.68; margin: 18px 0 20px; max-width: 780px; color: var(--text); }
@@ -434,7 +435,7 @@ const APP_CSS = `
   .facts { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
   .features { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
   .features li { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 14px 16px;
-    font-size: 14.5px; line-height: 1.6; color: var(--muted); box-shadow: var(--shadow); }
+    font-size: 14.5px; line-height: 1.6; color: var(--muted); box-shadow: var(--shadow); min-width: 0; overflow-wrap: anywhere; }
   .features li strong { color: var(--text); display: block; margin-bottom: 3px; font-size: 14.5px; }
   .app h2 { font-size: 19px; margin: 36px 0 14px; letter-spacing: -.015em; }
   .app .wip-note { margin: 32px 0 8px; }
@@ -445,7 +446,8 @@ const APP_CSS = `
   .gallery a:hover { border-color: var(--accent); transform: translateY(-2px); }
   .gallery img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
   .gallery img.portrait { object-fit: contain; object-position: center; background: var(--surface-2); }
-  .files { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 680px; }
+  .files { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 680px; }
+  .files > li { min-width: 0; }
   .files li.rec-file .btn { border-color: var(--accent); background: var(--accent-soft); }
   .rec-tag { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
     background: var(--accent); color: var(--accent-ink); margin-right: 6px; white-space: nowrap; }
@@ -474,6 +476,7 @@ const APP_CSS = `
   .rel-more[open] > summary { margin-bottom: 10px; }
   .rel-more-list { display: grid; gap: 10px; }
   .others { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 0 0 36px; }
+  .others > li { min-width: 0; }
   .others a { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border: 1px solid var(--border); border-radius: 12px;
     background: var(--surface); text-decoration: none; font-size: 13.5px; box-shadow: var(--shadow);
     transition: border-color .15s, transform .15s; min-width: 0; }
@@ -489,6 +492,44 @@ const APP_CSS = `
   .share-act { cursor: pointer; font: inherit; color: var(--text); }
   .share-act.ok, .read-btn.ok { color: var(--ok); border-color: var(--ok); }
   .facts .dcount { margin-left: 8px; vertical-align: middle; }
+  @media (max-width: 680px) {
+    .top { flex-wrap: wrap; padding: 14px 0 8px; gap: 8px; }
+    .top .home { font-size: 16px; gap: 8px; }
+    .top .logo { width: 28px; height: 28px; }
+    .top-r { gap: 6px; }
+    .top-nav { order: 3; flex: 1 0 calc(100% + 40px); margin: 4px -20px 0; padding: 6px 20px 4px;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); gap: 4px; }
+    .top-nav a { flex: 1; text-align: center; padding: 8px 6px; min-height: 38px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 13.5px; }
+  }
+  @media (max-width: 640px) {
+    .top-nav { flex: 1 0 calc(100% + 28px); margin: 4px -14px 0; padding: 6px 14px 4px; }
+    .crumbs { margin: 10px 0 14px; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .app-head { gap: 13px; align-items: flex-start; }
+    .app-head .app-ico { width: 60px; height: 60px; border-radius: 14px; }
+    .app-head .app-ico.ph { font-size: 26px; }
+    .app-head h1 { font-size: 22px; gap: 7px; }
+    .kind { font-size: 13.5px; }
+    .lead { font-size: 15px; line-height: 1.65; margin: 14px 0 16px; }
+    .actions { gap: 8px; }
+    .actions .btn { min-height: 44px; padding: 10px 14px; font-size: 14px; flex: 1 1 auto; justify-content: center; min-width: 0; max-width: 100%; }
+    .actions .btn.primary { flex: 1 1 100%; min-height: 46px; font-size: 15px; }
+    .app h2 { font-size: 17.5px; margin: 28px 0 12px; }
+    .gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px;
+      margin: 0 -14px; padding: 0 14px 4px; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+    .gallery::-webkit-scrollbar { display: none; }
+    .gallery a { flex: 0 0 85%; scroll-snap-align: start; }
+    .gallery a:only-child { flex: 0 0 100%; }
+    .features { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .features li { padding: 12px 14px; font-size: 14px; }
+    .files .btn { min-height: 44px; width: 100%; }
+    .rel-note > summary { padding: 12px 14px; }
+    .rel-note-body { padding: 6px 14px 14px 16px; font-size: 14px; overflow-wrap: anywhere; }
+    .others { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 24px; }
+    .others a { padding: 11px 12px; min-height: 52px; }
+    .provenance { font-size: 12px; white-space: normal; line-height: 1.4; border-radius: 12px; padding: 6px 12px; }
+  }
 `;
 // 방문·다운로드 통계(첫 페이지와 같은 방식)와, 기억한 언어가 이 페이지와 다르면 그 언어 페이지로 이동
 const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
@@ -750,9 +791,10 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
         gal.hidden = true;
       }
     }, true);
-    let gList = [], gi = 0, glb = null;
+    let gList = [], gi = 0, glb = null, gtx = 0, gty = 0;
+    const gClose = () => { if (glb) glb.hidden = true; document.body.style.overflow = ''; };
     const gShow = () => {
-      if (!gList.length) { if (glb) glb.hidden = true; return; }
+      if (!gList.length) { gClose(); return; }
       gi = (gi + gList.length) % gList.length;
       glb.querySelector('img').src = gList[gi];
       glb.querySelector('.lb-meta').textContent = gList.length > 1 ? (gi + 1) + ' / ' + gList.length : '';
@@ -769,11 +811,22 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
         glb.addEventListener('click', (ev) => {
           if (ev.target.closest('.lb-p')) { gi--; gShow(); }
           else if (ev.target.closest('.lb-n')) { gi++; gShow(); }
-          else if (ev.target === glb || ev.target.closest('.lb-x')) glb.hidden = true;
+          else if (ev.target === glb || ev.target.closest('.lb-x')) gClose();
         });
+        glb.addEventListener('touchstart', (ev) => {
+          if (ev.touches.length !== 1) return;
+          gtx = ev.touches[0].clientX;
+          gty = ev.touches[0].clientY;
+        }, { passive: true });
+        glb.addEventListener('touchend', (ev) => {
+          if (!glb || glb.hidden || gList.length < 2 || ev.changedTouches.length !== 1) return;
+          const dx = ev.changedTouches[0].clientX - gtx;
+          const dy = ev.changedTouches[0].clientY - gty;
+          if (Math.abs(dx) > 45 && Math.abs(dy) < 80) { gi += dx < 0 ? 1 : -1; gShow(); }
+        }, { passive: true });
         document.body.appendChild(glb);
       }
-      gi = idx; gShow(); glb.hidden = false;
+      gi = idx; gShow(); glb.hidden = false; document.body.style.overflow = 'hidden';
     };
     gal.addEventListener('click', (ev) => {
       const a = ev.target.closest('a');
@@ -784,7 +837,7 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
     });
     document.addEventListener('keydown', (ev) => {
       if (!glb || glb.hidden) return;
-      if (ev.key === 'Escape') glb.hidden = true;
+      if (ev.key === 'Escape') gClose();
       if (ev.key === 'ArrowLeft') { gi--; gShow(); }
       if (ev.key === 'ArrowRight') { gi++; gShow(); }
     });
@@ -1115,7 +1168,7 @@ function appPage(r, lang, idx = 0) {
 <head>
 <meta charset="utf-8">
 <base href="${baseFor(path)}">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${headTags({ lang, path, pageTitle, desc: metaDesc, image, alt, keywords: appKeywords })}
 ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <link rel="icon" type="image/webp" href="logo.webp">
@@ -1312,6 +1365,24 @@ const POST_CSS = `
   .ch-ttl { font-size: 15.5px; font-weight: 600; color: var(--text); line-height: 1.4; }
   .ch-meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
   .ch-exc { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+  @media (max-width: 640px) {
+    .article-head { margin: 4px 0 20px; padding-bottom: 18px; }
+    .article-head h1 { font-size: 24px; }
+    .prose { font-size: 15.5px; line-height: 1.78; }
+    .article-wrap .prose { font-size: calc(15.5px * var(--read-scale, 1)); }
+    .prose pre { padding: 12px 14px; font-size: 12.5px; -webkit-overflow-scrolling: touch; }
+    .prose .tbl-wrap { -webkit-overflow-scrolling: touch; }
+    .prose blockquote { padding: 10px 14px; }
+    .read-tools { gap: 6px; }
+    .read-btn { min-height: 36px; padding: 6px 11px; }
+    .toc-mobile { padding: 12px 14px; margin-bottom: 20px; }
+    .post-nav { grid-template-columns: 1fr; margin-top: 32px; padding-top: 20px; }
+    .post-nav a.pn-next { text-align: left; }
+    .cm-form { padding: 14px; }
+    .cm-name, .cm-msg { font-size: 16px; }
+    .cm-type span { padding: 7px 12px; }
+    .cm-btn { min-height: 44px; width: 100%; justify-content: center; }
+  }
 `;
 
 const decodeEntities = (s) =>
@@ -1607,7 +1678,7 @@ function postPage(p, idx, lang, prepared) {
 <head>
 <meta charset="utf-8">
 <base href="${baseFor(pathDisk)}">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${headTags({
     lang: postLang, path: pathUrl, canonicalPath, pageTitle, desc, image, type: 'article', alt,
     robots, includeHreflang: false, keywords: (p.tags || []).join(', '), extraMeta,
@@ -1827,7 +1898,7 @@ function bookHubPage(p, idx, lang, book) {
 <head>
 <meta charset="utf-8">
 <base href="${baseFor(pathDisk)}">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${headTags({
     lang: postLang, path: pathUrl, canonicalPath, pageTitle, desc, image, type: 'article', alt,
     robots, includeHreflang: false, keywords: (p.tags || []).join(', '), extraMeta,
@@ -1979,7 +2050,7 @@ function chapterPage(p, book, chIdx, lang, prepared) {
 <head>
 <meta charset="utf-8">
 <base href="${baseFor(pathDisk)}">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${headTags({
     lang: postLang, path: pathUrl, canonicalPath, pageTitle, desc, image, type: 'article', alt,
     robots, includeHreflang: false, keywords: [p.title, ch.title, ...(p.tags || [])].join(', '), extraMeta,
@@ -2239,7 +2310,7 @@ await writeFile(`${SITE_DIR}/404.html`, `<!doctype html>
 <head>
 <meta charset="utf-8">
 <base href="/">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Page not found · ${esc(title)}</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">

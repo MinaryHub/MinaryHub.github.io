@@ -2673,6 +2673,10 @@
     }
   },
   "adminPasswordHash": "pbkdf2$100000$43f4b494957928a9d5ab932b7913731f$ff5084f2bb7bb8081f40082d2eb085b3206a042e5440062881181bfc15fff82c",
+  "adminGoogle": {
+    "clientId": "",
+    "emailHashes": []
+  },
   "collections": [
     {
       "slug": "3d-science-simulators",

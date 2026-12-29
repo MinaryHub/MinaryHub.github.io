@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Minary Studio 통계</title>
 <link rel="icon" type="image/webp" href="logo.webp">
@@ -137,8 +137,32 @@
   .more { font: inherit; font-size: 13px; color: var(--accent); background: none; border: 0; cursor: pointer; padding: 8px 0 0; }
   .zero { color: var(--muted); }
   .state { text-align: center; color: var(--muted); padding: 60px 0; }
-  footer { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .head-ctrls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 8px; padding-bottom: env(safe-area-inset-bottom, 0px); }
   @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two { grid-template-columns: 1fr; } .two .panel { margin-bottom: 16px; } }
+  @media (max-width: 640px) {
+    .wrap { padding: 0 12px 40px; }
+    header { padding: 20px 0 14px; gap: 10px; }
+    h1 { font-size: 21px; }
+    h1 img { width: 32px; height: 32px; }
+    .head-ctrls { width: 100%; }
+    .head-ctrls > a, .head-ctrls > button { min-height: 38px; display: inline-flex; align-items: center; }
+    .range { width: 100%; gap: 4px; }
+    .range button { flex: 1; padding: 8px 4px; min-height: 38px; font-size: 12.5px; text-align: center; }
+    .panel { padding: 14px; }
+    .kpi { padding: 12px; }
+    .kpi .v { font-size: 22px; }
+    .kpi .l { font-size: 12px; }
+    .chart-ctrls { width: 100%; }
+    .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .seg::-webkit-scrollbar { display: none; }
+    .seg button { min-height: 32px; }
+    .rel-app > summary { gap: 6px 10px; }
+    .rel-app .tots { width: 100%; margin-left: 0; padding-left: 22px; gap: 12px; flex-wrap: wrap; }
+    table { font-size: 13px; }
+    th, td { padding: 7px 4px; }
+    td:first-child { overflow-wrap: anywhere; }
+  }
 </style>
 </head>
 <body>
@@ -148,7 +172,7 @@
       <h1><a href="./" style="display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none"><img src="logo.webp" alt="">Minary Studio 통계</a></h1>
       <div class="sub" id="sub">불러오는 중…</div>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <div class="head-ctrls">
       <a href="./" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:500">← 메인페이지로 돌아가기</a>
       <a href="settings.html" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:500">⚙️ 앱 공개 설정</a>
       <button type="button" id="notrackBtn" title="이 브라우저의 방문·클릭을 통계에서 제외합니다" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:500;cursor:pointer">내 방문 집계 중</button>

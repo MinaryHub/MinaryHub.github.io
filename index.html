@@ -17,9 +17,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
-<script>(function(){try{var t=localStorage.getItem('mh-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<script>(function(){var K='mh-theme-pref';function slot(d){d=d||new Date();var h=d.getHours(),n=h<6||h>=18,b=h<6?new Date(d.getFullYear(),d.getMonth(),d.getDate()-1):d;return{t:n?'dark':'light',s:b.getFullYear()+'-'+(b.getMonth()+1)+'-'+b.getDate()+'-'+(n?'n':'d')};}function paint(t){var prev=document.documentElement.dataset.theme;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;var mc=document.querySelectorAll('meta[name="theme-color"]'),col=t==='dark'?'#0f1115':'#f6f6f3';for(var i=0;i<mc.length;i++){if(i>0&&mc[i].parentNode)mc[i].parentNode.removeChild(mc[i]);else{mc[i].removeAttribute('media');mc[i].setAttribute('content',col);}}if(prev&&prev!==t){try{window.dispatchEvent(new CustomEvent('mh:theme',{detail:t}));}catch(e){}}}function apply(d){var c=slot(d),t=c.t;try{localStorage.removeItem('mh-theme');var r=JSON.parse(localStorage.getItem(K)||'null');if(r&&r.s===c.s&&(r.t==='light'||r.t==='dark'))t=r.t;else if(r)localStorage.removeItem(K);}catch(e){}paint(t);return t;}function toggle(d){var c=slot(d),cur=document.documentElement.dataset.theme||c.t,nx=cur==='dark'?'light':'dark';try{if(nx===c.t)localStorage.removeItem(K);else localStorage.setItem(K,JSON.stringify({t:nx,s:c.s}));}catch(e){}paint(nx);return nx;}apply();window.__mhTheme={slot:slot,apply:apply,toggle:toggle};setInterval(function(){apply();},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)apply();});window.addEventListener('storage',function(e){if(e.key===K)apply();});})();</script>
 <style>
   :root, [data-theme="light"] {
+    color-scheme: light;
     --bg: #f6f6f3; --surface: #ffffff; --surface-2: #eeeeea; --border: #e2e2dc; --border-strong: #cfcfc7;
     --text: #171715; --muted: #62625c; --accent: #2554e8; --accent-ink: #ffffff;
     --accent-soft: #e6ecfd; --ok: #197a43; --ok-soft: #e6f4ec;
@@ -30,6 +31,7 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
+      color-scheme: dark;
       --bg: #0f1115; --surface: #161920; --surface-2: #1f232d; --border: #272c37; --border-strong: #373e4d;
       --text: #eef0f4; --muted: #98a0ae; --accent: #6ea0ff; --accent-ink: #0b0e14;
       --accent-soft: #1b273d; --ok: #4cc47f; --ok-soft: #162a20;
@@ -40,6 +42,7 @@
     }
   }
   [data-theme="dark"] {
+    color-scheme: dark;
     --bg: #0f1115; --surface: #161920; --surface-2: #1f232d; --border: #272c37; --border-strong: #373e4d;
     --text: #eef0f4; --muted: #98a0ae; --accent: #6ea0ff; --accent-ink: #0b0e14;
     --accent-soft: #1b273d; --ok: #4cc47f; --ok-soft: #162a20;
@@ -767,7 +770,7 @@
       thinksMeta: (n, agoStr) => `<b>${n}</b> post${n === 1 ? '' : 's'}` + (agoStr ? ` · updated ${agoStr}` : ''),
       readMin: (m) => `${m} min read`, pages: (n) => `~${Number(n).toLocaleString('en-US')} page${n === 1 ? '' : 's'}`, details: 'Details →', installApp: 'Install app',
       wipNote: 'These apps are still a work in progress. Your feedback and suggestions help make them better with every update.', wipBtn: 'Send feedback →',
-      trustBadge: '✓ 100% Free · No sign-up', themeToggle: 'Toggle color theme', clearSearch: 'Clear search',
+      trustBadge: '✓ 100% Free · No sign-up', themeToggle: 'Theme: Auto day/night (click to switch)', clearSearch: 'Clear search',
       savedChip: 'Saved', saveAdd: 'Save to bookmarks', saveRemove: 'Remove bookmark',
       heroWebCta: (n) => `⚡ Try ${n} no-install 3D web apps →`, heroAppsCta: (n) => `Browse ${n} desktop & mobile apps →`,
       heroOs: (os) => `Your device: ${os}`, heroOsAll: (os) => `Filtering ${os} · Clear`,
@@ -818,7 +821,7 @@
       thinksMeta: (n, agoStr) => `글 <b>${n}</b>편` + (agoStr ? ` · 정보 갱신 ${agoStr}` : ''),
       readMin: (m) => `약 ${m}분`, pages: (n) => `약 ${Number(n).toLocaleString('ko-KR')}쪽`, details: '자세히 →', installApp: '앱 설치',
       wipNote: '이곳의 앱들은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.', wipBtn: '의견 남기기 →',
-      trustBadge: '✓ 100% 무료 · 회원가입 없음', themeToggle: '라이트/다크 테마 전환', clearSearch: '검색어 지우기',
+      trustBadge: '✓ 100% 무료 · 회원가입 없음', themeToggle: '낮/밤 자동 테마 (클릭하여 전환)', clearSearch: '검색어 지우기',
       savedChip: '관심', saveAdd: '관심 앱으로 저장', saveRemove: '관심 해제',
       heroWebCta: (n) => `⚡ 설치 없이 3D 웹 앱 ${n}개 바로 실행 →`, heroAppsCta: (n) => `데스크톱·모바일 앱 ${n}개 보기 →`,
       heroOs: (os) => `내 환경: ${os}`, heroOsAll: (os) => `${os}만 보는 중 · 해제`,
@@ -869,7 +872,7 @@
       thinksMeta: (n, agoStr) => `共 <b>${n}</b> 篇文章` + (agoStr ? ` · 更新于 ${agoStr}` : ''),
       readMin: (m) => `约 ${m} 分钟`, pages: (n) => `约 ${Number(n).toLocaleString('zh-CN')} 页`, details: '详情 →', installApp: '安装应用',
       wipNote: '这些应用仍在持续完善中，欢迎留下您的意见和建议帮助我们不断改进。', wipBtn: '提交反馈 →',
-      trustBadge: '✓ 100% 免费 · 无需注册', themeToggle: '切换浅色/深色主题', clearSearch: '清除搜索',
+      trustBadge: '✓ 100% 免费 · 无需注册', themeToggle: '日/夜自动主题（点击切换）', clearSearch: '清除搜索',
       savedChip: '收藏', saveAdd: '收藏应用', saveRemove: '取消收藏',
       heroWebCta: (n) => `⚡ 立即体验 ${n} 款免安装 3D 网页应用 →`, heroAppsCta: (n) => `浏览 ${n} 款桌面/移动应用 →`,
       heroOs: (os) => `当前设备：${os}`, heroOsAll: (os) => `仅显示 ${os} · 清除`,
@@ -920,7 +923,7 @@
       thinksMeta: (n, agoStr) => `Статей: <b>${n}</b>` + (agoStr ? ` · обновлено ${agoStr}` : ''),
       readMin: (m) => `~${m} мин`, pages: (n) => `~${Number(n).toLocaleString('ru-RU')} стр.`, details: 'Подробнее →', installApp: 'Установить',
       wipNote: 'Эти приложения постоянно дорабатываются. Ваши отзывы и идеи помогают делать их лучше.', wipBtn: 'Оставить отзыв →',
-      trustBadge: '✓ 100% бесплатно · Без регистрации', themeToggle: 'Сменить тему', clearSearch: 'Очистить',
+      trustBadge: '✓ 100% бесплатно · Без регистрации', themeToggle: 'Автотема день/ночь (нажмите для смены)', clearSearch: 'Очистить',
       savedChip: 'Избранное', saveAdd: 'В избранное', saveRemove: 'Убрать из избранного',
       heroWebCta: (n) => `⚡ ${n} 3D веб-приложений онлайн →`, heroAppsCta: (n) => `Смотреть ${n} программ →`,
       heroOs: (os) => `Ваша ОС: ${os}`, heroOsAll: (os) => `Фильтр ${os} · Сбросить`,
@@ -2198,15 +2201,11 @@
     openLocalReader(cardEl.dataset.slug);
   });
 
-  // 라이트 / 다크 수동 테마 전환
+  // 낮/밤 자동 테마 수동 전환 (현재 낮/밤 구간 동안 유지)
   const themeBtn = $('#themeBtn');
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
-      const cur = document.documentElement.dataset.theme ||
-        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      const next = cur === 'dark' ? 'light' : 'dark';
-      document.documentElement.dataset.theme = next;
-      try { localStorage.setItem('mh-theme', next); } catch {}
+      if (window.__mhTheme) window.__mhTheme.toggle();
     });
   }
 

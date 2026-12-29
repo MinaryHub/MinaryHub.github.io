@@ -10,17 +10,38 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
+<script>(function(){var K='mh-theme-pref';function slot(d){d=d||new Date();var h=d.getHours(),n=h<6||h>=18,b=h<6?new Date(d.getFullYear(),d.getMonth(),d.getDate()-1):d;return{t:n?'dark':'light',s:b.getFullYear()+'-'+(b.getMonth()+1)+'-'+b.getDate()+'-'+(n?'n':'d')};}function paint(t){var prev=document.documentElement.dataset.theme;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;var mc=document.querySelectorAll('meta[name="theme-color"]'),col=t==='dark'?'#0f1115':'#f6f6f3';for(var i=0;i<mc.length;i++){if(i>0&&mc[i].parentNode)mc[i].parentNode.removeChild(mc[i]);else{mc[i].removeAttribute('media');mc[i].setAttribute('content',col);}}if(prev&&prev!==t){try{window.dispatchEvent(new CustomEvent('mh:theme',{detail:t}));}catch(e){}}}function apply(d){var c=slot(d),t=c.t;try{localStorage.removeItem('mh-theme');var r=JSON.parse(localStorage.getItem(K)||'null');if(r&&r.s===c.s&&(r.t==='light'||r.t==='dark'))t=r.t;else if(r)localStorage.removeItem(K);}catch(e){}paint(t);return t;}function toggle(d){var c=slot(d),cur=document.documentElement.dataset.theme||c.t,nx=cur==='dark'?'light':'dark';try{if(nx===c.t)localStorage.removeItem(K);else localStorage.setItem(K,JSON.stringify({t:nx,s:c.s}));}catch(e){}paint(nx);return nx;}apply();window.__mhTheme={slot:slot,apply:apply,toggle:toggle};setInterval(function(){apply();},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)apply();});window.addEventListener('storage',function(e){if(e.key===K)apply();});})();</script>
 <style>
-  :root {
+  :root, [data-theme="light"] {
+    color-scheme: light;
     --bg: #f7f7f5; --surface: #ffffff; --surface-2: #f0f0ed; --border: #e3e3de;
     --text: #1b1b19; --muted: #6b6b66; --accent: #2f5bea; --accent-soft: #e8eefe; --ok: #1f8a4c; --visits: #e08610;
     --radius: 14px; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
   }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
       --bg: #111113; --surface: #19191c; --surface-2: #222226; --border: #2c2c31;
       --text: #ececee; --muted: #9a9aa3; --accent: #7c9cff; --accent-soft: #1f2640; --ok: #4cc47f; --visits: #f5b342; --shadow: none;
     }
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #111113; --surface: #19191c; --surface-2: #222226; --border: #2c2c31;
+    --text: #ececee; --muted: #9a9aa3; --accent: #7c9cff; --accent-soft: #1f2640; --ok: #4cc47f; --visits: #f5b342; --shadow: none;
+  }
+  .theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+    border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    cursor: pointer; padding: 0; transition: color .15s, border-color .15s, background .15s; flex: none; }
+  .theme-btn:hover { color: var(--text); border-color: var(--accent); background: var(--surface-2); }
+  .theme-btn svg { width: 16px; height: 16px; display: block; }
+  .theme-btn .ico-sun { display: none; }
+  .theme-btn .ico-moon { display: block; }
+  [data-theme="dark"] .theme-btn .ico-sun { display: block; }
+  [data-theme="dark"] .theme-btn .ico-moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-btn .ico-sun { display: block; }
+    :root:not([data-theme="light"]) .theme-btn .ico-moon { display: none; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 "Noto Sans KR", system-ui, -apple-system, sans-serif; }
@@ -148,6 +169,7 @@
     h1 img { width: 32px; height: 32px; }
     .head-ctrls { width: 100%; }
     .head-ctrls > a, .head-ctrls > button { min-height: 38px; display: inline-flex; align-items: center; }
+    .head-ctrls > .theme-btn { min-height: 36px; width: 36px; height: 36px; }
     .range { width: 100%; gap: 4px; }
     .range button { flex: 1; padding: 8px 4px; min-height: 38px; font-size: 12.5px; text-align: center; }
     .panel { padding: 14px; }
@@ -174,6 +196,7 @@
       <div class="sub" id="sub">불러오는 중…</div>
     </div>
     <div class="head-ctrls">
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="낮/밤 자동 테마 (클릭하여 전환)" title="낮/밤 자동 테마 (클릭하여 전환)"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
       <a href="./" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:500">← 메인페이지로 돌아가기</a>
       <a href="settings.html" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:500">⚙️ 앱 공개 설정</a>
       <button type="button" id="notrackBtn" title="이 브라우저의 방문·클릭을 통계에서 제외합니다" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:500;cursor:pointer">내 방문 집계 중</button>
@@ -195,6 +218,7 @@
 (() => {
   const API = 'https://minaryhub-star.vercel.app/api/stats';
   const $ = (s) => document.querySelector(s);
+  $('#themeBtn')?.addEventListener('click', () => window.__mhTheme?.toggle());
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num = (n) => Number(n || 0).toLocaleString('ko-KR');
   let regionName = (c) => c;

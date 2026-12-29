@@ -2,6 +2,17 @@
 
 MinaryHub 공개 저장소를 소개하고 최신 빌드를 내려받는 페이지입니다. → https://minary.studio
 
+> **48 Free Desktop & 3D Web Apps** — 100% free, no ads, no login, clean GitHub Actions builds.
+>
+> | Language | Catalog | Free Alternatives |
+> |---|---|---|
+> | **English** | [minary.studio](https://minary.studio/) | [Alternatives](https://minary.studio/alternatives/) |
+> | **한국어** | [minary.studio/ko/](https://minary.studio/ko/) | [무료 대안](https://minary.studio/ko/alternatives/) |
+> | **简体中文** | [minary.studio/zh/](https://minary.studio/zh/) | [免费替代](https://minary.studio/zh/alternatives/) |
+> | **Русский** | [minary.studio/ru/](https://minary.studio/ru/) | [Бесплатные аналоги](https://minary.studio/ru/alternatives/) |
+> | **Tiếng Việt** | — | [Thay thế miễn phí](https://minary.studio/vi/alternatives/) |
+> | **Bahasa Indonesia** | — | [Alternatif Gratis](https://minary.studio/id/alternatives/) |
+
 ## 동작 방식
 
 - `.github/workflows/pages.yml`이 **3시간마다 / main 푸시 시 / 수동 실행 시** `scripts/fetch-data.mjs`를 돌려

@@ -107,6 +107,15 @@
   .meta b { color: var(--text); font-weight: 600; }
   .meta:empty { display: none; }
 
+  .col-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+  .col-strip[hidden] { display: none; }
+  .col-strip-lbl { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .01em; margin-right: 2px; white-space: nowrap; }
+  .col-chip { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 500; text-decoration: none; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border); white-space: nowrap;
+    transition: border-color .15s, color .15s, background .15s; }
+  .col-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .col-chip.all { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 28%, var(--border)); background: var(--accent-soft); font-weight: 600; }
   .wip-note { margin: 0 0 24px; font-size: 13.5px; line-height: 1.55; color: var(--muted);
     padding: 14px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow); }
@@ -516,6 +525,10 @@
     .think-cover { width: 76px; }
     .think-title { font-size: 17px; }
     .think-excerpt { -webkit-line-clamp: 2; font-size: 13.5px; }
+    .col-strip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain; margin: 0 -14px 14px; padding: 2px 14px; }
+    .col-strip::-webkit-scrollbar { display: none; }
+    .col-chip { flex: none; min-height: 36px; }
     .wip-note { padding: 12px 14px; }
     .wip-btn { min-height: 38px; display: inline-flex; align-items: center; }
     dialog.contact { width: calc(100vw - 16px); max-height: calc(100dvh - 24px); padding: 18px; border-radius: 14px; }
@@ -645,6 +658,7 @@
     </section>
   </main>
 
+  <nav class="col-strip" id="colStrip" aria-label="Collections" hidden></nav>
   <p class="wip-note" id="wipNote"><span id="wipText">These apps are still a work in progress. Your feedback and suggestions help make them better with every update.</span> <button type="button" class="wip-btn" id="wipBtn" data-contact data-contact-custom>Send feedback →</button></p>
 
   <footer>
@@ -1559,7 +1573,18 @@
       return true;
     };
   })();
-  track({ type: 'visit' });
+  const getRef = () => {
+    try {
+      const u = new URLSearchParams(location.search).get('utm_source');
+      if (u) return String(u).toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 60) || 'utm';
+      if (document.referrer) {
+        const h = new URL(document.referrer).hostname.replace(/^www\./, '').toLowerCase();
+        if (h && h !== location.hostname.replace(/^www\./, '').toLowerCase() && h !== 'minary.studio' && h !== 'minaryhub.github.io') return h.slice(0, 80);
+      }
+    } catch {}
+    return 'direct';
+  };
+  track({ type: 'visit', ref: getRef(), path: (location.pathname || '/').slice(0, 80) });
 
   // 다운로드 후 Windows SmartScreen / macOS Gatekeeper 안내 토스트 & 공유 버튼
   const SHARE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
@@ -2173,6 +2198,22 @@
         const spBtn = $('#sponsorBtn'); if (spBtn) spBtn.href = cfg.sponsorUrl;
       }
       const wn = $('#wipNote'); if (wn) wn.hidden = activeTab === 'thinks';
+      const cs = $('#colStrip');
+      if (cs) {
+        const cols = Array.isArray(cfg.collections) ? cfg.collections : [];
+        if (cols.length && activeTab !== 'thinks') {
+          const prefix = lang === 'ko' ? 'ko/' : '';
+          const lbl = lang === 'ko' ? '주제별 모음' : 'Collections';
+          const allLbl = lang === 'ko' ? '전체 보기 →' : 'View all →';
+          cs.setAttribute('aria-label', lbl);
+          cs.innerHTML = `<span class="col-strip-lbl">${esc(lbl)}</span>` +
+            cols.map((c) => `<a class="col-chip" href="${esc(`${prefix}collections/${c.slug}/`)}">${esc(loc(c, 'title'))}</a>`).join('') +
+            `<a class="col-chip all" href="${esc(`${prefix}collections/`)}">${esc(allLbl)}</a>`;
+          cs.hidden = false;
+        } else {
+          cs.hidden = true;
+        }
+      }
       if (activeTab === 'thinks') {
         document.title = `${title} · ${t('tabThinks')}`;
         $('#tagline').textContent = loc(cfg.thinks, 'tagline') || loc(cfg, 'tagline');

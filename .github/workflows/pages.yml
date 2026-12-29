@@ -50,6 +50,10 @@ jobs:
           for f in google*.html naver*.html BingSiteAuth.xml; do if [ -f "$f" ]; then cp "$f" _site/; fi; done
           for f in *.txt; do if [[ "$f" =~ ^[0-9a-fA-F]{32}\.txt$ ]]; then cp "$f" _site/; fi; done
           touch _site/.nojekyll
+      - name: Generate OG share cards (1200×630)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk python3-pil
+          python3 scripts/generate-og.py
       - name: Prerender for search engines (SEO)
         env:
           THINKS_COMMENTS_URL: ${{ secrets.THINKS_FEED_URL }}

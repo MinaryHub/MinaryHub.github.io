@@ -8,6 +8,7 @@
 //
 // 페이지마다 제목·설명·canonical·hreflang·OG·구조화 데이터(JSON-LD)를 따로 넣고, sitemap.xml / robots.txt 를 만듭니다.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 
 const SITE_DIR = process.env.SITE_DIR || '_site';
 const cfg = JSON.parse(await readFile('config.json', 'utf8').catch(() => '{}'));
@@ -76,6 +77,18 @@ const thinksHome = (lang) => `${home(lang)}thinks/`;
 const webHome = (lang) => `${home(lang)}web/`;
 const postPathDisk = (p, lang) => `${home(lang)}thinks/${p.slug}/`;
 const postPathUrl = (p, lang) => `${home(lang)}thinks/${encodeURIComponent(p.slug)}/`;
+const collections = Array.isArray(cfg.collections) ? cfg.collections.filter((c) => c && c.slug && Array.isArray(c.apps)) : [];
+const colHome = (lang) => `${home(lang)}collections/`;
+const colPath = (c, lang) => `${home(lang)}collections/${c.slug}/`;
+const repoByName = new Map(repos.map((r) => [r.name.toLowerCase(), r]));
+const collectionsByApp = new Map();
+for (const c of collections) {
+  for (const n of c.apps) {
+    const k = String(n).toLowerCase();
+    if (!collectionsByApp.has(k)) collectionsByApp.set(k, []);
+    collectionsByApp.get(k).push(c);
+  }
+}
 const clip = (s, n = 158) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s);
 const fmtDate = (d, lang) => (d ? new Date(d).toLocaleDateString(lang === 'en' ? 'en-US' : 'ko-KR', { year: 'numeric', month: 'short', day: 'numeric' }) : '');
 const fmtSize = (b) => (!b ? '' : b >= 1 << 30 ? (b / (1 << 30)).toFixed(1) + ' GB' : b >= 1 << 20 ? (b / (1 << 20)).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
@@ -112,7 +125,7 @@ const T = {
     postUpdated: (d) => `Updated ${d}`, prevPost: 'Previous', nextPost: 'Next', morePosts: 'More posts',
     backToThinks: '← Back to Thinks', toc: 'Contents',
     changelog: 'Release notes', latestBadge: 'Latest', olderReleases: (n) => `Show ${n} older release${n === 1 ? '' : 's'}`,
-    faq: 'Frequently Asked Questions',
+    faq: 'Frequently Asked Questions', collections: 'Collections',
   },
   ko: {
     headline: loc(cfg, 'headline', 'ko') || '무료 데스크톱·웹 앱',
@@ -127,7 +140,7 @@ const T = {
     postUpdated: (d) => `${d} 수정`, prevPost: '이전 글', nextPost: '다음 글', morePosts: '다른 글',
     backToThinks: '← Thinks 목록으로', toc: '목차',
     changelog: '버전 변경 내용', latestBadge: '최신', olderReleases: (n) => `이전 버전 ${n}개 더 보기`,
-    faq: '자주 묻는 질문',
+    faq: '자주 묻는 질문', collections: '주제별 모음',
   },
 };
 
@@ -206,8 +219,9 @@ function headTags({
     `<meta property="og:description" content="${esc(desc)}">`,
     `<meta property="og:url" content="${esc(canonicalUrl)}">`,
     `<meta property="og:image" content="${esc(image)}">`,
-    image === ogImage && `<meta property="og:image:width" content="1200">`,
-    image === ogImage && `<meta property="og:image:height" content="630">`,
+    (image === ogImage || /\/og\/[^/]+\.png(\?|$)/i.test(image)) && `<meta property="og:image:type" content="image/png">`,
+    (image === ogImage || /\/og\/[^/]+\.png(\?|$)/i.test(image)) && `<meta property="og:image:width" content="1200">`,
+    (image === ogImage || /\/og\/[^/]+\.png(\?|$)/i.test(image)) && `<meta property="og:image:height" content="630">`,
     `<meta property="og:image:alt" content="${esc(pageTitle)}">`,
     `<meta property="og:locale" content="${LOCALE[lang]}">`,
     ...(includeHreflang ? LANGS.filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${LOCALE[l]}">`) : []),
@@ -250,11 +264,18 @@ function syncHubChrome(html, lang, tab) {
     ? '이곳의 앱들은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.'
     : 'These apps are still a work in progress. Your feedback and suggestions help make them better with every update.';
   const wipBtn = lang === 'ko' ? '의견 남기기 →' : 'Send feedback →';
+  const colStripHtml = collections.length
+    ? `<nav class="col-strip" id="colStrip" aria-label="${esc(T[lang].collections)}"${tab === 'thinks' ? ' hidden' : ''}><span class="col-strip-lbl">${esc(T[lang].collections)}</span>${collections.map((c) => `<a class="col-chip" href="${esc(colPath(c, lang))}" data-col="${esc(c.slug)}">${esc(loc(c, 'title', lang))}</a>`).join('')}<a class="col-chip all" href="${esc(colHome(lang))}" data-col-all>${lang === 'ko' ? '전체 보기 →' : 'View all →'}</a></nav>`
+    : '';
   return html
     .replace('href="./" role="tab" id="tabApps"', `href="${esc(home(lang) || './')}" role="tab" id="tabApps"`)
     .replace('href="web/" role="tab" id="tabWeb"', `href="${esc(webHome(lang))}" role="tab" id="tabWeb"`)
     .replace('href="thinks/" role="tab" id="tabThinks"', `href="${esc(thinksHome(lang))}" role="tab" id="tabThinks"`)
     .replace('<span id="tabWebLbl">Web</span>', `<span id="tabWebLbl">${esc(T[lang].web)}</span>`)
+    .replace(
+      /<nav class="col-strip" id="colStrip"[\s\S]*?<\/nav>/,
+      colStripHtml
+    )
     .replace(
       /<p class="wip-note" id="wipNote">[\s\S]*?<\/p>/,
       `<p class="wip-note" id="wipNote"${tab === 'thinks' ? ' hidden' : ''}><span id="wipText">${esc(wipText)}</span> <button type="button" class="wip-btn" id="wipBtn" data-contact data-contact-custom>${esc(wipBtn)}</button></p>`
@@ -530,6 +551,61 @@ const APP_CSS = `
     .others a { padding: 11px 12px; min-height: 52px; }
     .provenance { font-size: 12px; white-space: normal; line-height: 1.4; border-radius: 12px; padding: 6px 12px; }
   }
+  .col-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+  .col-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; text-decoration: none; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
+    transition: background .15s, color .15s; }
+  .col-pill:hover { background: var(--accent); color: var(--accent-ink); }
+`;
+const COL_CSS = `
+  .col-hero { margin: 8px 0 22px; }
+  .col-hero h1 { font-size: clamp(25px, 3.6vw, 34px); margin: 0; letter-spacing: -.025em; line-height: 1.25; }
+  .col-hero .lead { margin: 12px 0 14px; }
+  .col-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin: 0 0 28px; }
+  .col-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); min-width: 0;
+    transition: border-color .16s, transform .18s; }
+  @media (hover: hover) { .col-card:hover { border-color: var(--accent); transform: translateY(-2px); } }
+  .col-thumb { display: block; aspect-ratio: 16 / 10; background: var(--surface-2); border-bottom: 1px solid var(--border); overflow: hidden; }
+  .col-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .col-thumb-ph { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 36px; font-weight: 700; }
+  .col-cbody { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+  .col-ctop { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .col-ctop img, .col-ctop .o-ph { width: 38px; height: 38px; border-radius: 9px; flex: none; object-fit: contain; background: var(--surface-2); border: 1px solid var(--border); }
+  .col-ctop .o-ph { display: grid; place-items: center; font-weight: 700; color: var(--muted); font-size: 16px; }
+  .col-cttl { min-width: 0; flex: 1; }
+  .col-cttl h3 { font-size: 16px; margin: 0; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .col-cttl h3 a { text-decoration: none; }
+  .col-cttl h3 a:hover { color: var(--accent); }
+  .col-cttl p { font-size: 12px; color: var(--muted); margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .col-cdesc { font-size: 13.5px; color: var(--muted); line-height: 1.55; margin: 0;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .col-cacts { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; flex-wrap: wrap; }
+  .col-cacts .btn { flex: 1; justify-content: center; padding: 8px 12px; font-size: 13px; min-height: 38px; }
+  .col-hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; margin: 0 0 36px; }
+  .col-hub-card { display: flex; flex-direction: column; text-decoration: none; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); min-width: 0;
+    transition: border-color .16s, transform .18s; }
+  @media (hover: hover) { .col-hub-card:hover { border-color: var(--accent); transform: translateY(-2px); } }
+  .col-hub-body { padding: 16px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .col-hub-body h2 { font-size: 17px; margin: 0; line-height: 1.35; }
+  .col-hub-body p { font-size: 13.5px; color: var(--muted); margin: 0; line-height: 1.55; }
+  .col-hub-cnt { font-size: 12px; font-weight: 600; color: var(--accent); margin-top: auto; padding-top: 6px; }
+  .col-tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
+    box-shadow: var(--shadow); margin: 0 0 10px; -webkit-overflow-scrolling: touch; }
+  .col-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px; }
+  .col-tbl th, .col-tbl td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+  .col-tbl th { background: var(--surface-2); font-size: 12px; font-weight: 600; color: var(--muted); }
+  .col-tbl tr:last-child td { border-bottom: 0; }
+  .col-tbl a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .col-tbl a:hover { text-decoration: underline; }
+  .col-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 36px; }
+  @media (max-width: 640px) {
+    .col-grid, .col-hub-grid { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+    .col-cacts .btn { min-height: 42px; }
+  }
 `;
 // 방문·다운로드 통계(첫 페이지와 같은 방식)와, 기억한 언어가 이 페이지와 다르면 그 언어 페이지로 이동
 const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
@@ -568,10 +644,21 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
     const ig = document.getElementById('install-guide');
     if (ig) ig.open = true;
   }
+  const getRef = () => {
+    try {
+      const u = new URLSearchParams(location.search).get('utm_source');
+      if (u) return String(u).toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 60) || 'utm';
+      if (document.referrer) {
+        const h = new URL(document.referrer).hostname.replace(/^www\\./, '').toLowerCase();
+        if (h && h !== location.hostname.replace(/^www\\./, '').toLowerCase() && h !== 'minary.studio' && h !== 'minaryhub.github.io') return h.slice(0, 80);
+      }
+    } catch {}
+    return 'direct';
+  };
   const track = (ev) => { if (off) return false; const b = JSON.stringify({ ...ev, vid });
     try { if (navigator.sendBeacon && navigator.sendBeacon(S, new Blob([b], { type: 'text/plain' }))) return true; } catch {}
     fetch(S, { method: 'POST', body: b, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {}); return true; };
-  track({ type: 'visit' });${webAppName ? `
+  track({ type: 'visit', ref: getRef(), path: (location.pathname || '/').slice(0, 80) });${webAppName ? `
   const WF = /^(web|웹 앱 실행|open the web app)$/i;
   let webClickN = null;
   const paintWebClick = (n) => {
@@ -1046,16 +1133,28 @@ function faqItemsFor(r, lang) {
   return list.slice(0, 4);
 }
 
-// 앱당 관련 앱 12개만 집중 연결 (같은 탭·카테고리 우선 + 순환 이웃 포함으로 내부 링크 그래프 100% 연결 유지, 보일러플레이트 중복 축소)
+// 앱당 관련 앱 12개만 집중 연결 (같은 컬렉션·주제 태그·카테고리·탭 우선 + 순환 이웃 포함으로 내부 링크 그래프 100% 연결 유지)
 function relatedReposFor(r, idx, limit = 12) {
   const sameTab = isWebApp(r);
+  const myCols = new Set((collectionsByApp.get(r.name.toLowerCase()) || []).map((c) => c.slug));
+  const myTopics = new Set((r.topics || []).map((x) => String(x).toLowerCase()));
+  const score = (x) => {
+    let s = 0;
+    if ((collectionsByApp.get(x.name.toLowerCase()) || []).some((c) => myCols.has(c.slug))) s += 6;
+    let topicHits = 0;
+    for (const tp of (x.topics || [])) {
+      if (myTopics.has(String(tp).toLowerCase())) topicHits++;
+    }
+    s += Math.min(8, topicHits * 2);
+    if (x.category && x.category === r.category) s += 2;
+    if (isWebApp(x) === sameTab) s += 3;
+    return s;
+  };
   const scored = repos
-    .map((x, i) => ({ x, i }))
-    .filter(({ x }) => x !== r)
+    .map((x, i) => ({ x, i, s: x === r ? -1 : score(x) }))
+    .filter((o) => o.s >= 0)
     .sort((a, b) => {
-      const sA = (isWebApp(a.x) === sameTab ? 4 : 0) + (a.x.category && a.x.category === r.category ? 2 : 0);
-      const sB = (isWebApp(b.x) === sameTab ? 4 : 0) + (b.x.category && b.x.category === r.category ? 2 : 0);
-      if (sA !== sB) return sB - sA;
+      if (a.s !== b.s) return b.s - a.s;
       const dA = (a.i - idx + repos.length) % repos.length;
       const dB = (b.i - idx + repos.length) % repos.length;
       return dA - dB;
@@ -1078,10 +1177,13 @@ function appPage(r, lang, idx = 0) {
     desc && desc.length >= 40 ? desc : [desc, first].filter(Boolean).join(desc ? ' — ' : '') || `${name} — ${subtitle || kindText}`,
   );
   const shots = shotsFor(r, lang);
-  // Share previews: prefer PNG/JPEG/GIF, then WebP screenshot/icon before falling back to site og.png.
+  // Share previews: prefer generated 1200x630 OG card PNG, then PNG/JPEG/GIF screenshot, WebP screenshot/icon, or site og.png.
+  const ogRel = `og/app-${slugOf(r.name)}-${lang}.png`;
   const common = (u) => /\.(png|jpe?g|gif)(\?|$)/i.test(u || '');
   const imgOk = (u) => /\.(png|jpe?g|gif|webp)(\?|$)/i.test(u || '');
-  const image = abs(shots.find(common) || shots.find(imgOk)) || (imgOk(r.icon) ? abs(r.icon) : '') || ogImage;
+  const image = existsSync(`${SITE_DIR}/${ogRel}`)
+    ? siteUrl + ogRel
+    : abs(shots.find(common) || shots.find(imgOk)) || (imgOk(r.icon) ? abs(r.icon) : '') || ogImage;
   const rel = r.release;
   const platforms = osList(r);
   const hasWin = platforms.includes('Windows');
@@ -1216,7 +1318,13 @@ ${THEME_INIT_SCRIPT}
     <p class="wip-note"><span>${lang === 'ko'
       ? '이 앱은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.'
       : 'This app is still a work in progress. Your feedback and suggestions help make it better with every update.'}</span> <button type="button" class="wip-btn" data-contact data-contact-custom data-app="${esc(r.name)}">${lang === 'ko' ? '의견 남기기 →' : 'Send feedback →'}</button></p>
-    ${others ? `<h2>${esc(t.more)}</h2><ul class="others">${others}</ul>` : ''}
+    ${others ? (() => {
+      const myCols = collectionsByApp.get(r.name.toLowerCase()) || [];
+      const colPills = myCols.length
+        ? `<div class="col-pills">${myCols.map((c) => `<a class="col-pill" href="${esc(colPath(c, lang))}">📂 ${esc(loc(c, 'title', lang))}</a>`).join('')}</div>`
+        : '';
+      return `<h2>${esc(t.more)}</h2>${colPills}<ul class="others">${others}</ul>`;
+    })() : ''}
   </main>
   <footer>
     <span></span>
@@ -1246,6 +1354,261 @@ for (let i = 0; i < repos.length; i++) {
     priority: '0.8',
     images: Object.fromEntries(LANGS.map((l) => [l, shotsFor(r, l).slice(0, 5).map(abs)])),
   });
+}
+
+// ── 주제별 큐레이션 컬렉션 페이지 (/collections/, /collections/<slug>/, /ko/...) ──
+function collectionMembers(c) {
+  return (c.apps || []).map((n) => repoByName.get(String(n).toLowerCase())).filter(Boolean);
+}
+
+function collectionPage(c, lang) {
+  const t = T[lang], path = colPath(c, lang);
+  const alt = { en: colPath(c, 'en'), ko: colPath(c, 'ko') };
+  const members = collectionMembers(c);
+  const colTitle = loc(c, 'title', lang);
+  const subtitle = loc(c, 'subtitle', lang);
+  const desc = loc(c, 'description', lang) || subtitle;
+  const pageTitle = `${colTitle} | ${title}`;
+  const keywords = (lang === 'ko' ? c.keywordsKo : c.keywordsEn) || '';
+  const ogRel = `og/col-${c.slug}-${lang}.png`;
+  const firstShot = members.map((m) => shotsFor(m, lang)[0]).find(Boolean) || '';
+  const image = existsSync(`${SITE_DIR}/${ogRel}`) ? siteUrl + ogRel : abs(firstShot) || ogImage;
+  const faqs = ((lang === 'ko' ? c.faqKo : c.faqEn) || []).filter((x) => x && x.q && x.a);
+  const webCount = members.filter((m) => m.web).length;
+  const dlCount = members.filter((m) => m.release?.assets?.length).length;
+
+  const cards = members.map((m) => {
+    const mn = nameOf(m, lang);
+    const ms = loc(m, 'subtitle', lang) || t.kind(m);
+    const md = loc(m, 'description', lang) || ms;
+    const shot = shotsFor(m, lang)[0] || '';
+    const href = appPath(m, lang);
+    return `<article class="col-card">
+      <a class="col-thumb" href="${esc(href)}">${shot ? `<img src="${esc(shot)}" alt="${esc(t.shotAlt(mn, 1))}" loading="lazy">` : `<span class="col-thumb-ph">${esc((mn || '?')[0])}</span>`}</a>
+      <div class="col-cbody">
+        <div class="col-ctop">${m.icon ? `<img src="${esc(m.icon)}" alt="" loading="lazy">` : `<span class="o-ph">${esc((mn || '?')[0])}</span>`}<div class="col-cttl"><h3><a href="${esc(href)}">${esc(mn)}</a></h3><p>${esc(ms)}</p></div></div>
+        <p class="col-cdesc">${esc(md)}</p>
+        <div class="col-cacts">
+          ${m.web ? `<a class="btn primary" href="${esc(m.web)}" data-app="${esc(m.name)}" data-file="web" target="_blank" rel="noopener">${esc(t.run)}</a>` : ''}
+          <a class="btn${m.web ? '' : ' primary'}" href="${esc(href)}">${lang === 'ko' ? '자세히 보기' : 'Details'}</a>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+
+  const tblRows = members.map((m) => {
+    const mn = nameOf(m, lang);
+    const ms = loc(m, 'subtitle', lang) || loc(m, 'description', lang);
+    const plats = osList(m).join(', ') || (m.web ? 'Web' : '-');
+    const act = m.web
+      ? `<a href="${esc(m.web)}" data-app="${esc(m.name)}" data-file="web" target="_blank" rel="noopener">${lang === 'ko' ? '실행 ↗' : 'Launch ↗'}</a>`
+      : `<a href="${esc(appPath(m, lang))}#downloads">${lang === 'ko' ? '다운로드' : 'Download'}</a>`;
+    return `<tr><td><a href="${esc(appPath(m, lang))}">${esc(mn)}</a></td><td>${esc(ms)}</td><td>${esc(plats)}</td><td>${act}</td></tr>`;
+  }).join('');
+
+  const faqHtml = faqs.length
+    ? `<section class="faq"><h2 id="faq">${esc(t.faq)}</h2><div class="changelog">${faqs.map((f) =>
+        `<details class="rel-note" open><summary><span class="rel-tag">${esc(f.q)}</span></summary><div class="rel-note-body"><p>${esc(f.a)}</p></div></details>`
+      ).join('')}</div></section>`
+    : '';
+
+  const otherCols = collections.filter((x) => x.slug !== c.slug)
+    .map((x) => `<a class="col-pill" href="${esc(colPath(x, lang))}">${esc(loc(x, 'title', lang))}</a>`).join('');
+
+  const graph = [
+    org,
+    website,
+    {
+      '@type': 'CollectionPage', '@id': siteUrl + path + '#page', url: siteUrl + path, name: pageTitle, description: clip(desc), inLanguage: lang,
+      isPartOf: { '@id': siteUrl + '#website' },
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: members.map((m, idx) => ({ '@type': 'ListItem', position: idx + 1, url: siteUrl + appPath(m, lang), name: nameOf(m, lang) })),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: title, item: siteUrl + home(lang) },
+        { '@type': 'ListItem', position: 2, name: t.collections, item: siteUrl + colHome(lang) },
+        { '@type': 'ListItem', position: 3, name: colTitle, item: siteUrl + path },
+      ],
+    },
+    ...(faqs.length ? [{
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    }] : []),
+  ];
+
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<base href="${baseFor(path)}">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+${headTags({ lang, path, pageTitle, desc: clip(desc), image, alt, keywords })}
+${ld({ '@context': 'https://schema.org', '@graph': graph })}
+<link rel="icon" type="image/webp" href="logo.webp">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${THEME_INIT_SCRIPT}
+<style>${style}${APP_CSS}${COL_CSS}</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="home" href="${home(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
+    <nav class="top-nav" aria-label="Sections">
+      <a href="${home(lang) || './'}">Apps</a>
+      ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
+      <a href="${colHome(lang)}" aria-current="section">${esc(t.collections)}</a>
+      <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
+    </nav>
+    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
+  </header>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${home(lang) || './'}">${esc(title)}</a> › <a href="${colHome(lang)}">${esc(t.collections)}</a> › ${esc(colTitle)}</nav>
+  <main class="app">
+    <section class="col-hero">
+      <h1>${esc(colTitle)}</h1>
+      <p class="lead">${esc(desc)}</p>
+      <div class="col-meta">
+        <span class="hero-pill trust">${lang === 'ko' ? `✓ 100% 무료 · 회원가입 없음 · 총 ${members.length}개 앱` : `✓ 100% Free · No sign-up · ${members.length} apps`}</span>
+        ${webCount ? `<span class="hero-pill">${lang === 'ko' ? `🌐 브라우저 즉시 실행 ${webCount}종` : `🌐 ${webCount} in browser`}</span>` : ''}
+        ${dlCount ? `<span class="hero-pill">${lang === 'ko' ? `⬇ 설치형 앱 ${dlCount}종` : `⬇ ${dlCount} desktop/mobile`}</span>` : ''}
+      </div>
+    </section>
+    <div class="col-grid">${cards}</div>
+    <h2>${lang === 'ko' ? '한눈에 비교하기' : 'Quick Comparison'}</h2>
+    <div class="col-tbl-wrap"><table class="col-tbl"><thead><tr><th>${lang === 'ko' ? '앱' : 'App'}</th><th>${lang === 'ko' ? '핵심 특징' : 'Highlights'}</th><th>${esc(t.platforms)}</th><th>${lang === 'ko' ? '바로가기' : 'Action'}</th></tr></thead><tbody>${tblRows}</tbody></table></div>
+    ${faqHtml}
+    ${otherCols ? `<h2>${lang === 'ko' ? '다른 주제별 모음' : 'More collections'}</h2><div class="col-links">${otherCols}</div>` : ''}
+  </main>
+  <footer>
+    <span></span>
+    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
+    <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
+  </footer>
+</div>
+${appScript(lang, alt)}
+<script src="contact.js?v=${ver}" defer></script>
+</body>
+</html>
+`;
+}
+
+function collectionHubPage(lang) {
+  const t = T[lang], path = colHome(lang);
+  const alt = { en: colHome('en'), ko: colHome('ko') };
+  const pageTitle = lang === 'ko'
+    ? `주제별 무료 앱·3D 시뮬레이터 모음 | ${title}`
+    : `Curated Collections of Free Apps & 3D Simulators | ${title}`;
+  const desc = lang === 'ko'
+    ? '과학·우주 3D 시뮬레이터, 무료 CAD/CAE/CFD 공학 도구, 실시간 지구본, 개발자·네트워크 유틸리티, 창작·게임, Windows 생산성 도구까지 주제별로 묶어 탐색하세요.'
+    : 'Browse Minary Studio apps grouped by topic: 3D science simulators, free engineering CAD/CAE/CFD tools, live 3D globes, developer & network tools, creative studios, and productivity utilities.';
+  const cards = collections.map((c) => {
+    const members = collectionMembers(c);
+    const ogRel = `og/col-${c.slug}-${lang}.png`;
+    const thumb = existsSync(`${SITE_DIR}/${ogRel}`)
+      ? ogRel
+      : (members.map((m) => shotsFor(m, lang)[0]).find(Boolean) || '');
+    return `<a class="col-hub-card" href="${esc(colPath(c, lang))}">
+      <div class="col-thumb">${thumb ? `<img src="${esc(thumb)}" alt="${esc(loc(c, 'title', lang))}" loading="lazy">` : `<span class="col-thumb-ph">📂</span>`}</div>
+      <div class="col-hub-body">
+        <h2>${esc(loc(c, 'title', lang))}</h2>
+        <p>${esc(loc(c, 'subtitle', lang))}</p>
+        <span class="col-hub-cnt">${lang === 'ko' ? `무료 앱 ${members.length}종 보기 →` : `Explore ${members.length} free apps →`}</span>
+      </div>
+    </a>`;
+  }).join('');
+  const graph = [
+    org,
+    website,
+    {
+      '@type': 'CollectionPage', '@id': siteUrl + path + '#page', url: siteUrl + path, name: pageTitle, description: clip(desc), inLanguage: lang,
+      isPartOf: { '@id': siteUrl + '#website' },
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: collections.map((c, idx) => ({ '@type': 'ListItem', position: idx + 1, url: siteUrl + colPath(c, lang), name: loc(c, 'title', lang) })),
+      },
+    },
+  ];
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<base href="${baseFor(path)}">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+${headTags({ lang, path, pageTitle, desc: clip(desc), image: ogImage, alt })}
+${ld({ '@context': 'https://schema.org', '@graph': graph })}
+<link rel="icon" type="image/webp" href="logo.webp">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+${THEME_INIT_SCRIPT}
+<style>${style}${APP_CSS}${COL_CSS}</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="home" href="${home(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
+    <nav class="top-nav" aria-label="Sections">
+      <a href="${home(lang) || './'}">Apps</a>
+      ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
+      <a href="${colHome(lang)}" aria-current="section">${esc(t.collections)}</a>
+      <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
+    </nav>
+    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
+  </header>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${home(lang) || './'}">${esc(title)}</a> › ${esc(t.collections)}</nav>
+  <main class="app">
+    <section class="col-hero">
+      <h1>${lang === 'ko' ? '주제별 무료 앱 모음' : 'Curated App Collections'}</h1>
+      <p class="lead">${esc(desc)}</p>
+    </section>
+    <div class="col-hub-grid">${cards}</div>
+  </main>
+  <footer>
+    <span></span>
+    <span class="foot-r"><a class="sponsor-btn" href="${esc(sponsorUrl)}" target="_blank" rel="noopener"><span class="hrt" aria-hidden="true">♥</span><span>${lang === 'ko' ? '후원하기' : 'Sponsor'}</span></a>
+    <a class="contact-link" href="rss.xml" target="_blank" rel="noopener" title="RSS Feed">RSS</a>
+    <button type="button" class="contact-link" data-contact>${lang === 'ko' ? '문의하기' : 'Contact'}</button>
+    <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
+  </footer>
+</div>
+${appScript(lang, alt)}
+<script src="contact.js?v=${ver}" defer></script>
+</body>
+</html>
+`;
+}
+
+if (collections.length) {
+  for (const lang of LANGS) {
+    const hubPath = colHome(lang);
+    await mkdir(`${SITE_DIR}/${hubPath}`, { recursive: true });
+    await writeFile(`${SITE_DIR}/${hubPath}index.html`, collectionHubPage(lang));
+  }
+  pages.push({ alt: { en: colHome('en'), ko: colHome('ko') }, lastmod: maxDate([appsLastmod, webLastmod], generated), priority: '0.85' });
+  for (const c of collections) {
+    for (const lang of LANGS) {
+      const p = colPath(c, lang);
+      await mkdir(`${SITE_DIR}/${p}`, { recursive: true });
+      await writeFile(`${SITE_DIR}/${p}index.html`, collectionPage(c, lang));
+    }
+    const members = collectionMembers(c);
+    pages.push({
+      alt: { en: colPath(c, 'en'), ko: colPath(c, 'ko') },
+      lastmod: maxDate(members.map((r) => r.release?.publishedAt || r.pushedAt), generated),
+      priority: '0.85',
+    });
+  }
 }
 
 // ── Thinks 글 읽기 페이지 (/thinks/<slug>/, /ko/thinks/<slug>/) ──
@@ -2264,10 +2627,24 @@ const llmsLines = [
   `- Site (EN): ${siteUrl}`,
   `- Site (KO): ${siteUrl}ko/`,
   ...(webRepos.length ? [`- Web apps (EN/KO): ${siteUrl}web/ · ${siteUrl}ko/web/`] : []),
+  ...(collections.length ? [`- Collections (EN/KO): ${siteUrl}collections/ · ${siteUrl}ko/collections/`] : []),
   `- Thinks (EN/KO): ${siteUrl}thinks/ · ${siteUrl}ko/thinks/`,
   `- Sitemap: ${siteUrl}sitemap.xml`,
   `- RSS Feed: ${siteUrl}rss.xml`,
   '',
+  ...(collections.length ? [
+    '## Collections',
+    '',
+    ...collections.map((c) => [
+      `### ${loc(c, 'title', 'en')} (${loc(c, 'title', 'ko')})`,
+      `- EN: ${siteUrl}${colPath(c, 'en')}`,
+      `- KO: ${siteUrl}${colPath(c, 'ko')}`,
+      `- Summary (EN): ${loc(c, 'subtitle', 'en')}`,
+      `- 요약 (KO): ${loc(c, 'subtitle', 'ko')}`,
+      `- Apps (${collectionMembers(c).length}): ${collectionMembers(c).map((m) => m.name).join(', ')}`,
+      '',
+    ].join('\n')),
+  ] : []),
   '## Apps',
   '',
   ...repos.map((r) => {

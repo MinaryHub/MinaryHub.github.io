@@ -125,8 +125,8 @@
   .recon { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
   .recon b { color: var(--text); }
   .rel-body { padding: 0 14px 12px; overflow-x: auto; }
-  .rel-body table { min-width: 560px; table-layout: fixed; }
-  .rel-body th:nth-child(1) { width: 20%; } .rel-body th:nth-child(2) { width: 20%; } .rel-body th:nth-child(3) { width: 14%; }
+  .rel-body table { min-width: 440px; table-layout: fixed; }
+  .rel-body th:nth-child(1) { width: 24%; } .rel-body th:nth-child(2) { width: 22%; }
   .chip { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); margin: 0 4px 2px 0; white-space: nowrap; }
   .chip b { color: var(--text); font-weight: 600; }
   .pre { color: #c98a12; font-size: 12px; margin-left: 4px; }
@@ -188,7 +188,7 @@
   <main id="main"><div class="state">불러오는 중…</div></main>
   <section class="panel" id="rel" style="margin-top:16px"><h2>앱 버전별 다운로드</h2><div class="state" style="padding:24px 0">불러오는 중…</div></section>
   <section class="panel" id="thinks" style="margin-top:16px" hidden><h2>Thinks 현황</h2></section>
-  <footer>방문자는 브라우저별 익명 ID로 셉니다(IP 미저장). 국가는 접속 IP로 서버가 판별한 값입니다. 다운로드 수는 GitHub 릴리스 파일의 누적 다운로드 기준이라 사이트를 거치지 않은 직접 다운로드와 앱의 자동 업데이트도 포함합니다. "사이트 다운로드 클릭"은 설치 파일 버튼을 누른 횟수, "웹 앱 실행"은 Web 탭 앱의 실행 버튼을 누른 횟수(기간별)이며 일별 추이 막대에는 둘이 함께 표시됩니다. · <a href="./">Apps</a> · <a href="web/">웹</a> · <a href="thinks/">Thinks</a> · <a href="settings.html">앱 공개 설정</a></footer>
+  <footer>모든 지표·표·버전별 다운로드·Thinks 현황은 상단에서 선택한 기간 기준으로만 표시됩니다. 방문자는 브라우저별 익명 ID로 셉니다(IP 미저장). 국가는 접속 IP로 서버가 판별한 값입니다. "사이트 다운로드 클릭"은 설치 파일 버튼을 누른 횟수, "웹 앱 실행"은 Web 탭 앱의 실행 버튼을 누른 횟수이며, 추이 막대에는 둘이 함께 표시됩니다. · <a href="./">Apps</a> · <a href="web/">웹</a> · <a href="thinks/">Thinks</a> · <a href="settings.html">앱 공개 설정</a></footer>
 </div>
 <script>
 (() => {
@@ -206,9 +206,9 @@
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
   };
 
-  // 사이트 클릭(서버 집계), GitHub 누적(downloads.json), 전체 앱 메타(repos.json), Thinks(thinks.json)
+  // 사이트 클릭(서버 집계), 릴리스 파일→버전 매핑(downloads.json), 전체 앱 메타(repos.json), Thinks(thinks.json)
   let cur = null, curDays = 30, loadSeq = 0, dl = null, dlErr = null, meta = {}, thinks = null;
-  let chartMetric = 'all', chartBucket = null, chartRO = null, appsMode = 'range';
+  let chartMetric = 'all', chartBucket = null, chartRO = null;
   const METRICS = {
     visitors: { label: '방문자', unit: '명', cls: 'bar', color: 'var(--accent)', lblCls: 'c-visitors' },
     visits: { label: '방문 수', unit: '회', cls: 'bar-v', color: 'var(--visits)', lblCls: 'c-visits' },
@@ -556,32 +556,7 @@
 
   function appsPanelHtml(s, days) {
     const lbl = days === 1 ? '최근 24시간' : `최근 ${days}일`;
-    const mode = (appsMode === 'total' && dl) ? 'total' : 'range';
-    const subTxt = mode === 'total' ? '(Apps 탭 · 누적 GitHub 릴리스)' : `(Apps 탭 · ${lbl})`;
-    const toggle = dl
-      ? `<div class="seg" role="group" aria-label="앱별 다운로드 기준"><button type="button" data-apps-mode="range" aria-pressed="${mode === 'range'}">기간 클릭</button><button type="button" data-apps-mode="total" aria-pressed="${mode === 'total'}">GitHub 누적</button></div>`
-      : '';
-    const head = `<div class="chart-head"><h2>앱별 다운로드 <span class="sub">${subTxt}</span></h2>${toggle}</div>`;
-
-    if (mode === 'total') {
-      const apps = mergeApps(dl, s).filter((a) => !isWebOnly(a));
-      if (!apps.length) return `<section class="panel" id="appsPanel">${head}<div class="empty">아직 다운로드 기록이 없습니다.</div></section>`;
-      const ghTotal = dl.apps.reduce((n, a) => n + a.total, 0);
-      const maxG = Math.max(1, ...apps.map((a) => a.total));
-      const maxK = Math.max(1, ...apps.map((a) => Math.max(0, (a.clicks?.downloads || 0) - webClicks(a.clicks))));
-      const topVersions = (a) => a.releases.filter((v) => v.total).slice(0, 3).map((v) => `${esc(v.tag)} ${num(v.total)}`).join(' · ');
-      const rows = apps.map((a) => {
-        const att = attribute(a), clickN = Math.max(0, (a.clicks?.downloads || 0) - att.web);
-        const line = a.releases.length ? topVersions(a) + (att.web ? `${topVersions(a) ? ' · ' : ''}웹 실행 ${num(att.web)}` : '')
-          : (att.other ? `기타 ${num(att.other)}` : '');
-        const pct = fmtPct(a.total, ghTotal);
-        return `<tr><td>${esc(a.displayName)}<div class="meter"><span style="width:${(a.total ? a.total / maxG : clickN / maxK * 0.2) * 100}%"></span></div>
-          <div class="files">${line || '&nbsp;'}</div></td>
-          <td class="n${a.total ? '' : ' zero'}">${a.releases.length ? num(a.total) : '—'}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n${clickN ? '' : ' zero'}">${num(clickN)}</td></tr>`;
-      }).join('');
-      const clickColLbl = days === 1 ? '24시간' : `${days}일`;
-      return `<section class="panel" id="appsPanel">${head}<table><thead><tr><th>앱</th><th class="n">누적</th><th class="n">사이트 클릭 (${clickColLbl})</th></tr></thead><tbody>${rows}</tbody></table></section>`;
-    }
+    const head = `<div class="chart-head"><h2>앱별 다운로드 <span class="sub">(Apps 탭 · ${lbl})</span></h2></div>`;
 
     const merged = dl
       ? mergeApps(dl, s).filter((a) => !isWebOnly(a))
@@ -594,9 +569,7 @@
       return { ...a, clickN, nonWebFiles, people };
     });
     const active = items.filter((a) => a.clickN > 0)
-      .sort((a, b) => b.clickN - a.clickN || (b.people || 0) - (a.people || 0) || b.total - a.total || a.displayName.localeCompare(b.displayName, 'ko'));
-    const zeros = items.filter((a) => a.clickN === 0)
-      .sort((a, b) => b.total - a.total || a.displayName.localeCompare(b.displayName, 'ko'));
+      .sort((a, b) => b.clickN - a.clickN || (b.people || 0) - (a.people || 0) || a.displayName.localeCompare(b.displayName, 'ko'));
 
     if (!active.length) return `<section class="panel" id="appsPanel">${head}<div class="empty">${lbl} 다운로드 클릭 기록이 없습니다.</div></section>`;
 
@@ -609,25 +582,10 @@
         : '';
       return `<tr><td>${esc(a.displayName)}<div class="meter"><span style="width:${(a.clickN / maxClick) * 100}%"></span></div>${filesLine ? `<div class="files">${filesLine}</div>` : ''}</td>
         <td class="n">${num(a.clickN)}${pct ? `<span class="pct">${pct}</span>` : ''}</td>
-        <td class="n${a.people ? '' : ' zero'}">${a.people != null ? num(a.people) : '—'}</td>
-        ${dl ? `<td class="n${a.total ? '' : ' zero'}">${a.releases.length ? num(a.total) : '—'}</td>` : ''}</tr>`;
+        <td class="n${a.people ? '' : ' zero'}">${a.people != null ? num(a.people) : '—'}</td></tr>`;
     }).join('');
-    const zeroRows = zeros.map((a) =>
-      `<tr><td>${esc(a.displayName)}<div class="meter"><span style="width:0%"></span></div></td>
-        <td class="n zero">0</td>
-        <td class="n zero">0</td>
-        ${dl ? `<td class="n${a.total ? '' : ' zero'}">${a.releases.length ? num(a.total) : '—'}</td>` : ''}</tr>`
-    ).join('');
-    const thead = `<thead><tr><th>앱</th><th class="n" title="${lbl} 사이트 다운로드 버튼 클릭 수">클릭</th><th class="n">사람</th>${dl ? '<th class="n" title="GitHub 릴리스 전체 누적 다운로드 (기간 무관)">누적</th>' : ''}</tr></thead>`;
-    const zeroBtn = zeros.length ? `<button class="more" type="button" data-show-zero>클릭 없는 앱 ${zeros.length}개 더 보기</button>` : '';
-    return `<section class="panel" id="appsPanel">${head}<table>${thead}<tbody>${activeRows}</tbody>${zeros.length ? `<tbody hidden>${zeroRows}</tbody>` : ''}</table>${zeroBtn}</section>`;
-  }
-
-  function refreshAppsPanel() {
-    if (!cur) return;
-    const p = $('#appsPanel');
-    if (!p) return;
-    p.outerHTML = appsPanelHtml(cur, curDays);
+    const thead = `<thead><tr><th>앱</th><th class="n" title="${lbl} 사이트 다운로드 버튼 클릭 수">클릭</th><th class="n">사람</th></tr></thead>`;
+    return `<section class="panel" id="appsPanel">${head}<table>${thead}<tbody>${activeRows}</tbody></table></section>`;
   }
 
   function bindChartResize() {
@@ -673,31 +631,30 @@
       const isToday = days === 1;
       const lbl = isToday ? '최근 24시간' : `최근 ${days}일`;
       $('#sub').textContent = since
-        ? (isToday ? `${since}부터 수집 · 오늘 (${todayKey}, KST) 기준` : `${since}부터 수집 · 최근 ${days}일 기준`)
+        ? (isToday ? `오늘 (${todayKey}, KST) · 최근 24시간 기준` : `${lbl} 기준 (수집 시작: ${since})`)
         : '아직 수집된 기록이 없습니다';
       const maxC = Math.max(1, ...s.countries.map((c) => c.visitors));
       const sumC = s.countries.reduce((n, c) => n + c.visitors, 0);
-      const ghTotal = dl ? dl.apps.reduce((n, a) => n + a.total, 0) : 0;
+      const curVisitors = isToday ? todayRec.visitors : s.range.visitors;
+      const curVisits = isToday ? todayRec.visits : s.range.visits;
       const webSum = s.apps.reduce((n, a) => n + webClicks(a), 0);
       const dlClickSum = Math.max(0, s.range.downloads - webSum);
-      const webApps = webAppRows(s);
-      const maxW = Math.max(1, ...webApps.map((w) => w.runs));
-      const webPanel = `<section class="panel" style="margin-top:16px"><h2>웹 앱 실행 <span class="sub">(Web 탭 · ${lbl})</span></h2>${webApps.length
-        ? `<table><thead><tr><th>웹 앱</th><th class="n">실행</th><th class="n">사람</th></tr></thead><tbody>${webApps.map((w) => {
+      const activeWeb = webAppRows(s).filter((w) => w.runs > 0);
+      const maxW = Math.max(1, ...activeWeb.map((w) => w.runs));
+      const webPanel = `<section class="panel" style="margin-top:16px"><h2>웹 앱 실행 <span class="sub">(Web 탭 · ${lbl})</span></h2>${activeWeb.length
+        ? `<table><thead><tr><th>웹 앱</th><th class="n">실행</th><th class="n">사람</th></tr></thead><tbody>${activeWeb.map((w) => {
           const pct = fmtPct(w.runs, webSum);
-          return `<tr><td>${esc(w.label)}<div class="meter m-web"><span style="width:${w.runs ? w.runs / maxW * 100 : 0}%"></span></div></td>
-            <td class="n${w.runs ? '' : ' zero'}">${num(w.runs)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n${w.people ? '' : ' zero'}">${w.people != null ? num(w.people) : '—'}</td></tr>`;
+          return `<tr><td>${esc(w.label)}<div class="meter m-web"><span style="width:${w.runs / maxW * 100}%"></span></div></td>
+            <td class="n">${num(w.runs)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n${w.people ? '' : ' zero'}">${w.people != null ? num(w.people) : '—'}</td></tr>`;
         }).join('')}</tbody></table>`
-        : '<div class="empty">아직 웹 앱 실행 기록이 없습니다.</div>'}</section>`;
+        : `<div class="empty">${lbl} 웹 앱 실행 기록이 없습니다.</div>`}</section>`;
       $('#main').innerHTML = `
         <section class="kpis">
-          <div class="kpi"><div class="l">${isToday ? '오늘 방문자' : '방문자'}</div><div class="v">${num(isToday ? todayRec.visitors : s.range.visitors)}</div><div class="s">${isToday ? `최근 24시간 ${num(s.range.visitors)} · ` : `오늘 ${num(todayRec.visitors)} · `}전체 ${num(s.all.visitors)}</div></div>
-          <div class="kpi"><div class="l">${isToday ? '오늘 방문 수' : '방문 수'}</div><div class="v">${num(isToday ? todayRec.visits : s.range.visits)}</div><div class="s">${isToday ? `최근 24시간 ${num(s.range.visits)} · ` : `오늘 ${num(todayRec.visits)} · `}전체 ${num(s.all.visits)}</div></div>
-          ${dl
-            ? `<div class="kpi"><div class="l">다운로드 (누적)</div><div class="v">${num(ghTotal)}</div><div class="s">GitHub 릴리스 파일 · 사이트 밖 포함</div></div>`
-            : `<div class="kpi"><div class="l">다운로드·실행 클릭</div><div class="v">${num(isToday ? todayRec.downloads : s.range.downloads)}</div><div class="s">전체 ${num(s.all.downloads)}</div></div>`}
-          <div class="kpi"><div class="l">사이트 다운로드 클릭</div><div class="v">${num(dlClickSum)}</div><div class="s">${lbl} · 설치 파일${isToday ? ` (오늘 전체 클릭 ${num(todayRec.downloads)})` : ' 버튼'}</div></div>
-          <div class="kpi"><div class="l">웹 앱 실행</div><div class="v">${num(webSum)}</div><div class="s">${lbl} · Web 탭 ${num(webApps.length)}개</div></div>
+          <div class="kpi"><div class="l">${isToday ? '오늘 방문자' : '방문자'}</div><div class="v">${num(curVisitors)}</div><div class="s">${isToday ? `최근 24시간 ${num(s.range.visitors)}명` : `${lbl} · 일평균 ${(s.range.visitors / days).toFixed(1)}명`}</div></div>
+          <div class="kpi"><div class="l">${isToday ? '오늘 방문 수' : '방문 수'}</div><div class="v">${num(curVisits)}</div><div class="s">${lbl} · 1인당 평균 ${(curVisits / Math.max(1, curVisitors)).toFixed(1)}회</div></div>
+          <div class="kpi"><div class="l">다운로드·실행 클릭</div><div class="v">${num(s.range.downloads)}</div><div class="s">${isToday ? `최근 24시간 · 오늘(KST) ${num(todayRec.downloads)}회` : `${lbl} · 설치 + 웹 실행`}</div></div>
+          <div class="kpi"><div class="l">사이트 다운로드 클릭</div><div class="v">${num(dlClickSum)}</div><div class="s">${lbl} · 설치 파일 버튼</div></div>
+          <div class="kpi"><div class="l">웹 앱 실행</div><div class="v">${num(webSum)}</div><div class="s">${lbl} · 실행된 웹 앱 ${num(activeWeb.length)}개</div></div>
           <div class="kpi"><div class="l">접속 국가</div><div class="v">${num(s.countries.filter((c) => c.country !== '??').length)}</div><div class="s">${lbl}</div></div>
         </section>
         ${chartPanelHtml(days, todayKey)}
@@ -708,7 +665,7 @@
               const pct = fmtPct(c.visitors, sumC);
               return `<tr><td>${country(c.country)}<div class="meter m-country"><span style="width:${c.visitors / maxC * 100}%"></span></div></td>
                 <td class="n">${num(c.visitors)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n">${num(c.visits)}</td><td class="n">${num(c.downloads)}</td></tr>`;
-            }).join('')}</tbody></table>` : '<div class="empty">아직 방문 기록이 없습니다.</div>'}</section>
+            }).join('')}</tbody></table>` : `<div class="empty">${lbl} 방문 기록이 없습니다.</div>`}</section>
         </div>
         ${webPanel}
         ${(() => {
@@ -740,19 +697,20 @@
             const v = Number(x.visitors ?? x.visits) || 0;
             const pct = fmtPct(v, sumR);
             return `<tr><td>${fmtRef(x.ref)}<div class="meter m-country"><span style="width:${v / maxR * 100}%"></span></div></td><td class="n">${num(x.visitors ?? x.visits)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n">${num(x.visits ?? x.visitors)}</td></tr>`;
-          }).join('')}</tbody></table>` : '<div class="empty">아직 유입 경로 기록이 없습니다.</div>'}</section>`;
+          }).join('')}</tbody></table>` : `<div class="empty">${lbl} 유입 경로 기록이 없습니다.</div>`}</section>`;
           const pgPanel = `<section class="panel"><h2>인기 진입 페이지 <span class="sub">(${lbl})</span></h2>${pgs.length ? `<table><thead><tr><th>경로</th><th class="n">방문자</th><th class="n">방문</th></tr></thead><tbody>${pgs.map((x) => {
             const v = Number(x.visitors ?? x.visits) || 0;
             const pct = fmtPct(v, sumP);
             const p = String(x.path || '/');
             const href = p.startsWith('/') ? p : '/' + p;
             return `<tr><td><a href="${esc(href)}" target="_blank" rel="noopener">${esc(p)}</a><div class="meter m-web"><span style="width:${v / maxP * 100}%"></span></div></td><td class="n">${num(x.visitors ?? x.visits)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n">${num(x.visits ?? x.visitors)}</td></tr>`;
-          }).join('')}</tbody></table>` : '<div class="empty">아직 진입 페이지 기록이 없습니다.</div>'}</section>`;
+          }).join('')}</tbody></table>` : `<div class="empty">${lbl} 진입 페이지 기록이 없습니다.</div>`}</section>`;
           return `<div class="two" style="margin-top:16px">${refPanel}${pgPanel}</div>`;
         })()}`;
       drawChart(s, days);
       bindChartResize();
       renderReleases();
+      renderThinks();
   }
 
   // ── 앱·버전별 다운로드: GitHub 릴리스 파일의 누적 다운로드 수 (data/downloads.json, 배포 때 갱신) ──
@@ -774,31 +732,37 @@
   function attribute(app) {
     const idx = {};
     for (const v of app.releases) for (const f of v.assets) (idx[f.name] ||= []).push(v.tag);   // 릴리스는 최신순
-    const byTag = {}, approx = new Set();
+    const byTag = {}, filesByTag = {}, approx = new Set(), otherFiles = [];
     let other = 0, listed = 0, web = 0;
     for (const f of app.clicks?.files || []) {
       listed += f.n;
       // "웹에서 바로 실행" 버튼도 다운로드 클릭으로 세어져 왔다 (파일 이름이 'web' 또는 옛 표기)
       if (WEB_FILE.test(f.file)) { web += f.n; continue; }
       const tags = idx[f.file];
-      if (!tags) { other += f.n; continue; }
-      byTag[tags[0]] = (byTag[tags[0]] || 0) + f.n;
-      if (tags.length > 1) approx.add(tags[0]);
+      if (!tags) {
+        other += f.n;
+        otherFiles.push({ name: f.file, n: f.n, os: osOf(f.file) });
+        continue;
+      }
+      const tag = tags[0];
+      byTag[tag] = (byTag[tag] || 0) + f.n;
+      (filesByTag[tag] ||= []).push({ name: f.file, n: f.n, os: osOf(f.file) });
+      if (tags.length > 1) approx.add(tag);
     }
     other += Math.max(0, (app.clicks?.downloads || 0) - listed);   // 파일 목록에 다 안 실린 클릭도 맞춰 둔다
-    return { byTag, approx, other, web };
+    return { byTag, filesByTag, approx, other, otherFiles, web };
   }
 
-  function versionRow(v, max, att) {
+  function versionRow(v, maxClick, att) {
+    const clickedFiles = [...(att.filesByTag[v.tag] || [])].sort((a, b) => b.n - a.n);
     const by = {};
-    for (const a of v.assets) by[osOf(a.name)] = (by[osOf(a.name)] || 0) + a.downloads;
+    for (const f of clickedFiles) by[f.os] = (by[f.os] || 0) + f.n;
     const chips = Object.keys(OS).filter((k) => by[k]).map((k) => `<span class="chip">${OS[k]} <b>${num(by[k])}</b></span>`).join('');
-    const files = v.assets.length ? `<details class="rel-files"><summary>파일 ${v.assets.length}개</summary><ul>${
-      [...v.assets].sort((a, b) => b.downloads - a.downloads).map((a) => `<li><span>${esc(a.name)}</span><span>${num(a.downloads)}</span></li>`).join('')}</ul></details>` : '';
+    const files = clickedFiles.length ? `<details class="rel-files"><summary>클릭 파일 ${clickedFiles.length}개</summary><ul>${
+      clickedFiles.map((f) => `<li><span>${esc(f.name)}</span><span>${num(f.n)}</span></li>`).join('')}</ul></details>` : '';
     const c = att.byTag[v.tag] || 0;
     return `<tr><td>${esc(v.tag)}${v.prerelease ? '<span class="pre">pre</span>' : ''}<div class="files">${day(v.publishedAt)}</div></td>
-      <td class="n${v.total ? '' : ' zero'}">${num(v.total)}<div class="meter"><span style="width:${v.total / max * 100}%"></span></div></td>
-      <td class="n${c ? '' : ' zero'}">${att.approx.has(v.tag) && c ? '<span class="approx" title="같은 파일 이름을 쓰는 이전 버전의 클릭이 함께 들어 있을 수 있습니다">≈</span>' : ''}${num(c)}</td>
+      <td class="n">${att.approx.has(v.tag) ? '<span class="approx" title="같은 파일 이름을 쓰는 이전 버전의 클릭이 함께 들어 있을 수 있습니다">≈</span>' : ''}${num(c)}<div class="meter"><span style="width:${c / maxClick * 100}%"></span></div></td>
       <td>${chips || '<span class="zero">—</span>'}${files}</td></tr>`;
   }
 
@@ -821,34 +785,40 @@
     const apps = d.apps.map((a) => ({ ...a, displayName: meta[a.name]?.displayName || a.displayName, clicks: clicks[a.name] || null }));
     for (const a of s?.apps || []) if (!d.apps.some((x) => x.name === a.app))
       apps.push({ name: a.app, displayName: labelOf(a.app), total: 0, releases: [], clicks: a });
-    apps.sort((a, b) => b.total - a.total || (b.clicks?.downloads || 0) - (a.clicks?.downloads || 0) || a.displayName.localeCompare(b.displayName, 'ko'));
+    apps.sort((a, b) => (b.clicks?.downloads || 0) - (a.clicks?.downloads || 0) || a.displayName.localeCompare(b.displayName, 'ko'));
     return apps;
   }
 
   function releasesPanel(d, s) {
-    const apps = mergeApps(d, s).filter((a) => !isWebOnly(a));
-    if (!apps.length) return '<div class="empty">릴리스가 있는 앱이 아직 없습니다.</div>';
-    const grand = apps.reduce((n, a) => n + a.total, 0);
-    const clickSum = apps.reduce((n, a) => n + Math.max(0, (a.clicks?.downloads || 0) - webClicks(a.clicks)), 0);
-    const kpi = s ? Math.max(0, s.range.downloads - s.apps.reduce((n, a) => n + webClicks(a), 0)) : null;
-    const tie = s ? (clickSum === kpi
-      ? `사이트 클릭 합계 <b>${num(clickSum)}</b>회는 위쪽 "사이트 다운로드 클릭"과 같은 값입니다.`
-      : `사이트 클릭 합계 <b>${num(clickSum)}</b>회 (위쪽 "사이트 다운로드 클릭" ${num(kpi)}회 중 앱별로 집계된 분).`) : '';
-    return `<div class="sub" style="margin:-6px 0 4px"><b>GitHub 누적</b>은 모든 버전의 릴리스 파일을 받은 전체 누적 횟수 총 <b>${num(grand)}</b>회(앱 ${d.apps.length}개, ${ago(d.generatedAt)} 갱신·30분마다)이며, 이 사이트를 거친 다운로드와 사이트 밖의 직접 링크·앱의 자동 업데이트 다운로드를 모두 포함합니다. 체크섬·업데이트 정보 파일은 뺐고, GitHub는 누적 값만 알려 주므로 기간 선택은 적용되지 않습니다.</div>
-      <div class="sub" style="margin:0 0 12px"><b>사이트 클릭</b>은 그중 ${curDays === 1 ? '최근 24시간' : `최근 ${curDays}일`} 동안 이 사이트의 다운로드 버튼을 거친 횟수입니다. 웹 앱 실행은 위쪽 "웹 앱 실행" 표에 따로 모았습니다. ${tie}${s ? ' 같은 파일 이름을 쓰는 버전(예: 포터블 exe)의 클릭은 가장 최신 버전에 합쳐 ≈로 표시합니다.' : ' (사이트 클릭 통계를 불러오지 못해 GitHub 누적만 표시합니다.)'}</div>` +
-      apps.map((a, i) => {
+    const lbl = curDays === 1 ? '최근 24시간' : `최근 ${curDays}일`;
+    if (!s) return '<div class="state" style="padding:24px 0">불러오는 중…</div>';
+    const apps = mergeApps(d, s)
+      .filter((a) => !isWebOnly(a))
+      .map((a) => {
         const att = attribute(a);
-        const max = Math.max(1, ...a.releases.map((v) => v.total));
-        const head = a.releases.slice(0, SHOWN), rest = a.releases.slice(SHOWN);
         const clickTot = Math.max(0, (a.clicks?.downloads || 0) - att.web);
-        const webRow = att.web ? `<tr><td colspan="2"><span class="zero">웹에서 바로 실행 (설치 없음)</span></td><td class="n">${num(att.web)}</td><td class="zero">웹 실행 클릭</td></tr>` : '';
-        const otherRow = att.other ? `<tr><td colspan="2"><span class="zero">버전을 알 수 없는 클릭</span></td><td class="n">${num(att.other)}</td><td class="zero">릴리스에 없는 파일(이전 이름·삭제된 릴리스 등)</td></tr>` : '';
-        return `<details class="rel-app"${i === 0 ? ' open' : ''}><summary><span class="nm">${esc(a.displayName)}</span><span class="sub">버전 ${a.releases.length}개</span>
-            <span class="tots"><span class="gh">GitHub 누적<b>${num(a.total)}</b></span><span>사이트 클릭<b>${num(clickTot)}</b></span></span></summary>
-          <div class="rel-body"><table><thead><tr><th>버전</th><th class="n">GitHub 누적</th><th class="n">사이트 클릭</th><th>플랫폼 · 파일</th></tr></thead>
-            <tbody>${head.map((v) => versionRow(v, max, att)).join('')}</tbody>
-            ${rest.length ? `<tbody hidden>${rest.map((v) => versionRow(v, max, att)).join('')}</tbody>` : ''}
-            <tbody>${webRow}${otherRow}</tbody></table>${rest.length ? `<button class="more" type="button">이전 버전 ${rest.length}개 더 보기</button>` : ''}</div></details>`;
+        return { ...a, att, clickTot };
+      })
+      .filter((a) => a.clickTot > 0)
+      .sort((a, b) => b.clickTot - a.clickTot || a.displayName.localeCompare(b.displayName, 'ko'));
+    if (!apps.length) return `<div class="empty">${lbl} 버전별 다운로드 클릭 기록이 없습니다.</div>`;
+    const clickSum = apps.reduce((n, a) => n + a.clickTot, 0);
+    const kpi = Math.max(0, s.range.downloads - s.apps.reduce((n, a) => n + webClicks(a), 0));
+    const tie = clickSum === kpi
+      ? `사이트 클릭 합계 <b>${num(clickSum)}</b>회는 위쪽 "사이트 다운로드 클릭"과 같은 값입니다.`
+      : `사이트 클릭 합계 <b>${num(clickSum)}</b>회 (위쪽 "사이트 다운로드 클릭" ${num(kpi)}회 중 앱별로 집계된 분).`;
+    return `<div class="sub" style="margin:-6px 0 12px">${lbl} 동안 이 사이트의 다운로드 버튼을 클릭한 앱과 버전만 표시합니다. ${tie} 같은 파일 이름을 쓰는 버전(예: 포터블 exe)의 클릭은 가장 최신 버전에 합쳐 ≈로 표시합니다.</div>` +
+      apps.map((a, i) => {
+        const att = a.att;
+        const clickedVersions = a.releases.filter((v) => (att.byTag[v.tag] || 0) > 0);
+        const maxClick = Math.max(1, ...clickedVersions.map((v) => att.byTag[v.tag] || 0), att.other || 0);
+        const otherFilesHtml = att.otherFiles.length ? `<details class="rel-files"><summary>클릭 파일 ${att.otherFiles.length}개</summary><ul>${
+          [...att.otherFiles].sort((x, y) => y.n - x.n).map((f) => `<li><span>${esc(f.name)}</span><span>${num(f.n)}</span></li>`).join('')}</ul></details>` : '';
+        const otherRow = att.other ? `<tr><td><span class="zero">버전을 알 수 없음</span></td><td class="n">${num(att.other)}<div class="meter"><span style="width:${att.other / maxClick * 100}%"></span></div></td><td><span class="zero">릴리스에 없는 파일</span>${otherFilesHtml}</td></tr>` : '';
+        return `<details class="rel-app"${i === 0 ? ' open' : ''}><summary><span class="nm">${esc(a.displayName)}</span><span class="sub">클릭된 버전 ${clickedVersions.length}개</span>
+            <span class="tots"><span>사이트 클릭<b>${num(a.clickTot)}</b></span></span></summary>
+          <div class="rel-body"><table><thead><tr><th>버전</th><th class="n">사이트 클릭</th><th>플랫폼 · 클릭 파일</th></tr></thead>
+            <tbody>${clickedVersions.map((v) => versionRow(v, maxClick, att)).join('')}${otherRow}</tbody></table></div></details>`;
       }).join('');
   }
 
@@ -857,26 +827,44 @@
     const posts = thinks?.posts || [];
     if (!posts.length) { box.hidden = true; return; }
     box.hidden = false;
+    const lbl = curDays === 1 ? '최근 24시간' : `최근 ${curDays}일`;
+    const nowMs = Date.now();
+    const todayKey = kstTodayKey();
+    const filtered = posts.filter((p) => {
+      const ds = p.updatedAt || p.publishedAt;
+      if (!ds) return false;
+      const ts = new Date(ds).getTime();
+      if (!Number.isFinite(ts)) return false;
+      if (curDays === 1) {
+        const pt = new Date(new Date(ts).toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+        const pk = `${pt.getFullYear()}-${String(pt.getMonth() + 1).padStart(2, '0')}-${String(pt.getDate()).padStart(2, '0')}`;
+        return pk === todayKey || (nowMs - ts) <= 86400000;
+      }
+      return (nowMs - ts) <= curDays * 86400000;
+    });
     const upd = thinks.generatedAt ? ` · ${ago(thinks.generatedAt)} 갱신` : '';
-    box.innerHTML = `<h2>Thinks 현황 <span class="sub">(발행 글 ${num(posts.length)}편${upd})</span></h2>
-      <div class="sub" style="margin:-6px 0 12px">Thinks 글 방문은 위쪽 전체 방문자·방문 수에 합산됩니다(글별 조회수 분리 집계는 미지원).</div>
-      <table><thead><tr><th>제목</th><th>태그</th><th class="n">분량</th><th class="n">읽기 시간</th><th class="n">수정일</th></tr></thead><tbody>${posts.map((p) =>
-        `<tr><td><a href="${p.lang === 'en' ? '' : 'ko/'}thinks/${encodeURIComponent(p.slug)}/">${esc(p.title)}</a></td>
-          <td>${(p.tags || []).map((tg) => `<span class="chip">${esc(tg)}</span>`).join('') || '<span class="zero">—</span>'}</td>
-          <td class="n">${p.pageCount ? `약 ${num(p.pageCount)}쪽` : '—'}</td>
-          <td class="n">${p.readingMinutes ? `약 ${num(p.readingMinutes)}분` : '—'}</td>
-          <td class="n">${esc(day(p.updatedAt || p.publishedAt) || '—')}</td></tr>`).join('')}</tbody></table>`;
+    const body = filtered.length
+      ? `<table><thead><tr><th>제목</th><th>태그</th><th class="n">분량</th><th class="n">읽기 시간</th><th class="n">수정일</th></tr></thead><tbody>${filtered.map((p) =>
+          `<tr><td><a href="${p.lang === 'en' ? '' : 'ko/'}thinks/${encodeURIComponent(p.slug)}/">${esc(p.title)}</a></td>
+            <td>${(p.tags || []).map((tg) => `<span class="chip">${esc(tg)}</span>`).join('') || '<span class="zero">—</span>'}</td>
+            <td class="n">${p.pageCount ? `약 ${num(p.pageCount)}쪽` : '—'}</td>
+            <td class="n">${p.readingMinutes ? `약 ${num(p.readingMinutes)}분` : '—'}</td>
+            <td class="n">${esc(day(p.updatedAt || p.publishedAt) || '—')}</td></tr>`).join('')}</tbody></table>`
+      : `<div class="empty">${lbl} 새로 발행·수정된 글이 없습니다.</div>`;
+    box.innerHTML = `<h2>Thinks 현황 <span class="sub">(${lbl} 발행·수정 ${num(filtered.length)}편${upd})</span></h2>
+      <div class="sub" style="margin:-6px 0 12px">Thinks 글 방문은 위쪽 전체 방문자·방문 수에 합산됩니다(글별 조회수 분리 집계는 미지원).</div>${body}`;
   }
 
-  // 데이터(사이트 클릭, GitHub 누적, 앱 메타, Thinks)가 준비되거나 바뀔 때마다 그린다
+  // 데이터(사이트 클릭, 릴리스 매핑, 앱 메타, Thinks)가 준비되거나 바뀔 때마다 그린다
   function renderReleases() {
     const box = $('#rel');
+    const lbl = curDays === 1 ? '최근 24시간' : `최근 ${curDays}일`;
     if (!dl) {
-      box.innerHTML = `<h2>앱 버전별 다운로드</h2><div class="${dlErr ? 'empty' : 'state'}" style="padding:${dlErr ? '12px 0' : '24px 0'}">${dlErr
-        ? `버전별 다운로드를 불러오지 못했습니다. (${esc(dlErr.message)}) 다음 배포 뒤에 나타납니다.` : '불러오는 중…'}</div>`;
+      box.innerHTML = `<h2>앱 버전별 다운로드 <span class="sub">(${lbl} · 사이트 클릭 기준)</span></h2><div class="${dlErr ? 'empty' : 'state'}" style="padding:${dlErr ? '12px 0' : '24px 0'}">${dlErr
+        ? `버전별 파일 매핑 정보를 불러오지 못했습니다. (${esc(dlErr.message)}) 다음 배포 뒤에 나타납니다.` : '불러오는 중…'}</div>`;
       return;
     }
-    box.innerHTML = '<h2>앱 버전별 다운로드</h2>' + releasesPanel(dl, cur);
+    box.innerHTML = `<h2>앱 버전별 다운로드 <span class="sub">(${lbl} · 사이트 클릭 기준)</span></h2>` + releasesPanel(dl, cur);
   }
   async function loadMeta() {
     const [d, r, th] = await Promise.allSettled([
@@ -935,18 +923,6 @@
   $('#main').addEventListener('pointerdown', showChartTip);
   $('#main').addEventListener('pointerleave', hideChartTip);
   $('#main').addEventListener('click', (e) => {
-    const ab = e.target.closest('#appsPanel button[data-apps-mode]');
-    if (ab) {
-      appsMode = ab.dataset.appsMode;
-      refreshAppsPanel();
-      return;
-    }
-    const zb = e.target.closest('#appsPanel button[data-show-zero]');
-    if (zb) {
-      zb.previousElementSibling.querySelector('tbody[hidden]')?.removeAttribute('hidden');
-      zb.remove();
-      return;
-    }
     const mb = e.target.closest('#chartPanel button[data-metric]');
     if (mb) {
       const m = mb.dataset.metric;
@@ -986,7 +962,6 @@
     const b = e.target.closest('button'); if (!b) return;
     document.querySelectorAll('#range button').forEach((x) => x.setAttribute('aria-pressed', x === b));
     chartBucket = null;
-    appsMode = 'range';
     load(+b.dataset.d);
   });
   load(30);

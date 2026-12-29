@@ -50,10 +50,22 @@ jobs:
           for f in google*.html naver*.html BingSiteAuth.xml; do if [ -f "$f" ]; then cp "$f" _site/; fi; done
           for f in *.txt; do if [[ "$f" =~ ^[0-9a-fA-F]{32}\.txt$ ]]; then cp "$f" _site/; fi; done
           touch _site/.nojekyll
-      - name: Generate OG share cards (1200×630)
+      - name: Compute OG & thumbnail cache key
+        id: og_key
+        run: echo "key=$(python3 scripts/generate-og.py --cache-key)" >> "$GITHUB_OUTPUT"
+      - name: Cache OG cards & WebP thumbnails
+        uses: actions/cache@v4
+        with:
+          path: .og-cache
+          key: og-thumbs-v2-${{ steps.og_key.outputs.key }}
+          restore-keys: |
+            og-thumbs-v2-
+      - name: Generate OG share cards & WebP thumbnails
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk python3-pil
-          python3 scripts/generate-og.py
+          if ! python3 scripts/generate-og.py --check-needed; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk python3-pil
+            python3 scripts/generate-og.py
+          fi
       - name: Prerender for search engines (SEO)
         env:
           THINKS_COMMENTS_URL: ${{ secrets.THINKS_FEED_URL }}

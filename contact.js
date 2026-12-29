@@ -17,9 +17,43 @@
       badEmail: '답장 받을 메일 주소를 올바르게 입력해 주세요.', noMessage: '내용을 입력해 주세요.',
       rate: '잠시 후 다시 보내 주세요.', fail: '보내지 못했습니다. 잠시 후 다시 시도해 주세요.',
     },
+    zh: {
+      open: '联系我们', title: '联系我们', name: '姓名（可选）', email: '您的邮箱', emailHint: '仅用于回复您。',
+      app: '相关应用', general: '一般咨询', message: '留言内容', send: '发送', sending: '发送中…', cancel: '关闭',
+      ok: '已发送！我们会通过邮件回复您。', invalid: '请检查您的邮箱地址和留言内容。',
+      badEmail: '请输入有效的邮箱地址以便我们回复。', noMessage: '请输入留言内容。',
+      rate: '发送过于频繁，请几分钟后再试。', fail: '发送失败，请稍后重试。',
+    },
+    ru: {
+      open: 'Связаться', title: 'Связаться с нами', name: 'Имя (необязательно)', email: 'Ваш email', emailHint: 'Используется только для ответа.',
+      app: 'Приложение', general: 'Общий вопрос', message: 'Сообщение', send: 'Отправить', sending: 'Отправка…', cancel: 'Закрыть',
+      ok: 'Спасибо! Сообщение отправлено. Мы ответим по почте.', invalid: 'Проверьте email и текст сообщения.',
+      badEmail: 'Введите корректный email для ответа.', noMessage: 'Напишите сообщение.',
+      rate: 'Слишком много сообщений. Повторите через пару минут.', fail: 'Не удалось отправить. Попробуйте позже.',
+    },
+    es: {
+      open: 'Contacto', title: 'Contáctanos', name: 'Nombre (opcional)', email: 'Tu correo', emailHint: 'Solo se usa para responderte.',
+      app: 'Sobre', general: 'General', message: 'Mensaje', send: 'Enviar', sending: 'Enviando…', cancel: 'Cerrar',
+      ok: '¡Gracias! Tu mensaje fue enviado. Responderemos por correo.', invalid: 'Revisa tu correo electrónico y el mensaje.',
+      badEmail: 'Introduce un correo electrónico válido para responderte.', noMessage: 'Por favor, escribe un mensaje.',
+      rate: 'Demasiados mensajes. Inténtalo de nuevo en unos minutos.', fail: 'No se pudo enviar tu mensaje. Inténtalo más tarde.',
+    },
+    pt: {
+      open: 'Contato', title: 'Fale conosco', name: 'Nome (opcional)', email: 'Seu e-mail', emailHint: 'Usado apenas para responder você.',
+      app: 'Sobre', general: 'Geral', message: 'Mensagem', send: 'Enviar', sending: 'Enviando…', cancel: 'Fechar',
+      ok: 'Obrigado! Sua mensagem foi enviada. Responderemos por e-mail.', invalid: 'Verifique seu endereço de e-mail e a mensagem.',
+      badEmail: 'Digite um endereço de e-mail válido para respondermos.', noMessage: 'Por favor, escreva uma mensagem.',
+      rate: 'Muitas mensagens. Tente novamente em alguns minutos.', fail: 'Não foi possível enviar sua mensagem. Tente novamente mais tarde.',
+    },
   };
-  const lang = () => (document.documentElement.lang === 'ko' ? 'ko' : 'en');
-  const t = (k) => L[lang()][k];
+  const lang = () => {
+    const raw = (document.documentElement.lang || '').toLowerCase();
+    for (const k of ['ko', 'zh', 'ru', 'es', 'pt']) {
+      if (raw === k || raw.startsWith(k + '-')) return k;
+    }
+    return 'en';
+  };
+  const t = (k) => (L[lang()] || L.en)[k];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const label = () => document.querySelectorAll('[data-contact]').forEach((b) => {
@@ -33,8 +67,11 @@
     if (apps) return apps;
     try {
       const d = await fetch('data/repos.json', { cache: 'no-cache' }).then((r) => r.json());
-      const key = lang() === 'en' ? 'displayNameEn' : 'displayNameKo';
-      apps = (d.repos || []).map((r) => ({ name: r.name, label: r[key] || r.displayName || r.name }));
+      const l = lang();
+      apps = (d.repos || []).map((r) => ({
+        name: r.name,
+        label: (l === 'ko' ? (r.displayNameKo || r.displayNameEn) : (r.displayNameEn || r.displayName)) || r.name,
+      }));
     } catch { apps = []; }
     return apps;
   }

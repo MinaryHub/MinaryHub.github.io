@@ -10,6 +10,8 @@ MinaryHub 공개 저장소를 소개하고 최신 빌드를 내려받는 페이�
 > | **한국어** | [minary.studio/ko/](https://minary.studio/ko/) | [무료 대안](https://minary.studio/ko/alternatives/) |
 > | **简体中文** | [minary.studio/zh/](https://minary.studio/zh/) | [免费替代](https://minary.studio/zh/alternatives/) |
 > | **Русский** | [minary.studio/ru/](https://minary.studio/ru/) | [Бесплатные аналоги](https://minary.studio/ru/alternatives/) |
+> | **Español** | [minary.studio/es/](https://minary.studio/es/) | [Alternativas gratis](https://minary.studio/es/alternatives/) |
+> | **Português** | [minary.studio/pt/](https://minary.studio/pt/) | [Alternativas grátis](https://minary.studio/pt/alternatives/) |
 > | **Tiếng Việt** | — | [Thay thế miễn phí](https://minary.studio/vi/alternatives/) |
 > | **Bahasa Indonesia** | — | [Alternatif Gratis](https://minary.studio/id/alternatives/) |
 

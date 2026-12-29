@@ -89,11 +89,28 @@
   .sponsor-btn .hrt { color: #db2777; font-size: 12px; line-height: 1; }
   .sponsor-btn:hover { background: #db2777; border-color: #db2777; color: #fff; }
   .sponsor-btn:hover .hrt { color: #fff; }
-  .lang-sw { margin-left: auto; display: flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
-  .head-r .lang-sw { margin-left: 0; }
-  .lang-sw a { color: var(--muted); font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px; text-decoration: none; transition: color .15s; }
-  .lang-sw a:hover { color: var(--text); }
-  .lang-sw a[aria-pressed="true"], .lang-sw a[aria-current="page"] { background: var(--text); color: var(--bg); }
+  .lang-sw { margin-left: auto; position: relative; }
+  .head-r .lang-sw, .top-r .lang-sw { margin-left: 0; }
+  .lang-dd { position: relative; }
+  .lang-btn { list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 11px;
+    border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text);
+    font-size: 12.5px; font-weight: 600; cursor: pointer; user-select: none; white-space: nowrap;
+    transition: border-color .15s, background .15s; }
+  .lang-btn::-webkit-details-marker { display: none; }
+  .lang-btn:hover, .lang-dd[open] .lang-btn { border-color: var(--accent); background: var(--surface-2); }
+  .lang-ico { width: 14px; height: 14px; color: var(--muted); flex: none; }
+  .lang-caret { width: 11px; height: 11px; color: var(--muted); flex: none; transition: transform .15s; }
+  .lang-dd[open] .lang-caret { transform: rotate(180deg); }
+  .lang-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 176px; max-width: calc(100vw - 28px); padding: 5px;
+    border: 1px solid var(--border); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow-hover);
+    display: grid; gap: 2px; z-index: 80; }
+  .lang-sw a { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    color: var(--text); font-size: 13px; font-weight: 500; padding: 7px 10px; border-radius: 9px;
+    text-decoration: none; white-space: nowrap; transition: background .14s, color .14s; }
+  .lang-sw a:hover { background: var(--surface-2); color: var(--text); }
+  .lang-sw a .lang-code { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  .lang-sw a[aria-pressed="true"], .lang-sw a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .lang-sw a[aria-pressed="true"] .lang-code, .lang-sw a[aria-current="page"] .lang-code { color: var(--accent); }
   .logo { width: 46px; height: 46px; border-radius: 50%; flex: none; background: var(--logo-bg); padding: var(--logo-pad); }
   h1 { font-size: 30px; margin: 0; letter-spacing: -.03em; font-weight: 700; line-height: 1.2; }
   .tagline { color: var(--muted); margin: 12px 0 0; max-width: 720px; font-size: 15.5px; line-height: 1.6; }
@@ -508,7 +525,8 @@
     .head-r { gap: 6px; }
     .install-btn { padding: 6px 11px; font-size: 12px; min-height: 34px; }
     .theme-btn { width: 36px; height: 36px; }
-    .lang-sw a { padding: 6px 10px; font-size: 12.5px; }
+    .lang-btn { min-height: 36px; padding: 5px 10px; font-size: 12px; }
+    .lang-sw a { min-height: 36px; }
     .tagline { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; }
     .hero-strip { margin-top: 10px; gap: 6px; }
     .hero-pill { padding: 5px 10px; font-size: 12px; max-width: 100%; white-space: normal; text-align: left; }
@@ -560,9 +578,8 @@
     footer .foot-r { gap: 10px 14px; }
   }
   @media (max-width: 420px) { header { padding: 14px 0 10px; } h1 { font-size: 20px; } .logo { width: 34px; height: 34px; } .brand { gap: 8px; } .head-r { flex-wrap: wrap; justify-content: flex-end; gap: 6px; } }
-  @media (max-width: 380px) { h1 { font-size: 19px; } .head-r { gap: 5px; } .lang-sw a { padding: 5px 7px; font-size: 11.5px; } }
+  @media (max-width: 380px) { h1 { font-size: 19px; } .head-r { gap: 5px; } }
   @media (max-width: 340px) { .tab svg { display: none; } }
-  .lang-sw { flex-wrap: wrap; max-width: 100%; }
 </style>
 </head>
 <body>
@@ -573,7 +590,7 @@
   </div>
   <header>
     <div class="brand"><img class="logo" src="logo.webp" alt="" width="46" height="46"><h1 id="title">Minary Studio</h1>
-      <div class="head-r"><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle color theme" title="Toggle theme"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a><a href="zh/" data-lang="zh" lang="zh-Hans" hreflang="zh-Hans">中文</a><a href="ru/" data-lang="ru" lang="ru" hreflang="ru">RU</a></nav></div></div>
+      <div class="head-r"><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle color theme" title="Toggle theme"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><nav class="lang-sw" id="langSw" aria-label="Language"><details class="lang-dd"><summary class="lang-btn"><svg class="lang-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 0 1 0 18 14.5 14.5 0 0 1 0-18"/></svg><span class="lang-cur">EN</span><svg class="lang-caret" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></summary><div class="lang-menu"><a href="./" data-lang="en" lang="en" hreflang="en"><span>English</span><span class="lang-code">EN</span></a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko"><span>한국어</span><span class="lang-code">KO</span></a><a href="zh/" data-lang="zh" lang="zh-Hans" hreflang="zh-Hans"><span>简体中文</span><span class="lang-code">中文</span></a><a href="ru/" data-lang="ru" lang="ru" hreflang="ru"><span>Русский</span><span class="lang-code">RU</span></a><a href="es/" data-lang="es" lang="es" hreflang="es"><span>Español</span><span class="lang-code">ES</span></a><a href="pt/" data-lang="pt" lang="pt" hreflang="pt"><span>Português</span><span class="lang-code">PT</span></a></div></details></nav></div></div>
     <p class="tagline" id="tagline"></p>
     <div class="hero-strip" id="heroStrip">
       <span class="hero-pill trust" id="trustPill">✓ 100% Free · No sign-up</span>
@@ -714,19 +731,21 @@
     return (dt === 'thinks' || dt === 'web') ? dt : 'apps';
   };
   const TABS = ['apps', 'web', 'thinks'];
-  const SUPPORTED_LANGS = ['en', 'ko', 'zh', 'ru'];
+  const SUPPORTED_LANGS = ['en', 'ko', 'zh', 'ru', 'es', 'pt'];
+  const LANG_SHORT = { en: 'EN', ko: '한국어', zh: '中文', ru: 'RU', es: 'ES', pt: 'PT' };
+  const LANG_SUFFIX = { en: 'En', ko: 'Ko', zh: 'Zh', ru: 'Ru', es: 'Es', pt: 'Pt' };
   const tabHref = (l, tb) => {
     if (tb === 'thinks') return ((l === 'ko' ? 'ko/' : '') + 'thinks/');
     return ((l === 'en' ? '' : `${l}/`) + (tb === 'web' ? 'web/' : '')) || './';
   };
   let activeTab = detectTab();
 
-  // 언어: 주소의 ?lang=en|ko|zh|ru → 이 페이지의 언어 → 기본 영어.
+  // 언어: 주소의 ?lang=en|ko|zh|ru|es|pt → 이 페이지의 언어 → 기본 영어.
   let lang = pageLang;
   try {
     const q = new URLSearchParams(location.search).get('lang'), saved = localStorage.getItem('mh-lang');
     if (SUPPORTED_LANGS.includes(q)) lang = q;
-    else if (prerendered && SUPPORTED_LANGS.includes(saved) && saved !== pageLang && !(activeTab === 'thinks' && (saved === 'zh' || saved === 'ru'))) {
+    else if (prerendered && SUPPORTED_LANGS.includes(saved) && saved !== pageLang && !(activeTab === 'thinks' && saved !== 'en' && saved !== 'ko')) {
       location.replace(new URL(tabHref(saved, activeTab), ROOT_URL).href + location.hash);
       return;
     }
@@ -937,18 +956,120 @@
       noSaved: 'Избранное пусто. Нажмите ☆ на карточке.',
       lbOpenWeb: '▶ Открыть в браузере', lbDownload: (os) => `⬇ Скачать для ${os}`, lbDetails: 'Подробнее →',
     },
+    es: {
+      search: 'Buscar apps…', webSearch: 'Buscar apps web…', all: 'Todos', recentChip: 'Recientes', loading: 'Cargando…',
+      badgeNew: '✦ NUEVO', badgeUpd: 'ACTUALIZADO',
+      tipNew: (d) => `Recién añadido (${d})`, tipUpd: (d) => `Actualizado (${d})`,
+      sortLabel: 'Ordenar apps', sortFeatured: 'Destacados', sortPopular: 'Más descargados', sortLatest: 'Último lanzamiento',
+      wgAll: 'Todos', wgRecent: 'Recientes', wgEarth: 'Tierra en vivo', wgScience: 'Espacio y ciencia', wgEng: 'Ingeniería y mates', wgCreative: 'Creativo y juegos',
+      footNote: 'Esta página actualiza las versiones periódicamente mediante GitHub Actions.', other: 'Otros',
+      min: (n) => `hace ${n} min`, hour: (n) => `hace ${n} h`, day: (n) => `hace ${n} d`,
+      dlFor: (os) => `Descargar para ${os}`,
+      shotOpen: (name, i, n) => `${name} captura ${i}/${n} — ampliar`, shotAlt: (name, i) => `${name} captura ${i}`,
+      shotPrev: 'Captura anterior', shotNext: 'Siguiente captura', close: 'Cerrar', prev: 'Anterior', next: 'Siguiente',
+      webTitle: 'Abrir la app web', webRun: 'Abrir en navegador', noInstall: 'Sin instalación',
+      more: (n) => `Otras plataformas · ${n} archivo${n === 1 ? '' : 's'}`,
+      noAssets: 'Esta versión no tiene archivos adjuntos.', notes: 'Ver notas de versión', noBuild: 'Aún no hay compilación pública.',
+      noDesc: 'Sin descripción todavía.', released: (d) => `Publicado el ${d}`, updated: (d) => `Actualizado el ${d}`,
+      starGive: 'Dar estrella en GitHub', starSet: 'Estrella', starUnset: 'Quitar estrella', starLogin: 'Inicia sesión en GitHub para dar estrella',
+      share: 'Compartir / Copiar enlace', copied: '¡Copiado!',
+      winTip: 'Descarga iniciada. Si aparece Windows SmartScreen, haz clic en <b>Más información → Ejecutar de todas formas</b>.',
+      macTip: 'Descarga iniciada. Si macOS bloquea la apertura, permítela en <b>Ajustes del Sistema → Privacidad y seguridad → Abrir de todas formas</b>.',
+      guideLink: 'Guía de instalación →',
+      dlTip: (n) => `${n} descargas en total (todas las versiones, GitHub Releases)`,
+      signedIn: 'conectado', logout: 'Cerrar sesión', starFail: (m) => `No se pudo actualizar la estrella: ${m}`,
+      loginFail: (m) => `Error al iniciar sesión en GitHub: ${m}`, popup: 'Ventana emergente bloqueada. Permite las ventanas emergentes en este sitio.',
+      noMatch: 'No hay proyectos que coincidan con tu filtro.', none: 'Aún no hay proyectos públicos.',
+      meta: (nApps, nTotal, ago, nLive, os) => `<b>${nApps}</b> apps de escritorio y móvil (<b>${nTotal}</b> proyectos públicos) · actualizado ${ago}` +
+        (nLive ? ` · ${nLive} en vivo` : '') + (os ? ` · tu sistema: <b>${os}</b>` : ''),
+      loadFail: (m) => `No se pudo cargar la información. (${m})`, viewGitHub: 'Ver en GitHub →',
+      tabApps: 'Apps', tabWeb: 'Web', tabThinks: 'Thinks',
+      webMeta: (n, clicks) => `<b>${n}</b> apps web · sin instalación` + (clicks != null ? ` · <b>${clicks}</b> aperturas` : ''),
+      webTip: (n) => `${n} apertura${n === '1' ? '' : 's'} de la app web`,
+      sortWebPopular: 'Más usados', sortWebLatest: 'Recién actualizados',
+      noneWeb: 'Aún no hay apps web.',
+      thinksSearch: 'Buscar artículos…', thinksAll: 'Todos',
+      thinksEmpty: 'Aún no hay artículos.', thinksNoMatch: 'Ningún artículo coincide con tu búsqueda.',
+      thinksMeta: (n, agoStr) => `<b>${n}</b> artículo${n === 1 ? '' : 's'}` + (agoStr ? ` · actualizado ${agoStr}` : ''),
+      readMin: (m) => `${m} min de lectura`, pages: (n) => `~${Number(n).toLocaleString('es-ES')} pág.`, details: 'Detalles →', installApp: 'Instalar app',
+      wipNote: 'Estas aplicaciones siguen en desarrollo continuo. Tus comentarios y sugerencias ayudan a mejorarlas con cada actualización.', wipBtn: 'Enviar comentarios →',
+      trustBadge: '✓ 100% Gratis · Sin registro', themeToggle: 'Tema automático día/noche (clic para cambiar)', clearSearch: 'Limpiar búsqueda',
+      savedChip: 'Guardados', saveAdd: 'Guardar en favoritos', saveRemove: 'Quitar de favoritos',
+      heroWebCta: (n) => `⚡ Probar ${n} apps web 3D sin instalar →`, heroAppsCta: (n) => `Ver ${n} apps de escritorio y móvil →`,
+      heroOs: (os) => `Tu dispositivo: ${os}`, heroOsAll: (os) => `Filtrando ${os} · Limpiar`,
+      spotOs: (os) => `Ideal para ${os}`, spotPick: 'Destacado', spotPopular: 'Más descargado', spotWeb: 'En el navegador · Sin instalar',
+      spotWebMore: (n) => `Las ${n} apps web →`, spotOpen: 'Abrir ahora',
+      showing: (n, tot) => `Mostrando ${n} de ${tot}`, resetFilter: 'Restablecer filtros',
+      xtabWeb: (q, n) => `⚡ ${n} app${n === 1 ? '' : 's'} web para «${q}» →`,
+      xtabApps: (q, n) => `${n} app${n === 1 ? '' : 's'} para «${q}» →`,
+      xtabThinks: (q, n) => `${n} artículo${n === 1 ? '' : 's'} para «${q}» →`,
+      moreShort: (n) => `Otras plataformas · +${n}`,
+      noSaved: 'Aún no hay favoritos. Pulsa ☆ en cualquier tarjeta para guardarla.',
+      lbOpenWeb: '▶ Abrir en navegador', lbDownload: (os) => `⬇ Descargar para ${os}`, lbDetails: 'Detalles →',
+    },
+    pt: {
+      search: 'Buscar apps…', webSearch: 'Buscar apps web…', all: 'Todos', recentChip: 'Recentes', loading: 'Carregando…',
+      badgeNew: '✦ NOVO', badgeUpd: 'ATUALIZADO',
+      tipNew: (d) => `Recém-adicionado (${d})`, tipUpd: (d) => `Atualizado (${d})`,
+      sortLabel: 'Ordenar apps', sortFeatured: 'Destaques', sortPopular: 'Mais baixados', sortLatest: 'Mais recentes',
+      wgAll: 'Todos', wgRecent: 'Recentes', wgEarth: 'Terra ao vivo', wgScience: 'Espaço e ciência', wgEng: 'Engenharia e mat.', wgCreative: 'Criativo e jogos',
+      footNote: 'Esta página atualiza os lançamentos periodicamente via GitHub Actions.', other: 'Outros',
+      min: (n) => `há ${n} min`, hour: (n) => `há ${n} h`, day: (n) => `há ${n} d`,
+      dlFor: (os) => `Baixar para ${os}`,
+      shotOpen: (name, i, n) => `${name} captura ${i}/${n} — ampliar`, shotAlt: (name, i) => `${name} captura ${i}`,
+      shotPrev: 'Captura anterior', shotNext: 'Próxima captura', close: 'Fechar', prev: 'Anterior', next: 'Próximo',
+      webTitle: 'Abrir aplicativo web', webRun: 'Abrir no navegador', noInstall: 'Sem instalação',
+      more: (n) => `Outras plataformas · ${n} arquivo${n === 1 ? '' : 's'}`,
+      noAssets: 'Esta versão não possui arquivos anexados.', notes: 'Ver notas da versão', noBuild: 'Ainda sem compilação pública.',
+      noDesc: 'Sem descrição ainda.', released: (d) => `Lançado em ${d}`, updated: (d) => `Atualizado em ${d}`,
+      starGive: 'Dar estrela no GitHub', starSet: 'Estrela', starUnset: 'Remover estrela', starLogin: 'Entre no GitHub para dar estrela',
+      share: 'Compartilhar / Copiar link', copied: 'Copiado!',
+      winTip: 'Download iniciado. Se o Windows SmartScreen aparecer, clique em <b>Mais informações → Executar assim mesmo</b>.',
+      macTip: 'Download iniciado. Se o macOS bloquear a abertura, permita em <b>Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim</b>.',
+      guideLink: 'Guia de instalação →',
+      dlTip: (n) => `${n} downloads no total (todas as versões, GitHub Releases)`,
+      signedIn: 'conectado', logout: 'Sair', starFail: (m) => `Não foi possível atualizar a estrela: ${m}`,
+      loginFail: (m) => `Falha ao entrar no GitHub: ${m}`, popup: 'Pop-up bloqueado. Permita pop-ups para este site.',
+      noMatch: 'Nenhum projeto corresponde ao filtro.', none: 'Nenhum projeto público ainda.',
+      meta: (nApps, nTotal, ago, nLive, os) => `<b>${nApps}</b> apps para PC e celular (<b>${nTotal}</b> projetos públicos) · atualizado ${ago}` +
+        (nLive ? ` · ${nLive} ao vivo` : '') + (os ? ` · seu sistema: <b>${os}</b>` : ''),
+      loadFail: (m) => `Não foi possível carregar os projetos. (${m})`, viewGitHub: 'Ver no GitHub →',
+      tabApps: 'Apps', tabWeb: 'Web', tabThinks: 'Thinks',
+      webMeta: (n, clicks) => `<b>${n}</b> apps web · sem instalação` + (clicks != null ? ` · <b>${clicks}</b> acessos` : ''),
+      webTip: (n) => `${n} acesso${n === '1' ? '' : 's'} ao app web`,
+      sortWebPopular: 'Mais acessados', sortWebLatest: 'Recém-atualizados',
+      noneWeb: 'Nenhum app web ainda.',
+      thinksSearch: 'Buscar artigos…', thinksAll: 'Todos',
+      thinksEmpty: 'Nenhum artigo ainda.', thinksNoMatch: 'Nenhum artigo corresponde à busca.',
+      thinksMeta: (n, agoStr) => `<b>${n}</b> artigo${n === 1 ? '' : 's'}` + (agoStr ? ` · atualizado ${agoStr}` : ''),
+      readMin: (m) => `${m} min de leitura`, pages: (n) => `~${Number(n).toLocaleString('pt-BR')} pág.`, details: 'Detalhes →', installApp: 'Instalar app',
+      wipNote: 'Estes aplicativos estão em evolução contínua. Seu feedback e sugestões ajudam a melhorá-los a cada atualização.', wipBtn: 'Enviar feedback →',
+      trustBadge: '✓ 100% Grátis · Sem cadastro', themeToggle: 'Tema automático dia/noite (clique para alternar)', clearSearch: 'Limpar busca',
+      savedChip: 'Salvos', saveAdd: 'Salvar nos favoritos', saveRemove: 'Remover dos favoritos',
+      heroWebCta: (n) => `⚡ Testar ${n} apps web 3D sem instalar →`, heroAppsCta: (n) => `Explorar ${n} apps para PC e celular →`,
+      heroOs: (os) => `Seu dispositivo: ${os}`, heroOsAll: (os) => `Filtrando ${os} · Limpar`,
+      spotOs: (os) => `Melhor para ${os}`, spotPick: 'Destaque', spotPopular: 'Mais baixado', spotWeb: 'No navegador · Sem instalar',
+      spotWebMore: (n) => `Todos os ${n} apps web →`, spotOpen: 'Abrir agora',
+      showing: (n, tot) => `Mostrando ${n} de ${tot}`, resetFilter: 'Limpar filtros',
+      xtabWeb: (q, n) => `⚡ ${n} app${n === 1 ? '' : 's'} web para “${q}” →`,
+      xtabApps: (q, n) => `${n} app${n === 1 ? '' : 's'} para “${q}” →`,
+      xtabThinks: (q, n) => `${n} artigo${n === 1 ? '' : 's'} para “${q}” →`,
+      moreShort: (n) => `Outras plataformas · +${n}`,
+      noSaved: 'Nenhum favorito ainda. Clique em ☆ em qualquer cartão para salvar.',
+      lbOpenWeb: '▶ Abrir no navegador', lbDownload: (os) => `⬇ Baixar para ${os}`, lbDetails: 'Detalhes →',
+    },
   };
-  const LANG_LOCALE_MAP = { en: 'en-US', ko: 'ko-KR', zh: 'zh-CN', ru: 'ru-RU' };
+  const LANG_LOCALE_MAP = { en: 'en-US', ko: 'ko-KR', zh: 'zh-CN', ru: 'ru-RU', es: 'es-ES', pt: 'pt-BR' };
   const t = (k, ...a) => { const v = (I18N[lang] || I18N.en)[k] ?? I18N.en[k]; return typeof v === 'function' ? v(...a) : v; };
-  // config·저장소 값의 언어별 덮어쓰기: En / Ko / Zh / Ru (zh·ru 없을 때 en 폴백)
+  // config·저장소 값의 언어별 덮어쓰기: En / Ko / Zh / Ru / Es / Pt (없을 때 en 폴백)
   const loc = (o, k) => {
-    const suf = lang === 'en' ? 'En' : lang === 'ko' ? 'Ko' : lang === 'zh' ? 'Zh' : 'Ru';
+    const suf = LANG_SUFFIX[lang] || 'En';
     if (o && o[k + suf]) return o[k + suf];
-    if ((lang === 'zh' || lang === 'ru') && o && o[k + 'En']) return o[k + 'En'];
+    if (lang !== 'en' && lang !== 'ko' && o && o[k + 'En']) return o[k + 'En'];
     return (o && o[k]) || '';
   };
   const slugOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const i18nFields = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => /^(displayName|subtitle|description|features)(En|Ko|Zh|Ru)$/.test(k)));
+  const i18nFields = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => /^(displayName|subtitle|description|features)(En|Ko|Zh|Ru|Es|Pt)$/.test(k)));
   const OS_LABEL = { win: 'Windows', mac: 'macOS', linux: 'Linux', android: 'Android' };
   const osLabel = (os) => OS_LABEL[os] || t('other');
   const ICONS = {
@@ -1492,9 +1613,8 @@
     const desc = loc(r, 'description');
     const appHrefOf = (item) => {
       if (!item.page) return '';
-      const hasReg = lang === 'en' || lang === 'ko' ||
-        (lang === 'zh' && (item.displayNameZh || item.descriptionZh)) ||
-        (lang === 'ru' && (item.displayNameRu || item.descriptionRu));
+      const suf = LANG_SUFFIX[lang] || 'En';
+      const hasReg = lang === 'en' || lang === 'ko' || Boolean(item['displayName' + suf] || item['description' + suf]);
       return `${hasReg && lang !== 'en' ? lang + '/' : ''}apps/${esc(slugOf(item.name))}/`;
     };
     const pageHref = appHrefOf(r);
@@ -2120,7 +2240,9 @@
     if (prefs.some((l) => /^ko\b/i.test(l))) match = { code: 'ko', msg: '한국어 페이지로 보시겠어요?', cta: '한국어로 보기 →', close: '닫기' };
     else if (prefs.some((l) => /^zh\b/i.test(l))) match = { code: 'zh', msg: '切换到简体中文页面？', cta: '前往中文版 →', close: '关闭' };
     else if (prefs.some((l) => /^(ru|kk|uz|ky|tg|be)\b/i.test(l))) match = { code: 'ru', msg: 'Открыть страницу на русском?', cta: 'Перейти на русский →', close: 'Закрыть' };
-    if (!match || (activeTab === 'thinks' && (match.code === 'zh' || match.code === 'ru'))) { koBanner.hidden = true; return; }
+    else if (prefs.some((l) => /^es\b/i.test(l))) match = { code: 'es', msg: '¿Ver esta página en español?', cta: 'Ver en español →', close: 'Cerrar' };
+    else if (prefs.some((l) => /^pt\b/i.test(l))) match = { code: 'pt', msg: 'Ver esta página em português?', cta: 'Ver em português →', close: 'Fechar' };
+    if (!match || (activeTab === 'thinks' && match.code !== 'en' && match.code !== 'ko')) { koBanner.hidden = true; return; }
     bannerLang = match.code;
     const msgEl = koBanner.querySelector('span');
     if (msgEl) msgEl.textContent = match.msg;
@@ -2140,7 +2262,7 @@
     $('#tabThinks').href = tabHref(lang, 'thinks');
     document.querySelectorAll('#langSw a[data-lang]').forEach((a) => {
       const target = a.dataset.lang;
-      a.href = (activeTab === 'thinks' && (target === 'zh' || target === 'ru')) ? tabHref(target, 'apps') : tabHref(target, activeTab);
+      a.href = (activeTab === 'thinks' && target !== 'en' && target !== 'ko') ? tabHref(target, 'apps') : tabHref(target, activeTab);
     });
     syncKoBanner();
   }
@@ -2283,11 +2405,12 @@
     const ld = $('#loading'); if (ld) ld.textContent = t('loading');
     const wld = $('#webLoading'); if (wld) wld.textContent = t('loading');
     const tld = $('#thinksLoading'); if (tld) tld.textContent = t('loading');
-    const sp = $('#sponsorBtn .lbl'); if (sp) sp.textContent = { ko: '후원하기', zh: '赞助', ru: 'Поддержать' }[lang] || 'Sponsor';
-    const af = $('#adminFootLink'); if (af) af.textContent = { ko: '관리자', zh: '管理', ru: 'Админ' }[lang] || 'Admin';
+    const sp = $('#sponsorBtn .lbl'); if (sp) sp.textContent = { ko: '후원하기', zh: '赞助', ru: 'Поддержать', es: 'Patrocinar', pt: 'Apoiar' }[lang] || 'Sponsor';
+    const af = $('#adminFootLink'); if (af) af.textContent = { ko: '관리자', zh: '管理', ru: 'Админ', es: 'Admin', pt: 'Admin' }[lang] || 'Admin';
     const dtClose = $('#dlToastClose'); if (dtClose) dtClose.setAttribute('aria-label', t('close'));
-    const topBtnEl = $('#topBtn'); if (topBtnEl) { const lbl = { ko: '맨 위로', zh: '回到顶部', ru: 'Наверх' }[lang] || 'Back to top'; topBtnEl.setAttribute('aria-label', lbl); topBtnEl.title = lbl; }
-    document.querySelectorAll('#langSw a').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+    const topBtnEl = $('#topBtn'); if (topBtnEl) { const lbl = { ko: '맨 위로', zh: '回到顶部', ru: 'Наверх', es: 'Volver arriba', pt: 'Voltar ao topo' }[lang] || 'Back to top'; topBtnEl.setAttribute('aria-label', lbl); topBtnEl.title = lbl; }
+    const lc = $('#langSw .lang-cur'); if (lc) lc.textContent = LANG_SHORT[lang] || lang.toUpperCase();
+    document.querySelectorAll('#langSw a').forEach((b) => { const on = b.dataset.lang === lang; b.setAttribute('aria-pressed', on); if (!on) b.removeAttribute('aria-current'); });
     syncLinks();
     lbLabels();
     document.dispatchEvent(new CustomEvent('mh:lang'));
@@ -2295,6 +2418,7 @@
   // 배포된 페이지에서는 언어별 주소로 이동하고, 미리보기(사전 렌더링 전)에서는 그 자리에서 바꾼다
   $('#langSw').addEventListener('click', (e) => {
     const b = e.target.closest('a[data-lang]'); if (!b) return;
+    b.closest('details')?.removeAttribute('open');
     try { localStorage.setItem('mh-lang', b.dataset.lang); } catch {}
     if (prerendered && b.dataset.lang !== pageLang) return;
     e.preventDefault();
@@ -2306,6 +2430,12 @@
     if (b.dataset.lang === lang) return;
     lang = b.dataset.lang;
     applyLang(); rerender();
+  });
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll('.lang-dd[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.querySelectorAll('.lang-dd[open]').forEach((d) => { d.open = false; });
   });
   applyLang();
   setTab(activeTab, { push: false });
@@ -2364,9 +2494,9 @@
         const alts = Array.isArray(cfg.alternatives) ? cfg.alternatives : [];
         if ((cols.length || alts.length) && activeTab !== 'thinks') {
           const prefix = lang === 'en' ? '' : `${lang}/`;
-          const lbl = { ko: '주제별 모음', zh: '精选合集', ru: 'Подборки' }[lang] || 'Collections';
-          const allLbl = { ko: '전체 보기 →', zh: '查看全部 →', ru: 'Смотреть все →' }[lang] || 'View all →';
-          const altLbl = { ko: '무료 대안 비교 →', zh: '免费替代方案 →', ru: 'Бесплатные аналоги →' }[lang] || 'Free Alternatives →';
+          const lbl = { ko: '주제별 모음', zh: '精选合集', ru: 'Подборки', es: 'Colecciones', pt: 'Coleções' }[lang] || 'Collections';
+          const allLbl = { ko: '전체 보기 →', zh: '查看全部 →', ru: 'Смотреть все →', es: 'Ver todo →', pt: 'Ver tudo →' }[lang] || 'View all →';
+          const altLbl = { ko: '무료 대안 비교 →', zh: '免费替代方案 →', ru: 'Бесплатные аналоги →', es: 'Alternativas gratis →', pt: 'Alternativas grátis →' }[lang] || 'Free Alternatives →';
           const colTitleOf = (c) => regData?.collections?.[c.slug]?.[lang] || loc(c, 'title');
           cs.setAttribute('aria-label', lbl);
           cs.innerHTML = `<span class="col-strip-lbl">${esc(lbl)}</span>` +
@@ -2545,12 +2675,11 @@
 
       const spotAppHref = (item) => {
         if (!item?.page) return '';
-        const hasReg = lang === 'en' || lang === 'ko' ||
-          (lang === 'zh' && (item.displayNameZh || item.descriptionZh)) ||
-          (lang === 'ru' && (item.displayNameRu || item.descriptionRu));
+        const suf = LANG_SUFFIX[lang] || 'En';
+        const hasReg = lang === 'en' || lang === 'ko' || Boolean(item['displayName' + suf] || item['description' + suf]);
         return `${hasReg && lang !== 'en' ? lang + '/' : ''}apps/${esc(slugOf(item.name))}/`;
       };
-      const spotPlayLbl = () => ({ ko: '▶ 바로 체험', zh: '▶ 在线体验', ru: '▶ 3D Live' }[lang] || '▶ 3D Live');
+      const spotPlayLbl = () => ({ ko: '▶ 바로 체험', zh: '▶ 在线体验', ru: '▶ 3D Live', es: '▶ Probar 3D', pt: '▶ Testar 3D' }[lang] || '▶ 3D Live');
       const spotCardHtml = (r, { kicker, kickerCls, statText, ctaHref, ctaLabel, ctaPrimary, ctaExt, ctaFile, ctaOs, moreTab, moreLabel, eager = false, playBadge = '' }) => {
         const name = loc(r, 'displayName') || r.name;
         const sub = loc(r, 'subtitle') || loc(r, 'description') || '';

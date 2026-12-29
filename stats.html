@@ -710,7 +710,46 @@
                 <td class="n">${num(c.visitors)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n">${num(c.visits)}</td><td class="n">${num(c.downloads)}</td></tr>`;
             }).join('')}</tbody></table>` : '<div class="empty">아직 방문 기록이 없습니다.</div>'}</section>
         </div>
-        ${webPanel}`;
+        ${webPanel}
+        ${(() => {
+          const refs = Array.isArray(s.referrers) ? s.referrers : [];
+          const pgs = Array.isArray(s.pages) ? s.pages : [];
+          if (!refs.length && !pgs.length) {
+            return `<section class="panel" style="margin-top:16px"><h2>유입 경로 · 진입 페이지 집계 <span class="sub">(클라이언트 전송 활성화됨)</span></h2>
+              <p class="sub" style="margin:0 0 6px;line-height:1.6">방문 시 익명 유입 도메인/UTM(<code>ref</code>)과 진입 경로(<code>path</code>)를 서버로 함께 전송하기 시작했습니다. <code>minaryhub-star</code> API 응답에 아래 필드가 추가되면 이 영역에 표와 막대 그래프가 자동으로 표시됩니다.</p>
+              <details class="rel-files"><summary>서버 응답 스키마 보기</summary><pre style="margin:8px 0 0;padding:10px 12px;border-radius:8px;background:var(--surface-2);overflow-x:auto;font:12px 'JetBrains Mono',monospace">referrers: [{ ref: "google.com", visits: 120, visitors: 98 }]\npages:     [{ path: "/ko/apps/kreate/", visits: 64, visitors: 51 }]</pre></details></section>`;
+          }
+          const fmtRef = (r) => {
+            const k = String(r || 'direct').toLowerCase();
+            if (k === 'direct') return '🔗 직접 방문';
+            if (k.includes('google')) return '🔍 Google';
+            if (k.includes('naver')) return '🟢 Naver';
+            if (k.includes('bing')) return '🔷 Bing';
+            if (k.includes('reddit')) return '🟠 Reddit';
+            if (k.includes('hada.io') || k.includes('geeknews')) return '📰 GeekNews';
+            if (k.includes('github')) return '🐙 GitHub';
+            if (k.includes('ycombinator') || k === 'hn') return '🟧 Hacker News';
+            if (k.includes('t.co') || k.includes('x.com') || k.includes('twitter')) return '𝕏 X / Twitter';
+            return esc(r);
+          };
+          const maxR = Math.max(1, ...refs.map((x) => Number(x.visitors || x.visits) || 0));
+          const sumR = refs.reduce((n, x) => n + (Number(x.visitors || x.visits) || 0), 0);
+          const maxP = Math.max(1, ...pgs.map((x) => Number(x.visitors || x.visits) || 0));
+          const sumP = pgs.reduce((n, x) => n + (Number(x.visitors || x.visits) || 0), 0);
+          const refPanel = `<section class="panel"><h2>유입 경로 (Referrer · UTM) <span class="sub">(${lbl})</span></h2>${refs.length ? `<table><thead><tr><th>유입 출처</th><th class="n">방문자</th><th class="n">방문</th></tr></thead><tbody>${refs.map((x) => {
+            const v = Number(x.visitors ?? x.visits) || 0;
+            const pct = fmtPct(v, sumR);
+            return `<tr><td>${fmtRef(x.ref)}<div class="meter m-country"><span style="width:${v / maxR * 100}%"></span></div></td><td class="n">${num(x.visitors ?? x.visits)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n">${num(x.visits ?? x.visitors)}</td></tr>`;
+          }).join('')}</tbody></table>` : '<div class="empty">아직 유입 경로 기록이 없습니다.</div>'}</section>`;
+          const pgPanel = `<section class="panel"><h2>인기 진입 페이지 <span class="sub">(${lbl})</span></h2>${pgs.length ? `<table><thead><tr><th>경로</th><th class="n">방문자</th><th class="n">방문</th></tr></thead><tbody>${pgs.map((x) => {
+            const v = Number(x.visitors ?? x.visits) || 0;
+            const pct = fmtPct(v, sumP);
+            const p = String(x.path || '/');
+            const href = p.startsWith('/') ? p : '/' + p;
+            return `<tr><td><a href="${esc(href)}" target="_blank" rel="noopener">${esc(p)}</a><div class="meter m-web"><span style="width:${v / maxP * 100}%"></span></div></td><td class="n">${num(x.visitors ?? x.visits)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n">${num(x.visits ?? x.visitors)}</td></tr>`;
+          }).join('')}</tbody></table>` : '<div class="empty">아직 진입 페이지 기록이 없습니다.</div>'}</section>`;
+          return `<div class="two" style="margin-top:16px">${refPanel}${pgPanel}</div>`;
+        })()}`;
       drawChart(s, days);
       bindChartResize();
       renderReleases();

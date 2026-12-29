@@ -570,7 +570,7 @@
   </div>
   <header>
     <div class="brand"><img class="logo" src="logo.webp" alt="" width="46" height="46"><h1 id="title">Minary Studio</h1>
-      <div class="head-r"><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle color theme" title="Toggle theme"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a><a href="zh/" data-lang="zh" lang="zh-Hans" hreflang="zh-Hans">中文</a><a href="ru/" data-lang="ru" lang="ru" hreflang="ru">RU</a></nav></div></div>
+      <div class="head-r"><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle color theme" title="Toggle theme"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><nav class="lang-sw" id="langSw" aria-label="Language"><a href="./" data-lang="en" lang="en" hreflang="en">EN</a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko">한국어</a><a href="zh/" data-lang="zh" lang="zh-Hans" hreflang="zh-Hans">中文</a><a href="ru/" data-lang="ru" lang="ru" hreflang="ru">RU</a><a href="es/" data-lang="es" lang="es" hreflang="es">ES</a><a href="pt/" data-lang="pt" lang="pt-BR" hreflang="pt-BR">PT</a><a href="ja/" data-lang="ja" lang="ja" hreflang="ja">日本語</a></nav></div></div>
     <p class="tagline" id="tagline"></p>
     <div class="hero-strip" id="heroStrip">
       <span class="hero-pill trust" id="trustPill">✓ 100% Free · No sign-up</span>
@@ -711,7 +711,9 @@
     return (dt === 'thinks' || dt === 'web') ? dt : 'apps';
   };
   const TABS = ['apps', 'web', 'thinks'];
-  const SUPPORTED_LANGS = ['en', 'ko', 'zh', 'ru'];
+  const SUPPORTED_LANGS = ['en', 'ko', 'zh', 'ru', 'es', 'pt', 'ja'];
+  // Thinks 탭은 영어·한국어만 사전 렌더링됩니다
+  const THINKS_LANGS = ['en', 'ko'];
   const tabHref = (l, tb) => {
     if (tb === 'thinks') return ((l === 'ko' ? 'ko/' : '') + 'thinks/');
     return ((l === 'en' ? '' : `${l}/`) + (tb === 'web' ? 'web/' : '')) || './';
@@ -723,7 +725,7 @@
   try {
     const q = new URLSearchParams(location.search).get('lang'), saved = localStorage.getItem('mh-lang');
     if (SUPPORTED_LANGS.includes(q)) lang = q;
-    else if (prerendered && SUPPORTED_LANGS.includes(saved) && saved !== pageLang && !(activeTab === 'thinks' && (saved === 'zh' || saved === 'ru'))) {
+    else if (prerendered && SUPPORTED_LANGS.includes(saved) && saved !== pageLang && !(activeTab === 'thinks' && !THINKS_LANGS.includes(saved))) {
       location.replace(new URL(tabHref(saved, activeTab), ROOT_URL).href + location.hash);
       return;
     }
@@ -934,18 +936,174 @@
       noSaved: 'Избранное пусто. Нажмите ☆ на карточке.',
       lbOpenWeb: '▶ Открыть в браузере', lbDownload: (os) => `⬇ Скачать для ${os}`, lbDetails: 'Подробнее →',
     },
+    es: {
+      search: 'Buscar apps…', webSearch: 'Buscar apps web…', all: 'Todas', recentChip: 'Recientes', loading: 'Cargando…',
+      badgeNew: '✦ NUEVO', badgeUpd: 'ACTUALIZADO',
+      tipNew: (d) => `Añadida recientemente (${d})`, tipUpd: (d) => `Actualizada recientemente (${d})`,
+      sortLabel: 'Ordenar apps', sortFeatured: 'Destacadas', sortPopular: 'Más descargadas', sortLatest: 'Versión más reciente',
+      wgAll: 'Todas', wgRecent: 'Recientes', wgEarth: 'Tierra y tiempo real', wgScience: 'Espacio y ciencia', wgEng: 'Ingeniería y matemáticas', wgCreative: 'Creatividad y juegos',
+      footNote: 'Esta página actualiza la información de versiones periódicamente mediante GitHub Actions.', other: 'Otros',
+      min: (n) => `hace ${n} min`, hour: (n) => `hace ${n} h`, day: (n) => `hace ${n} d`,
+      dlFor: (os) => `Descargar para ${os}`,
+      shotOpen: (name, i, n) => `Captura ${i}/${n} de ${name} — ver más grande`, shotAlt: (name, i) => `Captura ${i} de ${name}`,
+      shotPrev: 'Captura anterior', shotNext: 'Captura siguiente', close: 'Cerrar', prev: 'Anterior', next: 'Siguiente',
+      webTitle: 'Abrir la app web', webRun: 'Abrir en el navegador', noInstall: 'Sin instalación',
+      more: (n) => `Otras plataformas · ${n} archivo${n === 1 ? '' : 's'}`,
+      noAssets: 'Esta versión no tiene archivos adjuntos.', notes: 'Ver notas de la versión', noBuild: 'Todavía no hay versión pública.',
+      noDesc: 'Aún no hay descripción.', released: (d) => `Publicada el ${d}`, updated: (d) => `Actualizada el ${d}`,
+      starGive: 'Dar estrella en GitHub', starSet: 'Dar estrella', starUnset: 'Quitar estrella', starLogin: 'Inicia sesión en GitHub para dar una estrella',
+      share: 'Compartir / Copiar enlace', copied: '¡Copiado!',
+      winTip: 'Descarga iniciada. Si aparece Windows SmartScreen, pulsa <b>Más información → Ejecutar de todas formas</b>.',
+      macTip: 'Descarga iniciada. Si macOS impide abrirlo, permítelo en <b>Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente</b>.',
+      guideLink: 'Guía de instalación →',
+      dlTip: (n) => `${n} descarga${n === '1' ? '' : 's'} en total (todas las versiones, GitHub Releases)`,
+      signedIn: 'sesión iniciada', logout: 'Cerrar sesión', starFail: (m) => `No se pudo actualizar la estrella: ${m}`,
+      loginFail: (m) => `Error al iniciar sesión en GitHub: ${m}`, popup: 'Se bloqueó la ventana emergente. Permite las ventanas emergentes para este sitio.',
+      noMatch: 'Ningún proyecto coincide.', none: 'Todavía no hay proyectos públicos.',
+      meta: (nApps, nTotal, ago, nLive, os) => `<b>${nApps}</b> app${nApps === 1 ? '' : 's'} de escritorio y móvil (<b>${nTotal}</b> proyectos públicos) · actualizado ${ago}` +
+        (nLive ? ` · ${nLive} novedad${nLive === 1 ? '' : 'es'} en vivo` : '') + (os ? ` · tu sistema: <b>${os}</b>` : ''),
+      loadFail: (m) => `No se pudo cargar la información de los proyectos. (${m})`, viewGitHub: 'Ver en GitHub →',
+      tabApps: 'Apps', tabWeb: 'Web', tabThinks: 'Thinks',
+      webMeta: (n, clicks) => `<b>${n}</b> app${n === 1 ? '' : 's'} web · sin instalación` + (clicks != null ? ` · <b>${clicks}</b> ejecuciones` : ''),
+      webTip: (n) => `${n} ejecución${n === '1' ? '' : 'es'} de apps web`,
+      sortWebPopular: 'Más abiertas', sortWebLatest: 'Actualizadas recientemente',
+      noneWeb: 'Todavía no hay apps web.',
+      thinksSearch: 'Buscar artículos…', thinksAll: 'Todos',
+      thinksEmpty: 'Todavía no hay artículos.', thinksNoMatch: 'Ningún artículo coincide con tu búsqueda.',
+      thinksMeta: (n, agoStr) => `<b>${n}</b> artículo${n === 1 ? '' : 's'}` + (agoStr ? ` · actualizado ${agoStr}` : ''),
+      readMin: (m) => `${m} min de lectura`, pages: (n) => `~${Number(n).toLocaleString('es-ES')} página${n === 1 ? '' : 's'}`, details: 'Detalles →', installApp: 'Instalar app',
+      wipNote: 'Estas aplicaciones siguen en desarrollo. Tus comentarios y sugerencias las mejoran en cada actualización.', wipBtn: 'Enviar comentarios →',
+      trustBadge: '✓ 100% gratis · Sin registro', themeToggle: 'Cambiar tema de color', clearSearch: 'Borrar búsqueda',
+      savedChip: 'Guardada', saveAdd: 'Guardar en marcadores', saveRemove: 'Quitar de marcadores',
+      heroWebCta: (n) => `⚡ Prueba ${n} apps web 3D sin instalar →`, heroAppsCta: (n) => `Ver ${n} apps de escritorio y móvil →`,
+      heroOs: (os) => `Tu dispositivo: ${os}`, heroOsAll: (os) => `Filtrando ${os} · Quitar`,
+      spotOs: (os) => `Recomendada para ${os}`, spotPick: 'App destacada', spotPopular: 'Más descargada', spotWeb: 'Abrir en el navegador · Sin instalación',
+      spotWebMore: (n) => `Las ${n} apps web →`, spotOpen: 'Abrir ahora',
+      showing: (n, tot) => `Mostrando ${n} de ${tot}`, resetFilter: 'Restablecer filtros',
+      xtabWeb: (q, n) => `⚡ ${n} app${n === 1 ? '' : 's'} web para “${q}” →`,
+      xtabApps: (q, n) => `${n} app${n === 1 ? '' : 's'} para “${q}” →`,
+      xtabThinks: (q, n) => `${n} artículo${n === 1 ? '' : 's'} para “${q}” →`,
+      moreShort: (n) => `Otras plataformas · +${n}`,
+      noSaved: 'Aún no has guardado apps. Pulsa ☆ en cualquier tarjeta para añadirla.',
+      lbOpenWeb: '▶ Abrir en el navegador', lbDownload: (os) => `⬇ Descargar para ${os}`, lbDetails: 'Detalles →',
+    },
+    pt: {
+      search: 'Buscar apps…', webSearch: 'Buscar apps web…', all: 'Todos', recentChip: 'Recentes', loading: 'Carregando…',
+      badgeNew: '✦ NOVO', badgeUpd: 'ATUALIZADO',
+      tipNew: (d) => `Adicionado recentemente (${d})`, tipUpd: (d) => `Atualizado recentemente (${d})`,
+      sortLabel: 'Ordenar apps', sortFeatured: 'Em destaque', sortPopular: 'Mais baixados', sortLatest: 'Versão mais recente',
+      wgAll: 'Todos', wgRecent: 'Recentes', wgEarth: 'Terra e tempo real', wgScience: 'Espaço e ciência', wgEng: 'Engenharia e matemática', wgCreative: 'Criação e jogos',
+      footNote: 'Esta página atualiza as informações de versão periodicamente via GitHub Actions.', other: 'Outros',
+      min: (n) => `há ${n} min`, hour: (n) => `há ${n} h`, day: (n) => `há ${n} d`,
+      dlFor: (os) => `Baixar para ${os}`,
+      shotOpen: (name, i, n) => `Captura ${i}/${n} de ${name} — ampliar`, shotAlt: (name, i) => `Captura ${i} de ${name}`,
+      shotPrev: 'Captura anterior', shotNext: 'Próxima captura', close: 'Fechar', prev: 'Anterior', next: 'Próximo',
+      webTitle: 'Abrir o app web', webRun: 'Abrir no navegador', noInstall: 'Sem instalação',
+      more: (n) => `Outras plataformas · ${n} arquivo${n === 1 ? '' : 's'}`,
+      noAssets: 'Esta versão não tem arquivos anexados.', notes: 'Ver notas da versão', noBuild: 'Ainda não há versão pública.',
+      noDesc: 'Ainda sem descrição.', released: (d) => `Publicado em ${d}`, updated: (d) => `Atualizado em ${d}`,
+      starGive: 'Dar estrela no GitHub', starSet: 'Dar estrela', starUnset: 'Remover estrela', starLogin: 'Entre no GitHub para dar uma estrela',
+      share: 'Compartilhar / Copiar link', copied: 'Copiado!',
+      winTip: 'Download iniciado. Se o Windows SmartScreen aparecer, clique em <b>Mais informações → Executar assim mesmo</b>.',
+      macTip: 'Download iniciado. Se o macOS bloquear a abertura, libere em <b>Ajustes do Sistema → Privacidade e Segurança → Abrir mesmo assim</b>.',
+      guideLink: 'Guia de instalação →',
+      dlTip: (n) => `${n} download${n === '1' ? '' : 's'} no total (todas as versões, GitHub Releases)`,
+      signedIn: 'conectado', logout: 'Sair', starFail: (m) => `Não foi possível atualizar a estrela: ${m}`,
+      loginFail: (m) => `Falha ao entrar no GitHub: ${m}`, popup: 'O pop-up foi bloqueado. Permita pop-ups para este site.',
+      noMatch: 'Nenhum projeto corresponde.', none: 'Ainda não há projetos públicos.',
+      meta: (nApps, nTotal, ago, nLive, os) => `<b>${nApps}</b> app${nApps === 1 ? '' : 's'} para desktop e celular (<b>${nTotal}</b> projetos públicos) · atualizado ${ago}` +
+        (nLive ? ` · ${nLive} novidade${nLive === 1 ? '' : 's'} ao vivo` : '') + (os ? ` · seu sistema: <b>${os}</b>` : ''),
+      loadFail: (m) => `Não foi possível carregar as informações dos projetos. (${m})`, viewGitHub: 'Ver no GitHub →',
+      tabApps: 'Apps', tabWeb: 'Web', tabThinks: 'Thinks',
+      webMeta: (n, clicks) => `<b>${n}</b> app${n === 1 ? '' : 's'} web · sem instalação` + (clicks != null ? ` · <b>${clicks}</b> execuções` : ''),
+      webTip: (n) => `${n} execuç${n === '1' ? 'ão' : 'ões'} de apps web`,
+      sortWebPopular: 'Mais abertos', sortWebLatest: 'Atualizados recentemente',
+      noneWeb: 'Ainda não há apps web.',
+      thinksSearch: 'Buscar artigos…', thinksAll: 'Todos',
+      thinksEmpty: 'Ainda não há artigos.', thinksNoMatch: 'Nenhum artigo corresponde à sua busca.',
+      thinksMeta: (n, agoStr) => `<b>${n}</b> artigo${n === 1 ? '' : 's'}` + (agoStr ? ` · atualizado ${agoStr}` : ''),
+      readMin: (m) => `${m} min de leitura`, pages: (n) => `~${Number(n).toLocaleString('pt-BR')} página${n === 1 ? '' : 's'}`, details: 'Detalhes →', installApp: 'Instalar app',
+      wipNote: 'Estes aplicativos ainda estão em desenvolvimento. Seus comentários e sugestões os melhoram a cada atualização.', wipBtn: 'Enviar comentários →',
+      trustBadge: '✓ 100% grátis · Sem cadastro', themeToggle: 'Alternar tema de cor', clearSearch: 'Limpar busca',
+      savedChip: 'Salvo', saveAdd: 'Salvar nos favoritos', saveRemove: 'Remover dos favoritos',
+      heroWebCta: (n) => `⚡ Teste ${n} apps web 3D sem instalar →`, heroAppsCta: (n) => `Ver ${n} apps para desktop e celular →`,
+      heroOs: (os) => `Seu dispositivo: ${os}`, heroOsAll: (os) => `Filtrando ${os} · Limpar`,
+      spotOs: (os) => `Recomendado para ${os}`, spotPick: 'App em destaque', spotPopular: 'Mais baixado', spotWeb: 'Abrir no navegador · Sem instalação',
+      spotWebMore: (n) => `Todos os ${n} apps web →`, spotOpen: 'Abrir agora',
+      showing: (n, tot) => `Mostrando ${n} de ${tot}`, resetFilter: 'Redefinir filtros',
+      xtabWeb: (q, n) => `⚡ ${n} app${n === 1 ? '' : 's'} web para “${q}” →`,
+      xtabApps: (q, n) => `${n} app${n === 1 ? '' : 's'} para “${q}” →`,
+      xtabThinks: (q, n) => `${n} artigo${n === 1 ? '' : 's'} para “${q}” →`,
+      moreShort: (n) => `Outras plataformas · +${n}`,
+      noSaved: 'Nenhum app salvo ainda. Clique em ☆ em qualquer cartão para favoritar.',
+      lbOpenWeb: '▶ Abrir no navegador', lbDownload: (os) => `⬇ Baixar para ${os}`, lbDetails: 'Detalhes →',
+    },
+    ja: {
+      search: 'アプリを検索…', webSearch: 'ウェブアプリを検索…', all: 'すべて', recentChip: '最近の更新', loading: '読み込み中…',
+      badgeNew: '✦ 新着', badgeUpd: '更新',
+      tipNew: (d) => `新しく追加されました（${d}）`, tipUpd: (d) => `最近更新されました（${d}）`,
+      sortLabel: 'アプリの並び替え', sortFeatured: 'おすすめ順', sortPopular: 'ダウンロード数順', sortLatest: '最新リリース順',
+      wgAll: 'すべて', wgRecent: '最近の更新', wgEarth: '地球・リアルタイム', wgScience: '宇宙・科学', wgEng: '工学・数学', wgCreative: '創作・ゲーム',
+      footNote: 'このページは GitHub Actions が定期的にリリース情報を更新しています。', other: 'その他',
+      min: (n) => `${n}分前`, hour: (n) => `${n}時間前`, day: (n) => `${n}日前`,
+      dlFor: (os) => `${os} 版をダウンロード`,
+      shotOpen: (name, i, n) => `${name} のスクリーンショット ${i}/${n} — 拡大表示`, shotAlt: (name, i) => `${name} のスクリーンショット ${i}`,
+      shotPrev: '前のスクリーンショット', shotNext: '次のスクリーンショット', close: '閉じる', prev: '前へ', next: '次へ',
+      webTitle: 'ウェブアプリを開く', webRun: 'ブラウザで実行', noInstall: 'インストール不要',
+      more: (n) => `ほかの対応環境 · ${n} ファイル`,
+      noAssets: 'このリリースには添付ファイルがありません。', notes: 'リリースノートを見る', noBuild: '公開ビルドはまだありません。',
+      noDesc: '説明はまだありません。', released: (d) => `${d} リリース`, updated: (d) => `${d} 更新`,
+      starGive: 'GitHub でスターを付ける', starSet: 'スターを付ける', starUnset: 'スターを外す', starLogin: 'GitHub にログインするとスターを付けられます',
+      share: '共有・リンクをコピー', copied: 'コピーしました',
+      winTip: 'ダウンロードを開始しました。Windows SmartScreen が表示されたら <b>詳細情報 → 実行</b> を選んでください。',
+      macTip: 'ダウンロードを開始しました。macOS が起動をブロックした場合は <b>システム設定 → プライバシーとセキュリティ → このまま開く</b> で許可してください。',
+      guideLink: 'インストール手順 →',
+      dlTip: (n) => `累計 ${n} 回ダウンロード（全バージョン・GitHub Releases 基準）`,
+      signedIn: 'ログイン中', logout: 'ログアウト', starFail: (m) => `スターを更新できませんでした: ${m}`,
+      loginFail: (m) => `GitHub へのログインに失敗しました: ${m}`, popup: 'ポップアップがブロックされました。このサイトのポップアップを許可してください。',
+      noMatch: '条件に合うプロジェクトがありません。', none: '公開中のプロジェクトはまだありません。',
+      meta: (nApps, nTotal, ago, nLive, os) => `デスクトップ・モバイルアプリ <b>${nApps}</b> 件（公開プロジェクト全 <b>${nTotal}</b> 件）· ${ago} 更新` +
+        (nLive ? ` · 新着 ${nLive} 件を反映` : '') + (os ? ` · ご利用環境: <b>${os}</b>` : ''),
+      loadFail: (m) => `プロジェクト情報を読み込めませんでした。(${m})`, viewGitHub: 'GitHub で見る →',
+      tabApps: 'Apps', tabWeb: 'ウェブ', tabThinks: 'Thinks',
+      webMeta: (n, clicks) => `ウェブアプリ <b>${n}</b> 件 · インストール不要` + (clicks != null ? ` · 累計 <b>${clicks}</b> 回実行` : ''),
+      webTip: (n) => `ウェブアプリの実行 ${n} 回`,
+      sortWebPopular: '実行数順', sortWebLatest: '更新が新しい順',
+      noneWeb: '登録されたウェブアプリはまだありません。',
+      thinksSearch: '記事を検索…', thinksAll: 'すべて',
+      thinksEmpty: '記事はまだありません。', thinksNoMatch: '条件に合う記事がありません。',
+      thinksMeta: (n, agoStr) => `記事 <b>${n}</b> 件` + (agoStr ? ` · ${agoStr} 更新` : ''),
+      readMin: (m) => `約 ${m} 分`, pages: (n) => `約 ${Number(n).toLocaleString('ja-JP')} ページ`, details: '詳細 →', installApp: 'アプリをインストール',
+      wipNote: 'ここにあるアプリは現在も改良を続けています。使ってみて気づいた点やご要望をお寄せいただけると、少しずつ良くしていけます。', wipBtn: 'ご意見を送る →',
+      trustBadge: '✓ 完全無料 · 登録不要', themeToggle: 'ライト／ダークテーマを切り替え', clearSearch: '検索語を消去',
+      savedChip: 'お気に入り', saveAdd: 'お気に入りに追加', saveRemove: 'お気に入りから削除',
+      heroWebCta: (n) => `⚡ インストール不要の3Dウェブアプリ ${n} 件を試す →`, heroAppsCta: (n) => `デスクトップ・モバイルアプリ ${n} 件を見る →`,
+      heroOs: (os) => `ご利用環境: ${os}`, heroOsAll: (os) => `${os} のみ表示中 · 解除`,
+      spotOs: (os) => `${os} におすすめ`, spotPick: 'おすすめアプリ', spotPopular: '人気ダウンロード', spotWeb: 'インストール不要ですぐ実行',
+      spotWebMore: (n) => `ウェブアプリ全 ${n} 件 →`, spotOpen: 'すぐ実行',
+      showing: (n, tot) => `全 ${tot} 件中 ${n} 件を表示`, resetFilter: 'フィルターをリセット',
+      xtabWeb: (q, n) => `⚡ ウェブタブに「${q}」の該当 ${n} 件 →`,
+      xtabApps: (q, n) => `Apps タブに「${q}」の該当 ${n} 件 →`,
+      xtabThinks: (q, n) => `Thinks タブに「${q}」の該当 ${n} 件 →`,
+      moreShort: (n) => `ほかの対応環境 · +${n}`,
+      noSaved: 'お気に入りはまだありません。カードの ☆ を押すと追加できます。',
+      lbOpenWeb: '▶ ブラウザで実行', lbDownload: (os) => `⬇ ${os} 版をダウンロード`, lbDetails: '詳細 →',
+    },
   };
-  const LANG_LOCALE_MAP = { en: 'en-US', ko: 'ko-KR', zh: 'zh-CN', ru: 'ru-RU' };
+  const LANG_LOCALE_MAP = { en: 'en-US', ko: 'ko-KR', zh: 'zh-CN', ru: 'ru-RU', es: 'es-ES', pt: 'pt-BR', ja: 'ja-JP' };
+  // 앱별 번역이 있는 언어(없으면 영어로 폴백)
+  const REGIONAL_LANGS = ['zh', 'ru', 'es', 'pt', 'ja'];
+  const LANG_SUFFIX = { en: 'En', ko: 'Ko', zh: 'Zh', ru: 'Ru', es: 'Es', pt: 'Pt', ja: 'Ja' };
   const t = (k, ...a) => { const v = (I18N[lang] || I18N.en)[k] ?? I18N.en[k]; return typeof v === 'function' ? v(...a) : v; };
   // config·저장소 값의 언어별 덮어쓰기: En / Ko / Zh / Ru (zh·ru 없을 때 en 폴백)
   const loc = (o, k) => {
-    const suf = lang === 'en' ? 'En' : lang === 'ko' ? 'Ko' : lang === 'zh' ? 'Zh' : 'Ru';
+    const suf = LANG_SUFFIX[lang] || 'En';
     if (o && o[k + suf]) return o[k + suf];
-    if ((lang === 'zh' || lang === 'ru') && o && o[k + 'En']) return o[k + 'En'];
+    if (REGIONAL_LANGS.includes(lang) && o && o[k + 'En']) return o[k + 'En'];
     return (o && o[k]) || '';
   };
   const slugOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const i18nFields = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => /^(displayName|subtitle|description|features)(En|Ko|Zh|Ru)$/.test(k)));
+  const i18nFields = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => /^(displayName|subtitle|description|features)(En|Ko|Zh|Ru|Es|Pt|Ja)$/.test(k)));
   const OS_LABEL = { win: 'Windows', mac: 'macOS', linux: 'Linux', android: 'Android' };
   const osLabel = (os) => OS_LABEL[os] || t('other');
   const ICONS = {
@@ -1490,8 +1648,7 @@
     const appHrefOf = (item) => {
       if (!item.page) return '';
       const hasReg = lang === 'en' || lang === 'ko' ||
-        (lang === 'zh' && (item.displayNameZh || item.descriptionZh)) ||
-        (lang === 'ru' && (item.displayNameRu || item.descriptionRu));
+        Boolean(item['displayName' + (LANG_SUFFIX[lang] || '')] || item['description' + (LANG_SUFFIX[lang] || '')]);
       return `${hasReg && lang !== 'en' ? lang + '/' : ''}apps/${esc(slugOf(item.name))}/`;
     };
     const pageHref = appHrefOf(r);
@@ -2284,10 +2441,10 @@
     const ld = $('#loading'); if (ld) ld.textContent = t('loading');
     const wld = $('#webLoading'); if (wld) wld.textContent = t('loading');
     const tld = $('#thinksLoading'); if (tld) tld.textContent = t('loading');
-    const sp = $('#sponsorBtn .lbl'); if (sp) sp.textContent = { ko: '후원하기', zh: '赞助', ru: 'Поддержать' }[lang] || 'Sponsor';
-    const af = $('#adminFootLink'); if (af) af.textContent = { ko: '관리자', zh: '管理', ru: 'Админ' }[lang] || 'Admin';
+    const sp = $('#sponsorBtn .lbl'); if (sp) sp.textContent = { ko: '후원하기', zh: '赞助', ru: 'Поддержать', es: 'Patrocinar', pt: 'Apoiar', ja: '支援する' }[lang] || 'Sponsor';
+    const af = $('#adminFootLink'); if (af) af.textContent = { ko: '관리자', zh: '管理', ru: 'Админ', es: 'Admin', pt: 'Admin', ja: '管理' }[lang] || 'Admin';
     const dtClose = $('#dlToastClose'); if (dtClose) dtClose.setAttribute('aria-label', t('close'));
-    const topBtnEl = $('#topBtn'); if (topBtnEl) { const lbl = { ko: '맨 위로', zh: '回到顶部', ru: 'Наверх' }[lang] || 'Back to top'; topBtnEl.setAttribute('aria-label', lbl); topBtnEl.title = lbl; }
+    const topBtnEl = $('#topBtn'); if (topBtnEl) { const lbl = { ko: '맨 위로', zh: '回到顶部', ru: 'Наверх', es: 'Volver arriba', pt: 'Voltar ao topo', ja: 'ページ上部へ' }[lang] || 'Back to top'; topBtnEl.setAttribute('aria-label', lbl); topBtnEl.title = lbl; }
     document.querySelectorAll('#langSw a').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
     syncLinks();
     lbLabels();
@@ -2547,8 +2704,7 @@
       const spotAppHref = (item) => {
         if (!item?.page) return '';
         const hasReg = lang === 'en' || lang === 'ko' ||
-          (lang === 'zh' && (item.displayNameZh || item.descriptionZh)) ||
-          (lang === 'ru' && (item.displayNameRu || item.descriptionRu));
+          Boolean(item['displayName' + (LANG_SUFFIX[lang] || '')] || item['description' + (LANG_SUFFIX[lang] || '')]);
         return `${hasReg && lang !== 'en' ? lang + '/' : ''}apps/${esc(slugOf(item.name))}/`;
       };
       const spotPlayLbl = () => ({ ko: '▶ 바로 체험', zh: '▶ 在线体验', ru: '▶ 3D Live' }[lang] || '▶ 3D Live');

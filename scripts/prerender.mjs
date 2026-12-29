@@ -65,12 +65,12 @@ function computeRecency(list, nowMs = Date.now()) {
 const recencyMap = computeRecency(repos, data.generatedAt ? new Date(data.generatedAt).getTime() : Date.now());
 const regional = JSON.parse(await readFile('data-i18n/regional.json', 'utf8').catch(() => '{}'));
 const LANGS = ['en', 'ko'];
-const HUB_LANGS = ['en', 'ko', 'zh', 'ru'];
-const ALT_LANGS = ['en', 'ko', 'zh', 'ru', 'vi', 'id'];
-const HREFLANG = { en: 'en', ko: 'ko', zh: 'zh-Hans', ru: 'ru', vi: 'vi', id: 'id' };
-const LOCALE = { en: 'en_US', ko: 'ko_KR', zh: 'zh_CN', ru: 'ru_RU', vi: 'vi_VN', id: 'id_ID' };
-const INTL_LOCALE = { en: 'en-US', ko: 'ko-KR', zh: 'zh-CN', ru: 'ru-RU', vi: 'vi-VN', id: 'id-ID' };
-const LANG_LABEL = { en: 'EN', ko: '한국어', zh: '中文', ru: 'RU', vi: 'VI', id: 'ID' };
+const HUB_LANGS = ['en', 'ko', 'zh', 'ru', 'es', 'pt', 'ja'];
+const ALT_LANGS = ['en', 'ko', 'zh', 'ru', 'es', 'pt', 'ja', 'vi', 'id'];
+const HREFLANG = { en: 'en', ko: 'ko', zh: 'zh-Hans', ru: 'ru', es: 'es', pt: 'pt-BR', ja: 'ja', vi: 'vi', id: 'id' };
+const LOCALE = { en: 'en_US', ko: 'ko_KR', zh: 'zh_CN', ru: 'ru_RU', es: 'es_ES', pt: 'pt_BR', ja: 'ja_JP', vi: 'vi_VN', id: 'id_ID' };
+const INTL_LOCALE = { en: 'en-US', ko: 'ko-KR', zh: 'zh-CN', ru: 'ru-RU', es: 'es-ES', pt: 'pt-BR', ja: 'ja-JP', vi: 'vi-VN', id: 'id-ID' };
+const LANG_LABEL = { en: 'EN', ko: '한국어', zh: '中文', ru: 'RU', es: 'ES', pt: 'PT', ja: '日本語', vi: 'VI', id: 'ID' };
 const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap';
 const FONTS_LINK_HTML = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -168,6 +168,72 @@ const UI_MSG = {
     browseCols: (n) => `Смотреть ${n} подборок →`, browseAlts: (n) => `Смотреть ${n} сравнений аналогов →`,
     cmpTitle: (t, vs) => `Сравнение: ${t} vs ${vs}`, criteria: 'Критерий',
     recNew: '✦ НОВОЕ', recUpd: 'ОБНОВЛЕНО', theme: 'Сменить тему',
+  },
+  es: {
+    wipNote: 'Estas aplicaciones siguen en desarrollo. Tus comentarios y sugerencias las mejoran en cada actualización.',
+    wipBtn: 'Enviar comentarios →',
+    appWipNote: 'Esta aplicación sigue en desarrollo. Tus comentarios y sugerencias la mejoran en cada actualización.',
+    sponsor: 'Patrocinar', contact: 'Contacto', share: '🔗 Compartir', viewAll: 'Ver todo →', altChip: 'Alternativas gratuitas →',
+    details: 'Detalles', launch: 'Abrir ↗', download: 'Descargar',
+    quickCmp: 'Comparación rápida', colApp: 'Aplicación', colFeat: 'Puntos clave', colAction: 'Acción',
+    moreCols: 'Más colecciones', moreAlts: 'Más alternativas gratuitas',
+    colHubTitle: 'Colecciones de aplicaciones gratuitas',
+    colHubPageTitle: 'Colecciones de apps gratuitas y simuladores 3D',
+    colHubDesc: 'Explora las aplicaciones de Minary Studio por tema: simuladores científicos 3D, herramientas CAD/CAE/CFD de ingeniería gratuitas, globos terráqueos 3D en vivo, utilidades para desarrolladores y redes, estudios creativos y herramientas de productividad.',
+    altHubTitle: 'Alternativas gratuitas a software de pago',
+    altHubPageTitle: 'Alternativas gratuitas a software de pago',
+    altHubDesc: 'Compara alternativas gratuitas y sin registro a Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner y Flightradar24.',
+    freeBadge: (n) => `✓ 100% gratis · Sin registro · ${n} apps`,
+    altFreeBadge: (n) => `✓ 100% gratis · Sin registro · ${n} alternativas`,
+    webBadge: (n) => `🌐 ${n} en el navegador`, dlBadge: (n) => `⬇ ${n} para escritorio/móvil`,
+    exploreCol: (n) => `Explorar ${n} apps gratuitas →`, compareAlt: (n) => `Comparar ${n} apps gratuitas →`,
+    browseCols: (n) => `Ver ${n} colecciones de apps →`, browseAlts: (n) => `Ver ${n} guías de alternativas gratuitas →`,
+    cmpTitle: (t, vs) => `Comparación directa: ${t} vs ${vs}`, criteria: 'Criterio',
+    recNew: '✦ NUEVO', recUpd: 'ACTUALIZADO', theme: 'Cambiar tema de color',
+  },
+  pt: {
+    wipNote: 'Estes aplicativos ainda estão em desenvolvimento. Seus comentários e sugestões os melhoram a cada atualização.',
+    wipBtn: 'Enviar comentários →',
+    appWipNote: 'Este aplicativo ainda está em desenvolvimento. Seus comentários e sugestões o melhoram a cada atualização.',
+    sponsor: 'Apoiar', contact: 'Contato', share: '🔗 Compartilhar', viewAll: 'Ver tudo →', altChip: 'Alternativas gratuitas →',
+    details: 'Detalhes', launch: 'Abrir ↗', download: 'Baixar',
+    quickCmp: 'Comparação rápida', colApp: 'Aplicativo', colFeat: 'Destaques', colAction: 'Ação',
+    moreCols: 'Mais coleções', moreAlts: 'Mais alternativas gratuitas',
+    colHubTitle: 'Coleções de aplicativos gratuitos',
+    colHubPageTitle: 'Coleções de apps gratuitos e simuladores 3D',
+    colHubDesc: 'Explore os aplicativos do Minary Studio por tema: simuladores científicos 3D, ferramentas gratuitas de engenharia CAD/CAE/CFD, globos 3D em tempo real, utilitários para desenvolvedores e redes, estúdios criativos e ferramentas de produtividade.',
+    altHubTitle: 'Alternativas gratuitas a softwares pagos',
+    altHubPageTitle: 'Alternativas gratuitas a softwares pagos',
+    altHubDesc: 'Compare alternativas gratuitas e sem cadastro ao Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner e Flightradar24.',
+    freeBadge: (n) => `✓ 100% grátis · Sem cadastro · ${n} apps`,
+    altFreeBadge: (n) => `✓ 100% grátis · Sem cadastro · ${n} alternativas`,
+    webBadge: (n) => `🌐 ${n} no navegador`, dlBadge: (n) => `⬇ ${n} para desktop/celular`,
+    exploreCol: (n) => `Explorar ${n} apps gratuitos →`, compareAlt: (n) => `Comparar ${n} apps gratuitos →`,
+    browseCols: (n) => `Ver ${n} coleções de apps →`, browseAlts: (n) => `Ver ${n} guias de alternativas gratuitas →`,
+    cmpTitle: (t, vs) => `Comparação lado a lado: ${t} vs ${vs}`, criteria: 'Critério',
+    recNew: '✦ NOVO', recUpd: 'ATUALIZADO', theme: 'Alternar tema de cor',
+  },
+  ja: {
+    wipNote: 'これらのアプリは現在も改良を続けています。ご意見・ご要望をいただけると、アップデートのたびに改善できます。',
+    wipBtn: 'フィードバックを送る →',
+    appWipNote: 'このアプリは現在も改良を続けています。ご意見・ご要望をいただけると、アップデートのたびに改善できます。',
+    sponsor: '支援する', contact: 'お問い合わせ', share: '🔗 共有', viewAll: 'すべて見る →', altChip: '無料の代替ソフト →',
+    details: '詳細', launch: '起動 ↗', download: 'ダウンロード',
+    quickCmp: 'かんたん比較', colApp: 'アプリ', colFeat: '主な特徴', colAction: '操作',
+    moreCols: 'ほかのコレクション', moreAlts: 'ほかの無料代替ソフト',
+    colHubTitle: 'テーマ別 無料アプリコレクション',
+    colHubPageTitle: '無料アプリ・3Dシミュレーターのテーマ別コレクション',
+    colHubDesc: 'Minary Studio のアプリをテーマ別に探せます。3D 科学シミュレーター、無料の CAD/CAE/CFD エンジニアリングツール、リアルタイム 3D 地球儀、開発者・ネットワークツール、クリエイティブ系ツール、作業効率化ユーティリティ。',
+    altHubTitle: '有料ソフトの無料代替',
+    altHubPageTitle: '有料ソフトの無料代替ソフト',
+    altHubDesc: 'Hancom HWP、SketchUp/Fusion 360、ANSYS/SimScale、PuTTY/Termius、Advanced IP Scanner、Flightradar24 の、登録不要・無料の代替ソフトを比較できます。',
+    freeBadge: (n) => `✓ 完全無料 · 登録不要 · ${n} アプリ`,
+    altFreeBadge: (n) => `✓ 完全無料 · 登録不要 · 代替 ${n} 件`,
+    webBadge: (n) => `🌐 ブラウザで ${n} 件`, dlBadge: (n) => `⬇ デスクトップ/モバイル ${n} 件`,
+    exploreCol: (n) => `無料アプリ ${n} 件を見る →`, compareAlt: (n) => `無料アプリ ${n} 件を比較 →`,
+    browseCols: (n) => `アプリコレクション ${n} 件を見る →`, browseAlts: (n) => `無料代替ガイド ${n} 件を見る →`,
+    cmpTitle: (t, vs) => `徹底比較: ${t} vs ${vs}`, criteria: '比較項目',
+    recNew: '✦ 新着', recUpd: '更新', theme: 'カラーテーマを切り替え',
   },
   vi: {
     wipNote: 'Các ứng dụng này đang tiếp tục được hoàn thiện. Rất mong nhận được góp ý của bạn.',
@@ -279,16 +345,16 @@ for (const r of repos) {
 // Emit slim catalog index JSON for index.html (strips build-time features/faq arrays, attaches local WebP thumbs & zh/ru flagship metadata)
 const slimRepos = repos.map((r) => {
   const { featuresEn, featuresKo, faqEn, faqKo, ...rest } = r;
-  const regZh = regAppOf(r, 'zh');
-  const regRu = regAppOf(r, 'ru');
-  const regExtra = {
-    ...(regZh?.displayName ? { displayNameZh: regZh.displayName } : {}),
-    ...(regZh?.subtitle ? { subtitleZh: regZh.subtitle } : {}),
-    ...(regZh?.description ? { descriptionZh: regZh.description } : {}),
-    ...(regRu?.displayName ? { displayNameRu: regRu.displayName } : {}),
-    ...(regRu?.subtitle ? { subtitleRu: regRu.subtitle } : {}),
-    ...(regRu?.description ? { descriptionRu: regRu.description } : {}),
-  };
+  // 지역별 번역(zh/ru/es/pt/ja)을 displayNameZh·subtitleEs 같은 접미사 필드로 펼쳐 클라이언트에 전달
+  const REG_SUFFIX = { zh: 'Zh', ru: 'Ru', es: 'Es', pt: 'Pt', ja: 'Ja' };
+  const regExtra = {};
+  for (const [l, suf] of Object.entries(REG_SUFFIX)) {
+    const reg = regAppOf(r, l);
+    if (!reg) continue;
+    if (reg.displayName) regExtra['displayName' + suf] = reg.displayName;
+    if (reg.subtitle) regExtra['subtitle' + suf] = reg.subtitle;
+    if (reg.description) regExtra['description' + suf] = reg.description;
+  }
   const s = slugOf(r.name);
   const sharedThumb = existsSync(`${SITE_DIR}/thumbs/${s}.webp`) ? `thumbs/${s}.webp` : '';
   if (sharedThumb) {
@@ -403,6 +469,51 @@ const T = {
     changelog: 'История версий', latestBadge: 'Последняя', olderReleases: (n) => `Показать старые релизы (${n})`,
     faq: 'Частые вопросы', collections: 'Подборки', alternatives: 'Аналоги',
   },
+  es: {
+    headline: siteLoc('headline', 'es') || 'Programas gratuitos y simuladores web 3D',
+    projects: 'Proyectos', allApps: 'Todas las apps', run: 'Abrir en el navegador', noInstall: 'Sin instalación',
+    features: 'Características', shots: 'Capturas', downloads: 'Descargas', noBuild: 'Todavía no hay versión pública.',
+    latest: (tag, d) => `Última versión ${tag} · ${d}`, updated: (d) => `Actualizado el ${d}`, more: 'Más aplicaciones',
+    platforms: 'Plataformas', shotAlt: (n, i) => `Captura ${i} de ${n}`, dl: (v) => `Descargar ${v}`,
+    kind: (r) => (r.category === 'GameApplication' ? (r.web ? 'Juego gratuito en el navegador' : 'Juego gratuito')
+      : r.release?.assets?.length ? `Descarga gratuita para ${osList(r).filter((o) => o !== 'Web').join(', ')}` : r.web ? 'Aplicación web gratuita' : 'Aplicación de código abierto'),
+    thinks: 'Thinks', web: 'Web', allPosts: 'Todos los artículos', readMin: (m) => `${m} min de lectura`,
+    pages: (n) => `~${Number(n).toLocaleString('es-ES')} página${n === 1 ? '' : 's'}`,
+    postUpdated: (d) => `Actualizado el ${d}`, prevPost: 'Anterior', nextPost: 'Siguiente', morePosts: 'Más artículos',
+    backToThinks: '← Volver a Thinks', toc: 'Contenido',
+    changelog: 'Notas de la versión', latestBadge: 'Última', olderReleases: (n) => `Ver ${n} versión${n === 1 ? '' : 'es'} anterior${n === 1 ? '' : 'es'}`,
+    faq: 'Preguntas frecuentes', collections: 'Colecciones', alternatives: 'Alternativas',
+  },
+  pt: {
+    headline: siteLoc('headline', 'pt') || 'Programas gratuitos e simuladores web 3D',
+    projects: 'Projetos', allApps: 'Todos os apps', run: 'Abrir no navegador', noInstall: 'Sem instalação',
+    features: 'Recursos', shots: 'Capturas de tela', downloads: 'Downloads', noBuild: 'Ainda não há versão pública.',
+    latest: (tag, d) => `Versão mais recente ${tag} · ${d}`, updated: (d) => `Atualizado em ${d}`, more: 'Mais aplicativos',
+    platforms: 'Plataformas', shotAlt: (n, i) => `Captura ${i} de ${n}`, dl: (v) => `Baixar ${v}`,
+    kind: (r) => (r.category === 'GameApplication' ? (r.web ? 'Jogo gratuito no navegador' : 'Jogo gratuito')
+      : r.release?.assets?.length ? `Download gratuito para ${osList(r).filter((o) => o !== 'Web').join(', ')}` : r.web ? 'Aplicativo web gratuito' : 'Aplicativo de código aberto'),
+    thinks: 'Thinks', web: 'Web', allPosts: 'Todos os artigos', readMin: (m) => `${m} min de leitura`,
+    pages: (n) => `~${Number(n).toLocaleString('pt-BR')} página${n === 1 ? '' : 's'}`,
+    postUpdated: (d) => `Atualizado em ${d}`, prevPost: 'Anterior', nextPost: 'Próximo', morePosts: 'Mais artigos',
+    backToThinks: '← Voltar para Thinks', toc: 'Conteúdo',
+    changelog: 'Notas da versão', latestBadge: 'Mais recente', olderReleases: (n) => `Ver ${n} versão${n === 1 ? '' : 'ões'} anterior${n === 1 ? '' : 'es'}`,
+    faq: 'Perguntas frequentes', collections: 'Coleções', alternatives: 'Alternativas',
+  },
+  ja: {
+    headline: siteLoc('headline', 'ja') || '無料デスクトップアプリと3Dウェブシミュレーター',
+    projects: 'プロジェクト', allApps: 'すべてのアプリ', run: 'ブラウザで実行', noInstall: 'インストール不要',
+    features: '主な機能', shots: 'スクリーンショット', downloads: 'ダウンロード', noBuild: '公開ビルドはまだありません。',
+    latest: (tag, d) => `最新リリース ${tag} · ${d}`, updated: (d) => `${d} 更新`, more: '関連アプリ',
+    platforms: '対応環境', shotAlt: (n, i) => `${n} のスクリーンショット ${i}`, dl: (v) => `${v} をダウンロード`,
+    kind: (r) => (r.category === 'GameApplication' ? (r.web ? '無料ブラウザゲーム' : '無料ゲーム')
+      : r.release?.assets?.length ? `${osList(r).filter((o) => o !== 'Web').join('・')} 向け無料ダウンロード` : r.web ? '無料ウェブアプリ' : 'オープンソースアプリ'),
+    thinks: 'Thinks', web: 'ウェブ', allPosts: 'すべての記事', readMin: (m) => `約 ${m} 分`,
+    pages: (n) => `約 ${Number(n).toLocaleString('ja-JP')} ページ`,
+    postUpdated: (d) => `${d} 更新`, prevPost: '前の記事', nextPost: '次の記事', morePosts: 'ほかの記事',
+    backToThinks: '← Thinks 一覧へ', toc: '目次',
+    changelog: 'リリースノート', latestBadge: '最新', olderReleases: (n) => `過去のリリース ${n} 件を表示`,
+    faq: 'よくある質問', collections: 'コレクション', alternatives: '無料の代替',
+  },
   vi: {
     headline: 'Ứng dụng miễn phí & mô phỏng 3D',
     projects: 'Dự án', allApps: 'Tất cả ứng dụng', run: 'Chạy trên trình duyệt', noInstall: 'Không cài đặt',
@@ -498,9 +609,9 @@ function headTags({
     ] : []),
     `<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS" href="${esc(siteUrl)}rss.xml">`,
     ...(lang === 'en' ? [`<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS (EN)" href="${esc(siteUrl)}rss-en.xml">`] : []),
-    ...(lang === 'ko' ? [`<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS (KO)" href="${esc(siteUrl)}ko/rss.xml">`] : []),
-    ...(lang === 'zh' ? [`<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS (ZH)" href="${esc(siteUrl)}zh/rss.xml">`] : []),
-    ...(lang === 'ru' ? [`<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS (RU)" href="${esc(siteUrl)}ru/rss.xml">`] : []),
+    ...(lang !== 'en' && HUB_LANGS.includes(lang)
+      ? [`<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS (${lang.toUpperCase()})" href="${esc(siteUrl)}${lang}/rss.xml">`]
+      : []),
     `<link rel="sitemap" type="application/xml" href="${esc(siteUrl)}sitemap.xml">`,
     `<meta property="og:type" content="${type}">`,
     `<meta property="og:site_name" content="${esc(title)}">`,
@@ -604,6 +715,9 @@ const hubAppsHeading = {
   ko: `무료 데스크톱 프로그램 · CAD/CAE · 유틸리티 다운로드 — ${title}`,
   zh: `免费桌面软件、CAD/CAE/CFD 工程工具下载 — ${title}`,
   ru: `Бесплатные программы, CAD/CAE/CFD и утилиты — ${title}`,
+  es: `Programas gratuitos, CAD/CAE y herramientas de ingeniería — ${title}`,
+  pt: `Programas gratuitos, CAD/CAE e ferramentas de engenharia — ${title}`,
+  ja: `無料デスクトップソフト・CAD/CAE・エンジニアリングツール — ${title}`,
 };
 for (const lang of HUB_LANGS) {
   const t = T[lang], path = home(lang);
@@ -680,12 +794,18 @@ const hubWebTitle = {
   ko: `무료 3D 웹 앱 · 시뮬레이션 모음 (설치 없음) | ${title}`,
   zh: `免费免安装 3D 网页应用与模拟器合集 | ${title}`,
   ru: `Бесплатные 3D веб-приложения и симуляторы без установки | ${title}`,
+  es: `Apps web y simuladores 3D gratis (sin instalación) | ${title}`,
+  pt: `Apps web e simuladores 3D grátis (sem instalação) | ${title}`,
+  ja: `無料の3Dウェブアプリ・シミュレーター（インストール不要） | ${title}`,
 };
 const hubWebHeading = {
   en: 'Free No-Install 3D Web Apps & Interactive Simulations',
   ko: '설치 없이 바로 실행하는 무료 3D 웹 앱 · 시뮬레이터',
   zh: '无需安装、浏览器即开即用的免费 3D 网页应用与模拟器',
   ru: 'Бесплатные 3D веб-приложения и симуляторы прямо в браузере',
+  es: 'Apps web y simulaciones 3D gratuitas, sin instalar nada',
+  pt: 'Apps web e simulações 3D gratuitas, sem instalar nada',
+  ja: 'インストール不要で動く無料の3Dウェブアプリ・シミュレーター',
 };
 for (const lang of HUB_LANGS) {
   const t = T[lang], path = webHome(lang);
@@ -697,6 +817,9 @@ for (const lang of HUB_LANGS) {
     ko: `설치 없이 브라우저에서 바로 실행하는 무료 웹 앱 모음${webNames ? ` — ${webNames} 등` : ''}. PC와 모바일에서 바로 사용할 수 있습니다.`,
     zh: `无需安装、浏览器即开即用的免费 3D 网页应用与模拟器${webNames ? ` — 包含 ${webNames} 等` : ''}，支持电脑与手机。`,
     ru: `Бесплатные интерактивные веб-приложения и 3D-симуляторы без установки${webNames ? ` — включая ${webNames}` : ''}.`,
+    es: `Aplicaciones web interactivas y simulaciones 3D gratuitas que se ejecutan en el navegador sin instalar nada${webNames ? ` — incluidas ${webNames}` : ''}.`,
+    pt: `Aplicativos web interativos e simulações 3D gratuitas que rodam no navegador sem instalar nada${webNames ? ` — incluindo ${webNames}` : ''}.`,
+    ja: `インストール不要でブラウザからすぐ使える無料のウェブアプリと3Dシミュレーター${webNames ? `（${webNames} など）` : ''}。`,
   }[lang] || '');
   const webKeywords = lang === 'ko'
     ? `${title}, MinaryHub, 무료 웹 앱, 3D 시뮬레이션, 풍동 실험, 실시간 지구본, 브라우저 앱, 설치 없음`
@@ -704,6 +827,12 @@ for (const lang of HUB_LANGS) {
     ? `${title}, 免费网页应用, 3D模拟器, 在线风洞, 实时地球仪, 免安装`
     : lang === 'ru'
     ? `${title}, бесплатные веб-приложения, 3D симуляторы, аэродинамическая труба, 3D глобус`
+    : lang === 'es'
+    ? `${title}, aplicaciones web gratis, simuladores 3D, túnel de viento CFD, globo terráqueo 3D, sin instalación`
+    : lang === 'pt'
+    ? `${title}, aplicativos web grátis, simuladores 3D, túnel de vento CFD, globo 3D em tempo real, sem instalação`
+    : lang === 'ja'
+    ? `${title}, 無料ウェブアプリ, 3Dシミュレーター, 風洞 CFD, リアルタイム3D地球儀, インストール不要`
     : `${title}, MinaryHub, free web apps, 3D simulations, wind tunnel CFD, live 3D globe, browser apps, no install`;
   const graph = [org, website, {
     '@type': 'CollectionPage', '@id': siteUrl + path + '#page', url: siteUrl + path, name: pageTitle, description: desc, inLanguage: HREFLANG[lang] || lang,
@@ -962,6 +1091,9 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
       if (ALT.ko && prefs.some((l) => /^ko\\b/i.test(l))) pick = { code: 'ko', msg: '한국어 페이지로 보시겠어요?', cta: '한국어로 보기 →', close: '닫기' };
       else if (ALT.zh && prefs.some((l) => /^zh\\b/i.test(l))) pick = { code: 'zh', msg: '切换到简体中文页面？', cta: '前往中文版 →', close: '关闭' };
       else if (ALT.ru && prefs.some((l) => /^(ru|kk|uz|ky|tg|be)\\b/i.test(l))) pick = { code: 'ru', msg: 'Открыть страницу на русском?', cta: 'Перейти на русский →', close: 'Закрыть' };
+      else if (ALT.pt && prefs.some((l) => /^pt\\b/i.test(l))) pick = { code: 'pt', msg: 'Quer ver esta página em português?', cta: 'Ver em português →', close: 'Fechar' };
+      else if (ALT.es && prefs.some((l) => /^(es|ca|gl|eu)\\b/i.test(l))) pick = { code: 'es', msg: '¿Quieres ver esta página en español?', cta: 'Ver en español →', close: 'Cerrar' };
+      else if (ALT.ja && prefs.some((l) => /^ja\\b/i.test(l))) pick = { code: 'ja', msg: 'このページを日本語で表示しますか？', cta: '日本語で見る →', close: '閉じる' };
       if (!dis && pick && wrap) {
         const b = document.createElement('div');
         b.className = 'lang-banner';
@@ -3273,8 +3405,8 @@ await writeFile(`${SITE_DIR}/sitemap.xml`,
 await writeFile(`${SITE_DIR}/robots.txt`, `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`);
 
 // ── 다국어 RSS 2.0 피드 (/rss.xml, /rss-en.xml, /ko/rss.xml, /zh/rss.xml, /ru/rss.xml) ──
-const RSS_LANG_TAG = { en: 'en', ko: 'ko', zh: 'zh-Hans', ru: 'ru' };
-const RSS_CHANNEL_SUFFIX = { en: ' (EN)', ko: ' (KO)', zh: ' (中文)', ru: ' (RU)' };
+const RSS_LANG_TAG = { en: 'en', ko: 'ko', zh: 'zh-Hans', ru: 'ru', es: 'es', pt: 'pt-BR', ja: 'ja' };
+const RSS_CHANNEL_SUFFIX = { en: ' (EN)', ko: ' (KO)', zh: ' (中文)', ru: ' (RU)', es: ' (ES)', pt: ' (PT-BR)', ja: ' (日本語)' };
 const buildRssItems = ({ lang, includeThinks = false }) => {
   const thinkItems = includeThinks ? posts.map((p) => ({
     title: p.title,
@@ -3285,8 +3417,9 @@ const buildRssItems = ({ lang, includeThinks = false }) => {
     categories: ['Thinks', ...(p.tags || [])],
   })) : [];
   const appItems = repos.map((r) => {
-    const useLang = (lang === 'zh' || lang === 'ru') ? (appHasLang(r, lang) ? lang : 'en') : lang;
-    const reg = (lang === 'zh' || lang === 'ru') ? regAppOf(r, lang) : null;
+    const isRegional = lang !== 'en' && lang !== 'ko';
+    const useLang = isRegional ? (appHasLang(r, lang) ? lang : 'en') : lang;
+    const reg = isRegional ? regAppOf(r, lang) : null;
     const appTitle = reg?.displayName || nameOf(r, useLang);
     const sub = reg?.subtitle || loc(r, 'subtitle', useLang);
     const desc = reg?.description || loc(r, 'description', useLang) || loc(r, 'description', 'en') || appTitle;
@@ -3304,7 +3437,7 @@ const buildRssItems = ({ lang, includeThinks = false }) => {
 };
 const buildRssXml = ({ lang, selfPath, includeThinks = false, channelTitle = title }) => {
   const items = buildRssItems({ lang, includeThinks });
-  const regSite = (lang === 'zh' || lang === 'ru') ? regional.site?.[lang] : null;
+  const regSite = (lang !== 'en' && lang !== 'ko') ? regional.site?.[lang] : null;
   const channelDesc = regSite?.tagline || loc(cfg, 'tagline', lang) || loc(cfg, 'tagline', 'en') || title;
   const homePath = lang === 'en' ? '' : `${lang}/`;
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -3336,6 +3469,9 @@ const rssOutputs = [
   { file: 'ko/rss.xml', lang: 'ko', includeThinks: true, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.ko}` },
   { file: 'zh/rss.xml', lang: 'zh', includeThinks: false, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.zh}` },
   { file: 'ru/rss.xml', lang: 'ru', includeThinks: false, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.ru}` },
+  { file: 'es/rss.xml', lang: 'es', includeThinks: false, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.es}` },
+  { file: 'pt/rss.xml', lang: 'pt', includeThinks: false, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.pt}` },
+  { file: 'ja/rss.xml', lang: 'ja', includeThinks: false, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.ja}` },
 ];
 let rssItems = { length: 0 };
 for (const out of rssOutputs) {

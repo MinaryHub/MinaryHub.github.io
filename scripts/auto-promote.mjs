@@ -1,7 +1,7 @@
 // Minary Studio 홍보 자동화 스크립트 (의존성 0, Node.js 22 내장 API만 사용)
 // 모드:
 //   --mode=social  신규 릴리스 또는 48개 앱 순환 스포트라이트를 설정된 공식 API 채널로 자동 발행
-//   --mode=weekly  GeekNews · Reddit · V2EX · Habr · 동남아 복붙용 주간 브리핑 GitHub Issue 생성
+//   --mode=weekly  GeekNews · Reddit · V2EX · Habr · 스페인어권 · 포르투갈어권 · 일본 · 동남아 복붙용 주간 브리핑 GitHub Issue 생성
 // 옵션:
 //   --dry-run      외부 쓰기(SNS 발행, Issue 생성/수정) 없이 생성 결과만 출력
 //   --app=<slug>   특정 앱 강제 지정
@@ -78,6 +78,9 @@ const appMeta = (r) => {
   const ov = cfg.overrides?.[r.name] || {};
   const regZh = regional.apps?.[r.name]?.zh || null;
   const regRu = regional.apps?.[r.name]?.ru || null;
+  const regEs = regional.apps?.[r.name]?.es || null;
+  const regPt = regional.apps?.[r.name]?.pt || null;
+  const regJa = regional.apps?.[r.name]?.ja || null;
   const displayName = ov.displayName || r.displayName || r.name;
   const subtitleEn = cleanLine(ov.subtitleEn || r.subtitleEn || ov.descriptionEn || r.descriptionEn || ov.description || r.description || '');
   const descEn = cleanLine(ov.descriptionEn || r.descriptionEn || ov.description || r.description || subtitleEn || displayName);
@@ -86,6 +89,12 @@ const appMeta = (r) => {
   const titleRu = regRu?.displayName || displayName;
   const descRu = cleanLine(regRu?.description || regRu?.subtitle || descEn);
   const descZh = cleanLine(regZh?.description || regZh?.subtitle || descEn);
+  const titleEs = regEs?.displayName || displayName;
+  const descEs = cleanLine(regEs?.description || regEs?.subtitle || descEn);
+  const titlePt = regPt?.displayName || displayName;
+  const descPt = cleanLine(regPt?.description || regPt?.subtitle || descEn);
+  const titleJa = regJa?.displayName || displayName;
+  const descJa = cleanLine(regJa?.description || regJa?.subtitle || descEn);
   const tag = r.release?.tag || r.version || '';
   const publishedAt = r.release?.publishedAt || r.pushedAt || reposData.generatedAt || new Date().toISOString();
   const web = isWebApp(r);
@@ -99,7 +108,8 @@ const appMeta = (r) => {
   if (web || r.web) platforms.push('Web');
   return {
     name: r.name, slug, displayName, subtitleEn, descEn, subtitleKo, descKo,
-    titleRu, descRu, descZh, tag, publishedAt, isWeb: web, webUrl: ov.web || r.web || '',
+    titleRu, descRu, descZh, titleEs, descEs, titlePt, descPt, titleJa, descJa,
+    tag, publishedAt, isWeb: web, webUrl: ov.web || r.web || '',
     topics, platforms: [...new Set(platforms)], raw: r,
   };
 };
@@ -274,6 +284,9 @@ function buildOAuth1Header({ method, url, apiKey, apiSecret, accessToken, access
 function buildChannelCopy(app, reason, imageUrl) {
   const enBase = appUrl(app.raw, 'en');
   const ruBase = regional.apps?.[app.name]?.ru ? appUrl(app.raw, 'ru') : `${siteUrl}ru/`;
+  const esBase = regional.apps?.[app.name]?.es ? appUrl(app.raw, 'es') : `${siteUrl}es/`;
+  const ptBase = regional.apps?.[app.name]?.pt ? appUrl(app.raw, 'pt') : `${siteUrl}pt/`;
+  const jaBase = regional.apps?.[app.name]?.ja ? appUrl(app.raw, 'ja') : `${siteUrl}ja/`;
   const kindBadge = app.isWeb ? 'No-Install 3D Web App' : 'Free Desktop App';
   const reasonHead = reason === 'release' && app.tag ? `New release: ${app.displayName} ${app.tag}` : `Featured: ${app.displayName}`;
   const platText = app.platforms.length ? app.platforms.join(' · ') : (app.isWeb ? 'Browser' : 'Desktop');
@@ -309,6 +322,48 @@ function buildChannelCopy(app, reason, imageUrl) {
     '',
     `Без рекламы и регистрации`,
     `<a href="${escHtml(telegramRuUrl)}">${escHtml(telegramRuUrl)}</a>`,
+  ].join('\n');
+
+  const telegramEsUrl = withUtm(esBase, 'telegram_es');
+  const telegramEsHead = reason === 'release' && app.tag
+    ? `Nueva versión: ${app.titleEs} ${app.tag}`
+    : `Herramienta gratuita: ${app.titleEs}`;
+  const telegramEsCaption = [
+    `<b>${escHtml(telegramEsHead)}</b>`,
+    `${escHtml(app.isWeb ? 'App web 3D sin instalación' : 'Programa gratuito')} · ${escHtml(platText)}`,
+    '',
+    escHtml(truncate(app.descEs, 500)),
+    '',
+    'Gratis · Sin anuncios · Sin registro',
+    `<a href="${escHtml(telegramEsUrl)}">${escHtml(telegramEsUrl)}</a>`,
+  ].join('\n');
+
+  const telegramPtUrl = withUtm(ptBase, 'telegram_pt');
+  const telegramPtHead = reason === 'release' && app.tag
+    ? `Nova versão: ${app.titlePt} ${app.tag}`
+    : `Ferramenta gratuita: ${app.titlePt}`;
+  const telegramPtCaption = [
+    `<b>${escHtml(telegramPtHead)}</b>`,
+    `${escHtml(app.isWeb ? 'App web 3D sem instalação' : 'Programa gratuito')} · ${escHtml(platText)}`,
+    '',
+    escHtml(truncate(app.descPt, 500)),
+    '',
+    'Grátis · Sem anúncios · Sem cadastro',
+    `<a href="${escHtml(telegramPtUrl)}">${escHtml(telegramPtUrl)}</a>`,
+  ].join('\n');
+
+  const telegramJaUrl = withUtm(jaBase, 'telegram_ja');
+  const telegramJaHead = reason === 'release' && app.tag
+    ? `新バージョン: ${app.titleJa} ${app.tag}`
+    : `無料ツール: ${app.titleJa}`;
+  const telegramJaCaption = [
+    `<b>${escHtml(telegramJaHead)}</b>`,
+    `${escHtml(app.isWeb ? 'インストール不要の3Dウェブアプリ' : '無料デスクトップアプリ')} · ${escHtml(platText)}`,
+    '',
+    escHtml(truncate(app.descJa, 500)),
+    '',
+    '無料・広告なし・登録不要',
+    `<a href="${escHtml(telegramJaUrl)}">${escHtml(telegramJaUrl)}</a>`,
   ].join('\n');
 
   const bskyUrl = withUtm(enBase, 'bluesky');
@@ -364,8 +419,10 @@ function buildChannelCopy(app, reason, imageUrl) {
   };
 
   return {
-    enBase, ruBase, imageUrl, kindBadge, reasonHead, platText,
+    enBase, ruBase, esBase, ptBase, jaBase, imageUrl, kindBadge, reasonHead, platText,
     telegramEnUrl, telegramEnCaption, telegramRuUrl, telegramRuCaption,
+    telegramEsUrl, telegramEsCaption, telegramPtUrl, telegramPtCaption,
+    telegramJaUrl, telegramJaCaption,
     bskyUrl, bskyText, bskyFacets, xText, mastoText,
     devtoTitle, devtoBody, devtoTags, devtoUrl, discordPayload,
   };
@@ -537,6 +594,9 @@ async function runSocial() {
   if (DRY_RUN) {
     console.log('\n--- EN Short (X / Bluesky) ---\n' + copy.xText);
     console.log('\n--- Telegram RU ---\n' + copy.telegramRuCaption);
+    console.log('\n--- Telegram ES ---\n' + copy.telegramEsCaption);
+    console.log('\n--- Telegram PT ---\n' + copy.telegramPtCaption);
+    console.log('\n--- Telegram JA ---\n' + copy.telegramJaCaption);
     console.log('\n--- Dev.to Title / Tags ---\n' + copy.devtoTitle + ' | ' + copy.devtoTags.join(', '));
   }
 
@@ -563,6 +623,42 @@ async function runSocial() {
         imageUrl,
         buttonUrl: copy.telegramRuUrl,
         buttonLabel: app.isWeb ? 'Открыть бесплатно →' : 'Скачать бесплатно →',
+      }),
+    },
+    {
+      name: 'telegram_es',
+      enabled: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_ES_CHAT_ID),
+      run: () => postTelegram({
+        token: process.env.TELEGRAM_BOT_TOKEN,
+        chatId: process.env.TELEGRAM_ES_CHAT_ID,
+        caption: copy.telegramEsCaption,
+        imageUrl,
+        buttonUrl: copy.telegramEsUrl,
+        buttonLabel: app.isWeb ? 'Abrir gratis →' : 'Descargar gratis →',
+      }),
+    },
+    {
+      name: 'telegram_pt',
+      enabled: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_PT_CHAT_ID),
+      run: () => postTelegram({
+        token: process.env.TELEGRAM_BOT_TOKEN,
+        chatId: process.env.TELEGRAM_PT_CHAT_ID,
+        caption: copy.telegramPtCaption,
+        imageUrl,
+        buttonUrl: copy.telegramPtUrl,
+        buttonLabel: app.isWeb ? 'Abrir grátis →' : 'Baixar grátis →',
+      }),
+    },
+    {
+      name: 'telegram_ja',
+      enabled: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_JA_CHAT_ID),
+      run: () => postTelegram({
+        token: process.env.TELEGRAM_BOT_TOKEN,
+        chatId: process.env.TELEGRAM_JA_CHAT_ID,
+        caption: copy.telegramJaCaption,
+        imageUrl,
+        buttonUrl: copy.telegramJaUrl,
+        buttonLabel: app.isWeb ? '無料で開く →' : '無料でダウンロード →',
       }),
     },
     {
@@ -675,6 +771,9 @@ async function runWeekly() {
   const gnUrl = withUtm(appUrl(target.raw, 'ko'), 'geeknews');
   const zhUrl = withUtm(regional.apps?.[target.name]?.zh ? appUrl(target.raw, 'zh') : `${siteUrl}zh/`, 'v2ex');
   const ruUrl = withUtm(regional.apps?.[target.name]?.ru ? appUrl(target.raw, 'ru') : `${siteUrl}ru/`, 'habr');
+  const esUrl = withUtm(regional.apps?.[target.name]?.es ? appUrl(target.raw, 'es') : `${siteUrl}es/`, 'es_community');
+  const ptUrl = withUtm(regional.apps?.[target.name]?.pt ? appUrl(target.raw, 'pt') : `${siteUrl}pt/`, 'pt_community');
+  const jaUrl = withUtm(regional.apps?.[target.name]?.ja ? appUrl(target.raw, 'ja') : `${siteUrl}ja/`, 'ja_community');
   const viUrl = withUtm(altGuide ? `${siteUrl}vi/alternatives/${altGuide.slug}/` : `${siteUrl}vi/alternatives/`, 'fb_vn');
   const idUrl = withUtm(altGuide ? `${siteUrl}id/alternatives/${altGuide.slug}/` : `${siteUrl}id/alternatives/`, 'fb_id');
   const imgUrl = await resolveImageUrl(target.slug);
@@ -706,7 +805,24 @@ async function runWeekly() {
     `- [Telegram 1클릭 공유](https://t.me/share/url?url=${encodeURIComponent(ruUrl)}&text=${encodeURIComponent(`${target.titleRu} — ${truncate(target.descRu, 160)}`)})`,
     `> ${truncate(target.descRu, 260)}`,
     '',
-    '## 5. 동남아 (`베트남 / 인도네시아`)',
+    '## 5. 스페인어권 (`중남미 / 스페인`)',
+    `- [ ] **URL:** ${esUrl}`,
+    '- 추천 채널: [r/software](https://www.reddit.com/r/software/submit), [r/programacion](https://www.reddit.com/r/programacion/submit), [Menéame](https://www.meneame.net/submit)',
+    `- [Telegram 1클릭 공유](https://t.me/share/url?url=${encodeURIComponent(esUrl)}&text=${encodeURIComponent(`${target.titleEs} — ${truncate(target.descEs, 160)}`)})`,
+    `> ${truncate(target.descEs, 260)} Gratis, sin anuncios y sin registro.`,
+    '',
+    '## 6. 포르투갈어권 (`브라질`)',
+    `- [ ] **URL:** ${ptUrl}`,
+    '- 추천 채널: [r/brdev](https://www.reddit.com/r/brdev/submit), [r/InformaticaBrasil](https://www.reddit.com/r/InformaticaBrasil/submit), [Tabnews](https://www.tabnews.com.br/publicar)',
+    `- [Telegram 1클릭 공유](https://t.me/share/url?url=${encodeURIComponent(ptUrl)}&text=${encodeURIComponent(`${target.titlePt} — ${truncate(target.descPt, 160)}`)})`,
+    `> ${truncate(target.descPt, 260)} Grátis, sem anúncios e sem cadastro.`,
+    '',
+    '## 7. 일본 (`Qiita / Zenn / はてな`)',
+    `- [ ] **URL:** ${jaUrl}`,
+    '- 추천 채널: [Qiita 글쓰기](https://qiita.com/drafts/new), [Zenn 글쓰기](https://zenn.dev/articles/new), [はてなブックマーク](https://b.hatena.ne.jp/entry/panel/)',
+    `> ${truncate(target.descJa, 260)} 無料・広告なし・登録不要です。`,
+    '',
+    '## 8. 동남아 (`베트남 / 인도네시아`)',
     `- [ ] **베트남 (\`/vi/\`):** ${viUrl}`,
     `- [ ] **인도네시아 (\`/id/\`):** ${idUrl}`,
     altGuide ? `- **이번 주 가이드:** ${altGuide.titleEn} (\`${altGuide.slug}\`)` : '',

@@ -65,12 +65,13 @@ function computeRecency(list, nowMs = Date.now()) {
 const recencyMap = computeRecency(repos, data.generatedAt ? new Date(data.generatedAt).getTime() : Date.now());
 const regional = JSON.parse(await readFile('data-i18n/regional.json', 'utf8').catch(() => '{}'));
 const LANGS = ['en', 'ko'];
-const HUB_LANGS = ['en', 'ko', 'zh', 'ru'];
-const ALT_LANGS = ['en', 'ko', 'zh', 'ru', 'vi', 'id'];
-const HREFLANG = { en: 'en', ko: 'ko', zh: 'zh-Hans', ru: 'ru', vi: 'vi', id: 'id' };
-const LOCALE = { en: 'en_US', ko: 'ko_KR', zh: 'zh_CN', ru: 'ru_RU', vi: 'vi_VN', id: 'id_ID' };
-const INTL_LOCALE = { en: 'en-US', ko: 'ko-KR', zh: 'zh-CN', ru: 'ru-RU', vi: 'vi-VN', id: 'id-ID' };
-const LANG_LABEL = { en: 'EN', ko: '한국어', zh: '中文', ru: 'RU', vi: 'VI', id: 'ID' };
+const HUB_LANGS = ['en', 'ko', 'zh', 'ru', 'es', 'pt'];
+const ALT_LANGS = ['en', 'ko', 'zh', 'ru', 'es', 'pt', 'vi', 'id'];
+const HREFLANG = { en: 'en', ko: 'ko', zh: 'zh-Hans', ru: 'ru', es: 'es', pt: 'pt', vi: 'vi', id: 'id' };
+const LOCALE = { en: 'en_US', ko: 'ko_KR', zh: 'zh_CN', ru: 'ru_RU', es: 'es_ES', pt: 'pt_BR', vi: 'vi_VN', id: 'id_ID' };
+const INTL_LOCALE = { en: 'en-US', ko: 'ko-KR', zh: 'zh-CN', ru: 'ru-RU', es: 'es-ES', pt: 'pt-BR', vi: 'vi-VN', id: 'id-ID' };
+const LANG_LABEL = { en: 'EN', ko: '한국어', zh: '中文', ru: 'RU', es: 'ES', pt: 'PT', vi: 'VI', id: 'ID' };
+const LANG_FULL = { en: 'English', ko: '한국어', zh: '简体中文', ru: 'Русский', es: 'Español', pt: 'Português', vi: 'Tiếng Việt', id: 'Bahasa Indonesia' };
 const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap';
 const FONTS_LINK_HTML = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -207,14 +208,59 @@ const UI_MSG = {
     cmpTitle: (t, vs) => `Perbandingan: ${t} vs ${vs}`, criteria: 'Kriteria',
     recNew: '✦ BARU', recUpd: 'DIPERBARUI', theme: 'Tema otomatis siang/malam (klik untuk ganti)',
   },
+  es: {
+    wipNote: 'Estas aplicaciones siguen en desarrollo continuo. Tus comentarios y sugerencias ayudan a mejorarlas con cada actualización.',
+    wipBtn: 'Enviar comentarios →',
+    appWipNote: 'Esta aplicación sigue en desarrollo continuo. Tus comentarios y sugerencias ayudan a mejorarla con cada actualización.',
+    sponsor: 'Patrocinar', contact: 'Contacto', share: '🔗 Compartir', viewAll: 'Ver todo →', altChip: 'Alternativas gratis →',
+    details: 'Detalles', launch: 'Abrir ↗', download: 'Descargar',
+    quickCmp: 'Comparación rápida', colApp: 'App', colFeat: 'Destacado', colAction: 'Acción',
+    moreCols: 'Más colecciones', moreAlts: 'Más alternativas gratuitas',
+    colHubTitle: 'Colecciones de apps gratuitas',
+    colHubPageTitle: 'Colecciones de software gratuito y simuladores 3D',
+    colHubDesc: 'Explora aplicaciones gratuitas de Minary Studio por tema: simuladores científicos 3D, ingeniería CAD/CAE/CFD, globos 3D en vivo, herramientas de red y desarrollador, estudios creativos y utilidades.',
+    altHubTitle: 'Alternativas gratuitas a software de pago',
+    altHubPageTitle: 'Alternativas gratuitas a software de pago — Minary Studio',
+    altHubDesc: 'Compara alternativas gratuitas y sin registro para Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner y Flightradar24.',
+    freeBadge: (n) => `✓ 100% Gratis · Sin registro · ${n} apps`,
+    altFreeBadge: (n) => `✓ 100% Gratis · Sin registro · ${n} alternativas`,
+    webBadge: (n) => `🌐 ${n} en navegador`, dlBadge: (n) => `⬇ ${n} escritorio/móvil`,
+    exploreCol: (n) => `Explorar ${n} apps gratis →`, compareAlt: (n) => `Comparar ${n} apps gratis →`,
+    browseCols: (n) => `Ver ${n} colecciones de apps →`, browseAlts: (n) => `Ver ${n} guías de alternativas →`,
+    cmpTitle: (t, vs) => `Comparativa: ${t} vs ${vs}`, criteria: 'Criterio',
+    recNew: '✦ NUEVO', recUpd: 'ACTUALIZADO', theme: 'Tema automático día/noche (clic para cambiar)',
+  },
+  pt: {
+    wipNote: 'Estes aplicativos estão em evolução contínua. Seu feedback e sugestões ajudam a melhorá-los a cada atualização.',
+    wipBtn: 'Enviar feedback →',
+    appWipNote: 'Este aplicativo está em evolução contínua. Seu feedback e sugestões ajudam a melhorá-lo a cada atualização.',
+    sponsor: 'Apoiar', contact: 'Contato', share: '🔗 Compartilhar', viewAll: 'Ver tudo →', altChip: 'Alternativas grátis →',
+    details: 'Detalhes', launch: 'Abrir ↗', download: 'Baixar',
+    quickCmp: 'Comparação rápida', colApp: 'App', colFeat: 'Destaques', colAction: 'Ação',
+    moreCols: 'Mais coleções', moreAlts: 'Mais alternativas gratuitas',
+    colHubTitle: 'Coleções de aplicativos gratuitos',
+    colHubPageTitle: 'Coleções de programas gratuitos e simuladores 3D',
+    colHubDesc: 'Explore aplicativos gratuitos do Minary Studio por tema: simuladores científicos 3D, engenharia CAD/CAE/CFD, globos 3D ao vivo, ferramentas de rede e dev, estúdios criativos e utilitários.',
+    altHubTitle: 'Alternativas gratuitas a softwares pagos',
+    altHubPageTitle: 'Alternativas gratuitas a softwares pagos — Minary Studio',
+    altHubDesc: 'Compare alternativas gratuitas e sem cadastro para Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner e Flightradar24.',
+    freeBadge: (n) => `✓ 100% Grátis · Sem cadastro · ${n} apps`,
+    altFreeBadge: (n) => `✓ 100% Grátis · Sem cadastro · ${n} alternativas`,
+    webBadge: (n) => `🌐 ${n} no navegador`, dlBadge: (n) => `⬇ ${n} PC/mobile`,
+    exploreCol: (n) => `Explorar ${n} apps grátis →`, compareAlt: (n) => `Comparar ${n} apps grátis →`,
+    browseCols: (n) => `Ver ${n} coleções de apps →`, browseAlts: (n) => `Ver ${n} guias de alternativas →`,
+    cmpTitle: (t, vs) => `Comparativo: ${t} vs ${vs}`, criteria: 'Critério',
+    recNew: '✦ NOVO', recUpd: 'ATUALIZADO', theme: 'Tema automático dia/noite (clique para alternar)',
+  },
 };
 const ui = (lang) => UI_MSG[lang] || UI_MSG.en;
 
 const langSwHtml = (alt, lang, idAttr = '') => {
   const entries = Object.entries(alt || {});
-  return `<nav class="lang-sw"${idAttr ? ` id="${idAttr}"` : ''} aria-label="Language">${entries.map(([l, href]) =>
-    `<a href="${esc(href)}" data-lang="${esc(l)}" lang="${esc(HREFLANG[l] || l)}" hreflang="${esc(HREFLANG[l] || l)}"${l === lang ? ' aria-current="page"' : ''}>${esc(LANG_LABEL[l] || l.toUpperCase())}</a>`
-  ).join('')}</nav>`;
+  const curLbl = LANG_LABEL[lang] || String(lang || 'EN').toUpperCase();
+  return `<nav class="lang-sw"${idAttr ? ` id="${idAttr}"` : ''} aria-label="Language"><details class="lang-dd"><summary class="lang-btn"><svg class="lang-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 0 1 0 18 14.5 14.5 0 0 1 0-18"/></svg><span class="lang-cur">${esc(curLbl)}</span><svg class="lang-caret" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></summary><div class="lang-menu">${entries.map(([l, href]) =>
+    `<a href="${esc(href)}" data-lang="${esc(l)}" lang="${esc(HREFLANG[l] || l)}" hreflang="${esc(HREFLANG[l] || l)}"${l === lang ? ' aria-current="page"' : ''}><span>${esc(LANG_FULL[l] || LANG_LABEL[l] || l.toUpperCase())}</span><span class="lang-code">${esc(LANG_LABEL[l] || l.toUpperCase())}</span></a>`
+  ).join('')}</div></details></nav>`;
 };
 
 // 언어별 값: descriptionEn / descriptionKo / regional.json (zh/ru/vi/id -> en 폴백)
@@ -276,19 +322,17 @@ for (const r of repos) {
   if (!r.webOrigin && r.web !== pubUrl) r.webOrigin = r.web;
   r.web = pubUrl;
 }
-// Emit slim catalog index JSON for index.html (strips build-time features/faq arrays, attaches local WebP thumbs & zh/ru flagship metadata)
+// Emit slim catalog index JSON for index.html (strips build-time features/faq arrays, attaches local WebP thumbs & zh/ru/es/pt metadata)
 const slimRepos = repos.map((r) => {
   const { featuresEn, featuresKo, faqEn, faqKo, ...rest } = r;
-  const regZh = regAppOf(r, 'zh');
-  const regRu = regAppOf(r, 'ru');
-  const regExtra = {
-    ...(regZh?.displayName ? { displayNameZh: regZh.displayName } : {}),
-    ...(regZh?.subtitle ? { subtitleZh: regZh.subtitle } : {}),
-    ...(regZh?.description ? { descriptionZh: regZh.description } : {}),
-    ...(regRu?.displayName ? { displayNameRu: regRu.displayName } : {}),
-    ...(regRu?.subtitle ? { subtitleRu: regRu.subtitle } : {}),
-    ...(regRu?.description ? { descriptionRu: regRu.description } : {}),
-  };
+  const regExtra = {};
+  for (const [lc, suf] of [['zh', 'Zh'], ['ru', 'Ru'], ['es', 'Es'], ['pt', 'Pt']]) {
+    const reg = regAppOf(r, lc);
+    if (!reg) continue;
+    if (reg.displayName) regExtra['displayName' + suf] = reg.displayName;
+    if (reg.subtitle) regExtra['subtitle' + suf] = reg.subtitle;
+    if (reg.description) regExtra['description' + suf] = reg.description;
+  }
   const s = slugOf(r.name);
   const sharedThumb = existsSync(`${SITE_DIR}/thumbs/${s}.webp`) ? `thumbs/${s}.webp` : '';
   if (sharedThumb) {
@@ -427,6 +471,36 @@ const T = {
     backToThinks: '← Kembali ke Thinks', toc: 'Daftar isi', changelog: 'Catatan rilis', latestBadge: 'Terbaru', olderReleases: (n) => `Lihat ${n} versi lama`,
     faq: 'Pertanyaan Umum', collections: 'Koleksi', alternatives: 'Alternatif Gratis',
   },
+  es: {
+    headline: siteLoc('headline', 'es') || 'Software de escritorio gratuito y simuladores web 3D',
+    projects: 'Proyectos', allApps: 'Todas las apps', run: 'Abrir en navegador', noInstall: 'Sin instalación',
+    features: 'Características', shots: 'Capturas', downloads: 'Descargas', noBuild: 'Aún no hay compilación pública.',
+    latest: (tag, d) => `Última versión ${tag} · ${d}`, updated: (d) => `Actualizado el ${d}`, more: 'Más apps',
+    platforms: 'Plataformas', shotAlt: (n, i) => `${n} captura ${i}`, dl: (v) => `Descargar ${v}`,
+    kind: (r) => (r.category === 'GameApplication' ? (r.web ? 'Juego web gratis' : 'Juego gratis')
+      : r.release?.assets?.length ? `Descarga gratis para ${osList(r).filter((o) => o !== 'Web').join(', ')}` : r.web ? 'App web gratis' : 'App de código abierto'),
+    thinks: 'Thinks', web: 'Web', allPosts: 'Todos los artículos', readMin: (m) => `${m} min de lectura`,
+    pages: (n) => `~${Number(n).toLocaleString('es-ES')} pág.`,
+    postUpdated: (d) => `Actualizado el ${d}`, prevPost: 'Anterior', nextPost: 'Siguiente', morePosts: 'Más artículos',
+    backToThinks: '← Volver a Thinks', toc: 'Contenido',
+    changelog: 'Notas de versión', latestBadge: 'Última', olderReleases: (n) => `Mostrar ${n} versión${n === 1 ? '' : 'es'} anterior${n === 1 ? '' : 'es'}`,
+    faq: 'Preguntas frecuentes', collections: 'Colecciones', alternatives: 'Alternativas',
+  },
+  pt: {
+    headline: siteLoc('headline', 'pt') || 'Programas gratuitos para PC e simuladores web 3D',
+    projects: 'Projetos', allApps: 'Todos os apps', run: 'Abrir no navegador', noInstall: 'Sem instalação',
+    features: 'Recursos', shots: 'Capturas de tela', downloads: 'Downloads', noBuild: 'Ainda sem compilação pública.',
+    latest: (tag, d) => `Última versão ${tag} · ${d}`, updated: (d) => `Atualizado em ${d}`, more: 'Mais apps',
+    platforms: 'Plataformas', shotAlt: (n, i) => `${n} captura ${i}`, dl: (v) => `Baixar ${v}`,
+    kind: (r) => (r.category === 'GameApplication' ? (r.web ? 'Jogo web grátis' : 'Jogo grátis')
+      : r.release?.assets?.length ? `Download grátis para ${osList(r).filter((o) => o !== 'Web').join(', ')}` : r.web ? 'App web grátis' : 'App open-source'),
+    thinks: 'Thinks', web: 'Web', allPosts: 'Todos os artigos', readMin: (m) => `${m} min de leitura`,
+    pages: (n) => `~${Number(n).toLocaleString('pt-BR')} pág.`,
+    postUpdated: (d) => `Atualizado em ${d}`, prevPost: 'Anterior', nextPost: 'Próximo', morePosts: 'Mais artigos',
+    backToThinks: '← Voltar ao Thinks', toc: 'Sumário',
+    changelog: 'Notas da versão', latestBadge: 'Recente', olderReleases: (n) => `Mostrar ${n} versão${n === 1 ? '' : 'es'} anterior${n === 1 ? '' : 'es'}`,
+    faq: 'Perguntas frequentes', collections: 'Coleções', alternatives: 'Alternativas',
+  },
 };
 
 // Google asks for an organization logo of at least 112 px: logo.webp is 96 px, so the 180 px icon stands in
@@ -501,6 +575,8 @@ function headTags({
     ...(lang === 'ko' ? [`<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS (KO)" href="${esc(siteUrl)}ko/rss.xml">`] : []),
     ...(lang === 'zh' ? [`<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS (ZH)" href="${esc(siteUrl)}zh/rss.xml">`] : []),
     ...(lang === 'ru' ? [`<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS (RU)" href="${esc(siteUrl)}ru/rss.xml">`] : []),
+    ...(lang === 'es' ? [`<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS (ES)" href="${esc(siteUrl)}es/rss.xml">`] : []),
+    ...(lang === 'pt' ? [`<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS (PT)" href="${esc(siteUrl)}pt/rss.xml">`] : []),
     `<link rel="sitemap" type="application/xml" href="${esc(siteUrl)}sitemap.xml">`,
     `<meta property="og:type" content="${type}">`,
     `<meta property="og:site_name" content="${esc(title)}">`,
@@ -605,6 +681,8 @@ const hubAppsHeading = {
   ko: `무료 데스크톱 프로그램 · CAD/CAE · 유틸리티 다운로드 — ${title}`,
   zh: `免费桌面软件、CAD/CAE/CFD 工程工具下载 — ${title}`,
   ru: `Бесплатные программы, CAD/CAE/CFD и утилиты — ${title}`,
+  es: `Software gratuito para PC, CAD/CAE/CFD y utilidades — ${title}`,
+  pt: `Programas gratuitos para PC, CAD/CAE/CFD e utilitários — ${title}`,
 };
 for (const lang of HUB_LANGS) {
   const t = T[lang], path = home(lang);
@@ -674,19 +752,23 @@ for (const lang of LANGS) {
 }
 pages.push({ alt: { en: thinksHome('en'), ko: thinksHome('ko') }, lastmod: thinksLastmod, priority: '0.9' });
 
-// ── Web 탭 첫 페이지 (en /web/, ko /ko/web/, zh /zh/web/, ru /ru/web/) ──
+// ── Web 탭 첫 페이지 (en /web/, ko /ko/web/, zh /zh/web/, ru /ru/web/, es /es/web/, pt /pt/web/) ──
 const hubWebAlt = Object.fromEntries(HUB_LANGS.map((l) => [l, webHome(l)]));
 const hubWebTitle = {
   en: `Free Browser & 3D Web Apps (No Install) | ${title}`,
   ko: `무료 3D 웹 앱 · 시뮬레이션 모음 (설치 없음) | ${title}`,
   zh: `免费免安装 3D 网页应用与模拟器合集 | ${title}`,
   ru: `Бесплатные 3D веб-приложения и симуляторы без установки | ${title}`,
+  es: `Apps web 3D y simuladores gratis sin instalar | ${title}`,
+  pt: `Apps web 3D e simuladores grátis sem instalação | ${title}`,
 };
 const hubWebHeading = {
   en: 'Free No-Install 3D Web Apps & Interactive Simulations',
   ko: '설치 없이 바로 실행하는 무료 3D 웹 앱 · 시뮬레이터',
   zh: '无需安装、浏览器即开即用的免费 3D 网页应用与模拟器',
   ru: 'Бесплатные 3D веб-приложения и симуляторы прямо в браузере',
+  es: 'Apps web 3D gratuitas y simuladores interactivos en el navegador',
+  pt: 'Apps web 3D gratuitos e simuladores interativos direto no navegador',
 };
 for (const lang of HUB_LANGS) {
   const t = T[lang], path = webHome(lang);
@@ -698,6 +780,8 @@ for (const lang of HUB_LANGS) {
     ko: `설치 없이 브라우저에서 바로 실행하는 무료 웹 앱 모음${webNames ? ` — ${webNames} 등` : ''}. PC와 모바일에서 바로 사용할 수 있습니다.`,
     zh: `无需安装、浏览器即开即用的免费 3D 网页应用与模拟器${webNames ? ` — 包含 ${webNames} 等` : ''}，支持电脑与手机。`,
     ru: `Бесплатные интерактивные веб-приложения и 3D-симуляторы без установки${webNames ? ` — включая ${webNames}` : ''}.`,
+    es: `Aplicaciones web interactivas y simuladores 3D gratuitos para usar directamente en el navegador sin instalación${webNames ? ` — incluyendo ${webNames}` : ''}.`,
+    pt: `Aplicativos web interativos e simuladores 3D gratuitos para rodar direto no navegador sem instalação${webNames ? ` — incluindo ${webNames}` : ''}.`,
   }[lang] || '');
   const webKeywords = lang === 'ko'
     ? `${title}, MinaryHub, 무료 웹 앱, 3D 시뮬레이션, 풍동 실험, 실시간 지구본, 브라우저 앱, 설치 없음`
@@ -705,6 +789,10 @@ for (const lang of HUB_LANGS) {
     ? `${title}, 免费网页应用, 3D模拟器, 在线风洞, 实时地球仪, 免安装`
     : lang === 'ru'
     ? `${title}, бесплатные веб-приложения, 3D симуляторы, аэродинамическая труба, 3D глобус`
+    : lang === 'es'
+    ? `${title}, apps web 3D gratis, simuladores online, túnel de viento 3D, globo 3D en vivo, sin instalación`
+    : lang === 'pt'
+    ? `${title}, apps web 3D grátis, simuladores online, túnel de vento 3D, globo 3D ao vivo, sem instalação`
     : `${title}, MinaryHub, free web apps, 3D simulations, wind tunnel CFD, live 3D globe, browser apps, no install`;
   const graph = [org, website, {
     '@type': 'CollectionPage', '@id': siteUrl + path + '#page', url: siteUrl + path, name: pageTitle, description: desc, inLanguage: HREFLANG[lang] || lang,
@@ -748,7 +836,6 @@ const APP_CSS = `
   .top-nav a:hover { color: var(--text); background: var(--surface-2); }
   .top-nav a[aria-current="section"] { color: var(--text); font-weight: 700; }
   .top-r { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
-  .top-r .lang-sw { flex-wrap: wrap; max-width: 100%; }
   .top-r .lang-sw { margin-left: 0; }
   .crumbs { font-size: 13px; color: var(--muted); margin: 10px 0 20px; }
   .crumbs a { color: var(--accent); text-decoration: none; }
@@ -827,7 +914,6 @@ const APP_CSS = `
     .top .home { font-size: 16px; gap: 8px; }
     .top .logo { width: 28px; height: 28px; }
     .top-r { gap: 6px; }
-    .top-r .lang-sw a { padding: 5px 7px; font-size: 11.5px; }
     .top-nav { order: 3; flex: 1 0 calc(100% + 40px); margin: 4px -20px 0; padding: 6px 20px 4px;
       border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); gap: 4px; }
     .top-nav a { flex: 1; text-align: center; padding: 8px 6px; min-height: 38px;
@@ -946,7 +1032,9 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
       return;
     }
   } catch {}
-  document.querySelectorAll('.lang-sw a').forEach((a) => a.addEventListener('click', () => { try { localStorage.setItem('mh-lang', a.dataset.lang); } catch {} }));
+  document.querySelectorAll('.lang-sw a').forEach((a) => a.addEventListener('click', () => { a.closest('details')?.removeAttribute('open'); try { localStorage.setItem('mh-lang', a.dataset.lang); } catch {} }));
+  document.addEventListener('click', (e) => { document.querySelectorAll('.lang-dd[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; }); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.lang-dd[open]').forEach((d) => { d.open = false; }); });
   const BOT_UA = /\\b(bot|crawler|spider|slurp|yeti|daumoa|lighthouse|headlesschrome|phantomjs|playwright|puppeteer|bingpreview|google-inspectiontool|googleother|facebookexternalhit|kakaotalk-scrap|whatsapp|telegrambot|slackbot|discordbot|bytespider|gptbot|claudebot|perplexitybot|applebot|semrushbot|ahrefsbot|dotbot|petalbot|yandexbot|bingbot|googlebot)\\b|googlebot|bingbot|yandex|headless/i;
   let vid = null, isBot = !!navigator.webdriver || BOT_UA.test(navigator.userAgent || ''), off = isBot;
   try {
@@ -963,6 +1051,8 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
       if (ALT.ko && prefs.some((l) => /^ko\\b/i.test(l))) pick = { code: 'ko', msg: '한국어 페이지로 보시겠어요?', cta: '한국어로 보기 →', close: '닫기' };
       else if (ALT.zh && prefs.some((l) => /^zh\\b/i.test(l))) pick = { code: 'zh', msg: '切换到简体中文页面？', cta: '前往中文版 →', close: '关闭' };
       else if (ALT.ru && prefs.some((l) => /^(ru|kk|uz|ky|tg|be)\\b/i.test(l))) pick = { code: 'ru', msg: 'Открыть страницу на русском?', cta: 'Перейти на русский →', close: 'Закрыть' };
+      else if (ALT.es && prefs.some((l) => /^es\\b/i.test(l))) pick = { code: 'es', msg: '¿Ver esta página en español?', cta: 'Ver en español →', close: 'Cerrar' };
+      else if (ALT.pt && prefs.some((l) => /^pt\\b/i.test(l))) pick = { code: 'pt', msg: 'Ver esta página em português?', cta: 'Ver em português →', close: 'Fechar' };
       if (!dis && pick && wrap) {
         const b = document.createElement('div');
         b.className = 'lang-banner';
@@ -2670,7 +2760,7 @@ ${extraFontLinks}
       ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
       <a href="${thinksHome(lang)}" aria-current="section">${esc(t.thinks)}</a>
     </nav>
-    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
+    <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(alt, lang)}</div>
   </header>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${thinksHome(lang)}">${esc(t.thinks)}</a> › ${esc(p.title)}</nav>
   <div class="post-layout${hasToc ? ' has-toc' : ''}">
@@ -2887,7 +2977,7 @@ ${extraFontLinks}
       ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
       <a href="${thinksHome(lang)}" aria-current="section">${esc(t.thinks)}</a>
     </nav>
-    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
+    <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(alt, lang)}</div>
   </header>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${thinksHome(lang)}">${esc(t.thinks)}</a> › ${esc(p.title)}</nav>
   <div class="post-layout">
@@ -3038,7 +3128,7 @@ ${extraFontLinks}
       ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
       <a href="${thinksHome(lang)}" aria-current="section">${esc(t.thinks)}</a>
     </nav>
-    <div class="top-r">${THEME_BTN_HTML(lang)}<nav class="lang-sw" aria-label="Language"><a href="${alt.en}" data-lang="en" lang="en" hreflang="en"${lang === 'en' ? ' aria-current="page"' : ''}>EN</a><a href="${alt.ko}" data-lang="ko" lang="ko" hreflang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a></nav></div>
+    <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(alt, lang)}</div>
   </header>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${thinksHome(lang)}">${esc(t.thinks)}</a> › <a href="${esc(postPathUrl(p, lang))}">${esc(p.title)}</a> › ${esc(ch.title)}</nav>
   <div class="post-layout${hasToc ? ' has-toc' : ''}">
@@ -3270,9 +3360,9 @@ await writeFile(`${SITE_DIR}/sitemap.xml`,
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urlEntries.join('\n')}\n</urlset>\n`);
 await writeFile(`${SITE_DIR}/robots.txt`, `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`);
 
-// ── 다국어 RSS 2.0 피드 (/rss.xml, /rss-en.xml, /ko/rss.xml, /zh/rss.xml, /ru/rss.xml) ──
-const RSS_LANG_TAG = { en: 'en', ko: 'ko', zh: 'zh-Hans', ru: 'ru' };
-const RSS_CHANNEL_SUFFIX = { en: ' (EN)', ko: ' (KO)', zh: ' (中文)', ru: ' (RU)' };
+// ── 다국어 RSS 2.0 피드 (/rss.xml, /rss-en.xml, /ko/rss.xml, /zh/rss.xml, /ru/rss.xml, /es/rss.xml, /pt/rss.xml) ──
+const RSS_LANG_TAG = { en: 'en', ko: 'ko', zh: 'zh-Hans', ru: 'ru', es: 'es', pt: 'pt' };
+const RSS_CHANNEL_SUFFIX = { en: ' (EN)', ko: ' (KO)', zh: ' (中文)', ru: ' (RU)', es: ' (ES)', pt: ' (PT)' };
 const buildRssItems = ({ lang, includeThinks = false }) => {
   const thinkItems = includeThinks ? posts.map((p) => ({
     title: p.title,
@@ -3283,8 +3373,9 @@ const buildRssItems = ({ lang, includeThinks = false }) => {
     categories: ['Thinks', ...(p.tags || [])],
   })) : [];
   const appItems = repos.map((r) => {
-    const useLang = (lang === 'zh' || lang === 'ru') ? (appHasLang(r, lang) ? lang : 'en') : lang;
-    const reg = (lang === 'zh' || lang === 'ru') ? regAppOf(r, lang) : null;
+    const isReg = lang !== 'en' && lang !== 'ko';
+    const useLang = isReg ? (appHasLang(r, lang) ? lang : 'en') : lang;
+    const reg = isReg ? regAppOf(r, lang) : null;
     const appTitle = reg?.displayName || nameOf(r, useLang);
     const sub = reg?.subtitle || loc(r, 'subtitle', useLang);
     const desc = reg?.description || loc(r, 'description', useLang) || loc(r, 'description', 'en') || appTitle;
@@ -3302,7 +3393,7 @@ const buildRssItems = ({ lang, includeThinks = false }) => {
 };
 const buildRssXml = ({ lang, selfPath, includeThinks = false, channelTitle = title }) => {
   const items = buildRssItems({ lang, includeThinks });
-  const regSite = (lang === 'zh' || lang === 'ru') ? regional.site?.[lang] : null;
+  const regSite = (lang !== 'en' && lang !== 'ko') ? regional.site?.[lang] : null;
   const channelDesc = regSite?.tagline || loc(cfg, 'tagline', lang) || loc(cfg, 'tagline', 'en') || title;
   const homePath = lang === 'en' ? '' : `${lang}/`;
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -3334,6 +3425,8 @@ const rssOutputs = [
   { file: 'ko/rss.xml', lang: 'ko', includeThinks: true, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.ko}` },
   { file: 'zh/rss.xml', lang: 'zh', includeThinks: false, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.zh}` },
   { file: 'ru/rss.xml', lang: 'ru', includeThinks: false, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.ru}` },
+  { file: 'es/rss.xml', lang: 'es', includeThinks: false, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.es}` },
+  { file: 'pt/rss.xml', lang: 'pt', includeThinks: false, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.pt}` },
 ];
 let rssItems = { length: 0 };
 for (const out of rssOutputs) {
@@ -3356,12 +3449,14 @@ const llmsLines = [
   `- Site (KO): ${siteUrl}ko/`,
   `- Site (ZH-Hans): ${siteUrl}zh/`,
   `- Site (RU): ${siteUrl}ru/`,
-  ...(webRepos.length ? [`- Web apps (EN/KO/ZH/RU): ${siteUrl}web/ · ${siteUrl}ko/web/ · ${siteUrl}zh/web/ · ${siteUrl}ru/web/`] : []),
-  ...(collections.length ? [`- Collections (EN/KO/ZH/RU): ${siteUrl}collections/ · ${siteUrl}ko/collections/ · ${siteUrl}zh/collections/ · ${siteUrl}ru/collections/`] : []),
-  ...(alternatives.length ? [`- Free Alternatives (EN/KO/ZH/RU/VI/ID): ${siteUrl}alternatives/ · ${siteUrl}ko/alternatives/ · ${siteUrl}zh/alternatives/ · ${siteUrl}ru/alternatives/ · ${siteUrl}vi/alternatives/ · ${siteUrl}id/alternatives/`] : []),
+  `- Site (ES): ${siteUrl}es/`,
+  `- Site (PT): ${siteUrl}pt/`,
+  ...(webRepos.length ? [`- Web apps (EN/KO/ZH/RU/ES/PT): ${siteUrl}web/ · ${siteUrl}ko/web/ · ${siteUrl}zh/web/ · ${siteUrl}ru/web/ · ${siteUrl}es/web/ · ${siteUrl}pt/web/`] : []),
+  ...(collections.length ? [`- Collections (EN/KO/ZH/RU/ES/PT): ${siteUrl}collections/ · ${siteUrl}ko/collections/ · ${siteUrl}zh/collections/ · ${siteUrl}ru/collections/ · ${siteUrl}es/collections/ · ${siteUrl}pt/collections/`] : []),
+  ...(alternatives.length ? [`- Free Alternatives (EN/KO/ZH/RU/ES/PT/VI/ID): ${siteUrl}alternatives/ · ${siteUrl}ko/alternatives/ · ${siteUrl}zh/alternatives/ · ${siteUrl}ru/alternatives/ · ${siteUrl}es/alternatives/ · ${siteUrl}pt/alternatives/ · ${siteUrl}vi/alternatives/ · ${siteUrl}id/alternatives/`] : []),
   `- Thinks (EN/KO): ${siteUrl}thinks/ · ${siteUrl}ko/thinks/`,
   `- Sitemap: ${siteUrl}sitemap.xml`,
-  `- RSS Feeds: ${siteUrl}rss.xml · ${siteUrl}rss-en.xml · ${siteUrl}ko/rss.xml · ${siteUrl}zh/rss.xml · ${siteUrl}ru/rss.xml`,
+  `- RSS Feeds: ${siteUrl}rss.xml · ${siteUrl}rss-en.xml · ${siteUrl}ko/rss.xml · ${siteUrl}zh/rss.xml · ${siteUrl}ru/rss.xml · ${siteUrl}es/rss.xml · ${siteUrl}pt/rss.xml`,
   `- Direct Web App URLs: ${siteUrl}webapps/<app-slug>/ (${nativeWebapps + framedWebapps} unified apps)`,
   '',
   ...(collections.length ? [

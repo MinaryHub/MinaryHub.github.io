@@ -149,7 +149,7 @@ const orgReadme = `# Minary Studio (${ORG})
 **${(cfg.publish || []).length} free desktop utilities & zero-install 3D web simulators** — **Zero Ads · No Login · No Paywall · Built transparently with GitHub Actions.**
 
 🌐 **Official Hub:** [${siteUrl.replace(/\/$/, '')}](${siteUrl})  
-🌏 **Languages:** [English](${siteUrl}) · [한국어](${siteUrl}ko/) · [中文](${siteUrl}zh/) · [Русский](${siteUrl}ru/) · [Tiếng Việt](${siteUrl}vi/alternatives/) · [Bahasa Indonesia](${siteUrl}id/alternatives/)
+🌏 **Languages:** [English](${siteUrl}) · [한국어](${siteUrl}ko/) · [中文](${siteUrl}zh/) · [Русский](${siteUrl}ru/) · [Español](${siteUrl}es/) · [Português](${siteUrl}pt/) · [Tiếng Việt](${siteUrl}vi/alternatives/) · [Bahasa Indonesia](${siteUrl}id/alternatives/)
 
 ---
 

@@ -78,6 +78,8 @@ const appMeta = (r) => {
   const ov = cfg.overrides?.[r.name] || {};
   const regZh = regional.apps?.[r.name]?.zh || null;
   const regRu = regional.apps?.[r.name]?.ru || null;
+  const regEs = regional.apps?.[r.name]?.es || null;
+  const regPt = regional.apps?.[r.name]?.pt || null;
   const displayName = ov.displayName || r.displayName || r.name;
   const subtitleEn = cleanLine(ov.subtitleEn || r.subtitleEn || ov.descriptionEn || r.descriptionEn || ov.description || r.description || '');
   const descEn = cleanLine(ov.descriptionEn || r.descriptionEn || ov.description || r.description || subtitleEn || displayName);
@@ -86,9 +88,14 @@ const appMeta = (r) => {
   const titleRu = regRu?.displayName || displayName;
   const descRu = cleanLine(regRu?.description || regRu?.subtitle || descEn);
   const descZh = cleanLine(regZh?.description || regZh?.subtitle || descEn);
+  const titleEs = regEs?.displayName || displayName;
+  const descEs = cleanLine(regEs?.description || regEs?.subtitle || descEn);
+  const titlePt = regPt?.displayName || displayName;
+  const descPt = cleanLine(regPt?.description || regPt?.subtitle || descEn);
   const tag = r.release?.tag || r.version || '';
   const publishedAt = r.release?.publishedAt || r.pushedAt || reposData.generatedAt || new Date().toISOString();
   const web = isWebApp(r);
+  const webappUrl = (web || ov.web || r.web) ? `${siteUrl}webapps/${slug}/` : '';
   const topics = [...new Set([...(ov.topics || []), ...(r.topics || [])].map((t) => String(t).toLowerCase().trim()).filter(Boolean))];
   const platforms = [];
   const assets = r.release?.assets || [];
@@ -99,7 +106,8 @@ const appMeta = (r) => {
   if (web || r.web) platforms.push('Web');
   return {
     name: r.name, slug, displayName, subtitleEn, descEn, subtitleKo, descKo,
-    titleRu, descRu, descZh, tag, publishedAt, isWeb: web, webUrl: ov.web || r.web || '',
+    titleRu, descRu, descZh, titleEs, descEs, titlePt, descPt,
+    tag, publishedAt, isWeb: web, webUrl: ov.web || r.web || '', webappUrl,
     topics, platforms: [...new Set(platforms)], raw: r,
   };
 };
@@ -178,7 +186,7 @@ async function saveState(state, issueNumber) {
 // ── 이미지 URL 검증 (OG 카드 -> WebP 썸네일 -> 기본 og.png) ───
 async function resolveImageUrl(slug) {
   const candidates = [
-    `${siteUrl}og/${slug}-en.png`,
+    `${siteUrl}og/app-${slug}-en.png`,
     `${siteUrl}thumbs/${slug}.webp`,
     `${siteUrl}og.png`,
   ];
@@ -274,6 +282,9 @@ function buildOAuth1Header({ method, url, apiKey, apiSecret, accessToken, access
 function buildChannelCopy(app, reason, imageUrl) {
   const enBase = appUrl(app.raw, 'en');
   const ruBase = regional.apps?.[app.name]?.ru ? appUrl(app.raw, 'ru') : `${siteUrl}ru/`;
+  const zhBase = regional.apps?.[app.name]?.zh ? appUrl(app.raw, 'zh') : `${siteUrl}zh/`;
+  const esBase = regional.apps?.[app.name]?.es ? appUrl(app.raw, 'es') : `${siteUrl}es/`;
+  const ptBase = regional.apps?.[app.name]?.pt ? appUrl(app.raw, 'pt') : `${siteUrl}pt/`;
   const kindBadge = app.isWeb ? 'No-Install 3D Web App' : 'Free Desktop App';
   const reasonHead = reason === 'release' && app.tag ? `New release: ${app.displayName} ${app.tag}` : `Featured: ${app.displayName}`;
   const platText = app.platforms.length ? app.platforms.join(' · ') : (app.isWeb ? 'Browser' : 'Desktop');
@@ -311,6 +322,34 @@ function buildChannelCopy(app, reason, imageUrl) {
     `<a href="${escHtml(telegramRuUrl)}">${escHtml(telegramRuUrl)}</a>`,
   ].join('\n');
 
+  const telegramEsUrl = withUtm(esBase, 'telegram_es');
+  const telegramEsHead = reason === 'release' && app.tag
+    ? `Nueva versión: ${app.titleEs} ${app.tag}`
+    : `Herramienta gratuita: ${app.titleEs}`;
+  const telegramEsCaption = [
+    `<b>${escHtml(telegramEsHead)}</b>`,
+    `${escHtml(app.isWeb ? 'App web 3D sin instalación' : 'Software gratuito')} · ${escHtml(platText)}`,
+    '',
+    escHtml(truncate(app.descEs, 500)),
+    '',
+    `100% gratis · Sin anuncios ni registro`,
+    `<a href="${escHtml(telegramEsUrl)}">${escHtml(telegramEsUrl)}</a>`,
+  ].join('\n');
+
+  const telegramPtUrl = withUtm(ptBase, 'telegram_pt');
+  const telegramPtHead = reason === 'release' && app.tag
+    ? `Nova versão: ${app.titlePt} ${app.tag}`
+    : `Ferramenta gratuita: ${app.titlePt}`;
+  const telegramPtCaption = [
+    `<b>${escHtml(telegramPtHead)}</b>`,
+    `${escHtml(app.isWeb ? 'App web 3D sem instalação' : 'Programa gratuito')} · ${escHtml(platText)}`,
+    '',
+    escHtml(truncate(app.descPt, 500)),
+    '',
+    `100% grátis · Sem anúncios nem cadastro`,
+    `<a href="${escHtml(telegramPtUrl)}">${escHtml(telegramPtUrl)}</a>`,
+  ].join('\n');
+
   const bskyUrl = withUtm(enBase, 'bluesky');
   const bskyText = shortLine('bluesky', 260);
   const bskyFacets = buildUrlFacets(bskyText, bskyUrl);
@@ -323,6 +362,7 @@ function buildChannelCopy(app, reason, imageUrl) {
   const devtoTitle = reason === 'release' && app.tag
     ? `${app.displayName} ${app.tag} — Free ${devtoKind} (No Ads, No Login)`
     : `${app.displayName}: ${truncate(app.subtitleEn || `Free ${devtoKind}`, 65)}`;
+  const devtoWebappUrl = app.webappUrl ? withUtm(app.webappUrl, 'devto') : '';
   const devtoBody = [
     `> **${app.displayName}** is part of [Minary Studio](${withUtm(siteUrl, 'devto')}) — a collection of free desktop utilities and zero-install 3D web simulators with **zero ads, no sign-up, and no paywall**.`,
     '',
@@ -339,6 +379,15 @@ function buildChannelCopy(app, reason, imageUrl) {
     `- **Platforms:** ${platText}`,
     `- **Price:** Free (no ads, no account required)`,
     `- **Try / Download:** [${devtoUrl}](${devtoUrl})`,
+    devtoWebappUrl ? `- **Launch in Browser (No Install):** [${devtoWebappUrl}](${devtoWebappUrl})` : null,
+    '',
+    `## Multilingual Editions`,
+    '',
+    `- **Español:** [${withUtm(esBase, 'devto')}](${withUtm(esBase, 'devto')}) — ${truncate(app.descEs, 160)}`,
+    `- **Português:** [${withUtm(ptBase, 'devto')}](${withUtm(ptBase, 'devto')}) — ${truncate(app.descPt, 160)}`,
+    `- **简体中文:** [${withUtm(zhBase, 'devto')}](${withUtm(zhBase, 'devto')}) — ${truncate(app.descZh, 140)}`,
+    `- **Русский:** [${withUtm(ruBase, 'devto')}](${withUtm(ruBase, 'devto')}) — ${truncate(app.descRu, 160)}`,
+    `- **Tiếng Việt / Bahasa Indonesia:** [Free Alternatives (VI)](${withUtm(`${siteUrl}vi/alternatives/`, 'devto')}) · [Alternatif Gratis (ID)](${withUtm(`${siteUrl}id/alternatives/`, 'devto')})`,
     '',
     `## More free tools`,
     '',
@@ -364,8 +413,9 @@ function buildChannelCopy(app, reason, imageUrl) {
   };
 
   return {
-    enBase, ruBase, imageUrl, kindBadge, reasonHead, platText,
+    enBase, ruBase, zhBase, esBase, ptBase, imageUrl, kindBadge, reasonHead, platText,
     telegramEnUrl, telegramEnCaption, telegramRuUrl, telegramRuCaption,
+    telegramEsUrl, telegramEsCaption, telegramPtUrl, telegramPtCaption,
     bskyUrl, bskyText, bskyFacets, xText, mastoText,
     devtoTitle, devtoBody, devtoTags, devtoUrl, discordPayload,
   };
@@ -537,6 +587,8 @@ async function runSocial() {
   if (DRY_RUN) {
     console.log('\n--- EN Short (X / Bluesky) ---\n' + copy.xText);
     console.log('\n--- Telegram RU ---\n' + copy.telegramRuCaption);
+    console.log('\n--- Telegram ES ---\n' + copy.telegramEsCaption);
+    console.log('\n--- Telegram PT ---\n' + copy.telegramPtCaption);
     console.log('\n--- Dev.to Title / Tags ---\n' + copy.devtoTitle + ' | ' + copy.devtoTags.join(', '));
   }
 
@@ -563,6 +615,30 @@ async function runSocial() {
         imageUrl,
         buttonUrl: copy.telegramRuUrl,
         buttonLabel: app.isWeb ? 'Открыть бесплатно →' : 'Скачать бесплатно →',
+      }),
+    },
+    {
+      name: 'telegram_es',
+      enabled: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_ES_CHAT_ID),
+      run: () => postTelegram({
+        token: process.env.TELEGRAM_BOT_TOKEN,
+        chatId: process.env.TELEGRAM_ES_CHAT_ID,
+        caption: copy.telegramEsCaption,
+        imageUrl,
+        buttonUrl: copy.telegramEsUrl,
+        buttonLabel: app.isWeb ? 'Abrir gratis →' : 'Descargar gratis →',
+      }),
+    },
+    {
+      name: 'telegram_pt',
+      enabled: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_PT_CHAT_ID),
+      run: () => postTelegram({
+        token: process.env.TELEGRAM_BOT_TOKEN,
+        chatId: process.env.TELEGRAM_PT_CHAT_ID,
+        caption: copy.telegramPtCaption,
+        imageUrl,
+        buttonUrl: copy.telegramPtUrl,
+        buttonLabel: app.isWeb ? 'Abrir grátis →' : 'Baixar grátis →',
       }),
     },
     {
@@ -675,6 +751,14 @@ async function runWeekly() {
   const gnUrl = withUtm(appUrl(target.raw, 'ko'), 'geeknews');
   const zhUrl = withUtm(regional.apps?.[target.name]?.zh ? appUrl(target.raw, 'zh') : `${siteUrl}zh/`, 'v2ex');
   const ruUrl = withUtm(regional.apps?.[target.name]?.ru ? appUrl(target.raw, 'ru') : `${siteUrl}ru/`, 'habr');
+  const esBase = regional.apps?.[target.name]?.es ? appUrl(target.raw, 'es') : `${siteUrl}es/`;
+  const ptBase = regional.apps?.[target.name]?.pt ? appUrl(target.raw, 'pt') : `${siteUrl}pt/`;
+  const esUrlMeneame = withUtm(esBase, 'meneame');
+  const esUrlReddit = withUtm(esBase, 'reddit_es');
+  const ptUrlTabnews = withUtm(ptBase, 'tabnews');
+  const ptUrlReddit = withUtm(ptBase, 'reddit_br');
+  const esTitle = `${target.titleEs} — ${truncate(regional.apps?.[target.name]?.es?.subtitle || target.descEs, 85)} (gratis, sin registro)`;
+  const ptTitle = `${target.titlePt} — ${truncate(regional.apps?.[target.name]?.pt?.subtitle || target.descPt, 85)} (grátis, sem cadastro)`;
   const viUrl = withUtm(altGuide ? `${siteUrl}vi/alternatives/${altGuide.slug}/` : `${siteUrl}vi/alternatives/`, 'fb_vn');
   const idUrl = withUtm(altGuide ? `${siteUrl}id/alternatives/${altGuide.slug}/` : `${siteUrl}id/alternatives/`, 'fb_id');
   const imgUrl = await resolveImageUrl(target.slug);
@@ -683,6 +767,7 @@ async function runWeekly() {
   const body = [
     `자동 스팸 차단을 피하기 위해 **주간 추천 앱 1종${altGuide ? ' + 무료 대안 가이드 1종' : ''}**의 커뮤니티별 복붙 초안을 자동 생성했습니다.`,
     `첨부 권장 이미지: \`${imgUrl}\``,
+    target.webappUrl ? `브라우저 바로 체험 URL: ${target.webappUrl}` : '',
     '',
     '## 1. GeekNews (`Show GN:`)',
     `- [ ] **제목:** \`Show GN: ${target.displayName} — ${truncate(target.subtitleKo || target.descKo, 70)}\``,
@@ -696,17 +781,31 @@ async function runWeekly() {
     `- [프리필 글쓰기 열기](${redditSubmit})`,
     `> Free, zero ads, zero login (${target.platforms.join(', ') || 'Browser'}). ${truncate(target.descEn, 260)} Feedback welcome!`,
     '',
-    '## 3. 중국 (`V2EX / 知乎`)',
+    '## 3. 스페인어권 (`Menéame` · `r/programacion` — `/es/`)',
+    `- [ ] **Título:** \`${esTitle}\``,
+    `- **URL (Menéame):** ${esUrlMeneame}`,
+    `- **URL (Reddit):** ${esUrlReddit}`,
+    `- [Menéame 제출 열기](https://www.meneame.net/submit.php?url=${encodeURIComponent(esUrlMeneame)}) · [r/programacion 글쓰기 열기](https://www.reddit.com/r/programacion/submit?title=${encodeURIComponent(esTitle)})`,
+    `> ${truncate(target.descEs, 260)}`,
+    '',
+    '## 4. 포르투갈어·브라질권 (`TabNews.com.br` · `r/brdev` — `/pt/`)',
+    `- [ ] **Título:** \`${ptTitle}\``,
+    `- **URL (TabNews):** ${ptUrlTabnews}`,
+    `- **URL (Reddit):** ${ptUrlReddit}`,
+    `- [TabNews 글쓰기 열기](https://www.tabnews.com.br/publicar) · [r/brdev 글쓰기 열기](https://www.reddit.com/r/brdev/submit?title=${encodeURIComponent(ptTitle)})`,
+    `> ${truncate(target.descPt, 260)}`,
+    '',
+    '## 5. 중국 (`V2EX / 知乎` — `/zh/`)',
     `- [ ] **URL:** ${zhUrl}`,
     `- [V2EX 分享创造 열기](https://www.v2ex.com/new/share)`,
     `> ${truncate(target.descZh, 240)}（免费、无广告、免注册）`,
     '',
-    '## 4. 중앙아 / 러시아어권 (`Habr / Telegram`)',
+    '## 6. 중앙아 / 러시아어권 (`Habr / Telegram` — `/ru/`)',
     `- [ ] **URL:** ${ruUrl}`,
     `- [Telegram 1클릭 공유](https://t.me/share/url?url=${encodeURIComponent(ruUrl)}&text=${encodeURIComponent(`${target.titleRu} — ${truncate(target.descRu, 160)}`)})`,
     `> ${truncate(target.descRu, 260)}`,
     '',
-    '## 5. 동남아 (`베트남 / 인도네시아`)',
+    '## 7. 동남아 (`베트남 / 인도네시아` — `/vi/` · `/id/`)',
     `- [ ] **베트남 (\`/vi/\`):** ${viUrl}`,
     `- [ ] **인도네시아 (\`/id/\`):** ${idUrl}`,
     altGuide ? `- **이번 주 가이드:** ${altGuide.titleEn} (\`${altGuide.slug}\`)` : '',

@@ -2672,7 +2672,6 @@
       "icon": "icons/cosmic-scale-3d.webp"
     }
   },
-  "adminPasswordHash": "pbkdf2$100000$43f4b494957928a9d5ab932b7913731f$ff5084f2bb7bb8081f40082d2eb085b3206a042e5440062881181bfc15fff82c",
   "adminGoogle": {
     "clientId": "874601346375-2p8n6fod43h1f5i614qgksfggvmd3ng3.apps.googleusercontent.com",
     "emailHashes": [

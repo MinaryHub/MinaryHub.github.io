@@ -101,7 +101,7 @@ const UI_MSG = {
     exploreCol: (n) => `Explore ${n} free apps →`, compareAlt: (n) => `Compare ${n} free apps →`,
     browseCols: (n) => `Browse ${n} App Collections →`, browseAlts: (n) => `Browse ${n} Free Alternative Guides →`,
     cmpTitle: (t, vs) => `Side-by-Side Comparison: ${t} vs ${vs}`, criteria: 'Criteria',
-    recNew: '✦ NEW', recUpd: 'UPDATED', theme: 'Toggle color theme',
+    recNew: '✦ NEW', recUpd: 'UPDATED', theme: 'Theme: Auto day/night (click to switch)',
   },
   ko: {
     wipNote: '이곳의 앱들은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.',
@@ -123,7 +123,7 @@ const UI_MSG = {
     exploreCol: (n) => `무료 앱 ${n}종 보기 →`, compareAlt: (n) => `비교표 & 대안 앱 ${n}종 보기 →`,
     browseCols: (n) => `주제별 무료 앱 모음 ${n}종 보기 →`, browseAlts: (n) => `무료 대안 비교 가이드 ${n}종 보기 →`,
     cmpTitle: (t, vs) => `한눈에 비교: ${t} vs ${vs}`, criteria: '비교 항목',
-    recNew: '✦ 신규', recUpd: '최근 업데이트', theme: '라이트/다크 테마 전환',
+    recNew: '✦ 신규', recUpd: '최근 업데이트', theme: '낮/밤 자동 테마 (클릭하여 전환)',
   },
   zh: {
     wipNote: '这些应用仍在持续完善中，欢迎留下您的意见和建议帮助我们不断改进。',
@@ -145,7 +145,7 @@ const UI_MSG = {
     exploreCol: (n) => `浏览 ${n} 款免费应用 →`, compareAlt: (n) => `查看对比表与 ${n} 款替代应用 →`,
     browseCols: (n) => `浏览 ${n} 个精选合集 →`, browseAlts: (n) => `浏览 ${n} 份免费替代方案 →`,
     cmpTitle: (t, vs) => `对比一览：${t} vs ${vs}`, criteria: '对比项目',
-    recNew: '✦ 新增', recUpd: '已更新', theme: '切换浅色/深色主题',
+    recNew: '✦ 新增', recUpd: '已更新', theme: '日/夜自动主题（点击切换）',
   },
   ru: {
     wipNote: 'Эти приложения постоянно дорабатываются. Ваши отзывы и идеи помогают делать их лучше.',
@@ -167,7 +167,7 @@ const UI_MSG = {
     exploreCol: (n) => `Смотреть ${n} бесплатных прил. →`, compareAlt: (n) => `Сравнить ${n} бесплатных аналога →`,
     browseCols: (n) => `Смотреть ${n} подборок →`, browseAlts: (n) => `Смотреть ${n} сравнений аналогов →`,
     cmpTitle: (t, vs) => `Сравнение: ${t} vs ${vs}`, criteria: 'Критерий',
-    recNew: '✦ НОВОЕ', recUpd: 'ОБНОВЛЕНО', theme: 'Сменить тему',
+    recNew: '✦ НОВОЕ', recUpd: 'ОБНОВЛЕНО', theme: 'Автотема день/ночь (нажмите для смены)',
   },
   vi: {
     wipNote: 'Các ứng dụng này đang tiếp tục được hoàn thiện. Rất mong nhận được góp ý của bạn.',
@@ -186,7 +186,7 @@ const UI_MSG = {
     exploreCol: (n) => `Xem ${n} ứng dụng →`, compareAlt: (n) => `Xem bảng so sánh & ${n} ứng dụng →`,
     browseCols: (n) => `Xem ${n} bộ sưu tập →`, browseAlts: (n) => `Xem ${n} hướng dẫn thay thế →`,
     cmpTitle: (t, vs) => `So sánh: ${t} vs ${vs}`, criteria: 'Tiêu chí',
-    recNew: '✦ MỚI', recUpd: 'CẬP NHẬT', theme: 'Đổi giao diện',
+    recNew: '✦ MỚI', recUpd: 'CẬP NHẬT', theme: 'Giao diện tự động ngày/đêm (nhấn để đổi)',
   },
   id: {
     wipNote: 'Aplikasi ini terus dikembangkan. Masukan Anda sangat membantu perbaikan berikutnya.',
@@ -205,7 +205,7 @@ const UI_MSG = {
     exploreCol: (n) => `Lihat ${n} aplikasi →`, compareAlt: (n) => `Bandingkan ${n} aplikasi gratis →`,
     browseCols: (n) => `Lihat ${n} koleksi →`, browseAlts: (n) => `Lihat ${n} panduan alternatif →`,
     cmpTitle: (t, vs) => `Perbandingan: ${t} vs ${vs}`, criteria: 'Kriteria',
-    recNew: '✦ BARU', recUpd: 'DIPERBARUI', theme: 'Ganti tema',
+    recNew: '✦ BARU', recUpd: 'DIPERBARUI', theme: 'Tema otomatis siang/malam (klik untuk ganti)',
   },
 };
 const ui = (lang) => UI_MSG[lang] || UI_MSG.en;
@@ -573,7 +573,8 @@ function syncHubChrome(html, lang, tab) {
     .replace(
       /<nav class="lang-sw" id="langSw" aria-label="Language">[\s\S]*?<\/nav>/,
       langSwHtml(swAlt, lang, 'langSw')
-    );
+    )
+    .replace('aria-label="Toggle color theme" title="Toggle theme"', `aria-label="${esc(m.theme)}" title="${esc(m.theme)}"`);
 }
 
 const appsStaticList = (lang, items = dlRepos, heading = '', loadingId = 'loading') => {
@@ -735,8 +736,8 @@ if (webRepos.length) pages.push({ alt: hubWebAlt, lastmod: webLastmod, priority:
 
 // ── 앱 소개 페이지 ──
 const style = (indexSrc.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
-const THEME_INIT_SCRIPT = `<script>(function(){try{var t=localStorage.getItem('mh-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}})();</script>`;
-const THEME_BTN_HTML = (lang) => `<button type="button" class="theme-btn" id="themeBtn" aria-label="${lang === 'ko' ? '라이트/다크 테마 전환' : 'Toggle color theme'}" title="${lang === 'ko' ? '라이트/다크 테마 전환' : 'Toggle color theme'}"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>`;
+const THEME_INIT_SCRIPT = `<script>(function(){var K='mh-theme-pref';function slot(d){d=d||new Date();var h=d.getHours(),n=h<6||h>=18,b=h<6?new Date(d.getFullYear(),d.getMonth(),d.getDate()-1):d;return{t:n?'dark':'light',s:b.getFullYear()+'-'+(b.getMonth()+1)+'-'+b.getDate()+'-'+(n?'n':'d')};}function paint(t){var prev=document.documentElement.dataset.theme;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;var mc=document.querySelectorAll('meta[name="theme-color"]'),col=t==='dark'?'#0f1115':'#f6f6f3';for(var i=0;i<mc.length;i++){if(i>0&&mc[i].parentNode)mc[i].parentNode.removeChild(mc[i]);else{mc[i].removeAttribute('media');mc[i].setAttribute('content',col);}}if(prev&&prev!==t){try{window.dispatchEvent(new CustomEvent('mh:theme',{detail:t}));}catch(e){}}}function apply(d){var c=slot(d),t=c.t;try{localStorage.removeItem('mh-theme');var r=JSON.parse(localStorage.getItem(K)||'null');if(r&&r.s===c.s&&(r.t==='light'||r.t==='dark'))t=r.t;else if(r)localStorage.removeItem(K);}catch(e){}paint(t);return t;}function toggle(d){var c=slot(d),cur=document.documentElement.dataset.theme||c.t,nx=cur==='dark'?'light':'dark';try{if(nx===c.t)localStorage.removeItem(K);else localStorage.setItem(K,JSON.stringify({t:nx,s:c.s}));}catch(e){}paint(nx);return nx;}apply();window.__mhTheme={slot:slot,apply:apply,toggle:toggle};setInterval(function(){apply();},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)apply();});window.addEventListener('storage',function(e){if(e.key===K)apply();});})();</script>`;
+const THEME_BTN_HTML = (lang) => { const lbl = esc(ui(lang).theme); return `<button type="button" class="theme-btn" id="themeBtn" aria-label="${lbl}" title="${lbl}"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>`; };
 const APP_CSS = `
   .top { display: flex; align-items: center; gap: 12px; padding: 24px 0 10px; }
   .top .home { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 17px; }
@@ -1133,10 +1134,7 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
   const tBtn = document.getElementById('themeBtn');
   if (tBtn) {
     tBtn.addEventListener('click', () => {
-      const c = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      const nx = c === 'dark' ? 'light' : 'dark';
-      document.documentElement.dataset.theme = nx;
-      try { localStorage.setItem('mh-theme', nx); } catch {}
+      if (window.__mhTheme) window.__mhTheme.toggle();
     });
   }
   const syncOsDl = () => {
@@ -3439,6 +3437,7 @@ await writeFile(`${SITE_DIR}/404.html`, `<!doctype html>
 <title>Page not found · ${esc(title)}</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+${THEME_INIT_SCRIPT}
 <style>${style}
   .nf { text-align: center; padding: 120px 0 80px; }
   .nf h1 { font-size: 28px; margin: 0 0 12px; }

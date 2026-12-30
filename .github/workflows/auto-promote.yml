@@ -53,6 +53,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_RU_CHAT_ID: ${{ secrets.TELEGRAM_RU_CHAT_ID }}
+          TELEGRAM_ES_CHAT_ID: ${{ secrets.TELEGRAM_ES_CHAT_ID }}
+          TELEGRAM_PT_CHAT_ID: ${{ secrets.TELEGRAM_PT_CHAT_ID }}
           BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
           BLUESKY_PDS: ${{ secrets.BLUESKY_PDS }}

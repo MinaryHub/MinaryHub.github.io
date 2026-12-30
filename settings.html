@@ -418,6 +418,10 @@
   const SYSTEM_REPOS = new Set(['.github', `${OWNER}.github.io`.toLowerCase()]);
 
   const $ = (s) => document.querySelector(s);
+  const wantsAppsView = () => {
+    const p = new URLSearchParams(window.location.search);
+    return p.get('view') === 'apps' || window.location.hash === '#apps';
+  };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const toB64 = (str) => {
     const bytes = new TextEncoder().encode(str);
@@ -615,6 +619,10 @@
         name: payload.name || '',
       }));
     } catch {}
+    if (!wantsAppsView()) {
+      window.location.replace('stats.html');
+      return;
+    }
     unlock('google:' + hash);
   }
 
@@ -715,6 +723,7 @@
       sessionStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem(SESSION_USER_KEY);
     } catch {}
+    try { history.replaceState(null, '', 'settings.html'); } catch {}
     try { window.google?.accounts?.id?.disableAutoSelect(); } catch {}
     $('#googleUserBadge').hidden = true;
     $('#googlePanel').hidden = true;
@@ -776,6 +785,10 @@
         }
       }
       if (okGoogle) {
+        if (!wantsAppsView()) {
+          window.location.replace('stats.html');
+          return;
+        }
         unlock(unlocked);
         return;
       }

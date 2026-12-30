@@ -725,13 +725,14 @@ async function runSocial() {
 }
 
 // ── 모드 2: Weekly Human-Approval Digest Issue ───────────────
-function pickSubreddit(app) {
+function pickSubreddits(app) {
   const t = new Set(app.topics);
-  if (app.isWeb && (t.has('3d-globe') || t.has('astronomy') || t.has('webgl') || t.has('submarine-cable'))) return 'InternetIsBeautiful';
-  if (t.has('cfd') || t.has('wind-tunnel') || t.has('hvac')) return 'CFD';
-  if (t.has('fea') || t.has('cad') || t.has('robotics') || t.has('industrial-robot')) return 'MechanicalEngineering';
-  if (t.has('ssh-client') || t.has('ip-scanner') || t.has('ot-security') || t.has('database-gui')) return 'selfhosted';
-  return 'SideProject';
+  if (app.isWeb && (t.has('3d-globe') || t.has('astronomy') || t.has('webgl') || t.has('submarine-cable'))) return ['InternetIsBeautiful', 'threejs'];
+  if (app.isWeb) return ['webdev', 'SideProject'];
+  if (t.has('cfd') || t.has('wind-tunnel') || t.has('hvac')) return ['CFD', 'engineering'];
+  if (t.has('fea') || t.has('cad') || t.has('robotics') || t.has('industrial-robot')) return ['MechanicalEngineering', 'CAD'];
+  if (t.has('ssh-client') || t.has('ip-scanner') || t.has('ot-security') || t.has('database-gui')) return ['selfhosted', 'opensource'];
+  return ['SideProject', 'opensource'];
 }
 
 async function runWeekly() {
@@ -756,14 +757,31 @@ async function runWeekly() {
   let altGuide = alts.find((a) => !state.weeklyAltUsed.includes(a.slug)) || alts[0] || null;
   if (altGuide && !alts.some((a) => !state.weeklyAltUsed.includes(a.slug))) state.weeklyAltUsed = [];
 
-  const sub = pickSubreddit(target);
+  const [sub, sub2] = pickSubreddits(target);
   const redditTitle = target.isWeb
     ? `${target.displayName} — ${truncate(target.subtitleEn || target.descEn, 85)} (free, no login)`
     : `${target.displayName}: ${truncate(target.subtitleEn || target.descEn, 85)} (free, no ads)`;
   const redditUrl = withUtm(appUrl(target.raw, 'en'), 'reddit');
   const redditSubmit = sub === 'InternetIsBeautiful'
-    ? `https://www.reddit.com/r/${sub}/submit?title=${encodeURIComponent(redditTitle)}&url=${encodeURIComponent(redditUrl)}`
+    ? `https://www.reddit.com/r/${sub}/submit?title=${encodeURIComponent(redditTitle)}&url=${encodeURIComponent(target.webappUrl ? withUtm(target.webappUrl, 'reddit') : redditUrl)}`
     : `https://www.reddit.com/r/${sub}/submit?title=${encodeURIComponent(redditTitle)}`;
+  const redditSubmit2 = `https://www.reddit.com/r/${sub2}/submit?title=${encodeURIComponent(redditTitle)}`;
+
+  const hubHnTitle = 'Show HN: Minary Studio – 48 free desktop tools and no-install 3D web simulators';
+  const hubHnUrl = withUtm(siteUrl, 'hn');
+  const hubHnSubmit = `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(hubHnUrl)}&t=${encodeURIComponent(hubHnTitle)}`;
+  const hubRedditTitle = 'I built 48 free desktop & 3D web apps with zero ads, zero login, and no paywall — feedback welcome';
+  const hubRedditSide = `https://www.reddit.com/r/SideProject/submit?title=${encodeURIComponent(hubRedditTitle)}`;
+  const hubRedditOss = `https://www.reddit.com/r/opensource/submit?title=${encodeURIComponent('Minary Studio: 48 free desktop utilities & zero-install 3D WebGL simulators (built via GitHub Actions)')}`;
+  const hubPhUrl = withUtm(siteUrl, 'producthunt');
+  const hubIhUrl = withUtm(siteUrl, 'indiehackers');
+
+  const appHnPrefix = `Show HN: ${target.displayName} – `;
+  const appHnTitle = `${appHnPrefix}${truncate(target.subtitleEn || target.descEn, Math.max(20, 80 - appHnPrefix.length))}`;
+  const appHnUrl = withUtm((target.isWeb && target.webappUrl) ? target.webappUrl : appUrl(target.raw, 'en'), 'hn');
+  const appHnSubmit = `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(appHnUrl)}&t=${encodeURIComponent(appHnTitle)}`;
+  const altToUrl = withUtm(appUrl(target.raw, 'en'), 'alternativeto');
+  const altToTags = [...new Set([...target.topics.slice(0, 5), 'free'])].join(', ');
 
   const today = new Date().toISOString().slice(0, 10);
   const gnUrl = withUtm(appUrl(target.raw, 'ko'), 'geeknews');
@@ -783,47 +801,63 @@ async function runWeekly() {
 
   const issueTitle = `[주간 홍보 브리핑] ${today} — ${target.displayName}`;
   const body = [
-    `자동 스팸 차단을 피하기 위해 **주간 추천 앱 1종${altGuide ? ' + 무료 대안 가이드 1종' : ''}**의 커뮤니티별 복붙 초안을 자동 생성했습니다.`,
+    `자동 스팸 차단을 피하기 위해 **주간 추천 앱 1종${altGuide ? ' + 무료 대안 가이드 1종' : ''}**의 영미권·다국어 커뮤니티 복붙 초안을 자동 생성했습니다.`,
     `첨부 권장 이미지: \`${imgUrl}\``,
     target.webappUrl ? `브라우저 바로 체험 URL: ${target.webappUrl}` : '',
     '',
-    '## 1. GeekNews (`Show GN:`)',
+    '## 0. 🇺🇸🇬🇧 영미권 48개 전체 포트폴리오 허브 런칭 (`minary.studio` — 미홍보 채널에 3~5일 간격 1회씩)',
+    `- [ ] **Hacker News (\`Show HN:\` 허브):** \`${hubHnTitle}\``,
+    `  - **URL:** ${hubHnUrl}`,
+    `  - [Show HN 프리필 제출 열기](${hubHnSubmit}) · 권장 시간: **화~목 22:00~24:00 KST** (미 동부 08:00~10:00 ET / 영국 13:00~15:00 GMT)`,
+    `- [ ] **Reddit 48개 허브:** [r/SideProject 글쓰기](${hubRedditSide}) (${withUtm(siteUrl, 'reddit_sideproject')}) · [r/opensource 글쓰기](${hubRedditOss}) (${withUtm(siteUrl, 'reddit_opensource')})`,
+    `- [ ] **Product Hunt & Indie Hackers:** Tagline \`48 free desktop tools & zero-install 3D WebGL simulators\``,
+    `  - [Product Hunt 등록 열기](https://www.producthunt.com/posts/new) (${hubPhUrl}, 권장: **화~목 17:01 KST** = 미 서부 00:01 PT 리셋 직후) · [Indie Hackers 글쓰기](https://www.indiehackers.com/new-post) (${hubIhUrl})`,
+    '',
+    `## 1. 🇺🇸🇬🇧 이번 주 앱 영미권 집중 홍보 — ${target.displayName}`,
+    `- [ ] **Hacker News (\`Show HN:\` 단일 앱):** \`${appHnTitle}\``,
+    `  - **URL:** ${appHnUrl} · [Show HN 프리필 제출 열기](${appHnSubmit})`,
+    `  > Hi HN! I built ${target.displayName} (${target.isWeb ? 'zero-install 3D web app' : `free local desktop app for ${target.platforms.join(', ') || 'Desktop'}`}) as part of Minary Studio (${withUtm(siteUrl, 'hn')}). ${truncate(target.descEn, 240)} Zero ads, zero login, no paywall — honest technical & UX feedback is very welcome!`,
+    `- [ ] **Reddit (\`r/${sub}\` · 보조 \`r/${sub2}\`):** \`${redditTitle}\``,
+    `  - **URL:** ${redditUrl}`,
+    `  - [r/${sub} 프리필 글쓰기 열기](${redditSubmit}) · [r/${sub2} 프리필 글쓰기 열기](${redditSubmit2})`,
+    `  > Free, zero ads, zero login (${target.platforms.join(', ') || 'Browser'}). ${truncate(target.descEn, 260)} Feedback welcome!`,
+    `- [ ] **AlternativeTo.net & SaaSHub (영구 구글 검색 유입):** [AlternativeTo 등록](https://alternativeto.net/manage-apps/) · [SaaSHub 등록](https://www.saashub.com/services/submit)`,
+    `  - **Name:** \`${target.displayName}\` | **URL:** ${altToUrl}`,
+    `  - **Tagline:** \`${truncate(target.subtitleEn || target.descEn, 110)}\``,
+    `  - **Tags:** \`${altToTags}\``,
+    `  > ${truncate(target.descEn, 280)}`,
+    '',
+    '## 2. 🇰🇷 GeekNews (`Show GN:`)',
     `- [ ] **제목:** \`Show GN: ${target.displayName} — ${truncate(target.subtitleKo || target.descKo, 70)}\``,
     `- **URL:** ${gnUrl}`,
     `- [글쓰기 바로 열기](https://news.hada.io/write)`,
     `> ${truncate(target.descKo, 300)} 광고·로그인·구독 없이 무료로 사용할 수 있습니다. 개선 의견 남겨 주시면 반영하겠습니다.`,
     '',
-    `## 2. Reddit (\`r/${sub}\`)`,
-    `- [ ] **Title:** \`${redditTitle}\``,
-    `- **URL:** ${redditUrl}`,
-    `- [프리필 글쓰기 열기](${redditSubmit})`,
-    `> Free, zero ads, zero login (${target.platforms.join(', ') || 'Browser'}). ${truncate(target.descEn, 260)} Feedback welcome!`,
-    '',
-    '## 3. 스페인어권 (`Menéame` · `r/programacion` — `/es/`)',
+    '## 3. 🇪🇸 스페인어권 (`Menéame` · `r/programacion` — `/es/`)',
     `- [ ] **Título:** \`${esTitle}\``,
     `- **URL (Menéame):** ${esUrlMeneame}`,
     `- **URL (Reddit):** ${esUrlReddit}`,
     `- [Menéame 제출 열기](https://www.meneame.net/submit.php?url=${encodeURIComponent(esUrlMeneame)}) · [r/programacion 글쓰기 열기](https://www.reddit.com/r/programacion/submit?title=${encodeURIComponent(esTitle)})`,
     `> ${truncate(target.descEs, 260)}`,
     '',
-    '## 4. 포르투갈어·브라질권 (`TabNews.com.br` · `r/brdev` — `/pt/`)',
+    '## 4. 🇧🇷 포르투갈어·브라질권 (`TabNews.com.br` · `r/brdev` — `/pt/`)',
     `- [ ] **Título:** \`${ptTitle}\``,
     `- **URL (TabNews):** ${ptUrlTabnews}`,
     `- **URL (Reddit):** ${ptUrlReddit}`,
     `- [TabNews 글쓰기 열기](https://www.tabnews.com.br/publicar) · [r/brdev 글쓰기 열기](https://www.reddit.com/r/brdev/submit?title=${encodeURIComponent(ptTitle)})`,
     `> ${truncate(target.descPt, 260)}`,
     '',
-    '## 5. 중국 (`V2EX / 知乎` — `/zh/`)',
+    '## 5. 🇨🇳 중국 (`V2EX / 知乎` — `/zh/`)',
     `- [ ] **URL:** ${zhUrl}`,
     `- [V2EX 分享创造 열기](https://www.v2ex.com/new/share)`,
     `> ${truncate(target.descZh, 240)}（免费、无广告、免注册）`,
     '',
-    '## 6. 중앙아 / 러시아어권 (`Habr / Telegram` — `/ru/`)',
+    '## 6. 🇰🇿 중앙아 / 러시아어권 (`Habr / Telegram` — `/ru/`)',
     `- [ ] **URL:** ${ruUrl}`,
     `- [Telegram 1클릭 공유](https://t.me/share/url?url=${encodeURIComponent(ruUrl)}&text=${encodeURIComponent(`${target.titleRu} — ${truncate(target.descRu, 160)}`)})`,
     `> ${truncate(target.descRu, 260)}`,
     '',
-    '## 7. 동남아 (`베트남 / 인도네시아` — `/vi/` · `/id/`)',
+    '## 7. 🇻🇳🇮🇩 동남아 (`베트남 / 인도네시아` — `/vi/` · `/id/`)',
     `- [ ] **베트남 (\`/vi/\`):** ${viUrl}`,
     `- [ ] **인도네시아 (\`/id/\`):** ${idUrl}`,
     altGuide ? `- **이번 주 가이드:** ${altGuide.titleEn} (\`${altGuide.slug}\`)` : '',
@@ -831,7 +865,7 @@ async function runWeekly() {
 
   console.log(`=== Auto Promote [mode=weekly${DRY_RUN ? ', DRY_RUN' : ''}] ===`);
   console.log(`Issue Title: ${issueTitle}`);
-  console.log(`App: ${target.displayName} | Alt: ${altGuide?.slug || 'none'} | Subreddit: r/${sub}`);
+  console.log(`App: ${target.displayName} | Alt: ${altGuide?.slug || 'none'} | Subreddits: r/${sub}, r/${sub2} | HN len: ${appHnTitle.length}/80`);
 
   if (DRY_RUN) {
     console.log('\n' + body);

@@ -18,6 +18,10 @@ const argVal = (prefix) => {
 const MODE = (argVal('--mode=') || process.env.PROMO_MODE || 'social').toLowerCase();
 const DRY_RUN = args.includes('--dry-run') || String(process.env.DRY_RUN || '').toLowerCase() === 'true';
 const TARGET_APP = argVal('--app=') || process.env.TARGET_APP || '';
+const ONLY_CHANNELS = (argVal('--channels=') || process.env.ONLY_CHANNELS || '')
+  .split(',')
+  .map((s) => s.trim().toLowerCase())
+  .filter(Boolean);
 const USE_LOCAL = args.includes('--local');
 
 const GH_REPO = process.env.GITHUB_REPOSITORY || 'MinaryHub/MinaryHub.github.io';
@@ -29,7 +33,7 @@ const COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
 
 const slugOf = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const cleanLine = (s) => String(s || '').replace(/\s+/g, ' ').trim();
-const escHtml = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const escHtml = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const truncate = (s, max) => {
   const str = cleanLine(s);
   if (str.length <= max) return str;
@@ -302,7 +306,7 @@ function buildChannelCopy(app, reason, imageUrl) {
     `<b>${escHtml(reasonHead)}</b>`,
     `${escHtml(kindBadge)} · ${escHtml(platText)}`,
     '',
-    escHtml(truncate(app.descEn, 500)),
+    escHtml(truncate(app.descEn, 450)),
     '',
     `Free · Zero ads · No login`,
     `<a href="${escHtml(telegramEnUrl)}">${escHtml(telegramEnUrl)}</a>`,
@@ -316,7 +320,7 @@ function buildChannelCopy(app, reason, imageUrl) {
     `<b>${escHtml(telegramRuHead)}</b>`,
     `${escHtml(app.isWeb ? '3D веб-приложение без установки' : 'Бесплатная программа')} · ${escHtml(platText)}`,
     '',
-    escHtml(truncate(app.descRu, 500)),
+    escHtml(truncate(app.descRu, 450)),
     '',
     `Без рекламы и регистрации`,
     `<a href="${escHtml(telegramRuUrl)}">${escHtml(telegramRuUrl)}</a>`,
@@ -330,7 +334,7 @@ function buildChannelCopy(app, reason, imageUrl) {
     `<b>${escHtml(telegramEsHead)}</b>`,
     `${escHtml(app.isWeb ? 'App web 3D sin instalación' : 'Software gratuito')} · ${escHtml(platText)}`,
     '',
-    escHtml(truncate(app.descEs, 500)),
+    escHtml(truncate(app.descEs, 450)),
     '',
     `100% gratis · Sin anuncios ni registro`,
     `<a href="${escHtml(telegramEsUrl)}">${escHtml(telegramEsUrl)}</a>`,
@@ -344,7 +348,7 @@ function buildChannelCopy(app, reason, imageUrl) {
     `<b>${escHtml(telegramPtHead)}</b>`,
     `${escHtml(app.isWeb ? 'App web 3D sem instalação' : 'Programa gratuito')} · ${escHtml(platText)}`,
     '',
-    escHtml(truncate(app.descPt, 500)),
+    escHtml(truncate(app.descPt, 450)),
     '',
     `100% grátis · Sem anúncios nem cadastro`,
     `<a href="${escHtml(telegramPtUrl)}">${escHtml(telegramPtUrl)}</a>`,
@@ -354,14 +358,22 @@ function buildChannelCopy(app, reason, imageUrl) {
   const bskyText = shortLine('bluesky', 260);
   const bskyFacets = buildUrlFacets(bskyText, bskyUrl);
   const xText = shortLine('x', 260);
-  const mastoText = `${reasonHead} (${kindBadge} · ${platText})\n\n${truncate(app.descEn, 320)}\n\nZero ads · No login · Free\n${withUtm(enBase, 'mastodon')}\n\n#minarystudio #freeapps ${app.topics.slice(0, 3).map((t) => '#' + t.replace(/-/g, '')).join(' ')}`.trim();
+  const mastoHead = `${reasonHead} (${kindBadge} · ${platText})`;
+  const mastoTags = ['#minarystudio', '#freeapps', ...app.topics.slice(0, 3).map((t) => '#' + t.replace(/[^a-z0-9_]/gi, '')).filter((h) => h.length > 1)].join(' ');
+  const mastoTail = `\n\nZero ads · No login · Free\n${withUtm(enBase, 'mastodon')}\n\n${mastoTags}`;
+  const mastoDescBudget = Math.max(60, 480 - mastoHead.length - mastoTail.length - 2);
+  const rawMastoText = `${mastoHead}\n\n${truncate(app.descEn, mastoDescBudget)}${mastoTail}`.trim();
+  const mastoText = rawMastoText.length > 495 ? truncate(rawMastoText, 495) : rawMastoText;
 
   const devtoUrl = withUtm(enBase, 'devto');
   const devtoTags = [...new Set(['opensource', ...app.topics.map((t) => t.replace(/[^a-z0-9]/g, '')).filter((t) => t.length >= 2 && t.length <= 20)])].slice(0, 4);
   const devtoKind = kindBadge.replace(/^Free\s+/i, '');
-  const devtoTitle = reason === 'release' && app.tag
-    ? `${app.displayName} ${app.tag} — Free ${devtoKind} (No Ads, No Login)`
-    : `${app.displayName}: ${truncate(app.subtitleEn || `Free ${devtoKind}`, 65)}`;
+  const devtoTitle = truncate(
+    reason === 'release' && app.tag
+      ? `${app.displayName} ${app.tag} — Free ${devtoKind} (No Ads, No Login)`
+      : `${app.displayName}: ${truncate(app.subtitleEn || `Free ${devtoKind}`, 65)}`,
+    125,
+  );
   const devtoWebappUrl = app.webappUrl ? withUtm(app.webappUrl, 'devto') : '';
   const devtoBody = [
     `> **${app.displayName}** is part of [Minary Studio](${withUtm(siteUrl, 'devto')}) — a collection of free desktop utilities and zero-install 3D web simulators with **zero ads, no sign-up, and no paywall**.`,
@@ -447,7 +459,7 @@ async function postBluesky(app, copy) {
   const sRes = await fetch(`${pds}/xrpc/com.atproto.server.createSession`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ identifier: process.env.BLUESKY_HANDLE, password: process.env.BLUESKY_APP_PASSWORD }),
+    body: JSON.stringify({ identifier: process.env.BLUESKY_HANDLE.trim().replace(/^@/, ''), password: process.env.BLUESKY_APP_PASSWORD.trim() }),
   });
   const sess = await sRes.json().catch(() => ({}));
   if (!sRes.ok || !sess.accessJwt) throw new Error(sess.message || `Auth HTTP ${sRes.status}`);
@@ -495,8 +507,9 @@ async function postBluesky(app, copy) {
 }
 
 async function postMastodon(app, copy) {
-  const instance = process.env.MASTODON_INSTANCE.replace(/\/+$/, '');
-  const headers = { Authorization: `Bearer ${process.env.MASTODON_ACCESS_TOKEN}` };
+  let instance = process.env.MASTODON_INSTANCE.trim().replace(/\/+$/, '');
+  if (!/^https?:\/\//i.test(instance)) instance = `https://${instance}`;
+  const headers = { Authorization: `Bearer ${process.env.MASTODON_ACCESS_TOKEN.trim()}` };
   let mediaIds = [];
   try {
     const imgRes = await fetch(copy.imageUrl);
@@ -583,9 +596,10 @@ async function runSocial() {
   console.log(`Target : ${app.displayName} (${app.name}) [${reason}] ${app.tag || ''}`);
   console.log(`Type   : ${copy.kindBadge} | Platforms: ${copy.platText}`);
   console.log(`Image  : ${imageUrl}`);
-  console.log(`X len  : ${copy.xText.length}/280 | Bluesky len: ${copy.bskyText.length}/300 | facets: ${JSON.stringify(copy.bskyFacets)}`);
+  console.log(`X len  : ${copy.xText.length}/280 | Bluesky len: ${copy.bskyText.length}/300 | Mastodon len: ${copy.mastoText.length}/500 | facets: ${JSON.stringify(copy.bskyFacets)}`);
   if (DRY_RUN) {
     console.log('\n--- EN Short (X / Bluesky) ---\n' + copy.xText);
+    console.log('\n--- Mastodon ---\n' + copy.mastoText);
     console.log('\n--- Telegram RU ---\n' + copy.telegramRuCaption);
     console.log('\n--- Telegram ES ---\n' + copy.telegramEsCaption);
     console.log('\n--- Telegram PT ---\n' + copy.telegramPtCaption);
@@ -671,6 +685,10 @@ async function runSocial() {
 
   let okCount = 0;
   for (const ad of adapters) {
+    if (ONLY_CHANNELS.length && !ONLY_CHANNELS.includes(ad.name)) {
+      console.log(`ℹ ${ad.name}: skipped (filtered by channels=${ONLY_CHANNELS.join(',')})`);
+      continue;
+    }
     if (!ad.enabled) {
       console.log(`ℹ ${ad.name}: skipped (missing secrets)`);
       continue;

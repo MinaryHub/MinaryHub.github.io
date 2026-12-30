@@ -25,6 +25,11 @@ on:
         type: string
         required: false
         default: ''
+      channels:
+        description: '특정 채널만 실행 (선택 사항, 쉼표 구분 예: mastodon 또는 telegram,telegram_ru)'
+        type: string
+        required: false
+        default: ''
 
 concurrency:
   group: auto-promote-${{ github.event.inputs.mode || github.event_name }}
@@ -50,6 +55,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
           TARGET_APP: ${{ github.event_name == 'workflow_dispatch' && inputs.app || '' }}
+          ONLY_CHANNELS: ${{ github.event_name == 'workflow_dispatch' && inputs.channels || '' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_RU_CHAT_ID: ${{ secrets.TELEGRAM_RU_CHAT_ID }}

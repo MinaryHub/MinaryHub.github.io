@@ -44,6 +44,8 @@
     :root:not([data-theme="light"]) .theme-btn .ico-moon { display: none; }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  .admin-badge { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent); }
   body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 "Noto Sans KR", system-ui, -apple-system, sans-serif; }
   a { color: var(--accent); text-decoration: none; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 48px; }
@@ -196,14 +198,16 @@
       <div class="sub" id="sub">불러오는 중…</div>
     </div>
     <div class="head-ctrls">
+      <span class="admin-badge" id="adminUserBadge" hidden></span>
       <button type="button" class="theme-btn" id="themeBtn" aria-label="낮/밤 자동 테마 (클릭하여 전환)" title="낮/밤 자동 테마 (클릭하여 전환)"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
       <a href="./" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:500">← 메인페이지로 돌아가기</a>
-      <a href="settings.html" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:500">⚙️ 앱 공개 설정</a>
+      <a href="settings.html?view=apps" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:500">⚙️ 앱 공개 설정</a>
+      <button type="button" id="adminLockBtn" hidden style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:500;cursor:pointer">🔒 잠금</button>
       <button type="button" id="notrackBtn" title="이 브라우저의 방문·클릭을 통계에서 제외합니다" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:500;cursor:pointer">내 방문 집계 중</button>
       <div class="range" id="range">
-        <button data-d="1" aria-pressed="false">오늘</button>
+        <button data-d="1" aria-pressed="true">오늘</button>
         <button data-d="7" aria-pressed="false">7일</button>
-        <button data-d="30" aria-pressed="true">30일</button>
+        <button data-d="30" aria-pressed="false">30일</button>
         <button data-d="90" aria-pressed="false">90일</button>
         <button data-d="365" aria-pressed="false">1년</button>
       </div>
@@ -212,7 +216,7 @@
   <main id="main"><div class="state">불러오는 중…</div></main>
   <section class="panel" id="rel" style="margin-top:16px"><h2>앱 버전별 다운로드</h2><div class="state" style="padding:24px 0">불러오는 중…</div></section>
   <section class="panel" id="thinks" style="margin-top:16px" hidden><h2>Thinks 현황</h2></section>
-  <footer>모든 지표·표·버전별 다운로드·Thinks 현황은 상단에서 선택한 기간 기준으로만 표시됩니다. 방문자는 브라우저별 익명 ID로 셉니다(IP 미저장). 국가는 접속 IP로 서버가 판별한 값입니다. "사이트 다운로드 클릭"은 설치 파일 버튼을 누른 횟수, "웹 앱 실행"은 Web 탭 앱의 실행 버튼을 누른 횟수이며, 추이 막대에는 둘이 함께 표시됩니다. · <a href="./">Apps</a> · <a href="web/">웹</a> · <a href="thinks/">Thinks</a> · <a href="settings.html">앱 공개 설정</a></footer>
+  <footer>모든 지표·표·버전별 다운로드·Thinks 현황은 상단에서 선택한 기간 기준으로만 표시됩니다. 방문자는 브라우저별 익명 ID로 셉니다(IP 미저장). 국가는 접속 IP로 서버가 판별한 값입니다. "사이트 다운로드 클릭"은 설치 파일 버튼을 누른 횟수, "웹 앱 실행"은 Web 탭 앱의 실행 버튼을 누른 횟수이며, 추이 막대에는 둘이 함께 표시됩니다. · <a href="./">Apps</a> · <a href="web/">웹</a> · <a href="thinks/">Thinks</a> · <a href="settings.html?view=apps">앱 공개 설정</a></footer>
 </div>
 <script>
 (() => {
@@ -226,13 +230,24 @@
   const flag = (c) => /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map((ch) => 0x1F1E6 + ch.charCodeAt(0) - 65)) : '🌐';
   const country = (c) => c === '??' ? '<span>🌐 알 수 없음</span>' : `${flag(c)} ${esc(regionName(c))} <span class="sub">${esc(c)}</span>`;
 
-  const kstTodayKey = () => {
+  const kstDateKeyOffset = (offsetDays = 0) => {
     const t = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+    t.setDate(t.getDate() - offsetDays);
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
   };
+  const kstTodayKey = () => kstDateKeyOffset(0);
+  const rangeDateSpan = (days, todayKey = kstTodayKey()) =>
+    days === 1 ? todayKey : `${kstDateKeyOffset(days - 1)} ~ ${todayKey}`;
+  const rangeShortLabel = (days) =>
+    days === 1 ? '오늘' : days >= 365 ? '최근 1년' : `최근 ${days}일`;
+  const rangeFullLabel = (days, todayKey = kstTodayKey()) =>
+    `${rangeShortLabel(days)} · ${rangeDateSpan(days, todayKey)}`;
 
   // 사이트 클릭(서버 집계), 릴리스 파일→버전 매핑(downloads.json), 전체 앱 메타(repos.json), Thinks(thinks.json)
-  let cur = null, curDays = 30, loadSeq = 0, dl = null, dlErr = null, meta = {}, thinks = null;
+  const VALID_DAYS = [1, 7, 30, 90, 365];
+  const reqDays = Number(new URLSearchParams(window.location.search).get('days'));
+  const initDays = VALID_DAYS.includes(reqDays) ? reqDays : 1;
+  let cur = null, curDays = initDays, loadSeq = 0, dl = null, dlErr = null, meta = {}, thinks = null;
   let chartMetric = 'all', chartBucket = null, chartRO = null;
   const METRICS = {
     visitors: { label: '방문자', unit: '명', cls: 'bar', color: 'var(--accent)', lblCls: 'c-visitors' },
@@ -549,9 +564,10 @@
   function chartPanelHtml(days, todayKey) {
     const isToday = days === 1;
     const bucket = activeBucket(days);
+    const fullLbl = rangeFullLabel(days, todayKey);
     const title = isToday
-      ? `오늘 현황 (${todayKey}, KST) <span class="sub">· 아래 표와 클릭 카드는 최근 24시간 합산</span>`
-      : bucket === 'month' ? '월별 추이' : bucket === 'week' ? '주별 추이' : '일별 추이';
+      ? `오늘 현황 <span class="sub">(${todayKey}, KST)</span>`
+      : `${bucket === 'month' ? '월별 추이' : bucket === 'week' ? '주별 추이' : '일별 추이'} <span class="sub">(${fullLbl})</span>`;
     const metricSeg = isToday ? '' : `<div class="seg" role="group" aria-label="지표 선택">
       <button type="button" data-metric="all" aria-pressed="${chartMetric === 'all'}">전체</button>
       <button type="button" data-metric="visitors" aria-pressed="${chartMetric === 'visitors'}"><i class="sd" style="background:var(--accent)"></i>방문자</button>
@@ -580,8 +596,9 @@
   }
 
   function appsPanelHtml(s, days) {
-    const lbl = days === 1 ? '최근 24시간' : `최근 ${days}일`;
-    const head = `<div class="chart-head"><h2>앱별 다운로드 <span class="sub">(Apps 탭 · ${lbl})</span></h2></div>`;
+    const shortLbl = rangeShortLabel(days);
+    const fullLbl = rangeFullLabel(days);
+    const head = `<div class="chart-head"><h2>앱별 다운로드 <span class="sub">(Apps 탭 · ${fullLbl})</span></h2></div>`;
 
     const merged = dl
       ? mergeApps(dl, s).filter((a) => !isWebOnly(a))
@@ -596,7 +613,7 @@
     const active = items.filter((a) => a.clickN > 0)
       .sort((a, b) => b.clickN - a.clickN || (b.people || 0) - (a.people || 0) || a.displayName.localeCompare(b.displayName, 'ko'));
 
-    if (!active.length) return `<section class="panel" id="appsPanel">${head}<div class="empty">${lbl} 다운로드 클릭 기록이 없습니다.</div></section>`;
+    if (!active.length) return `<section class="panel" id="appsPanel">${head}<div class="empty">${shortLbl} 다운로드 클릭 기록이 없습니다.</div></section>`;
 
     const maxClick = Math.max(1, ...active.map((a) => a.clickN));
     const sumClick = active.reduce((n, a) => n + a.clickN, 0);
@@ -609,7 +626,7 @@
         <td class="n">${num(a.clickN)}${pct ? `<span class="pct">${pct}</span>` : ''}</td>
         <td class="n${a.people ? '' : ' zero'}">${a.people != null ? num(a.people) : '—'}</td></tr>`;
     }).join('');
-    const thead = `<thead><tr><th>앱</th><th class="n" title="${lbl} 사이트 다운로드 버튼 클릭 수">클릭</th><th class="n">사람</th></tr></thead>`;
+    const thead = `<thead><tr><th>앱</th><th class="n" title="${shortLbl} 사이트 다운로드 버튼 클릭 수">클릭</th><th class="n">사람</th></tr></thead>`;
     return `<section class="panel" id="appsPanel">${head}<table>${thead}<tbody>${activeRows}</tbody></table></section>`;
   }
 
@@ -654,43 +671,45 @@
       const todayKey = kstTodayKey();
       const todayRec = (s.daily || []).find((d) => d.d === todayKey) || { visits: 0, visitors: 0, downloads: 0 };
       const isToday = days === 1;
-      const lbl = isToday ? '최근 24시간' : `최근 ${days}일`;
+      const shortLbl = rangeShortLabel(days);
+      const fullLbl = rangeFullLabel(days, todayKey);
       $('#sub').textContent = since
-        ? (isToday ? `오늘 (${todayKey}, KST) · 최근 24시간 기준` : `${lbl} 기준 (수집 시작: ${since})`)
+        ? `${shortLbl} (${rangeDateSpan(days, todayKey)}, KST) 기준 (수집 시작: ${since})`
         : '아직 수집된 기록이 없습니다';
       const maxC = Math.max(1, ...s.countries.map((c) => c.visitors));
       const sumC = s.countries.reduce((n, c) => n + c.visitors, 0);
       const curVisitors = isToday ? todayRec.visitors : s.range.visitors;
       const curVisits = isToday ? todayRec.visits : s.range.visits;
+      const curDownloads = isToday ? todayRec.downloads : s.range.downloads;
       const webSum = s.apps.reduce((n, a) => n + webClicks(a), 0);
       const dlClickSum = Math.max(0, s.range.downloads - webSum);
       const activeWeb = webAppRows(s).filter((w) => w.runs > 0);
       const maxW = Math.max(1, ...activeWeb.map((w) => w.runs));
-      const webPanel = `<section class="panel" style="margin-top:16px"><h2>웹 앱 실행 <span class="sub">(Web 탭 · ${lbl})</span></h2>${activeWeb.length
+      const webPanel = `<section class="panel" style="margin-top:16px"><h2>웹 앱 실행 <span class="sub">(Web 탭 · ${fullLbl})</span></h2>${activeWeb.length
         ? `<table><thead><tr><th>웹 앱</th><th class="n">실행</th><th class="n">사람</th></tr></thead><tbody>${activeWeb.map((w) => {
           const pct = fmtPct(w.runs, webSum);
           return `<tr><td>${esc(w.label)}<div class="meter m-web"><span style="width:${w.runs / maxW * 100}%"></span></div></td>
             <td class="n">${num(w.runs)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n${w.people ? '' : ' zero'}">${w.people != null ? num(w.people) : '—'}</td></tr>`;
         }).join('')}</tbody></table>`
-        : `<div class="empty">${lbl} 웹 앱 실행 기록이 없습니다.</div>`}</section>`;
+        : `<div class="empty">${shortLbl} 웹 앱 실행 기록이 없습니다.</div>`}</section>`;
       $('#main').innerHTML = `
         <section class="kpis">
-          <div class="kpi"><div class="l">${isToday ? '오늘 방문자' : '방문자'}</div><div class="v">${num(curVisitors)}</div><div class="s">${isToday ? `최근 24시간 ${num(s.range.visitors)}명` : `${lbl} · 일평균 ${(s.range.visitors / days).toFixed(1)}명`}</div></div>
-          <div class="kpi"><div class="l">${isToday ? '오늘 방문 수' : '방문 수'}</div><div class="v">${num(curVisits)}</div><div class="s">${lbl} · 1인당 평균 ${(curVisits / Math.max(1, curVisitors)).toFixed(1)}회</div></div>
-          <div class="kpi"><div class="l">다운로드·실행 클릭</div><div class="v">${num(s.range.downloads)}</div><div class="s">${isToday ? `최근 24시간 · 오늘(KST) ${num(todayRec.downloads)}회` : `${lbl} · 설치 + 웹 실행`}</div></div>
-          <div class="kpi"><div class="l">사이트 다운로드 클릭</div><div class="v">${num(dlClickSum)}</div><div class="s">${lbl} · 설치 파일 버튼</div></div>
-          <div class="kpi"><div class="l">웹 앱 실행</div><div class="v">${num(webSum)}</div><div class="s">${lbl} · 실행된 웹 앱 ${num(activeWeb.length)}개</div></div>
-          <div class="kpi"><div class="l">접속 국가</div><div class="v">${num(s.countries.filter((c) => c.country !== '??').length)}</div><div class="s">${lbl}</div></div>
+          <div class="kpi"><div class="l">${isToday ? '오늘 방문자' : '방문자'}</div><div class="v">${num(curVisitors)}</div><div class="s">${isToday ? `오늘 (${todayKey})` : `${shortLbl} · 일평균 ${(s.range.visitors / days).toFixed(1)}명`}</div></div>
+          <div class="kpi"><div class="l">${isToday ? '오늘 방문 수' : '방문 수'}</div><div class="v">${num(curVisits)}</div><div class="s">${shortLbl} · 1인당 평균 ${(curVisits / Math.max(1, curVisitors)).toFixed(1)}회</div></div>
+          <div class="kpi"><div class="l">${isToday ? '오늘 다운로드·실행' : '다운로드·실행 클릭'}</div><div class="v">${num(curDownloads)}</div><div class="s">${shortLbl} · 설치 + 웹 실행</div></div>
+          <div class="kpi"><div class="l">사이트 다운로드 클릭</div><div class="v">${num(dlClickSum)}</div><div class="s">${shortLbl} · 설치 파일 버튼</div></div>
+          <div class="kpi"><div class="l">웹 앱 실행</div><div class="v">${num(webSum)}</div><div class="s">${shortLbl} · 실행된 웹 앱 ${num(activeWeb.length)}개</div></div>
+          <div class="kpi"><div class="l">접속 국가</div><div class="v">${num(s.countries.filter((c) => c.country !== '??').length)}</div><div class="s">${isToday ? `오늘 (${todayKey})` : shortLbl}</div></div>
         </section>
         ${chartPanelHtml(days, todayKey)}
         <div class="two">
           ${appsPanelHtml(s, days)}
-          <section class="panel"><h2>접속 국가 <span class="sub">(${lbl})</span></h2>${s.countries.length ? `<table><thead><tr><th>국가</th><th class="n">방문자</th><th class="n">방문</th><th class="n">클릭</th></tr></thead><tbody>
+          <section class="panel"><h2>접속 국가 <span class="sub">(${fullLbl})</span></h2>${s.countries.length ? `<table><thead><tr><th>국가</th><th class="n">방문자</th><th class="n">방문</th><th class="n">클릭</th></tr></thead><tbody>
             ${s.countries.map((c) => {
               const pct = fmtPct(c.visitors, sumC);
               return `<tr><td>${country(c.country)}<div class="meter m-country"><span style="width:${c.visitors / maxC * 100}%"></span></div></td>
                 <td class="n">${num(c.visitors)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n">${num(c.visits)}</td><td class="n">${num(c.downloads)}</td></tr>`;
-            }).join('')}</tbody></table>` : `<div class="empty">${lbl} 방문 기록이 없습니다.</div>`}</section>
+            }).join('')}</tbody></table>` : `<div class="empty">${shortLbl} 방문 기록이 없습니다.</div>`}</section>
         </div>
         ${webPanel}
         ${(() => {
@@ -718,18 +737,18 @@
           const sumR = refs.reduce((n, x) => n + (Number(x.visitors || x.visits) || 0), 0);
           const maxP = Math.max(1, ...pgs.map((x) => Number(x.visitors || x.visits) || 0));
           const sumP = pgs.reduce((n, x) => n + (Number(x.visitors || x.visits) || 0), 0);
-          const refPanel = `<section class="panel"><h2>유입 경로 (Referrer · UTM) <span class="sub">(${lbl})</span></h2>${refs.length ? `<table><thead><tr><th>유입 출처</th><th class="n">방문자</th><th class="n">방문</th></tr></thead><tbody>${refs.map((x) => {
+          const refPanel = `<section class="panel"><h2>유입 경로 (Referrer · UTM) <span class="sub">(${fullLbl})</span></h2>${refs.length ? `<table><thead><tr><th>유입 출처</th><th class="n">방문자</th><th class="n">방문</th></tr></thead><tbody>${refs.map((x) => {
             const v = Number(x.visitors ?? x.visits) || 0;
             const pct = fmtPct(v, sumR);
             return `<tr><td>${fmtRef(x.ref)}<div class="meter m-country"><span style="width:${v / maxR * 100}%"></span></div></td><td class="n">${num(x.visitors ?? x.visits)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n">${num(x.visits ?? x.visitors)}</td></tr>`;
-          }).join('')}</tbody></table>` : `<div class="empty">${lbl} 유입 경로 기록이 없습니다.</div>`}</section>`;
-          const pgPanel = `<section class="panel"><h2>인기 진입 페이지 <span class="sub">(${lbl})</span></h2>${pgs.length ? `<table><thead><tr><th>경로</th><th class="n">방문자</th><th class="n">방문</th></tr></thead><tbody>${pgs.map((x) => {
+          }).join('')}</tbody></table>` : `<div class="empty">${shortLbl} 유입 경로 기록이 없습니다.</div>`}</section>`;
+          const pgPanel = `<section class="panel"><h2>인기 진입 페이지 <span class="sub">(${fullLbl})</span></h2>${pgs.length ? `<table><thead><tr><th>경로</th><th class="n">방문자</th><th class="n">방문</th></tr></thead><tbody>${pgs.map((x) => {
             const v = Number(x.visitors ?? x.visits) || 0;
             const pct = fmtPct(v, sumP);
             const p = String(x.path || '/');
             const href = p.startsWith('/') ? p : '/' + p;
             return `<tr><td><a href="${esc(href)}" target="_blank" rel="noopener">${esc(p)}</a><div class="meter m-web"><span style="width:${v / maxP * 100}%"></span></div></td><td class="n">${num(x.visitors ?? x.visits)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n">${num(x.visits ?? x.visitors)}</td></tr>`;
-          }).join('')}</tbody></table>` : `<div class="empty">${lbl} 진입 페이지 기록이 없습니다.</div>`}</section>`;
+          }).join('')}</tbody></table>` : `<div class="empty">${shortLbl} 진입 페이지 기록이 없습니다.</div>`}</section>`;
           return `<div class="two" style="margin-top:16px">${refPanel}${pgPanel}</div>`;
         })()}`;
       drawChart(s, days);
@@ -815,7 +834,8 @@
   }
 
   function releasesPanel(d, s) {
-    const lbl = curDays === 1 ? '최근 24시간' : `최근 ${curDays}일`;
+    const shortLbl = rangeShortLabel(curDays);
+    const fullLbl = rangeFullLabel(curDays);
     if (!s) return '<div class="state" style="padding:24px 0">불러오는 중…</div>';
     const apps = mergeApps(d, s)
       .filter((a) => !isWebOnly(a))
@@ -826,13 +846,13 @@
       })
       .filter((a) => a.clickTot > 0)
       .sort((a, b) => b.clickTot - a.clickTot || a.displayName.localeCompare(b.displayName, 'ko'));
-    if (!apps.length) return `<div class="empty">${lbl} 버전별 다운로드 클릭 기록이 없습니다.</div>`;
+    if (!apps.length) return `<div class="empty">${shortLbl} 버전별 다운로드 클릭 기록이 없습니다.</div>`;
     const clickSum = apps.reduce((n, a) => n + a.clickTot, 0);
     const kpi = Math.max(0, s.range.downloads - s.apps.reduce((n, a) => n + webClicks(a), 0));
     const tie = clickSum === kpi
       ? `사이트 클릭 합계 <b>${num(clickSum)}</b>회는 위쪽 "사이트 다운로드 클릭"과 같은 값입니다.`
       : `사이트 클릭 합계 <b>${num(clickSum)}</b>회 (위쪽 "사이트 다운로드 클릭" ${num(kpi)}회 중 앱별로 집계된 분).`;
-    return `<div class="sub" style="margin:-6px 0 12px">${lbl} 동안 이 사이트의 다운로드 버튼을 클릭한 앱과 버전만 표시합니다. ${tie} 같은 파일 이름을 쓰는 버전(예: 포터블 exe)의 클릭은 가장 최신 버전에 합쳐 ≈로 표시합니다.</div>` +
+    return `<div class="sub" style="margin:-6px 0 12px">선택한 기간(${fullLbl})에 이 사이트의 다운로드 버튼을 클릭한 앱과 버전만 표시합니다. ${tie} 같은 파일 이름을 쓰는 버전(예: 포터블 exe)의 클릭은 가장 최신 버전에 합쳐 ≈로 표시합니다.</div>` +
       apps.map((a, i) => {
         const att = a.att;
         const clickedVersions = a.releases.filter((v) => (att.byTag[v.tag] || 0) > 0);
@@ -852,20 +872,18 @@
     const posts = thinks?.posts || [];
     if (!posts.length) { box.hidden = true; return; }
     box.hidden = false;
-    const lbl = curDays === 1 ? '최근 24시간' : `최근 ${curDays}일`;
-    const nowMs = Date.now();
     const todayKey = kstTodayKey();
+    const startKey = kstDateKeyOffset(curDays - 1);
+    const shortLbl = rangeShortLabel(curDays);
+    const fullLbl = rangeFullLabel(curDays, todayKey);
     const filtered = posts.filter((p) => {
       const ds = p.updatedAt || p.publishedAt;
       if (!ds) return false;
       const ts = new Date(ds).getTime();
       if (!Number.isFinite(ts)) return false;
-      if (curDays === 1) {
-        const pt = new Date(new Date(ts).toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
-        const pk = `${pt.getFullYear()}-${String(pt.getMonth() + 1).padStart(2, '0')}-${String(pt.getDate()).padStart(2, '0')}`;
-        return pk === todayKey || (nowMs - ts) <= 86400000;
-      }
-      return (nowMs - ts) <= curDays * 86400000;
+      const pt = new Date(new Date(ts).toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+      const pk = `${pt.getFullYear()}-${String(pt.getMonth() + 1).padStart(2, '0')}-${String(pt.getDate()).padStart(2, '0')}`;
+      return pk >= startKey && pk <= todayKey;
     });
     const upd = thinks.generatedAt ? ` · ${ago(thinks.generatedAt)} 갱신` : '';
     const body = filtered.length
@@ -875,21 +893,21 @@
             <td class="n">${p.pageCount ? `약 ${num(p.pageCount)}쪽` : '—'}</td>
             <td class="n">${p.readingMinutes ? `약 ${num(p.readingMinutes)}분` : '—'}</td>
             <td class="n">${esc(day(p.updatedAt || p.publishedAt) || '—')}</td></tr>`).join('')}</tbody></table>`
-      : `<div class="empty">${lbl} 새로 발행·수정된 글이 없습니다.</div>`;
-    box.innerHTML = `<h2>Thinks 현황 <span class="sub">(${lbl} 발행·수정 ${num(filtered.length)}편${upd})</span></h2>
+      : `<div class="empty">${shortLbl} 새로 발행·수정된 글이 없습니다.</div>`;
+    box.innerHTML = `<h2>Thinks 현황 <span class="sub">(${fullLbl} · 발행·수정 ${num(filtered.length)}편${upd})</span></h2>
       <div class="sub" style="margin:-6px 0 12px">Thinks 글 방문은 위쪽 전체 방문자·방문 수에 합산됩니다(글별 조회수 분리 집계는 미지원).</div>${body}`;
   }
 
   // 데이터(사이트 클릭, 릴리스 매핑, 앱 메타, Thinks)가 준비되거나 바뀔 때마다 그린다
   function renderReleases() {
     const box = $('#rel');
-    const lbl = curDays === 1 ? '최근 24시간' : `최근 ${curDays}일`;
+    const fullLbl = rangeFullLabel(curDays);
     if (!dl) {
-      box.innerHTML = `<h2>앱 버전별 다운로드 <span class="sub">(${lbl} · 사이트 클릭 기준)</span></h2><div class="${dlErr ? 'empty' : 'state'}" style="padding:${dlErr ? '12px 0' : '24px 0'}">${dlErr
+      box.innerHTML = `<h2>앱 버전별 다운로드 <span class="sub">(${fullLbl} · 사이트 클릭 기준)</span></h2><div class="${dlErr ? 'empty' : 'state'}" style="padding:${dlErr ? '12px 0' : '24px 0'}">${dlErr
         ? `버전별 파일 매핑 정보를 불러오지 못했습니다. (${esc(dlErr.message)}) 다음 배포 뒤에 나타납니다.` : '불러오는 중…'}</div>`;
       return;
     }
-    box.innerHTML = `<h2>앱 버전별 다운로드 <span class="sub">(${lbl} · 사이트 클릭 기준)</span></h2>` + releasesPanel(dl, cur);
+    box.innerHTML = `<h2>앱 버전별 다운로드 <span class="sub">(${fullLbl} · 사이트 클릭 기준)</span></h2>` + releasesPanel(dl, cur);
   }
   async function loadMeta() {
     const [d, r, th] = await Promise.allSettled([
@@ -983,13 +1001,39 @@
     });
   }
 
+  const adminBadge = $('#adminUserBadge');
+  const adminLockBtn = $('#adminLockBtn');
+  try {
+    const sess = sessionStorage.getItem('mh-admin-unlocked') || '';
+    const u = JSON.parse(sessionStorage.getItem('mh-admin-user') || 'null');
+    if (sess.startsWith('google:')) {
+      if (adminBadge && u?.email) {
+        adminBadge.textContent = `Google · ${u.email}`;
+        adminBadge.hidden = false;
+      }
+      if (adminLockBtn) {
+        adminLockBtn.hidden = false;
+        adminLockBtn.addEventListener('click', () => {
+          try {
+            sessionStorage.removeItem('mh-admin-unlocked');
+            sessionStorage.removeItem('mh-admin-user');
+          } catch {}
+          window.location.href = 'settings.html';
+        });
+      }
+    }
+  } catch {}
+
+  document.querySelectorAll('#range button').forEach((x) => {
+    x.setAttribute('aria-pressed', String(+x.dataset.d === initDays));
+  });
   $('#range').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     document.querySelectorAll('#range button').forEach((x) => x.setAttribute('aria-pressed', x === b));
     chartBucket = null;
     load(+b.dataset.d);
   });
-  load(30);
+  load(initDays);
   loadMeta();
 })();
 </script>

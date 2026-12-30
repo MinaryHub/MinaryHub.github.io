@@ -254,8 +254,6 @@
 
   .google-gate { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 14px; }
   .google-btn-slot { width: 100%; max-width: 100%; overflow: hidden; display: flex; justify-content: center; min-height: 44px; }
-  .gate-divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; margin: 14px 0; }
-  .gate-divider::before, .gate-divider::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
   .google-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
   .google-form-grid .field { margin-bottom: 0; }
   .google-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -276,43 +274,21 @@
 </head>
 <body>
 
-<!-- Password Gate (Setup on first visit / Login thereafter) -->
+<!-- Google-Only Admin Gate -->
 <div class="gate-wrap" id="gateWrap">
   <div class="gate-card">
     <div class="gate-brand">
       <img src="logo.webp" alt="">
-      <h1 id="gateTitle">관리자 인증</h1>
+      <h1 id="gateTitle">관리자 로그인</h1>
       <button type="button" class="theme-btn" data-theme-toggle style="margin-left:auto" aria-label="낮/밤 자동 테마 (클릭하여 전환)" title="낮/밤 자동 테마 (클릭하여 전환)"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
     </div>
     <p class="gate-desc" id="gateDesc">불러오는 중…</p>
 
-    <form id="setupForm" hidden>
-      <div class="field">
-        <label for="newPw">새 관리자 암호 (4자 이상)</label>
-        <input type="password" id="newPw" autocomplete="new-password" minlength="4" required>
-      </div>
-      <div class="field">
-        <label for="newPw2">암호 확인</label>
-        <input type="password" id="newPw2" autocomplete="new-password" minlength="4" required>
-      </div>
-      <p class="gate-err" id="setupErr" hidden></p>
-      <button type="submit" class="btn primary full" id="setupBtn">암호 설정하고 들어가기</button>
-    </form>
-
     <div id="googleGateBox" class="google-gate" hidden>
       <div id="googleBtnSlot" class="google-btn-slot"></div>
       <p class="gate-err" id="googleErr" hidden style="margin:0;text-align:center"></p>
+      <button type="button" class="btn" id="googleRetryBtn" hidden>다시 시도</button>
     </div>
-    <div id="gateDivider" class="gate-divider" hidden><span>또는 관리자 암호로 로그인</span></div>
-
-    <form id="loginForm" hidden>
-      <div class="field">
-        <label for="loginPw">관리자 암호</label>
-        <input type="password" id="loginPw" autocomplete="current-password" required>
-      </div>
-      <p class="gate-err" id="loginErr" hidden></p>
-      <button type="submit" class="btn primary full" id="loginBtn">잠금 해제</button>
-    </form>
 
     <div class="gate-foot"><a href="./">← 메인페이지로 돌아가기</a></div>
   </div>
@@ -330,28 +306,12 @@
       <a class="nav-btn" href="./">← 메인페이지로 돌아가기</a>
       <a class="nav-btn" href="stats.html">통계</a>
       <button type="button" class="nav-btn" id="toggleGoogleBtn">Google 로그인 설정</button>
-      <button type="button" class="nav-btn" id="togglePwBtn">🔑 암호 변경</button>
       <button type="button" class="theme-btn" data-theme-toggle aria-label="낮/밤 자동 테마 (클릭하여 전환)" title="낮/밤 자동 테마 (클릭하여 전환)"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
       <button type="button" class="nav-btn" id="lockBtn">🔒 잠금</button>
     </nav>
   </header>
 
   <div id="toast" class="toast" hidden></div>
-
-  <!-- Password Change Panel -->
-  <section class="panel" id="pwPanel" hidden>
-    <div class="panel-head">
-      <h2>🔑 관리자 암호 변경</h2>
-      <button type="button" class="btn" id="closePwBtn">닫기</button>
-    </div>
-    <form id="changePwForm" class="token-row">
-      <input type="password" id="curPw" placeholder="현재 암호" autocomplete="current-password" required>
-      <input type="password" id="chgPw1" placeholder="새 암호 (4자 이상)" autocomplete="new-password" minlength="4" required>
-      <input type="password" id="chgPw2" placeholder="새 암호 확인" autocomplete="new-password" minlength="4" required>
-      <button type="submit" class="btn primary" id="chgPwBtn">암호 변경</button>
-    </form>
-    <p class="hint">암호는 PBKDF2-SHA256(100,000회) 해시로 안전하게 변환되며, GitHub 토큰이 연결된 상태에서 저장하면 <code>config.json</code>에도 동기화되어 다른 기기에서도 같은 암호로 입장할 수 있습니다.</p>
-  </section>
 
   <!-- Google Account Login Config Panel -->
   <section class="panel" id="googlePanel" hidden>
@@ -376,7 +336,6 @@
       <p class="hint" id="googleCurrentInfo" style="margin:0 0 10px">현재 등록된 관리자 Gmail 해시: 0개</p>
       <div class="google-actions">
         <button type="submit" class="btn primary" id="saveGoogleBtn">Google 로그인 저장</button>
-        <button type="button" class="btn danger" id="clearGoogleBtn" hidden>연동 해제</button>
       </div>
     </form>
     <p class="hint">무료 Google Identity Services(GIS) 방식이며, 관리자 이메일은 평문이 아닌 <code>sha256$...</code> 해시로만 <code>config.json</code>에 저장됩니다. (설정 저장·자동 배포 자체는 기존과 동일하게 GitHub PAT 연결이 필요합니다.)</p>
@@ -513,31 +472,9 @@
       hash: h,
     };
   }
-  async function derivePbkdf2(password, saltHex, iterations = 100000) {
-    const enc = new TextEncoder();
-    const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
-    const bits = await crypto.subtle.deriveBits(
-      { name: 'PBKDF2', salt: enc.encode(saltHex), iterations, hash: 'SHA-256' },
-      key, 256
-    );
-    return hex(bits);
-  }
-  async function createPasswordHash(password) {
-    const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
-    const hash = await derivePbkdf2(password, salt, 100000);
-    return `pbkdf2$100000$${salt}$${hash}`;
-  }
-  async function verifyPassword(password, stored) {
-    const parts = String(stored || '').split('$');
-    if (parts.length !== 4 || parts[0] !== 'pbkdf2') return false;
-    const iters = Number(parts[1]) || 100000;
-    const hash = await derivePbkdf2(password, parts[2], iters);
-    return hash === parts[3];
-  }
 
   let pat = '';
   try { pat = localStorage.getItem(PAT_KEY) || ''; } catch {}
-  let activeHash = '';
   let googleCfg = { clientId: '', emailHashes: [], emails: [] };
   let googleCfgDirty = false;
   let gisLoadPromise = null;
@@ -683,17 +620,16 @@
 
   async function initGoogleButton() {
     const box = $('#googleGateBox');
-    const divider = $('#gateDivider');
     const slot = $('#googleBtnSlot');
+    const retryBtn = $('#googleRetryBtn');
+    if (retryBtn) retryBtn.hidden = true;
     if (!hasGoogleConfig()) {
       box.hidden = true;
-      divider.hidden = true;
       slot.innerHTML = '';
       showGoogleErr('');
       return;
     }
     box.hidden = false;
-    divider.hidden = !activeHash;
     showGoogleErr('');
     try {
       await loadGisScript();
@@ -718,9 +654,14 @@
       });
     } catch {
       slot.innerHTML = '';
-      showGoogleErr('Google 로그인 스크립트를 불러올 수 없습니다. 아래 관리자 암호로 로그인해 주세요.');
+      showGoogleErr('Google 로그인 스크립트를 불러올 수 없습니다. 광고·추적 차단 확장 프로그램을 끄거나 네트워크 연결을 확인한 뒤 다시 시도해 주세요.');
+      if (retryBtn) retryBtn.hidden = false;
     }
   }
+  $('#googleRetryBtn').onclick = () => {
+    if (hasGoogleConfig()) initGoogleButton();
+    else initGate();
+  };
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-theme-toggle]')) window.__mhTheme?.toggle();
   });
@@ -731,7 +672,6 @@
   function paintGooglePanel() {
     const badge = $('#googleStatusBadge');
     const info = $('#googleCurrentInfo');
-    const clearBtn = $('#clearGoogleBtn');
     const idInput = $('#googleClientId');
     const emInput = $('#googleEmails');
     const hashCount = googleCfg.emailHashes.length;
@@ -748,12 +688,11 @@
     emInput.value = '';
     const extra = rawCount ? ` (수동 등록 평문 이메일 ${rawCount}개 포함)` : '';
     info.textContent = `현재 등록된 관리자 Gmail 해시: ${hashCount}개${extra}${hashCount ? ' · 이메일 입력란을 비워두면 기존 해시를 유지합니다.' : ''}`;
-    clearBtn.hidden = !configured;
   }
 
   function unlock(sessionToken) {
-    const tok = sessionToken || activeHash;
-    try { sessionStorage.setItem(SESSION_KEY, tok); } catch {}
+    if (!sessionToken || !String(sessionToken).startsWith('google:')) return;
+    try { sessionStorage.setItem(SESSION_KEY, sessionToken); } catch {}
     const userBadge = $('#googleUserBadge');
     let userInfo = null;
     try { userInfo = JSON.parse(sessionStorage.getItem(SESSION_USER_KEY) || 'null'); } catch {}
@@ -778,40 +717,35 @@
     } catch {}
     try { window.google?.accounts?.id?.disableAutoSelect(); } catch {}
     $('#googleUserBadge').hidden = true;
-    $('#pwPanel').hidden = true;
     $('#googlePanel').hidden = true;
     $('#appWrap').hidden = true;
     $('#savebar').hidden = true;
     $('#gateWrap').hidden = false;
-    $('#setupForm').hidden = true;
-    $('#loginForm').hidden = !activeHash;
     $('#gateTitle').textContent = '관리자 로그인';
-    $('#gateDesc').textContent = hasGoogleConfig()
-      ? '등록된 Google 계정 또는 관리자 암호로 잠금을 해제하세요.'
-      : '설정한 관리자 암호를 입력해 잠금을 해제하세요.';
-    $('#loginPw').value = '';
-    $('#loginErr').hidden = true;
-    if (hasGoogleConfig()) initGoogleButton();
-    else {
-      $('#googleGateBox').hidden = true;
-      $('#gateDivider').hidden = true;
-      setTimeout(() => $('#loginPw').focus(), 20);
+    if (hasGoogleConfig()) {
+      $('#gateDesc').textContent = '등록된 관리자 Google 계정으로 로그인하세요.';
+      initGoogleButton();
+    } else {
+      $('#gateDesc').textContent = '관리자 Google 계정이 설정되어 있지 않습니다.';
+      $('#googleGateBox').hidden = false;
+      $('#googleBtnSlot').innerHTML = '';
+      showGoogleErr('config.json에 관리자 Google 계정(adminGoogle)이 설정되어 있지 않습니다.');
+      $('#googleRetryBtn').hidden = false;
     }
   }
 
   async function initGate() {
-    let remoteHash = '';
+    try { localStorage.removeItem(PW_KEY); } catch {}
     let remoteGoogle = null;
+    let cfgLoadFailed = false;
     try {
       cfg = await loadConfig();
-      remoteHash = cfg.adminPasswordHash || '';
       if (cfg.adminGoogle && typeof cfg.adminGoogle === 'object') {
         remoteGoogle = normalizeGoogleCfg(cfg.adminGoogle);
       }
-    } catch {}
-    let localHash = '';
-    try { localHash = localStorage.getItem(PW_KEY) || ''; } catch {}
-    activeHash = remoteHash || localHash;
+    } catch {
+      cfgLoadFailed = true;
+    }
 
     let localGoogle = null;
     try {
@@ -828,111 +762,51 @@
       googleCfg = remoteGoogle || { clientId: '', emailHashes: [], emails: [] };
     }
 
-    if (activeHash || hasGoogleConfig()) {
-      // Sync local cache with remote hash if present
-      if (remoteHash && remoteHash !== localHash) {
-        try { localStorage.setItem(PW_KEY, remoteHash); } catch {}
-      }
-      let unlocked = '';
-      try { unlocked = sessionStorage.getItem(SESSION_KEY) || ''; } catch {}
-      if (unlocked) {
-        if (activeHash && unlocked === activeHash) {
-          unlock(unlocked);
-          return;
-        }
-        if (unlocked.startsWith('google:')) {
-          const savedHash = unlocked.slice(7);
-          let okGoogle = googleCfg.emailHashes.includes(savedHash);
-          if (!okGoogle && googleCfg.emails.length) {
-            for (const em of googleCfg.emails) {
-              if ((await sha256Email(em)) === savedHash) { okGoogle = true; break; }
-            }
-          }
-          if (okGoogle) {
-            unlock(unlocked);
-            return;
+    let unlocked = '';
+    try { unlocked = sessionStorage.getItem(SESSION_KEY) || ''; } catch {}
+    if (unlocked) {
+      let okGoogle = false;
+      if (unlocked.startsWith('google:') && hasGoogleConfig()) {
+        const savedHash = unlocked.slice(7);
+        okGoogle = googleCfg.emailHashes.includes(savedHash);
+        if (!okGoogle && googleCfg.emails.length) {
+          for (const em of googleCfg.emails) {
+            if ((await sha256Email(em)) === savedHash) { okGoogle = true; break; }
           }
         }
       }
-      $('#gateTitle').textContent = '관리자 로그인';
-      $('#gateDesc').textContent = hasGoogleConfig()
-        ? '등록된 Google 계정 또는 관리자 암호로 잠금을 해제하세요.'
-        : '설정한 관리자 암호를 입력해 잠금을 해제하세요.';
-      $('#loginForm').hidden = !activeHash;
-      if (hasGoogleConfig()) {
-        initGoogleButton();
-      } else {
-        setTimeout(() => $('#loginPw').focus(), 20);
+      if (okGoogle) {
+        unlock(unlocked);
+        return;
       }
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_USER_KEY);
+      } catch {}
+    }
+
+    $('#gateTitle').textContent = '관리자 로그인';
+    if (hasGoogleConfig()) {
+      $('#gateDesc').textContent = '등록된 관리자 Google 계정으로 로그인하세요.';
+      initGoogleButton();
     } else {
-      $('#gateTitle').textContent = '최초 관리자 암호 설정';
-      $('#gateDesc').textContent = '처음 접속하셨습니다. 앞으로 관리자 설정창에 들어올 때 사용할 암호를 직접 설정해 주세요.';
-      $('#setupForm').hidden = false;
-      setTimeout(() => $('#newPw').focus(), 20);
+      $('#googleGateBox').hidden = false;
+      $('#googleBtnSlot').innerHTML = '';
+      $('#googleRetryBtn').hidden = false;
+      $('#gateDesc').textContent = '등록된 관리자 Google 계정으로만 입장할 수 있습니다.';
+      showGoogleErr(
+        cfgLoadFailed
+          ? '설정 파일(config.json)을 불러오지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.'
+          : 'config.json에 관리자 Google 계정(adminGoogle)이 설정되어 있지 않습니다.'
+      );
     }
   }
 
-  $('#setupForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const p1 = $('#newPw').value, p2 = $('#newPw2').value;
-    const err = $('#setupErr');
-    err.hidden = true;
-    if (p1.length < 4) { err.textContent = '암호는 4자 이상 입력해 주세요.'; err.hidden = false; return; }
-    if (p1 !== p2) { err.textContent = '두 암호가 일치하지 않습니다.'; err.hidden = false; return; }
-    const btn = $('#setupBtn');
-    btn.disabled = true; btn.textContent = '암호 설정 중…';
-    try {
-      activeHash = await createPasswordHash(p1);
-      try {
-        localStorage.setItem(PW_KEY, activeHash);
-        sessionStorage.removeItem(SESSION_USER_KEY);
-      } catch {}
-      unlock(activeHash);
-      showToast('<b>관리자 암호가 설정되었습니다.</b> 아래에서 GitHub 토큰을 연결하고 저장하면 다른 기기에서도 동일한 암호가 자동 적용됩니다.', 'ok');
-    } catch (ex) {
-      err.textContent = '암호 설정 실패: ' + ex.message;
-      err.hidden = false;
-    } finally {
-      btn.disabled = false; btn.textContent = '암호 설정하고 들어가기';
-    }
-  });
-
-  $('#loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const pw = $('#loginPw').value;
-    const err = $('#loginErr');
-    err.hidden = true;
-    const btn = $('#loginBtn');
-    btn.disabled = true; btn.textContent = '확인 중…';
-    try {
-      const ok = await verifyPassword(pw, activeHash);
-      if (!ok) {
-        err.textContent = '암호가 올바르지 않습니다.';
-        err.hidden = false;
-        $('#loginPw').select();
-        return;
-      }
-      try { sessionStorage.removeItem(SESSION_USER_KEY); } catch {}
-      unlock(activeHash);
-    } finally {
-      btn.disabled = false; btn.textContent = '잠금 해제';
-    }
-  });
-
   $('#lockBtn').onclick = lock;
-  $('#togglePwBtn').onclick = () => {
-    const show = $('#pwPanel').hidden;
-    $('#pwPanel').hidden = !show;
-    if (show) $('#googlePanel').hidden = true;
-  };
-  $('#closePwBtn').onclick = () => { $('#pwPanel').hidden = true; };
   $('#toggleGoogleBtn').onclick = () => {
     const show = $('#googlePanel').hidden;
     $('#googlePanel').hidden = !show;
-    if (show) {
-      $('#pwPanel').hidden = true;
-      paintGooglePanel();
-    }
+    if (show) paintGooglePanel();
   };
   $('#closeGoogleBtn').onclick = () => { $('#googlePanel').hidden = true; };
 
@@ -970,6 +844,7 @@
           const latest = await ghApi(`/repos/${OWNER}/${REPO}/contents/config.json`);
           const latestCfg = JSON.parse(fromB64(latest.content));
           latestCfg.adminGoogle = persist;
+          delete latestCfg.adminPasswordHash;
           await ghApi(`/repos/${OWNER}/${REPO}/contents/config.json`, {
             method: 'PUT',
             body: JSON.stringify({
@@ -994,85 +869,6 @@
       showToast('<b>Google 로그인 설정이 이 브라우저에 저장되었습니다.</b> GitHub 토큰을 연결해 저장하면 <code>config.json</code>에도 동기화됩니다.', 'ok');
     } finally {
       btn.disabled = false; btn.textContent = 'Google 로그인 저장';
-    }
-  });
-
-  $('#clearGoogleBtn').onclick = async () => {
-    const btn = $('#clearGoogleBtn');
-    btn.disabled = true;
-    try {
-      const empty = { clientId: '', emailHashes: [] };
-      googleCfg = { ...empty, emails: [] };
-      try { localStorage.removeItem(GOOGLE_CFG_KEY); } catch {}
-      paintGooglePanel();
-      if (pat) {
-        try {
-          const latest = await ghApi(`/repos/${OWNER}/${REPO}/contents/config.json`);
-          const latestCfg = JSON.parse(fromB64(latest.content));
-          latestCfg.adminGoogle = empty;
-          await ghApi(`/repos/${OWNER}/${REPO}/contents/config.json`, {
-            method: 'PUT',
-            body: JSON.stringify({
-              message: 'chore: remove Google admin login',
-              content: toB64(JSON.stringify(latestCfg, null, 2) + '\n'),
-              sha: latest.sha,
-            }),
-          });
-          cfg = latestCfg;
-          googleCfgDirty = false;
-          showToast('<b>Google 로그인 연동이 해제되었고</b> <code>config.json</code>에도 반영되었습니다.', 'ok');
-          return;
-        } catch (ex) {
-          googleCfgDirty = true;
-          showToast(`<b>이 브라우저에서만 해제되었습니다.</b> GitHub 반영 실패: ${esc(ex.message)}`, 'err');
-          return;
-        }
-      }
-      googleCfgDirty = true;
-      showToast('<b>Google 로그인 연동이 이 브라우저에서 해제되었습니다.</b> GitHub 토큰 연결 후 저장하면 <code>config.json</code>에도 반영됩니다.', 'ok');
-    } finally {
-      btn.disabled = false;
-    }
-  };
-
-  $('#changePwForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const cur = $('#curPw').value, p1 = $('#chgPw1').value, p2 = $('#chgPw2').value;
-    if (p1.length < 4) { showToast('새 암호는 4자 이상 입력해 주세요.', 'err'); return; }
-    if (p1 !== p2) { showToast('새 암호와 확인 암호가 일치하지 않습니다.', 'err'); return; }
-    const btn = $('#chgPwBtn');
-    btn.disabled = true; btn.textContent = '변경 중…';
-    try {
-      const ok = await verifyPassword(cur, activeHash);
-      if (!ok) { showToast('현재 암호가 올바르지 않습니다.', 'err'); return; }
-      const nextHash = await createPasswordHash(p1);
-      activeHash = nextHash;
-      try {
-        localStorage.setItem(PW_KEY, activeHash);
-        sessionStorage.setItem(SESSION_KEY, activeHash);
-      } catch {}
-      $('#curPw').value = ''; $('#chgPw1').value = ''; $('#chgPw2').value = '';
-      $('#pwPanel').hidden = true;
-      if (pat) {
-        try {
-          const latest = await ghApi(`/repos/${OWNER}/${REPO}/contents/config.json`);
-          const latestCfg = JSON.parse(fromB64(latest.content));
-          latestCfg.adminPasswordHash = activeHash;
-          await ghApi(`/repos/${OWNER}/${REPO}/contents/config.json`, {
-            method: 'PUT',
-            body: JSON.stringify({
-              message: 'chore: update admin password hash',
-              content: toB64(JSON.stringify(latestCfg, null, 2) + '\n'),
-              sha: latest.sha,
-            }),
-          });
-          showToast('<b>관리자 암호가 변경되었고</b> GitHub(<code>config.json</code>)에도 동기화되었습니다.', 'ok');
-          return;
-        } catch {}
-      }
-      showToast('<b>관리자 암호가 이 브라우저에 변경되었습니다.</b> GitHub 토큰을 연결해 저장하면 다른 기기에도 동기화됩니다.', 'ok');
-    } finally {
-      btn.disabled = false; btn.textContent = '암호 변경';
     }
   });
 
@@ -1472,7 +1268,7 @@
       };
       for (const t of tabChanged) applyField(t, 'tab', t.tab);
       for (const w of webChanged) applyField(w, 'web', w.web);
-      if (activeHash) latestCfg.adminPasswordHash = activeHash;
+      delete latestCfg.adminPasswordHash;
       if (googleCfgDirty) {
         latestCfg.adminGoogle = {
           clientId: googleCfg.clientId,

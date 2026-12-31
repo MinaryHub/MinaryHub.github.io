@@ -135,7 +135,7 @@
   .badge.muted { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
   .badge.accent { background: var(--accent-soft); color: var(--accent); }
   .badge.warn { background: var(--warn-soft); color: var(--warn); }
-  .hint { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; line-height: 1.55; }
+  .hint { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; line-height: 1.55; overflow-wrap: anywhere; }
 
   .kpis {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -299,7 +299,7 @@
   <header>
     <div>
       <h1><a href="./" style="display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none"><img src="logo.webp" alt="">Minary Studio 관리자 설정</a></h1>
-      <div class="sub">새로 추가되는 저장소는 기본 비공개입니다. 여기서 공개·비공개 및 Apps·웹 분류를 선택하고 저장하면 자동으로 반영·배포됩니다.</div>
+      <div class="sub">새로 추가되는 저장소는 기본 비공개입니다. 여기서 공개·비공개 및 Apps·웹·알고리즘 분류를 선택하고 저장하면 자동으로 반영·배포됩니다.</div>
     </div>
     <nav class="nav-links">
       <span class="badge accent" id="googleUserBadge" hidden></span>
@@ -386,6 +386,7 @@
         <button type="button" class="pill" data-f="all" aria-pressed="true">전체</button>
         <button type="button" class="pill" data-f="app" aria-pressed="false">Apps</button>
         <button type="button" class="pill" data-f="web" aria-pressed="false">웹 (Web)</button>
+        <button type="button" class="pill" data-f="algorithms" aria-pressed="false">알고리즘</button>
         <button type="button" class="pill" data-f="pub" aria-pressed="false">공개만</button>
         <button type="button" class="pill" data-f="priv" aria-pressed="false">비공개만</button>
       </div>
@@ -932,7 +933,10 @@
       const byKey = new Map();
 
       const calcTab = (explicitTab, webUrl, hasRel) =>
-        explicitTab === 'web' ? 'web' : explicitTab === 'apps' ? 'apps' : (webUrl && !hasRel ? 'web' : 'apps');
+        explicitTab === 'algorithms' ? 'algorithms'
+        : explicitTab === 'web' ? 'web'
+        : explicitTab === 'apps' ? 'apps'
+        : (webUrl && !hasRel ? 'web' : 'apps');
 
       const rawOriginOf = (ovWeb, live) => ovWeb || live?.webOrigin || (live?.web && !/\/webapps\//i.test(live.web) ? live.web : '');
       for (const r of (Array.isArray(orgRepos) ? orgRepos : [])) {
@@ -1005,8 +1009,9 @@
       origWeb = new Map();
       curWeb = new Map();
       autoFilledWeb = new Set();
+      const tabOrder = { apps: 0, web: 1, algorithms: 2 };
       apps = [...byKey.values()].sort((a, b) => {
-        if (a.tab !== b.tab) return a.tab === 'web' ? 1 : -1;
+        if (a.tab !== b.tab) return (tabOrder[a.tab] ?? 9) - (tabOrder[b.tab] ?? 9);
         return a.displayName.localeCompare(b.displayName, 'ko');
       });
       if (Array.isArray(cfg.publish)) {
@@ -1091,9 +1096,10 @@
     const visible = apps.filter((a) => {
       const k = a.name.toLowerCase();
       const isPub = curPublic.has(k);
-      const isWeb = curTab.get(k) === 'web';
-      if (filter === 'app' && isWeb) return false;
-      if (filter === 'web' && !isWeb) return false;
+      const tab = curTab.get(k) || 'apps';
+      if (filter === 'app' && tab !== 'apps') return false;
+      if (filter === 'web' && tab !== 'web') return false;
+      if (filter === 'algorithms' && tab !== 'algorithms') return false;
       if (filter === 'pub' && !isPub) return false;
       if (filter === 'priv' && isPub) return false;
       if (q && !a.name.toLowerCase().includes(q) && !a.displayName.toLowerCase().includes(q) && !a.desc.toLowerCase().includes(q)) return false;
@@ -1110,6 +1116,7 @@
       const isPub = curPublic.has(k);
       const tab = curTab.get(k) || 'apps';
       const isWeb = tab === 'web';
+      const isAlgo = tab === 'algorithms';
       const webVal = curWeb.get(k) || '';
       const changed = origPublic.has(k) !== isPub
         || origTab.get(k) !== tab
@@ -1118,12 +1125,18 @@
         ? `<img class="app-ico" src="${esc(a.icon)}" alt="" loading="lazy">`
         : `<div class="app-ico">${esc((a.displayName || a.name).slice(0, 2).toUpperCase())}</div>`;
       const chBadge = changed ? '<span class="badge warn">변경됨</span>' : '';
-      const showWebInput = isWeb;
+      const showWebInput = isWeb || isAlgo;
       const validWebHref = /^https?:\/\//i.test(webVal.trim()) ? webVal.trim() : '';
       const webSlug = String(a.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const pubWebUrl = `https://minary.studio/webapps/${webSlug}/`;
+      const webPlaceholder = isAlgo
+        ? '데모 배포 주소 (선택 · 비워두면 저장소 demo/·index.html 자동 탐색)'
+        : '원본 배포 주소 (예: https://...vercel.app/)';
+      const webHint = isAlgo
+        ? `데모 주소: <a href="${esc(pubWebUrl)}" target="_blank" rel="noopener">${esc(pubWebUrl)} ↗</a> · 저장소 README.md 및 릴리스 파일이 사용법·라이브러리로 자동 연동됩니다.`
+        : `공개 주소: <a href="${esc(pubWebUrl)}" target="_blank" rel="noopener">${esc(pubWebUrl)} ↗</a>`;
       const webInputHtml = showWebInput
-        ? `<div class="web-url-row"><input type="url" class="web-url-input" data-web-app="${esc(k)}" value="${esc(webVal)}" placeholder="원본 배포 주소 (예: https://...vercel.app/)">${validWebHref ? `<a href="${esc(validWebHref)}" target="_blank" rel="noopener" title="원본 주소 열기" style="font-size:12px;white-space:nowrap">원본 ↗</a>` : ''}</div><div class="hint" style="margin:3px 0 0;font-size:11.5px">공개 주소: <a href="${esc(pubWebUrl)}" target="_blank" rel="noopener">${esc(pubWebUrl)} ↗</a></div>`
+        ? `<div class="web-url-row"><input type="url" class="web-url-input" data-web-app="${esc(k)}" value="${esc(webVal)}" placeholder="${esc(webPlaceholder)}">${validWebHref ? `<a href="${esc(validWebHref)}" target="_blank" rel="noopener" title="원본 주소 열기" style="font-size:12px;white-space:nowrap">원본 ↗</a>` : ''}</div><div class="hint" style="margin:3px 0 0;font-size:11.5px">${webHint}</div>`
         : '';
       return `<div class="row${isPub ? '' : ' is-hidden'}${changed ? ' changed' : ''}">
         <div class="app-left">
@@ -1140,8 +1153,9 @@
         </div>
         <div class="app-right">
           <div class="seg" role="group" aria-label="앱 분류">
-            <button type="button" data-tab-app="${esc(k)}" data-tab="apps" aria-pressed="${!isWeb}">Apps</button>
+            <button type="button" data-tab-app="${esc(k)}" data-tab="apps" aria-pressed="${tab === 'apps'}">Apps</button>
             <button type="button" data-tab-app="${esc(k)}" data-tab="web" aria-pressed="${isWeb}">웹</button>
+            <button type="button" data-tab-app="${esc(k)}" data-tab="algorithms" aria-pressed="${isAlgo}">알고리즘</button>
           </div>
           <span class="vis-label ${isPub ? 'pub' : 'priv'}">${isPub ? '공개' : '비공개'}</span>
           <label class="switch" title="${isPub ? '비공개로 전환' : '공개로 전환'}">
@@ -1183,7 +1197,7 @@
     const nextTab = tb.dataset.tab;
     if (curTab.get(k) === nextTab) return;
     curTab.set(k, nextTab);
-    if (nextTab === 'web' && !(curWeb.get(k) || '').trim()) {
+    if ((nextTab === 'web' || nextTab === 'algorithms') && !(curWeb.get(k) || '').trim()) {
       const appObj = apps.find((a) => a.name.toLowerCase() === k);
       if (appObj?.homepage) { curWeb.set(k, appObj.homepage); autoFilledWeb.add(k); }
     } else if (nextTab === 'apps' && autoFilledWeb.has(k)) {

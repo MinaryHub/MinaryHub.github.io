@@ -14,6 +14,8 @@ const SITE_DIR = process.env.SITE_DIR || '_site';
 const cfg = JSON.parse(await readFile('config.json', 'utf8').catch(() => '{}'));
 const data = JSON.parse(await readFile('data/repos.json', 'utf8').catch(() => '{"repos":[]}'));
 const changelogs = JSON.parse(await readFile('data/changelogs.json', 'utf8').catch(() => '{"apps":{}}')).apps || {};
+const algosRaw = JSON.parse(await readFile('data/algos.json', 'utf8').catch(() => '{"apps":{}}'));
+const algos = algosRaw.apps || {};
 const thinksFull = JSON.parse(await readFile('data/thinks-full.json', 'utf8').catch(() => '{"posts":[]}'));
 const indexSrc = await readFile(`${SITE_DIR}/index.html`, 'utf8');
 
@@ -25,15 +27,18 @@ const sponsorUrl = cfg.sponsorUrl || 'https://github.com/sponsors/MinaryHub';
 const SHOW_APP_GITHUB_LINK = false;
 const repos = data.repos || [];
 const posts = thinksFull.posts || [];
-// 설치 파일 없이 웹 링크로만 쓰는 앱은 Web 탭, 나머지(다운로드·소스)는 Apps 탭 (tab 지정 시 우선)
-const isWebApp = (r) => r.tab === 'web' ? true : r.tab === 'apps' ? false : !!r.web && !(r.release?.assets?.length);
-const dlRepos = repos.filter((r) => !isWebApp(r));
+// 알고리즘 탭(tab === 'algorithms'), 웹 탭(설치 파일 없이 웹 링크만), 데스크톱/모바일 Apps 탭
+const isAlgoApp = (r) => r.tab === 'algorithms';
+const isWebApp = (r) => r.tab === 'algorithms' ? false : r.tab === 'web' ? true : r.tab === 'apps' ? false : !!r.web && !(r.release?.assets?.length);
+const isDesktopApp = (r) => !isAlgoApp(r) && !isWebApp(r);
+const dlRepos = repos.filter(isDesktopApp);
 const webRepos = repos.filter(isWebApp);
+const algoRepos = repos.filter(isAlgoApp);
 function computeRecency(list, nowMs = Date.now()) {
   const DAY = 86400000, MAX_TAB = 6;
   const map = new Map();
-  for (const webTab of [false, true]) {
-    const group = list.filter((r) => isWebApp(r) === webTab);
+  for (const pred of [isDesktopApp, isWebApp, isAlgoApp]) {
+    const group = list.filter(pred);
     const newOnes = group
       .filter((r) => {
         if (!r.createdAt) return false;
@@ -80,6 +85,7 @@ const FONTS_LINK_HTML = `<link rel="preconnect" href="https://fonts.googleapis.c
 
 const hubHome = (lang) => (HUB_LANGS.includes(lang) ? home(lang) : '');
 const hubWeb = (lang) => `${hubHome(lang)}web/`;
+const hubAlgo = (lang) => `${hubHome(lang)}algorithms/`;
 const hubCol = (lang) => `${hubHome(lang)}collections/`;
 const UI_MSG = {
   en: {
@@ -282,6 +288,7 @@ const appHasLang = (r, lang) => lang === 'en' || lang === 'ko' || Boolean(regApp
 const appPath = (r, lang) => `${appHasLang(r, lang) ? home(lang) : ''}apps/${slugOf(r.name)}/`;
 const thinksHome = (lang) => `${lang === 'ko' ? 'ko/' : ''}thinks/`;
 const webHome = (lang) => `${home(lang)}web/`;
+const algoHome = (lang) => `${home(lang)}algorithms/`;
 const postPathDisk = (p, lang) => `${home(lang)}thinks/${p.slug}/`;
 const postPathUrl = (p, lang) => `${home(lang)}thinks/${encodeURIComponent(p.slug)}/`;
 const collections = Array.isArray(cfg.collections) ? cfg.collections.filter((c) => c && c.slug && Array.isArray(c.apps)) : [];
@@ -319,7 +326,7 @@ const webappFullUrl = (r) => `${siteUrl}${webappPath(r)}`;
 for (const r of repos) {
   if (!r.web) continue;
   const pubUrl = webappFullUrl(r);
-  if (!r.webOrigin && r.web !== pubUrl) r.webOrigin = r.web;
+  if (!r.webOrigin && r.web !== pubUrl && typeof r.nativeDemoSubdir !== 'string') r.webOrigin = r.web;
   r.web = pubUrl;
 }
 // Emit slim catalog index JSON for index.html (strips build-time features/faq arrays, attaches local WebP thumbs & zh/ru/es/pt metadata)
@@ -353,6 +360,10 @@ await writeFile(
 await writeFile(
   `${SITE_DIR}/data/repos-index.json`,
   JSON.stringify({ org: data.org, generatedAt: data.generatedAt, repos: slimRepos }),
+);
+await writeFile(
+  `${SITE_DIR}/data/algos.json`,
+  JSON.stringify({ org: algosRaw.org || data.org, generatedAt: algosRaw.generatedAt || data.generatedAt, apps: algos }),
 );
 // Compact regional metadata for client-side zh/ru header & collection strip
 const clientRegional = {
@@ -393,14 +404,18 @@ const T = {
     features: 'Features', shots: 'Screenshots', downloads: 'Downloads', noBuild: 'No public build yet.',
     latest: (tag, d) => `Latest release ${tag} · ${d}`, updated: (d) => `Updated ${d}`, more: 'More apps',
     platforms: 'Platforms', shotAlt: (n, i) => `${n} screenshot ${i}`, dl: (v) => `Download ${v}`,
-    kind: (r) => (r.category === 'GameApplication' ? (r.web ? 'Free browser game' : 'Free game')
+    kind: (r) => (isAlgoApp(r) ? 'Algorithm library & interactive demo'
+      : r.category === 'GameApplication' ? (r.web ? 'Free browser game' : 'Free game')
       : r.release?.assets?.length ? `Free download for ${osList(r).filter((o) => o !== 'Web').join(', ')}` : r.web ? 'Free web app' : 'Open-source app'),
-    thinks: 'Thinks', web: 'Web', allPosts: 'All posts', readMin: (m) => `${m} min read`,
+    thinks: 'Thinks', web: 'Web', algorithms: 'Algorithms', allPosts: 'All posts', readMin: (m) => `${m} min read`,
     pages: (n) => `~${Number(n).toLocaleString('en-US')} page${n === 1 ? '' : 's'}`,
     postUpdated: (d) => `Updated ${d}`, prevPost: 'Previous', nextPost: 'Next', morePosts: 'More posts',
     backToThinks: '← Back to Thinks', toc: 'Contents',
     changelog: 'Release notes', latestBadge: 'Latest', olderReleases: (n) => `Show ${n} older release${n === 1 ? '' : 's'}`,
     faq: 'Frequently Asked Questions', collections: 'Collections', alternatives: 'Alternatives',
+    liveDemo: 'Live Demo', openDemoTab: 'Open in new tab', fullscreen: 'Fullscreen', exitFullscreen: 'Exit fullscreen', reloadDemo: 'Reload',
+    installCmdTitle: 'Quick Install', libDownloads: 'Library & Release Files', usageTitle: 'Usage & Code Examples',
+    copyBtn: 'Copy', copiedBtn: '✓ Copied',
   },
   ko: {
     headline: loc(cfg, 'headline', 'ko') || '무료 데스크톱·웹 앱',
@@ -408,14 +423,18 @@ const T = {
     features: '주요 기능', shots: '스크린샷', downloads: '다운로드', noBuild: '아직 공개된 빌드가 없습니다.',
     latest: (tag, d) => `최신 릴리스 ${tag} · ${d}`, updated: (d) => `최근 업데이트 ${d}`, more: '관련 앱',
     platforms: '지원 환경', shotAlt: (n, i) => `${n} 스크린샷 ${i}`, dl: (v) => `${v} 다운로드`,
-    kind: (r) => (r.category === 'GameApplication' ? (r.web ? '무료 웹 게임' : '무료 게임')
+    kind: (r) => (isAlgoApp(r) ? '알고리즘 라이브러리 · 인터랙티브 데모'
+      : r.category === 'GameApplication' ? (r.web ? '무료 웹 게임' : '무료 게임')
       : r.release?.assets?.length ? `${osList(r).filter((o) => o !== 'Web').join('·')} 무료 다운로드` : r.web ? '무료 웹 앱' : '오픈소스 앱'),
-    thinks: 'Thinks', web: '웹', allPosts: '전체 글', readMin: (m) => `약 ${m}분`,
+    thinks: 'Thinks', web: '웹', algorithms: '알고리즘', allPosts: '전체 글', readMin: (m) => `약 ${m}분`,
     pages: (n) => `약 ${Number(n).toLocaleString('ko-KR')}쪽`,
     postUpdated: (d) => `${d} 수정`, prevPost: '이전 글', nextPost: '다음 글', morePosts: '다른 글',
     backToThinks: '← Thinks 목록으로', toc: '목차',
     changelog: '버전 변경 내용', latestBadge: '최신', olderReleases: (n) => `이전 버전 ${n}개 더 보기`,
     faq: '자주 묻는 질문', collections: '주제별 모음', alternatives: '무료 대안',
+    liveDemo: '라이브 데모', openDemoTab: '새 탭에서 열기', fullscreen: '전체 화면', exitFullscreen: '전체 화면 닫기', reloadDemo: '새로고침',
+    installCmdTitle: '빠른 설치', libDownloads: '라이브러리 · 릴리스 파일', usageTitle: '사용법 · 코드 예제',
+    copyBtn: '복사', copiedBtn: '✓ 복사됨',
   },
   zh: {
     headline: siteLoc('headline', 'zh') || '免费桌面应用与3D网页模拟器',
@@ -423,14 +442,18 @@ const T = {
     features: '主要功能', shots: '截图预览', downloads: '下载', noBuild: '暂无公开构建。',
     latest: (tag, d) => `最新版本 ${tag} · ${d}`, updated: (d) => `更新于 ${d}`, more: '相关应用',
     platforms: '支持平台', shotAlt: (n, i) => `${n} 截图 ${i}`, dl: (v) => `下载 ${v}`,
-    kind: (r) => (r.category === 'GameApplication' ? (r.web ? '免费网页游戏' : '免费游戏')
+    kind: (r) => (isAlgoApp(r) ? '算法库与交互演示'
+      : r.category === 'GameApplication' ? (r.web ? '免费网页游戏' : '免费游戏')
       : r.release?.assets?.length ? `${osList(r).filter((o) => o !== 'Web').join(' / ')} 免费下载` : r.web ? '免费网页应用' : '开源应用'),
-    thinks: 'Thinks', web: '网页应用', allPosts: '全部文章', readMin: (m) => `约 ${m} 分钟`,
+    thinks: 'Thinks', web: '网页应用', algorithms: '算法', allPosts: '全部文章', readMin: (m) => `约 ${m} 分钟`,
     pages: (n) => `约 ${Number(n).toLocaleString('zh-CN')} 页`,
     postUpdated: (d) => `${d} 更新`, prevPost: '上一篇', nextPost: '下一篇', morePosts: '更多文章',
     backToThinks: '← 返回 Thinks', toc: '目录',
     changelog: '更新日志', latestBadge: '最新', olderReleases: (n) => `展开其余 ${n} 个旧版本`,
     faq: '常见问题', collections: '精选合集', alternatives: '免费替代',
+    liveDemo: '在线演示', openDemoTab: '新标签页打开', fullscreen: '全屏', exitFullscreen: '退出全屏', reloadDemo: '重新加载',
+    installCmdTitle: '快速安装', libDownloads: '算法库与发行文件', usageTitle: '使用指南与代码示例',
+    copyBtn: '复制', copiedBtn: '✓ 已复制',
   },
   ru: {
     headline: siteLoc('headline', 'ru') || 'Бесплатные программы и 3D веб-симуляторы',
@@ -438,14 +461,18 @@ const T = {
     features: 'Возможности', shots: 'Скриншоты', downloads: 'Скачать', noBuild: 'Публичных сборок пока нет.',
     latest: (tag, d) => `Последний релиз ${tag} · ${d}`, updated: (d) => `Обновлено ${d}`, more: 'Похожие приложения',
     platforms: 'Платформы', shotAlt: (n, i) => `${n} скриншот ${i}`, dl: (v) => `Скачать ${v}`,
-    kind: (r) => (r.category === 'GameApplication' ? (r.web ? 'Бесплатная веб-игра' : 'Бесплатная игра')
+    kind: (r) => (isAlgoApp(r) ? 'Библиотека алгоритмов и интерактивное демо'
+      : r.category === 'GameApplication' ? (r.web ? 'Бесплатная веб-игра' : 'Бесплатная игра')
       : r.release?.assets?.length ? `Бесплатно для ${osList(r).filter((o) => o !== 'Web').join(', ')}` : r.web ? 'Бесплатное веб-приложение' : 'Open-source'),
-    thinks: 'Thinks', web: 'Веб', allPosts: 'Все статьи', readMin: (m) => `~${m} мин`,
+    thinks: 'Thinks', web: 'Веб', algorithms: 'Алгоритмы', allPosts: 'Все статьи', readMin: (m) => `~${m} мин`,
     pages: (n) => `~${Number(n).toLocaleString('ru-RU')} стр.`,
     postUpdated: (d) => `Обновлено ${d}`, prevPost: 'Назад', nextPost: 'Далее', morePosts: 'Другие статьи',
     backToThinks: '← К Thinks', toc: 'Содержание',
     changelog: 'История версий', latestBadge: 'Последняя', olderReleases: (n) => `Показать старые релизы (${n})`,
     faq: 'Частые вопросы', collections: 'Подборки', alternatives: 'Аналоги',
+    liveDemo: 'Интерактивное демо', openDemoTab: 'В новой вкладке', fullscreen: 'На весь экран', exitFullscreen: 'Выйти', reloadDemo: 'Обновить',
+    installCmdTitle: 'Быстрая установка', libDownloads: 'Библиотека и файлы релиза', usageTitle: 'Использование и примеры кода',
+    copyBtn: 'Копировать', copiedBtn: '✓ Скопировано',
   },
   vi: {
     headline: 'Ứng dụng miễn phí & mô phỏng 3D',
@@ -453,11 +480,15 @@ const T = {
     features: 'Tính năng', shots: 'Ảnh chụp', downloads: 'Tải xuống', noBuild: 'Chưa có bản dựng công khai.',
     latest: (tag, d) => `Bản mới ${tag} · ${d}`, updated: (d) => `Cập nhật ${d}`, more: 'Ứng dụng khác',
     platforms: 'Nền tảng', shotAlt: (n, i) => `${n} ảnh ${i}`, dl: (v) => `Tải ${v}`,
-    kind: (r) => (r.category === 'GameApplication' ? 'Trò chơi miễn phí' : r.release?.assets?.length ? `Miễn phí cho ${osList(r).filter((o) => o !== 'Web').join(', ')}` : r.web ? 'Web app miễn phí' : 'Mã nguồn mở'),
-    thinks: 'Thinks', web: 'Web', allPosts: 'Tất cả bài viết', readMin: (m) => `${m} phút đọc`,
+    kind: (r) => (isAlgoApp(r) ? 'Thư viện thuật toán & bản demo'
+      : r.category === 'GameApplication' ? 'Trò chơi miễn phí' : r.release?.assets?.length ? `Miễn phí cho ${osList(r).filter((o) => o !== 'Web').join(', ')}` : r.web ? 'Web app miễn phí' : 'Mã nguồn mở'),
+    thinks: 'Thinks', web: 'Web', algorithms: 'Thuật toán', allPosts: 'Tất cả bài viết', readMin: (m) => `${m} phút đọc`,
     pages: (n) => `~${n} trang`, postUpdated: (d) => `Cập nhật ${d}`, prevPost: 'Trước', nextPost: 'Sau', morePosts: 'Bài viết khác',
     backToThinks: '← Về Thinks', toc: 'Mục lục', changelog: 'Ghi chú phát hành', latestBadge: 'Mới nhất', olderReleases: (n) => `Xem ${n} bản cũ`,
     faq: 'Câu hỏi thường gặp', collections: 'Bộ sưu tập', alternatives: 'Thay thế miễn phí',
+    liveDemo: 'Demo trực tiếp', openDemoTab: 'Mở tab mới', fullscreen: 'Toàn màn hình', exitFullscreen: 'Thoát toàn màn hình', reloadDemo: 'Tải lại',
+    installCmdTitle: 'Cài đặt nhanh', libDownloads: 'Thư viện & Tệp phát hành', usageTitle: 'Hướng dẫn & Mã mẫu',
+    copyBtn: 'Sao chép', copiedBtn: '✓ Đã chép',
   },
   id: {
     headline: 'Aplikasi gratis & simulator 3D',
@@ -465,11 +496,15 @@ const T = {
     features: 'Fitur', shots: 'Tangkapan layar', downloads: 'Unduh', noBuild: 'Belum ada build publik.',
     latest: (tag, d) => `Rilis terbaru ${tag} · ${d}`, updated: (d) => `Diperbarui ${d}`, more: 'Aplikasi lainnya',
     platforms: 'Platform', shotAlt: (n, i) => `${n} tangkapan layar ${i}`, dl: (v) => `Unduh ${v}`,
-    kind: (r) => (r.category === 'GameApplication' ? 'Game gratis' : r.release?.assets?.length ? `Gratis untuk ${osList(r).filter((o) => o !== 'Web').join(', ')}` : r.web ? 'Web app gratis' : 'Sumber terbuka'),
-    thinks: 'Thinks', web: 'Web', allPosts: 'Semua artikel', readMin: (m) => `${m} mnt baca`,
+    kind: (r) => (isAlgoApp(r) ? 'Pustaka algoritma & demo interaktif'
+      : r.category === 'GameApplication' ? 'Game gratis' : r.release?.assets?.length ? `Gratis untuk ${osList(r).filter((o) => o !== 'Web').join(', ')}` : r.web ? 'Web app gratis' : 'Sumber terbuka'),
+    thinks: 'Thinks', web: 'Web', algorithms: 'Algoritma', allPosts: 'Semua artikel', readMin: (m) => `${m} mnt baca`,
     pages: (n) => `~${n} hal`, postUpdated: (d) => `Diperbarui ${d}`, prevPost: 'Sebelumnya', nextPost: 'Berikutnya', morePosts: 'Artikel lain',
     backToThinks: '← Kembali ke Thinks', toc: 'Daftar isi', changelog: 'Catatan rilis', latestBadge: 'Terbaru', olderReleases: (n) => `Lihat ${n} versi lama`,
     faq: 'Pertanyaan Umum', collections: 'Koleksi', alternatives: 'Alternatif Gratis',
+    liveDemo: 'Demo Langsung', openDemoTab: 'Buka tab baru', fullscreen: 'Layar penuh', exitFullscreen: 'Keluar layar penuh', reloadDemo: 'Muat ulang',
+    installCmdTitle: 'Instalasi Cepat', libDownloads: 'Pustaka & Berkas Rilis', usageTitle: 'Panduan & Contoh Kode',
+    copyBtn: 'Salin', copiedBtn: '✓ Disalin',
   },
   es: {
     headline: siteLoc('headline', 'es') || 'Software de escritorio gratuito y simuladores web 3D',
@@ -477,14 +512,18 @@ const T = {
     features: 'Características', shots: 'Capturas', downloads: 'Descargas', noBuild: 'Aún no hay compilación pública.',
     latest: (tag, d) => `Última versión ${tag} · ${d}`, updated: (d) => `Actualizado el ${d}`, more: 'Más apps',
     platforms: 'Plataformas', shotAlt: (n, i) => `${n} captura ${i}`, dl: (v) => `Descargar ${v}`,
-    kind: (r) => (r.category === 'GameApplication' ? (r.web ? 'Juego web gratis' : 'Juego gratis')
+    kind: (r) => (isAlgoApp(r) ? 'Librería de algoritmos y demo interactiva'
+      : r.category === 'GameApplication' ? (r.web ? 'Juego web gratis' : 'Juego gratis')
       : r.release?.assets?.length ? `Descarga gratis para ${osList(r).filter((o) => o !== 'Web').join(', ')}` : r.web ? 'App web gratis' : 'App de código abierto'),
-    thinks: 'Thinks', web: 'Web', allPosts: 'Todos los artículos', readMin: (m) => `${m} min de lectura`,
+    thinks: 'Thinks', web: 'Web', algorithms: 'Algoritmos', allPosts: 'Todos los artículos', readMin: (m) => `${m} min de lectura`,
     pages: (n) => `~${Number(n).toLocaleString('es-ES')} pág.`,
     postUpdated: (d) => `Actualizado el ${d}`, prevPost: 'Anterior', nextPost: 'Siguiente', morePosts: 'Más artículos',
     backToThinks: '← Volver a Thinks', toc: 'Contenido',
     changelog: 'Notas de versión', latestBadge: 'Última', olderReleases: (n) => `Mostrar ${n} versión${n === 1 ? '' : 'es'} anterior${n === 1 ? '' : 'es'}`,
     faq: 'Preguntas frecuentes', collections: 'Colecciones', alternatives: 'Alternativas',
+    liveDemo: 'Demo en vivo', openDemoTab: 'Abrir en nueva pestaña', fullscreen: 'Pantalla completa', exitFullscreen: 'Salir', reloadDemo: 'Recargar',
+    installCmdTitle: 'Instalación rápida', libDownloads: 'Librería y archivos de versión', usageTitle: 'Uso y ejemplos de código',
+    copyBtn: 'Copiar', copiedBtn: '✓ Copiado',
   },
   pt: {
     headline: siteLoc('headline', 'pt') || 'Programas gratuitos para PC e simuladores web 3D',
@@ -492,14 +531,18 @@ const T = {
     features: 'Recursos', shots: 'Capturas de tela', downloads: 'Downloads', noBuild: 'Ainda sem compilação pública.',
     latest: (tag, d) => `Última versão ${tag} · ${d}`, updated: (d) => `Atualizado em ${d}`, more: 'Mais apps',
     platforms: 'Plataformas', shotAlt: (n, i) => `${n} captura ${i}`, dl: (v) => `Baixar ${v}`,
-    kind: (r) => (r.category === 'GameApplication' ? (r.web ? 'Jogo web grátis' : 'Jogo grátis')
+    kind: (r) => (isAlgoApp(r) ? 'Biblioteca de algoritmos e demo interativa'
+      : r.category === 'GameApplication' ? (r.web ? 'Jogo web grátis' : 'Jogo grátis')
       : r.release?.assets?.length ? `Download grátis para ${osList(r).filter((o) => o !== 'Web').join(', ')}` : r.web ? 'App web grátis' : 'App open-source'),
-    thinks: 'Thinks', web: 'Web', allPosts: 'Todos os artigos', readMin: (m) => `${m} min de leitura`,
+    thinks: 'Thinks', web: 'Web', algorithms: 'Algoritmos', allPosts: 'Todos os artigos', readMin: (m) => `${m} min de leitura`,
     pages: (n) => `~${Number(n).toLocaleString('pt-BR')} pág.`,
     postUpdated: (d) => `Atualizado em ${d}`, prevPost: 'Anterior', nextPost: 'Próximo', morePosts: 'Mais artigos',
     backToThinks: '← Voltar ao Thinks', toc: 'Sumário',
     changelog: 'Notas da versão', latestBadge: 'Recente', olderReleases: (n) => `Mostrar ${n} versão${n === 1 ? '' : 'es'} anterior${n === 1 ? '' : 'es'}`,
     faq: 'Perguntas frequentes', collections: 'Coleções', alternatives: 'Alternativas',
+    liveDemo: 'Demo ao vivo', openDemoTab: 'Abrir em nova aba', fullscreen: 'Tela cheia', exitFullscreen: 'Sair', reloadDemo: 'Recarregar',
+    installCmdTitle: 'Instalação rápida', libDownloads: 'Biblioteca e arquivos de versão', usageTitle: 'Uso e exemplos de código',
+    copyBtn: 'Copiar', copiedBtn: '✓ Copiado',
   },
 };
 
@@ -618,13 +661,14 @@ const maxDate = (dates, fallback) => {
 };
 const appsLastmod = maxDate(dlRepos.map((r) => r.release?.publishedAt || r.pushedAt), generated);
 const webLastmod = maxDate(webRepos.map((r) => r.release?.publishedAt || r.pushedAt), generated);
+const algoLastmod = maxDate(algoRepos.map((r) => r.release?.publishedAt || r.pushedAt), generated);
 const thinksLastmod = maxDate(posts.map((p) => p.updatedAt || p.publishedAt), thinksGenerated);
 const siteKeywords = Array.isArray(cfg.keywords) ? cfg.keywords.join(', ') : '';
 const commentsApi = (process.env.THINKS_COMMENTS_URL || cfg.thinks?.commentsApi || '').trim();
 // 배포마다 바뀌는 버전 — 브라우저가 예전 contact.js를 캐시에서 쓰지 않게
 const ver = Date.now().toString(36);
 
-const tabPathFor = (lang, tab) => (tab === 'thinks' ? thinksHome(lang) : tab === 'web' ? webHome(lang) : home(lang)) || './';
+const tabPathFor = (lang, tab) => (tab === 'thinks' ? thinksHome(lang) : tab === 'algorithms' ? algoHome(lang) : tab === 'web' ? webHome(lang) : home(lang)) || './';
 // 크롤러(JS 미실행)도 현재 언어·탭에 맞는 정확한 내부 링크를 따라가도록 정적 네비게이션 주소 보정
 function syncHubChrome(html, lang, tab) {
   const m = ui(lang);
@@ -636,8 +680,10 @@ function syncHubChrome(html, lang, tab) {
   return html
     .replace('href="./" role="tab" id="tabApps"', `href="${esc(home(lang) || './')}" role="tab" id="tabApps"`)
     .replace('href="web/" role="tab" id="tabWeb"', `href="${esc(webHome(lang))}" role="tab" id="tabWeb"`)
+    .replace('href="algorithms/" role="tab" id="tabAlgorithms"', `href="${esc(algoHome(lang))}" role="tab" id="tabAlgorithms"`)
     .replace('href="thinks/" role="tab" id="tabThinks"', `href="${esc(thinksHome(lang))}" role="tab" id="tabThinks"`)
     .replace('<span id="tabWebLbl">Web</span>', `<span id="tabWebLbl">${esc(T[lang].web)}</span>`)
+    .replace('<span id="tabAlgorithmsLbl">Algorithms</span>', `<span id="tabAlgorithmsLbl">${esc(T[lang].algorithms)}</span>`)
     .replace(
       /<nav class="col-strip" id="colStrip"[\s\S]*?<\/nav>/,
       colStripHtml
@@ -822,6 +868,91 @@ for (const lang of HUB_LANGS) {
 }
 if (webRepos.length) pages.push({ alt: hubWebAlt, lastmod: webLastmod, priority: '0.9' });
 
+// ── Algorithms 탭 첫 페이지 (en /algorithms/, ko /ko/algorithms/, zh /zh/algorithms/, ru /ru/algorithms/, es /es/algorithms/, pt /pt/algorithms/) ──
+const hubAlgoAlt = Object.fromEntries(HUB_LANGS.map((l) => [l, algoHome(l)]));
+const hubAlgoTitle = {
+  en: `Algorithm Libraries, Live Demos & Usage Guides | ${title}`,
+  ko: `알고리즘 라이브러리 · 인터랙티브 데모 · 사용법 | ${title}`,
+  zh: `算法库、在线交互演示与使用指南 | ${title}`,
+  ru: `Библиотеки алгоритмов, интерактивные демо и примеры кода | ${title}`,
+  es: `Librerías de algoritmos, demos en vivo y guías de uso | ${title}`,
+  pt: `Bibliotecas de algoritmos, demos ao vivo e guias de uso | ${title}`,
+};
+const hubAlgoHeading = {
+  en: 'Algorithm Libraries, Interactive Demos & Usage Guides',
+  ko: '알고리즘 라이브러리 · 인터랙티브 데모 · 사용법 모음',
+  zh: '算法库、浏览器交互演示与使用指南',
+  ru: 'Библиотеки алгоритмов, интерактивные демо и руководства',
+  es: 'Librerías de algoritmos, demos interactivas y guías de uso',
+  pt: 'Bibliotecas de algoritmos, demos interativas e guias de uso',
+};
+const hubAlgoEmpty = {
+  en: { title: 'Algorithm Libraries & Demos Coming Soon', desc: 'Algorithm libraries, interactive browser demos, and copy-paste usage guides will be published here.', p1: '📦 Library', p2: '▶ Live Demo', p3: '📖 Usage & Code' },
+  ko: { title: '알고리즘 라이브러리 · 데모 준비 중', desc: '직접 구현한 알고리즘 라이브러리, 브라우저 인터랙티브 데모, 바로 복사해 쓰는 사용법과 코드 예제가 이곳에 순차적으로 업로드됩니다.', p1: '📦 라이브러리', p2: '▶ 라이브 데모', p3: '📖 사용법 · 코드' },
+  zh: { title: '算法库与交互演示即将上线', desc: '算法库下载、浏览器交互演示与示例代码使用指南将陆续发布于此。', p1: '📦 算法库', p2: '▶ 在线演示', p3: '📖 用法与代码' },
+  ru: { title: 'Библиотеки алгоритмов и демо скоро появятся', desc: 'Здесь будут публиковаться библиотеки алгоритмов, интерактивные браузерные демо и руководства с примерами кода.', p1: '📦 Библиотека', p2: '▶ Демо', p3: '📖 Примеры кода' },
+  es: { title: 'Librerías de algoritmos y demos próximamente', desc: 'Aquí se publicarán librerías de algoritmos, demos interactivas en el navegador y guías con ejemplos de código.', p1: '📦 Librería', p2: '▶ Demo en vivo', p3: '📖 Uso y código' },
+  pt: { title: 'Bibliotecas de algoritmos e demos em breve', desc: 'Bibliotecas de algoritmos, demos interativas no navegador e guias com exemplos de código serão publicados aqui.', p1: '📦 Biblioteca', p2: '▶ Demo ao vivo', p3: '📖 Uso e código' },
+};
+for (const lang of HUB_LANGS) {
+  const path = algoHome(lang);
+  const tagline = siteLoc('tagline', lang);
+  const pageTitle = hubAlgoTitle[lang] || hubAlgoTitle.en;
+  const algoNames = algoRepos.slice(0, 5).map((r) => nameOf(r, lang)).join(', ');
+  const desc = clip({
+    en: `Open-source algorithm libraries with interactive browser demos, install commands, and code usage guides${algoNames ? ` — including ${algoNames}` : ''}.`,
+    ko: `알고리즘 라이브러리 다운로드, 브라우저 인터랙티브 데모, 바로 따라 쓰는 코드 사용법 아카이브${algoNames ? ` — ${algoNames} 등` : ''}.`,
+    zh: `开源算法库、浏览器交互演示、安装命令与代码示例使用指南${algoNames ? ` — 包含 ${algoNames} 等` : ''}。`,
+    ru: `Библиотеки алгоритмов с интерактивными демо в браузере, командами установки и примерами кода${algoNames ? ` — включая ${algoNames}` : ''}.`,
+    es: `Librerías de algoritmos de código abierto con demos interactivas en el navegador, instalación y ejemplos de código${algoNames ? ` — incluyendo ${algoNames}` : ''}.`,
+    pt: `Bibliotecas de algoritmos open-source com demos interativas no navegador, comandos de instalação e exemplos de código${algoNames ? ` — incluindo ${algoNames}` : ''}.`,
+  }[lang] || '');
+  const algoKeywords = lang === 'ko'
+    ? `${title}, MinaryHub, 알고리즘, 알고리즘 라이브러리, 인터랙티브 데모, 알고리즘 사용법, 코드 예제`
+    : lang === 'zh'
+    ? `${title}, 算法库, 算法演示, 交互式演示, 使用指南, 代码示例`
+    : lang === 'ru'
+    ? `${title}, алгоритмы, библиотеки алгоритмов, интерактивное демо, примеры кода`
+    : lang === 'es'
+    ? `${title}, algoritmos, librerías de algoritmos, demo interactiva, guía de uso, ejemplos de código`
+    : lang === 'pt'
+    ? `${title}, algoritmos, bibliotecas de algoritmos, demo interativa, guia de uso, exemplos de código`
+    : `${title}, MinaryHub, algorithms, algorithm library, interactive demo, usage guide, code examples`;
+  const graph = [org, website, {
+    '@type': 'CollectionPage', '@id': siteUrl + path + '#page', url: siteUrl + path, name: pageTitle, description: desc, inLanguage: HREFLANG[lang] || lang,
+    isPartOf: { '@id': siteUrl + '#website' },
+    mainEntity: { '@type': 'ItemList', itemListElement: algoRepos.map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: siteUrl + appPath(r, lang), name: nameOf(r, lang) })) },
+  }];
+  const robots = algoRepos.length ? 'index, follow, max-image-preview:large' : 'noindex, follow';
+  let html = indexSrc
+    .replace(/<html lang="[^"]*"/, `<html lang="${HREFLANG[lang] || lang}" data-lang="${lang}" data-tab="algorithms" data-prerendered="1"`)
+    .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<base href="${baseFor(path)}">`)
+    .replace(/<title>[\s\S]*?<\/title>\s*(<meta name="description"[^>]*>)?/,
+      headTags({ lang, path, pageTitle, desc, image: ogImage, alt: hubAlgoAlt, robots, keywords: algoKeywords }) + '\n' + ld({ '@context': 'https://schema.org', '@graph': graph }))
+    .replace('<script src="contact.js" defer>', `<script src="contact.js?v=${ver}" defer>`)
+    .replace(/(<h1 id="title">)[\s\S]*?(<\/h1>)/, `$1${esc(title)}$2`)
+    .replace(/(<p class="tagline" id="tagline">)[\s\S]*?(<\/p>)/, `$1${esc(tagline)}$2`)
+    .replace('id="tabApps" data-tab="apps" aria-controls="panelApps" aria-selected="true"',
+      'id="tabApps" data-tab="apps" aria-controls="panelApps" aria-selected="false"')
+    .replace('id="tabAlgorithms" data-tab="algorithms" aria-controls="panelAlgorithms" aria-selected="false"',
+      'id="tabAlgorithms" data-tab="algorithms" aria-controls="panelAlgorithms" aria-selected="true"')
+    .replace('<section id="panelApps" role="tabpanel" aria-labelledby="tabApps">',
+      '<section id="panelApps" role="tabpanel" aria-labelledby="tabApps" hidden>')
+    .replace('<section id="panelAlgorithms" role="tabpanel" aria-labelledby="tabAlgorithms" hidden>',
+      '<section id="panelAlgorithms" role="tabpanel" aria-labelledby="tabAlgorithms">');
+  html = syncHubChrome(html, lang, 'algorithms');
+  if (algoRepos.length) {
+    html = html.replace(/<div class="state" id="algoLoading">[^<]*<\/div>/, appsStaticList(lang, algoRepos, hubAlgoHeading[lang] || hubAlgoHeading.en, 'algoLoading'));
+  } else {
+    const em = hubAlgoEmpty[lang] || hubAlgoEmpty.en;
+    const emptyBlock = `<div class="state" id="algoLoading"><div class="algo-empty"><div class="algo-empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><h2>${esc(em.title)}</h2><p>${esc(em.desc)}</p><div class="algo-empty-pills"><span>${esc(em.p1)}</span><span>${esc(em.p2)}</span><span>${esc(em.p3)}</span></div></div></div>`;
+    html = html.replace(/<div class="state" id="algoLoading">[^<]*<\/div>/, emptyBlock);
+  }
+  await mkdir(`${SITE_DIR}/${path}`, { recursive: true });
+  await writeFile(`${SITE_DIR}/${path}index.html`, html);
+}
+if (algoRepos.length) pages.push({ alt: hubAlgoAlt, lastmod: algoLastmod, priority: '0.9' });
+
 // ── 앱 소개 페이지 ──
 const style = (indexSrc.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
 const THEME_INIT_SCRIPT = `<script>(function(){var K='mh-theme-pref';function slot(d){d=d||new Date();var h=d.getHours(),n=h<6||h>=18,b=h<6?new Date(d.getFullYear(),d.getMonth(),d.getDate()-1):d;return{t:n?'dark':'light',s:b.getFullYear()+'-'+(b.getMonth()+1)+'-'+b.getDate()+'-'+(n?'n':'d')};}function paint(t){var prev=document.documentElement.dataset.theme;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;var mc=document.querySelectorAll('meta[name="theme-color"]'),col=t==='dark'?'#0f1115':'#f6f6f3';for(var i=0;i<mc.length;i++){if(i>0&&mc[i].parentNode)mc[i].parentNode.removeChild(mc[i]);else{mc[i].removeAttribute('media');mc[i].setAttribute('content',col);}}if(prev&&prev!==t){try{window.dispatchEvent(new CustomEvent('mh:theme',{detail:t}));}catch(e){}}}function apply(d){var c=slot(d),t=c.t;try{localStorage.removeItem('mh-theme');var r=JSON.parse(localStorage.getItem(K)||'null');if(r&&r.s===c.s&&(r.t==='light'||r.t==='dark'))t=r.t;else if(r)localStorage.removeItem(K);}catch(e){}paint(t);return t;}function toggle(d){var c=slot(d),cur=document.documentElement.dataset.theme||c.t,nx=cur==='dark'?'light':'dark';try{if(nx===c.t)localStorage.removeItem(K);else localStorage.setItem(K,JSON.stringify({t:nx,s:c.s}));}catch(e){}paint(nx);return nx;}apply();window.__mhTheme={slot:slot,apply:apply,toggle:toggle};setInterval(function(){apply();},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)apply();});window.addEventListener('storage',function(e){if(e.key===K)apply();});})();</script>`;
@@ -832,7 +963,7 @@ const APP_CSS = `
   .top .logo { width: 32px; height: 32px; }
   .top-nav { display: flex; align-items: center; gap: 4px; margin-left: 8px; }
   .top-nav a { font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none;
-    padding: 5px 10px; border-radius: 8px; transition: color .18s, background .18s; }
+    padding: 5px 10px; border-radius: 8px; transition: color .18s, background .18s; white-space: nowrap; }
   .top-nav a:hover { color: var(--text); background: var(--surface-2); }
   .top-nav a[aria-current="section"] { color: var(--text); font-weight: 700; }
   .top-r { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
@@ -909,18 +1040,60 @@ const APP_CSS = `
   .share-act { cursor: pointer; font: inherit; color: var(--text); }
   .share-act.ok, .read-btn.ok { color: var(--ok); border-color: var(--ok); }
   .facts .dcount { margin-left: 8px; vertical-align: middle; }
+  /* Algorithm Detail: Install Commands, Interactive Demo Sandbox & Usage Guide */
+  .install-box { display: grid; gap: 8px; max-width: 780px; }
+  .install-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); min-width: 0; }
+  .install-lbl { font: 700 11px "JetBrains Mono", monospace; padding: 2px 8px; border-radius: 6px;
+    background: var(--accent-soft); color: var(--accent); flex: none; text-transform: uppercase; }
+  .install-row code { font: 13.5px "JetBrains Mono", monospace; color: var(--text); overflow-x: auto;
+    white-space: nowrap; min-width: 0; flex: 1; scrollbar-width: none; }
+  .install-row code::-webkit-scrollbar { display: none; }
+  .copy-btn { flex: none; font: 600 12px "Plus Jakarta Sans", "Noto Sans KR", sans-serif; padding: 5px 11px;
+    border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    cursor: pointer; white-space: nowrap; transition: border-color .15s, color .15s, background .15s; }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .copy-btn.ok { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+  .demo-stage { background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    overflow: hidden; box-shadow: var(--shadow); margin: 12px 0 8px; }
+  .demo-stage.is-fs { position: fixed; inset: 0; z-index: 90; margin: 0; border-radius: 0; border: 0;
+    display: flex; flex-direction: column; background: var(--bg); }
+  .demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+  .demo-ttl { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; min-width: 0; }
+  .demo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+  .demo-ctrls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .demo-btn { display: inline-flex; align-items: center; gap: 5px; font: inherit; font-size: 12.5px; font-weight: 600;
+    padding: 5px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); text-decoration: none; cursor: pointer; white-space: nowrap; transition: border-color .15s, color .15s; }
+  .demo-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .demo-frame-wrap { position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 360px; background: #0b0e18; }
+  .demo-stage.is-fs .demo-frame-wrap { flex: 1; aspect-ratio: auto; min-height: 0; height: auto; }
+  .demo-frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; background: #0b0e18; }
+  .algo-usage { max-width: 820px; }
+  .algo-usage .code-blk { margin: 1.25em 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+  .algo-usage .code-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px;
+    border-bottom: 1px solid var(--border); font: 600 11.5px "JetBrains Mono", monospace; color: var(--muted);
+    background: color-mix(in srgb, var(--surface) 60%, var(--surface-2)); }
+  .algo-usage .code-blk pre { margin: 0; border: 0; border-radius: 0; padding: 14px 16px; }
+  .algo-usage .code-copy { font: 600 11.5px "Plus Jakarta Sans", "Noto Sans KR", sans-serif; padding: 3px 9px;
+    border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+  .algo-usage .code-copy:hover { border-color: var(--accent); color: var(--accent); }
+  .algo-usage .code-copy.ok { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
   @media (max-width: 680px) {
     .top { flex-wrap: wrap; padding: 14px 0 8px; gap: 8px; }
     .top .home { font-size: 16px; gap: 8px; }
     .top .logo { width: 28px; height: 28px; }
     .top-r { gap: 6px; }
     .top-nav { order: 3; flex: 1 0 calc(100% + 40px); margin: 4px -20px 0; padding: 6px 20px 4px;
-      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); gap: 4px; }
-    .top-nav a { flex: 1; text-align: center; padding: 8px 6px; min-height: 38px;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 13.5px; }
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); gap: 4px;
+      overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .top-nav::-webkit-scrollbar { display: none; }
+    .top-nav a { flex: 1 0 auto; text-align: center; padding: 8px 8px; min-height: 38px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 13px; white-space: nowrap; }
   }
   @media (max-width: 640px) {
-    .top-nav { flex: 1 0 calc(100% + 28px); margin: 4px -14px 0; padding: 6px 14px 4px; }
+    .top-nav { flex: 1 0 calc(100% + 28px); margin: 4px -14px 0; padding: 6px 14px 4px; max-width: calc(100% + 28px); }
     .crumbs { margin: 10px 0 14px; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .app-head { gap: 13px; align-items: flex-start; }
     .app-head .app-ico { width: 60px; height: 60px; border-radius: 14px; }
@@ -932,6 +1105,10 @@ const APP_CSS = `
     .actions .btn { min-height: 44px; padding: 10px 14px; font-size: 14px; flex: 1 1 auto; justify-content: center; min-width: 0; max-width: 100%; }
     .actions .btn.primary { flex: 1 1 100%; min-height: 46px; font-size: 15px; }
     .app h2 { font-size: 17.5px; margin: 28px 0 12px; }
+    .demo-frame-wrap { aspect-ratio: 4 / 3; min-height: 280px; }
+    .demo-bar { padding: 8px 10px; }
+    .demo-btn { min-height: 34px; padding: 5px 9px; font-size: 12px; }
+    .install-row { padding: 9px 11px; gap: 8px; }
     .gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px;
       margin: 0 -14px; padding: 0 14px 4px; scrollbar-width: none;
       -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
@@ -1350,7 +1527,91 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
       if (ev.key === 'ArrowRight') { gi++; gShow(); }
     });
   }
+  const copyTxt = async (txt) => {
+    try { await navigator.clipboard.writeText(txt); return true; } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch { return false; }
+    }
+  };
+  const setFsBtn = (stage, on) => {
+    const fb = stage?.querySelector('[data-demo-fs]');
+    if (!fb) return;
+    fb.textContent = on ? (fb.dataset.exitLabel || 'Exit') : (fb.dataset.enterLabel || 'Fullscreen');
+    fb.setAttribute('aria-pressed', String(on));
+  };
+  document.addEventListener('fullscreenchange', () => {
+    const stage = document.querySelector('.demo-stage');
+    if (stage && !stage.classList.contains('is-fs')) {
+      setFsBtn(stage, document.fullscreenElement === stage);
+    }
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') {
+      const fsStage = document.querySelector('.demo-stage.is-fs');
+      if (fsStage) {
+        fsStage.classList.remove('is-fs');
+        document.body.style.overflow = '';
+        setFsBtn(fsStage, false);
+      }
+    }
+  });
   document.addEventListener('click', async (e) => {
+    const cpy = e.target.closest('[data-copy-text], [data-copy-code]');
+    if (cpy) {
+      const txt = cpy.hasAttribute('data-copy-text')
+        ? (cpy.dataset.copyText || '')
+        : (cpy.closest('.code-blk')?.querySelector('pre code')?.textContent || '');
+      if (!txt) return;
+      const ok = await copyTxt(txt);
+      if (ok) {
+        if (!cpy.dataset.origLabel) cpy.dataset.origLabel = cpy.textContent;
+        cpy.textContent = ${JSON.stringify(T[lang]?.copiedBtn || '✓ Copied')};
+        cpy.classList.add('ok');
+        clearTimeout(cpy._copyTimer);
+        cpy._copyTimer = setTimeout(() => { cpy.textContent = cpy.dataset.origLabel; cpy.classList.remove('ok'); }, 1800);
+      }
+      return;
+    }
+    const dr = e.target.closest('[data-demo-reload]');
+    if (dr) {
+      const fr = dr.closest('.demo-stage')?.querySelector('iframe');
+      if (fr) { const src = fr.getAttribute('src'); fr.setAttribute('src', src || ''); }
+      return;
+    }
+    const df = e.target.closest('[data-demo-fs]');
+    if (df) {
+      const stage = df.closest('.demo-stage');
+      if (!stage) return;
+      const isPseudo = stage.classList.contains('is-fs');
+      if (isPseudo) {
+        stage.classList.remove('is-fs');
+        document.body.style.overflow = '';
+        setFsBtn(stage, false);
+      } else if (document.fullscreenElement === stage) {
+        try { await document.exitFullscreen(); } catch {}
+        setFsBtn(stage, false);
+      } else if (stage.requestFullscreen) {
+        try {
+          await stage.requestFullscreen();
+          setFsBtn(stage, true);
+        } catch {
+          stage.classList.add('is-fs');
+          document.body.style.overflow = 'hidden';
+          setFsBtn(stage, true);
+        }
+      } else {
+        stage.classList.add('is-fs');
+        document.body.style.overflow = 'hidden';
+        setFsBtn(stage, true);
+      }
+      return;
+    }
     const sh = e.target.closest('[data-share]');
     if (sh) {
       const url = sh.dataset.share || location.href;
@@ -1361,14 +1622,14 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
         await navigator.clipboard.writeText(url);
         const lbl = sh.querySelector('.l') || sh;
         if (!sh.dataset.origLabel) sh.dataset.origLabel = lbl.textContent;
-        lbl.textContent = '${lang === 'ko' ? '✓ 복사됨' : '✓ Copied'}';
+        lbl.textContent = ${JSON.stringify(T[lang]?.copiedBtn || '✓ Copied')};
         sh.classList.add('ok');
         clearTimeout(sh._shareTimer);
         sh._shareTimer = setTimeout(() => { lbl.textContent = sh.dataset.origLabel; sh.classList.remove('ok'); }, 1800);
       } catch {}
       return;
     }
-    const a = e.target.closest('a.btn[data-app]');
+    const a = e.target.closest('a.btn[data-app], a.demo-btn[data-app]');
     if (a) {
       const fName = a.dataset.file || a.title || '';
       const sent = track({ type: 'download', app: a.dataset.app, file: fName });${webAppName ? `
@@ -1493,6 +1754,128 @@ function changelogHtml(r, lang) {
   return `<h2 id="changelog">${esc(t.changelog)}</h2><div class="changelog">${head}${more}</div>`;
 }
 
+function safeAlgoUrl(u) {
+  const s = String(u || '').trim();
+  if (!s) return '';
+  if (/^(https?:\/\/|mailto:|#|\/)/i.test(s)) return s;
+  return '';
+}
+
+function renderAlgoInline(raw) {
+  const tokens = [];
+  const hold = (html) => {
+    const id = `\x00A${tokens.length}\x00`;
+    tokens.push(html);
+    return id;
+  };
+  let s = esc(raw);
+  s = s.replace(/`([^`\n]+)`/g, (_, c) => hold(`<code>${c}</code>`));
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, (_, alt, url) => {
+    const su = safeAlgoUrl(url.replace(/&amp;/g, '&'));
+    return su ? hold(`<img src="${esc(su)}" alt="${alt}" loading="lazy">`) : alt;
+  });
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
+    const su = safeAlgoUrl(url.replace(/&amp;/g, '&'));
+    if (!su) return label;
+    const ext = /^https?:\/\//i.test(su) ? ' target="_blank" rel="noopener"' : '';
+    return hold(`<a href="${esc(su)}"${ext}>${label}</a>`);
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
+  s = s.replace(/~~([^~]+)~~/g, '<s>$1</s>');
+  return s.replace(/\x00A(\d+)\x00/g, (_, i) => tokens[Number(i)]);
+}
+
+function renderAlgoMd(md, copyLbl = 'Copy') {
+  const lines = String(md || '').replace(/\r\n?/g, '\n').split('\n');
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    const fence = line.match(/^```([\w.+-]*)\s*$/);
+    if (fence) {
+      const langTag = (fence[1] || '').trim();
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^```\s*$/.test(lines[i])) {
+        buf.push(lines[i]);
+        i++;
+      }
+      if (i < lines.length) i++;
+      const cls = langTag ? ` class="lang-${esc(langTag)}"` : '';
+      out.push(`<div class="code-blk"><div class="code-bar"><span>${esc(langTag || 'code')}</span><button type="button" class="code-copy" data-copy-code>${esc(copyLbl)}</button></div><pre><code${cls}>${esc(buf.join('\n'))}</code></pre></div>`);
+      continue;
+    }
+    if (/^\s*(?:[-*_]\s*){3,}$/.test(line)) { out.push('<hr>'); i++; continue; }
+    const hm = line.match(/^(#{1,6})\s+(.+?)\s*#*$/);
+    if (hm) {
+      const tag = hm[1].length <= 2 ? 'h3' : 'h4';
+      out.push(`<${tag}>${renderAlgoInline(hm[2])}</${tag}>`);
+      i++;
+      continue;
+    }
+    if (/^\s*>\s?/.test(line)) {
+      const qLines = [];
+      while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+        qLines.push(lines[i].replace(/^\s*>\s?/, ''));
+        i++;
+      }
+      out.push(`<blockquote>${renderAlgoMd(qLines.join('\n'), copyLbl)}</blockquote>`);
+      continue;
+    }
+    if (line.includes('|') && i + 1 < lines.length && /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i + 1])) {
+      const splitRow = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const head = splitRow(line);
+      i += 2;
+      const bodyRows = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
+        bodyRows.push(splitRow(lines[i]));
+        i++;
+      }
+      const thead = `<thead><tr>${head.map((c) => `<th>${renderAlgoInline(c)}</th>`).join('')}</tr></thead>`;
+      const tbody = `<tbody>${bodyRows.map((r) => `<tr>${r.map((c) => `<td>${renderAlgoInline(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+      out.push(`<div class="tbl-wrap"><table>${thead}${tbody}</table></div>`);
+      continue;
+    }
+    if (/^\s*[-*+]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^\s*[-*+]\s+/, ''));
+        i++;
+      }
+      out.push(`<ul>${items.map((x) => `<li>${renderAlgoInline(x)}</li>`).join('')}</ul>`);
+      continue;
+    }
+    if (/^\s*\d+\.\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^\s*\d+\.\s+/, ''));
+        i++;
+      }
+      out.push(`<ol>${items.map((x) => `<li>${renderAlgoInline(x)}</li>`).join('')}</ol>`);
+      continue;
+    }
+    const pLines = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^```/.test(lines[i]) &&
+      !/^#{1,6}\s+/.test(lines[i]) &&
+      !/^\s*>\s?/.test(lines[i]) &&
+      !/^\s*[-*+]\s+/.test(lines[i]) &&
+      !/^\s*\d+\.\s+/.test(lines[i]) &&
+      !/^\s*(?:[-*_]\s*){3,}$/.test(lines[i])
+    ) {
+      pLines.push(lines[i]);
+      i++;
+    }
+    out.push(`<p>${pLines.map(renderAlgoInline).join('<br>')}</p>`);
+  }
+  return out.join('\n');
+}
+
 function faqItemsFor(r, lang) {
   const name = nameOf(r, lang);
   const ov = cfg.overrides?.[r.name] || (cfg.apps || []).find((a) => a.name === r.name) || {};
@@ -1502,17 +1885,18 @@ function faqItemsFor(r, lang) {
     .map((x) => ({ q: String(x.q).trim(), a: String(x.a).trim() }));
   const platforms = osList(r);
   const webApp = isWebApp(r);
+  const algoApp = isAlgoApp(r);
   const rel = r.release;
   const firstAsset = rel?.assets?.[0];
   if (lang === 'ko') {
     list.push({
       q: `${name}은(는) 무료로 사용할 수 있나요?`,
-      a: `네. ${name}은(는) ${title}에서 제공하는 무료 ${webApp ? '웹 앱' : '소프트웨어'}으로, 별도의 유료 구독이나 회원가입 없이 바로 ${webApp ? '브라우저에서 실행' : '다운로드해 사용'}할 수 있습니다.`,
+      a: `네. ${name}은(는) ${title}에서 제공하는 무료 ${algoApp ? '알고리즘 라이브러리' : webApp ? '웹 앱' : '소프트웨어'}로, 별도의 유료 구독이나 회원가입 없이 바로 ${algoApp ? '설치하거나 브라우저 데모로 체험' : webApp ? '브라우저에서 실행' : '다운로드해 사용'}할 수 있습니다.`,
     });
     if (platforms.length) {
       const envText = webApp
         ? `PC와 모바일 웹 브라우저(${platforms.join(', ')})에서 설치 없이 바로 실행할 수 있습니다.`
-        : `${platforms.join(', ')} 환경을 지원합니다.${rel?.tag ? ` 최신 버전은 ${rel.tag}${firstAsset?.size ? ` (약 ${fmtSize(firstAsset.size)})` : ''}이며 위 다운로드 섹션에서 운영체제에 맞는 설치 파일을 바로 받을 수 있습니다.` : ''}`;
+        : `${platforms.join(', ')} 환경을 지원합니다.${rel?.tag ? ` 최신 버전은 ${rel.tag}${firstAsset?.size ? ` (약 ${fmtSize(firstAsset.size)})` : ''}이며 위 다운로드 섹션에서 최신 파일을 바로 받을 수 있습니다.` : ''}`;
       list.push({ q: `${name}은(는) 어떤 기기나 운영체제에서 사용할 수 있나요?`, a: envText });
     }
     if (!custom.length) {
@@ -1530,7 +1914,7 @@ function faqItemsFor(r, lang) {
   } else {
     list.push({
       q: `Is ${name} free to use?`,
-      a: `Yes. ${name} is completely free from ${title} with no paid subscription or account required${webApp ? ' — just open it in your browser' : ' — download the latest build directly from this page'}.`,
+      a: `Yes. ${name} is completely free from ${title} with no paid subscription or account required${algoApp ? ' — try the interactive demo in your browser or install the library directly' : webApp ? ' — just open it in your browser' : ' — download the latest build directly from this page'}.`,
     });
     if (platforms.length) {
       const envText = webApp
@@ -1556,7 +1940,8 @@ function faqItemsFor(r, lang) {
 
 // 앱당 관련 앱 12개만 집중 연결 (같은 컬렉션·주제 태그·카테고리·탭 우선 + 순환 이웃 포함으로 내부 링크 그래프 100% 연결 유지)
 function relatedReposFor(r, idx, limit = 12) {
-  const sameTab = isWebApp(r);
+  const tabKeyOf = (x) => (isAlgoApp(x) ? 'algorithms' : isWebApp(x) ? 'web' : 'apps');
+  const sameTab = tabKeyOf(r);
   const myCols = new Set((collectionsByApp.get(r.name.toLowerCase()) || []).map((c) => c.slug));
   const myTopics = new Set((r.topics || []).map((x) => String(x).toLowerCase()));
   const score = (x) => {
@@ -1568,7 +1953,7 @@ function relatedReposFor(r, idx, limit = 12) {
     }
     s += Math.min(8, topicHits * 2);
     if (x.category && x.category === r.category) s += 2;
-    if (isWebApp(x) === sameTab) s += 3;
+    if (tabKeyOf(x) === sameTab) s += 3;
     return s;
   };
   const scored = repos
@@ -1610,29 +1995,59 @@ function appPage(r, lang, idx = 0) {
     ? siteUrl + ogFallback
     : abs(shots.find(common) || shots.find(imgOk)) || (imgOk(r.icon) ? abs(r.icon) : '') || ogImage;
   const rel = r.release;
+  const webApp = isWebApp(r);
+  const algoApp = isAlgoApp(r);
+  const algoDoc = algos[r.name] || null;
+  const algoInstallCmds = algoDoc?.installCmds?.length
+    ? algoDoc.installCmds
+    : (r.installCmd ? [{ label: 'CLI', cmd: r.installCmd }] : []);
+  const algoUsageMd = algoDoc ? (lang === 'ko' ? (algoDoc.usageKo || algoDoc.usageEn || '') : (algoDoc.usageEn || algoDoc.usageKo || '')) : '';
+  const algoUsageHtml = algoUsageMd
+    ? `<section class="algo-usage"><h2 id="usage">${esc(t.usageTitle)}</h2><div class="prose">${renderAlgoMd(algoUsageMd, t.copyBtn)}</div></section>`
+    : '';
+  const algoInstallHtml = algoInstallCmds.length
+    ? `<h2 id="install-cmd">${esc(t.installCmdTitle)}</h2><div class="install-box">${algoInstallCmds.map((c) =>
+        `<div class="install-row"><span class="install-lbl">${esc(c.label || 'CLI')}</span><code>${esc(c.cmd)}</code><button type="button" class="copy-btn" data-copy-text="${esc(c.cmd)}">${esc(t.copyBtn)}</button></div>`
+      ).join('')}</div>`
+    : '';
+  const demoEmbedSrc = r.web ? ((!r.nativeDemoSubdir && r.webOrigin) ? r.webOrigin : webappPath(r)) : '';
+  const algoDemoHtml = algoApp && r.web
+    ? `<h2 id="live-demo">${esc(t.liveDemo)}</h2><div class="demo-stage"><div class="demo-bar"><span class="demo-ttl"><span class="demo-dot" aria-hidden="true"></span>${esc(name)} · ${esc(t.liveDemo)}</span><div class="demo-ctrls"><button type="button" class="demo-btn" data-demo-reload>↻ ${esc(t.reloadDemo)}</button><button type="button" class="demo-btn" data-demo-fs data-enter-label="⛶ ${esc(t.fullscreen)}" data-exit-label="✕ ${esc(t.exitFullscreen)}" aria-pressed="false">⛶ ${esc(t.fullscreen)}</button><a class="demo-btn" href="${esc(r.web)}" data-app="${esc(r.name)}" data-file="web" target="_blank" rel="noopener">${esc(t.openDemoTab)} ↗</a></div></div><div class="demo-frame-wrap"><iframe id="algoDemoFrame" src="${esc(demoEmbedSrc)}" title="${esc(name)} ${esc(t.liveDemo)}" loading="lazy" allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>`
+    : '';
+
   const platforms = osList(r);
   const hasWin = platforms.includes('Windows');
   const hasMac = platforms.includes('macOS');
+  const hasDesktopInstallers = (rel?.assets || []).some((a) => /\.(exe|msi|msix|msixbundle|appx|dmg|pkg)$/i.test(a.name));
   const m = ui(lang);
   const shareLabel = m.share;
-  const actions = [
-    r.web && `<a class="btn primary" href="${esc(r.web)}" data-app="${esc(r.name)}" data-file="web" title="${esc(t.run)}" target="_blank" rel="noopener"><span class="l">${esc(t.run)}</span><span class="sz">${esc(t.noInstall)}</span></a>`,
-    rel?.assets?.length && `<a class="btn${r.web ? '' : ' primary'}" href="${path}#downloads"><span class="l">${esc(t.dl(rel.tag))}</span></a>`,
-    SHOW_APP_GITHUB_LINK && !r.external && r.url && `<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="l">GitHub ↗</span></a>`,
-    `<button type="button" class="btn share-act" data-share="${esc(siteUrl + path)}"><span class="l">${shareLabel}</span></button>`,
-  ].filter(Boolean).join('');
+  const actions = algoApp
+    ? [
+        r.web && `<a class="btn primary" href="${path}#live-demo"><span class="l">▶ ${esc(t.liveDemo)}</span></a>`,
+        r.web && `<a class="btn" href="${esc(r.web)}" data-app="${esc(r.name)}" data-file="web" title="${esc(t.openDemoTab)}" target="_blank" rel="noopener"><span class="l">${esc(t.openDemoTab)} ↗</span></a>`,
+        rel?.assets?.length && `<a class="btn${r.web ? '' : ' primary'}" href="${path}#downloads"><span class="l">📦 ${esc(t.dl(rel.tag))}</span></a>`,
+        algoUsageHtml && `<a class="btn${!r.web && !rel?.assets?.length ? ' primary' : ''}" href="${path}#usage"><span class="l">📖 ${esc(t.usageTitle)}</span></a>`,
+        SHOW_APP_GITHUB_LINK && !r.external && r.url && `<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="l">GitHub ↗</span></a>`,
+        `<button type="button" class="btn share-act" data-share="${esc(siteUrl + path)}"><span class="l">${shareLabel}</span></button>`,
+      ].filter(Boolean).join('')
+    : [
+        r.web && `<a class="btn primary" href="${esc(r.web)}" data-app="${esc(r.name)}" data-file="web" title="${esc(t.run)}" target="_blank" rel="noopener"><span class="l">${esc(t.run)}</span><span class="sz">${esc(t.noInstall)}</span></a>`,
+        rel?.assets?.length && `<a class="btn${r.web ? '' : ' primary'}" href="${path}#downloads"><span class="l">${esc(t.dl(rel.tag))}</span></a>`,
+        SHOW_APP_GITHUB_LINK && !r.external && r.url && `<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="l">GitHub ↗</span></a>`,
+        `<button type="button" class="btn share-act" data-share="${esc(siteUrl + path)}"><span class="l">${shareLabel}</span></button>`,
+      ].filter(Boolean).join('');
   const facts = [rel ? t.latest(rel.tag, fmtDate(rel.publishedAt, lang)) : [r.version, r.pushedAt && t.updated(fmtDate(r.pushedAt, lang))].filter(Boolean).join(' · '),
     platforms.length && `${t.platforms}: ${platforms.join(', ')}`, r.language].filter(Boolean).join(' · ');
   const provenanceHtml = rel?.assets?.length
     ? `<div class="provenance">${lang === 'ko' ? '✓ GitHub Actions 오픈소스 자동 빌드 · 무료 · 회원가입 없음' : '✓ Built transparently from open-source via GitHub Actions · Free & no sign-up'}</div>`
     : '';
   const installGuideItems = [];
-  if (hasWin) {
+  if (hasWin && (!algoApp || hasDesktopInstallers)) {
     installGuideItems.push(lang === 'ko'
       ? `<li><strong>Windows ("Windows의 PC 보호 / SmartScreen")</strong> — 무료 오픈소스 배포본으로 유료 EV 코드 서명을 거치지 않아 첫 실행 시 보호 창이 뜰 수 있습니다. 창 안의 <code>추가 정보(More info)</code> → <code>실행(Run anyway)</code>을 누르면 정상 설치·실행됩니다.</li>`
       : `<li><strong>Windows SmartScreen ("Windows protected your PC")</strong> — Free open-source builds without a commercial EV certificate may trigger SmartScreen on first launch. Click <code>More info</code> → <code>Run anyway</code> to proceed.</li>`);
   }
-  if (hasMac) {
+  if (hasMac && (!algoApp || hasDesktopInstallers)) {
     installGuideItems.push(lang === 'ko'
       ? `<li><strong>macOS ("확인되지 않은 개발자 / 열 수 없음")</strong> — <code>시스템 설정 → 개인정보 보호 및 보안</code> 하단에서 <code>확인 없이 열기(Open Anyway)</code>를 누르거나, 터미널에서 <code>xattr -cr /Applications/앱이름.app</code> 실행 후 열 수 있습니다.</li>`
       : `<li><strong>macOS Gatekeeper ("Unidentified developer")</strong> — Open <code>System Settings → Privacy &amp; Security</code> and click <code>Open Anyway</code>, or run <code>xattr -cr /Applications/AppName.app</code> in Terminal.</li>`);
@@ -1640,11 +2055,12 @@ function appPage(r, lang, idx = 0) {
   const installGuideHtml = installGuideItems.length
     ? `<details class="rel-note install-guide" id="install-guide"><summary><span class="rel-tag">${lang === 'ko' ? '🛡 설치·실행 시 보안 경고(SmartScreen / macOS)가 뜰 때 해결 방법' : '🛡 Seeing a Windows SmartScreen or macOS security prompt? (How to open)'}</span></summary><div class="rel-note-body"><ul>${installGuideItems.join('')}</ul></div></details>`
     : '';
-  const files = rel?.assets?.length ? `<h2 id="downloads">${esc(t.downloads)} · ${esc(rel.tag)}</h2><ul class="files">${rel.assets.map((a) => {
+  const dlHeading = algoApp ? t.libDownloads : t.downloads;
+  const files = rel?.assets?.length ? `<h2 id="downloads">${esc(dlHeading)} · ${esc(rel.tag)}</h2><ul class="files">${rel.assets.map((a) => {
     const disp = a.label || a.name;
     return `<li><a class="btn" href="${esc(a.url)}" data-app="${esc(r.name)}" data-file="${esc(a.name)}" title="${esc(disp)}" rel="nofollow"><span class="l"><span class="fname">${esc(disp)}</span></span><span class="sz">${esc([osOfAsset(a.name), fmtSize(a.size)].filter(Boolean).join(' · '))}</span></a></li>`;
   }).join('')}</ul>${provenanceHtml}${installGuideHtml}`
-    : r.web ? '' : `<p class="norel">${esc(t.noBuild)}</p>`;
+    : (r.web || algoInstallHtml || algoUsageHtml) ? '' : `<p class="norel">${esc(t.noBuild)}</p>`;
   const changelog = changelogHtml(r, lang);
   // 'Head — body' items show their head in bold.
   const featureItems = featuresFor(r, lang).map((f) => {
@@ -1666,8 +2082,13 @@ function appPage(r, lang, idx = 0) {
     const xs = loc(x, 'subtitle', lang) || T[lang].kind(x);
     return `<li><a href="${esc(appPath(x, lang))}">${x.icon ? `<img src="${esc(x.icon)}" alt="" loading="lazy">` : `<span class="o-ph">${esc((xn || '?')[0])}</span>`}<span class="o-txt"><span class="o-nm">${esc(xn)}</span><span class="o-sub">${esc(xs)}</span></span></a></li>`;
   }).join('');
-  const webApp = isWebApp(r);
-  const crumbsLd = webApp
+  const crumbsLd = algoApp
+    ? [
+        { '@type': 'ListItem', position: 1, name: title, item: siteUrl + home(lang) },
+        { '@type': 'ListItem', position: 2, name: t.algorithms, item: siteUrl + algoHome(lang) },
+        { '@type': 'ListItem', position: 3, name, item: siteUrl + path },
+      ]
+    : webApp
     ? [
         { '@type': 'ListItem', position: 1, name: title, item: siteUrl + home(lang) },
         { '@type': 'ListItem', position: 2, name: t.web, item: siteUrl + webHome(lang) },
@@ -1691,6 +2112,9 @@ function appPage(r, lang, idx = 0) {
       })),
     }] : []),
   ];
+  const bodySections = algoApp
+    ? `${algoInstallHtml}${algoDemoHtml}${algoUsageHtml}${files}${gallery}${featuresHtml}${changelog}${faqHtml}`
+    : `${gallery}${featuresHtml}${files}${changelog}${faqHtml}`;
   return `<!doctype html>
 <html lang="${HREFLANG[lang] || lang}">
 <head>
@@ -1715,13 +2139,14 @@ ${THEME_INIT_SCRIPT}
   <header class="top">
     <a class="home" href="${hubHome(lang) || './'}"><img class="logo" src="logo.webp" alt="" width="32" height="32">${esc(title)}</a>
     <nav class="top-nav" aria-label="Sections">
-      <a href="${hubHome(lang) || './'}"${webApp ? '' : ' aria-current="section"'}>Apps</a>
+      <a href="${hubHome(lang) || './'}"${(webApp || algoApp) ? '' : ' aria-current="section"'}>Apps</a>
       ${webRepos.length ? `<a href="${hubWeb(lang)}"${webApp ? ' aria-current="section"' : ''}>${esc(t.web)}</a>` : ''}
+      <a href="${hubAlgo(lang)}"${algoApp ? ' aria-current="section"' : ''}>${esc(t.algorithms)}</a>
       <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
     </nav>
     <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(alt, lang)}</div>
   </header>
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="${webApp ? webHome(lang) : (home(lang) || './')}">${esc(webApp ? t.web : t.allApps)}</a> › ${esc(name)}</nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${algoApp ? algoHome(lang) : webApp ? webHome(lang) : (home(lang) || './')}">${esc(algoApp ? t.algorithms : webApp ? t.web : t.allApps)}</a> › ${esc(name)}</nav>
   <main class="app">
     <div class="app-head">${r.icon ? `<img class="app-ico" src="${esc(r.icon)}" alt="${esc(name)}" width="76" height="76">` : `<span class="app-ico ph">${esc((name || '?')[0])}</span>`}<div><h1>${esc(name)}${(() => {
       const rec = recencyMap.get(r.name) || '';
@@ -1734,11 +2159,7 @@ ${THEME_INIT_SCRIPT}
     ${desc ? `<p class="lead">${esc(desc)}</p>` : ''}
     <div class="actions">${actions}</div>
     <p class="facts">${esc(facts)}${r.web ? `<span class="dcount" id="webClickBadge" data-app="${esc(r.name)}" hidden></span>` : ''}</p>
-    ${gallery}
-    ${featuresHtml}
-    ${files}
-    ${changelog}
-    ${faqHtml}
+    ${bodySections}
     <p class="wip-note"><span>${esc(m.appWipNote)}</span> <button type="button" class="wip-btn" data-contact data-contact-custom data-app="${esc(r.name)}">${esc(m.wipBtn)}</button></p>
     ${others ? (() => {
       const myCols = collectionsByApp.get(r.name.toLowerCase()) || [];
@@ -1759,7 +2180,7 @@ ${THEME_INIT_SCRIPT}
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
-${appScript(lang, alt, !r.external && !webApp ? { name: r.name, tag: rel?.tag || '', publishedAt: rel?.publishedAt || '', assetsCount: rel?.assets?.length || 0 } : null, r.web ? r.name : null)}
+${appScript(lang, alt, !r.external && !webApp && !algoApp ? { name: r.name, tag: rel?.tag || '', publishedAt: rel?.publishedAt || '', assetsCount: rel?.assets?.length || 0 } : null, r.web ? r.name : null)}
 <script src="contact.js?v=${ver}" defer></script>
 </body>
 </html>
@@ -1889,6 +2310,7 @@ ${THEME_INIT_SCRIPT}
     <nav class="top-nav" aria-label="Sections">
       <a href="${hubHome(lang) || './'}">Apps</a>
       ${webRepos.length ? `<a href="${hubWeb(lang)}">${esc(t.web)}</a>` : ''}
+      <a href="${hubAlgo(lang)}">${esc(t.algorithms)}</a>
       <a href="${colHome(lang)}" aria-current="section">${esc(t.collections)}</a>
       <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
     </nav>
@@ -1983,6 +2405,7 @@ ${THEME_INIT_SCRIPT}
     <nav class="top-nav" aria-label="Sections">
       <a href="${hubHome(lang) || './'}">Apps</a>
       ${webRepos.length ? `<a href="${hubWeb(lang)}">${esc(t.web)}</a>` : ''}
+      <a href="${hubAlgo(lang)}">${esc(t.algorithms)}</a>
       <a href="${colHome(lang)}" aria-current="section">${esc(t.collections)}</a>
       <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
     </nav>
@@ -2142,6 +2565,7 @@ ${THEME_INIT_SCRIPT}
     <nav class="top-nav" aria-label="Sections">
       <a href="${hubHome(lang) || './'}">Apps</a>
       ${webRepos.length ? `<a href="${hubWeb(lang)}">${esc(t.web)}</a>` : ''}
+      <a href="${hubAlgo(lang)}">${esc(t.algorithms)}</a>
       ${collections.length ? `<a href="${hubCol(lang)}">${esc(t.collections)}</a>` : ''}
       <a href="${altHome(lang)}" aria-current="section">${esc(t.alternatives)}</a>
       <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
@@ -2249,6 +2673,7 @@ ${THEME_INIT_SCRIPT}
     <nav class="top-nav" aria-label="Sections">
       <a href="${hubHome(lang) || './'}">Apps</a>
       ${webRepos.length ? `<a href="${hubWeb(lang)}">${esc(t.web)}</a>` : ''}
+      <a href="${hubAlgo(lang)}">${esc(t.algorithms)}</a>
       ${collections.length ? `<a href="${hubCol(lang)}">${esc(t.collections)}</a>` : ''}
       <a href="${altHome(lang)}" aria-current="section">${esc(t.alternatives)}</a>
       <a href="${thinksHome(lang)}">${esc(t.thinks)}</a>
@@ -2758,6 +3183,7 @@ ${extraFontLinks}
     <nav class="top-nav" aria-label="Sections">
       <a href="${home(lang) || './'}">Apps</a>
       ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
+      <a href="${algoHome(lang)}">${esc(t.algorithms)}</a>
       <a href="${thinksHome(lang)}" aria-current="section">${esc(t.thinks)}</a>
     </nav>
     <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(alt, lang)}</div>
@@ -2975,6 +3401,7 @@ ${extraFontLinks}
     <nav class="top-nav" aria-label="Sections">
       <a href="${home(lang) || './'}">Apps</a>
       ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
+      <a href="${algoHome(lang)}">${esc(t.algorithms)}</a>
       <a href="${thinksHome(lang)}" aria-current="section">${esc(t.thinks)}</a>
     </nav>
     <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(alt, lang)}</div>
@@ -3126,6 +3553,7 @@ ${extraFontLinks}
     <nav class="top-nav" aria-label="Sections">
       <a href="${home(lang) || './'}">Apps</a>
       ${webRepos.length ? `<a href="${webHome(lang)}">${esc(t.web)}</a>` : ''}
+      <a href="${algoHome(lang)}">${esc(t.algorithms)}</a>
       <a href="${thinksHome(lang)}" aria-current="section">${esc(t.thinks)}</a>
     </nav>
     <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(alt, lang)}</div>
@@ -3242,14 +3670,14 @@ const isWebappImg = (u) => /\.(png|jpe?g|gif|webp)(\?|$)/i.test(u || '');
 let nativeWebapps = 0;
 let framedWebapps = 0;
 for (const r of repos) {
-  if (!r.web || !r.webOrigin) continue;
+  if (!r.web) continue;
   const slug = slugOf(r.name);
   const wp = webappPath(r);
   const dir = `${SITE_DIR}/${wp}`;
   const lastmod = (r.release?.publishedAt || r.pushedAt || data.generatedAt || new Date().toISOString()).slice(0, 10);
   if (existsSync(`${dir}index.html`)) {
     nativeWebapps++;
-  } else {
+  } else if (r.webOrigin) {
     await mkdir(dir, { recursive: true });
     const dName = nameOf(r, 'en');
     const desc = clip(loc(r, 'description', 'en') || loc(r, 'subtitle', 'en') || dName, 160);
@@ -3315,6 +3743,8 @@ for (const r of repos) {
 `;
     await writeFile(`${dir}index.html`, shell);
     framedWebapps++;
+  } else {
+    continue;
   }
   // 대소문자 섞인 저장소 이름(Dotty, DoNotDisturb 등) 호환 리다이렉트
   if (r.name !== slug && /^[a-zA-Z0-9._-]+$/.test(r.name)) {
@@ -3386,7 +3816,7 @@ const buildRssItems = ({ lang, includeThinks = false }) => {
       guid: `${siteUrl}${linkPath}#${r.release?.tag || 'latest'}`,
       pubDate: new Date(r.release?.publishedAt || r.pushedAt || data.generatedAt || Date.now()),
       desc,
-      categories: ['Apps', ...(r.topics || []).slice(0, 4)],
+      categories: [isAlgoApp(r) ? 'Algorithms' : 'Apps', ...(r.topics || []).slice(0, 4)],
     };
   });
   return [...thinkItems, ...appItems].sort((a, b) => b.pubDate - a.pubDate).slice(0, 50);
@@ -3452,6 +3882,7 @@ const llmsLines = [
   `- Site (ES): ${siteUrl}es/`,
   `- Site (PT): ${siteUrl}pt/`,
   ...(webRepos.length ? [`- Web apps (EN/KO/ZH/RU/ES/PT): ${siteUrl}web/ · ${siteUrl}ko/web/ · ${siteUrl}zh/web/ · ${siteUrl}ru/web/ · ${siteUrl}es/web/ · ${siteUrl}pt/web/`] : []),
+  ...(algoRepos.length ? [`- Algorithms (EN/KO/ZH/RU/ES/PT): ${siteUrl}algorithms/ · ${siteUrl}ko/algorithms/ · ${siteUrl}zh/algorithms/ · ${siteUrl}ru/algorithms/ · ${siteUrl}es/algorithms/ · ${siteUrl}pt/algorithms/`] : []),
   ...(collections.length ? [`- Collections (EN/KO/ZH/RU/ES/PT): ${siteUrl}collections/ · ${siteUrl}ko/collections/ · ${siteUrl}zh/collections/ · ${siteUrl}ru/collections/ · ${siteUrl}es/collections/ · ${siteUrl}pt/collections/`] : []),
   ...(alternatives.length ? [`- Free Alternatives (EN/KO/ZH/RU/ES/PT/VI/ID): ${siteUrl}alternatives/ · ${siteUrl}ko/alternatives/ · ${siteUrl}zh/alternatives/ · ${siteUrl}ru/alternatives/ · ${siteUrl}es/alternatives/ · ${siteUrl}pt/alternatives/ · ${siteUrl}vi/alternatives/ · ${siteUrl}id/alternatives/`] : []),
   `- Thinks (EN/KO): ${siteUrl}thinks/ · ${siteUrl}ko/thinks/`,
@@ -3543,11 +3974,11 @@ ${THEME_INIT_SCRIPT}
 <body>
 <div class="wrap"><main class="nf">
   <h1>Page not found</h1>
-  <p>That page doesn't exist. <a href="./">Apps</a> · <a href="web/">Web</a> · <a href="thinks/">Thinks</a></p>
-  <p lang="ko">페이지를 찾을 수 없습니다. <a href="ko/">Apps</a> · <a href="ko/web/">웹</a> · <a href="ko/thinks/">Thinks</a></p>
+  <p>That page doesn't exist. <a href="./">Apps</a> · <a href="web/">Web</a> · <a href="algorithms/">Algorithms</a> · <a href="thinks/">Thinks</a></p>
+  <p lang="ko">페이지를 찾을 수 없습니다. <a href="ko/">Apps</a> · <a href="ko/web/">웹</a> · <a href="ko/algorithms/">알고리즘</a> · <a href="ko/thinks/">Thinks</a></p>
 </main></div>
 </body>
 </html>
 `);
 
-console.log(`✓ prerender: ${repos.length} apps + ${posts.length} thinks posts (${totalChapters} chapters, ${totalTocHeadings} toc headings), webapps (${nativeWebapps} native + ${framedWebapps} framed), ${urlEntries.length} sitemap URLs, ${rssOutputs.length} RSS feeds (rss.xml: ${rssItems.length} items), llms.txt, canonical ${siteUrl}`);
+console.log(`✓ prerender: ${repos.length} apps (${algoRepos.length} algorithms) + ${posts.length} thinks posts (${totalChapters} chapters, ${totalTocHeadings} toc headings), webapps (${nativeWebapps} native + ${framedWebapps} framed), ${urlEntries.length} sitemap URLs, ${rssOutputs.length} RSS feeds (rss.xml: ${rssItems.length} items), llms.txt, canonical ${siteUrl}`);

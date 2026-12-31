@@ -69,6 +69,7 @@ const isWebApp = (r) => {
   const tab = ov.tab || r.tab;
   if (tab === 'web') return true;
   if (tab === 'apps') return false;
+  if (tab === 'algorithms') return Boolean((ov.web || r.web) && !(r.release?.assets?.length));
   return Boolean((ov.web || r.web) && !(r.release?.assets?.length));
 };
 

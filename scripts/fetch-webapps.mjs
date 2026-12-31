@@ -127,9 +127,28 @@ async function injectCoi(dir) {
   }
 }
 
+const slugOf = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+async function loadAllNativeApps() {
+  const list = [...NATIVE_APPS];
+  const seen = new Set(list.map((a) => a.slug));
+  try {
+    const raw = JSON.parse(await readFile('data/repos.json', 'utf8'));
+    for (const r of raw.repos || []) {
+      if (r?.tab !== 'algorithms' || typeof r.nativeDemoSubdir !== 'string' || r.external || !r.name) continue;
+      const slug = slugOf(r.name);
+      if (!slug || seen.has(slug)) continue;
+      seen.add(slug);
+      list.push({ repo: r.name, slug, subdir: r.nativeDemoSubdir, coi: Boolean(r.coi) });
+    }
+  } catch {}
+  return list;
+}
+
 async function main() {
+  const allNativeApps = await loadAllNativeApps();
   const shas = [];
-  for (const app of NATIVE_APPS) {
+  for (const app of allNativeApps) {
     try {
       const sha = await getHeadSha(app.repo);
       shas.push({ ...app, sha });

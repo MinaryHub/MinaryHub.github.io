@@ -253,6 +253,7 @@
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
     overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); min-width: 0;
     transition: border-color .18s, box-shadow .18s, transform .18s; }
+  .card[hidden], .think-card[hidden] { display: none; }
   @media (hover: hover) {
     .card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-hover); transform: translateY(-2px); }
   }
@@ -504,6 +505,30 @@
   .top-btn:hover { border-color: var(--accent); color: var(--accent); }
   .top-btn[hidden] { display: none; }
 
+  .algo-cmd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px;
+    border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); min-width: 0; }
+  .algo-cmd code { font: 12px "JetBrains Mono", monospace; color: var(--text); overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; min-width: 0; flex: 1; }
+  .algo-cmd-copy { flex: none; font: 600 11px "Plus Jakarta Sans", "Noto Sans KR", sans-serif; padding: 3px 8px;
+    border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer;
+    white-space: nowrap; transition: border-color .14s, color .14s, background .14s; }
+  .algo-cmd-copy:hover { border-color: var(--accent); color: var(--accent); }
+  .algo-cmd-copy.ok { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+  .algo-cap { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600;
+    padding: 2px 7px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; flex: none; }
+  .algo-cap.is-demo { background: var(--ok-soft); color: var(--ok); }
+  .algo-cap.is-docs { background: var(--surface-2); color: var(--muted); }
+  .algo-empty { max-width: 580px; margin: 12px auto; padding: 36px 24px; background: var(--surface);
+    border: 1px dashed var(--border-strong); border-radius: var(--radius); text-align: center; box-shadow: var(--shadow); }
+  .algo-empty-ico { width: 48px; height: 48px; margin: 0 auto 14px; border-radius: 14px; background: var(--accent-soft);
+    color: var(--accent); display: grid; place-items: center; }
+  .algo-empty-ico svg { width: 24px; height: 24px; }
+  .algo-empty h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; color: var(--text); }
+  .algo-empty p { margin: 0 auto; max-width: 440px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+  .algo-empty-pills { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .algo-empty-pills span { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
   @media (max-width: 900px) {
     .spotlight { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .meta { margin-left: 0; width: 100%; }
@@ -532,8 +557,9 @@
     .hero-pill { padding: 5px 10px; font-size: 12px; max-width: 100%; white-space: normal; text-align: left; }
     .meta { width: 100%; margin-left: 0; margin-top: 2px; font-size: 12px; }
     .tabs-wrap { margin: 0 -14px 14px; padding: 0 14px; }
-    .tabs { width: 100%; gap: 2px; }
-    .tab { flex: 1; justify-content: center; padding: 11px 6px; min-height: 44px; font-size: 13.5px; gap: 5px; }
+    .tabs { width: 100%; gap: 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: 1 0 auto; justify-content: center; padding: 11px 8px; min-height: 44px; font-size: 13px; gap: 4px; }
     .tab svg { width: 14px; height: 14px; }
     .spotlight { margin: 2px -14px 14px; padding: 2px 14px 6px; }
     .toolbar { gap: 8px; margin-bottom: 10px; }
@@ -563,6 +589,7 @@
     .col-chip { flex: none; min-height: 36px; }
     .wip-note { padding: 12px 14px; }
     .wip-btn { min-height: 38px; display: inline-flex; align-items: center; }
+    .algo-empty { padding: 28px 16px; }
     dialog.contact { width: calc(100vw - 16px); max-height: calc(100dvh - 24px); padding: 18px; border-radius: 14px; }
     dialog.contact input, dialog.contact select, dialog.contact textarea { font-size: 16px; min-height: 44px; }
     dialog.contact .btn { min-height: 44px; }
@@ -577,9 +604,13 @@
     footer .credit { white-space: normal; }
     footer .foot-r { gap: 10px 14px; }
   }
+  @media (max-width: 480px) {
+    .tab svg { display: none; }
+    .tab { padding: 11px 6px; font-size: 12.5px; }
+    .tab-cnt { padding: 1px 5px; font-size: 10.5px; }
+  }
   @media (max-width: 420px) { header { padding: 14px 0 10px; } h1 { font-size: 20px; } .logo { width: 34px; height: 34px; } .brand { gap: 8px; } .head-r { flex-wrap: wrap; justify-content: flex-end; gap: 6px; } }
   @media (max-width: 380px) { h1 { font-size: 19px; } .head-r { gap: 5px; } }
-  @media (max-width: 340px) { .tab svg { display: none; } }
 </style>
 </head>
 <body>
@@ -610,6 +641,10 @@
       <a class="tab" href="web/" role="tab" id="tabWeb" data-tab="web" aria-controls="panelWeb" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
         <span id="tabWebLbl">Web</span><span class="tab-cnt" id="cntWeb" hidden></span>
+      </a>
+      <a class="tab" href="algorithms/" role="tab" id="tabAlgorithms" data-tab="algorithms" aria-controls="panelAlgorithms" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span id="tabAlgorithmsLbl">Algorithms</span><span class="tab-cnt" id="cntAlgorithms" hidden></span>
       </a>
       <a class="tab" href="thinks/" role="tab" id="tabThinks" data-tab="thinks" aria-controls="panelThinks" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -675,6 +710,32 @@
       <div class="grid" id="webGrid"><div class="state" id="webLoading">Loading…</div></div>
     </section>
 
+    <section id="panelAlgorithms" role="tabpanel" aria-labelledby="tabAlgorithms" hidden>
+      <div class="spotlight" id="algoSpotlight" hidden></div>
+      <div class="toolbar">
+        <div class="search-wrap" id="aqWrap">
+          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="search" id="aq" type="search" placeholder="Search algorithms &amp; libraries…" aria-label="Search algorithms and libraries">
+          <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          <button type="button" class="search-clear" data-clear="aq" hidden aria-label="Clear search">×</button>
+        </div>
+        <div class="chips" id="achips">
+          <button class="chip" type="button" data-ag="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-ag="recent" aria-pressed="false" hidden>Recent</button>
+          <button class="chip" type="button" data-ag="saved" aria-pressed="false" hidden>Saved</button>
+          <button class="chip" type="button" data-ag="demo" aria-pressed="false">Live Demo</button>
+          <button class="chip" type="button" data-ag="lib" aria-pressed="false">Library</button>
+        </div>
+        <select class="sort-sel" id="algoSort" aria-label="Sort">
+          <option value="featured">Featured</option>
+          <option value="popular">Popular</option>
+          <option value="latest">Latest</option>
+        </select>
+      </div>
+      <div class="filter-bar" id="algoFilterBar" hidden></div>
+      <div class="grid" id="algoGrid"><div class="state" id="algoLoading">Loading…</div></div>
+    </section>
+
     <section id="panelThinks" role="tabpanel" aria-labelledby="tabThinks" hidden>
       <div class="toolbar">
         <div class="search-wrap" id="tqWrap">
@@ -722,21 +783,24 @@
   const detectTab = () => {
     const qt = new URLSearchParams(location.search).get('tab');
     if (qt === 'thinks' || location.hash === '#thinks') return 'thinks';
+    if (qt === 'algorithms' || location.hash === '#algorithms') return 'algorithms';
     if (qt === 'web' || location.hash === '#web') return 'web';
     if (qt === 'apps' || location.hash === '#apps') return 'apps';
     if (/\/thinks\/?$/.test(location.pathname)) return 'thinks';
+    if (/\/algorithms\/?$/.test(location.pathname)) return 'algorithms';
     if (/\/web\/?$/.test(location.pathname)) return 'web';
     if (prerendered) return 'apps';
     const dt = document.documentElement.dataset.tab;
-    return (dt === 'thinks' || dt === 'web') ? dt : 'apps';
+    return (dt === 'thinks' || dt === 'algorithms' || dt === 'web') ? dt : 'apps';
   };
-  const TABS = ['apps', 'web', 'thinks'];
+  const TABS = ['apps', 'web', 'algorithms', 'thinks'];
   const SUPPORTED_LANGS = ['en', 'ko', 'zh', 'ru', 'es', 'pt'];
   const LANG_SHORT = { en: 'EN', ko: '한국어', zh: '中文', ru: 'RU', es: 'ES', pt: 'PT' };
   const LANG_SUFFIX = { en: 'En', ko: 'Ko', zh: 'Zh', ru: 'Ru', es: 'Es', pt: 'Pt' };
   const tabHref = (l, tb) => {
     if (tb === 'thinks') return ((l === 'ko' ? 'ko/' : '') + 'thinks/');
-    return ((l === 'en' ? '' : `${l}/`) + (tb === 'web' ? 'web/' : '')) || './';
+    const sub = tb === 'web' ? 'web/' : tb === 'algorithms' ? 'algorithms/' : '';
+    return ((l === 'en' ? '' : `${l}/`) + sub) || './';
   };
   let activeTab = detectTab();
 
@@ -779,11 +843,21 @@
       meta: (nApps, nTotal, ago, nLive, os) => `<b>${nApps}</b> desktop &amp; mobile app${nApps === 1 ? '' : 's'} (<b>${nTotal}</b> public projects) · updated ${ago}` +
         (nLive ? ` · ${nLive} live update${nLive === 1 ? '' : 's'}` : '') + (os ? ` · your system: <b>${os}</b>` : ''),
       loadFail: (m) => `Couldn't load project info. (${m})`, viewGitHub: 'View on GitHub →',
-      tabApps: 'Apps', tabWeb: 'Web', tabThinks: 'Thinks',
+      tabApps: 'Apps', tabWeb: 'Web', tabAlgorithms: 'Algorithms', tabThinks: 'Thinks',
       webMeta: (n, clicks) => `<b>${n}</b> web app${n === 1 ? '' : 's'} · no install` + (clicks != null ? ` · <b>${clicks}</b> launches` : ''),
       webTip: (n) => `${n} web app launch${n === '1' ? '' : 'es'}`,
       sortWebPopular: 'Most clicked', sortWebLatest: 'Recently updated',
       noneWeb: 'No web apps yet.',
+      algoSearch: 'Search algorithms & libraries…', agAll: 'All', agRecent: 'Recent', agDemo: 'Live Demo', agLib: 'Library',
+      algoMeta: (n, clicks) => n
+        ? `<b>${n}</b> algorithm librar${n === 1 ? 'y' : 'ies'} · demo &amp; usage` + (clicks != null && clicks !== '0' ? ` · <b>${clicks}</b> runs` : '')
+        : 'Algorithm libraries, interactive demos &amp; usage guides',
+      sortAlgoPopular: 'Most popular', sortAlgoLatest: 'Recently updated',
+      noneAlgoTitle: 'Algorithm Libraries & Demos Coming Soon',
+      noneAlgoDesc: 'Algorithm libraries, interactive browser demos, and copy-paste usage guides will be published here.',
+      algoPillLib: '📦 Library', algoPillDemo: '▶ Live Demo', algoPillUsage: '📖 Usage & Code',
+      algoDemoRun: 'Live Demo', algoUsageBtn: 'Library & Usage', copyCmd: 'Copy',
+      xtabAlgorithms: (q, n) => `🧩 ${n} matching algorithm${n === 1 ? '' : 's'} for “${q}” →`,
       thinksSearch: 'Search posts…', thinksAll: 'All',
       thinksEmpty: 'No posts yet.', thinksNoMatch: 'No posts match your search.',
       thinksMeta: (n, agoStr) => `<b>${n}</b> post${n === 1 ? '' : 's'}` + (agoStr ? ` · updated ${agoStr}` : ''),
@@ -830,11 +904,21 @@
       meta: (nApps, nTotal, ago, nLive, os) => `데스크톱·모바일 앱 <b>${nApps}</b>개 (전체 공개 <b>${nTotal}</b>개) · 정보 갱신 ${ago}` +
         (nLive ? ` · 새 소식 ${nLive}건 실시간 반영` : '') + (os ? ` · 내 환경: <b>${os}</b>` : ''),
       loadFail: (m) => `프로젝트 정보를 불러오지 못했습니다. (${m})`, viewGitHub: 'GitHub에서 직접 보기 →',
-      tabApps: 'Apps', tabWeb: '웹', tabThinks: 'Thinks',
+      tabApps: 'Apps', tabWeb: '웹', tabAlgorithms: '알고리즘', tabThinks: 'Thinks',
       webMeta: (n, clicks) => `웹 앱 <b>${n}</b>개 · 설치 없이 실행` + (clicks != null ? ` · 누적 실행 <b>${clicks}</b>회` : ''),
       webTip: (n) => `웹 앱 실행 클릭 ${n}회`,
       sortWebPopular: '인기·클릭순', sortWebLatest: '최신 업데이트순',
       noneWeb: '등록된 웹 앱이 없습니다.',
+      algoSearch: '알고리즘·라이브러리 검색…', agAll: '전체', agRecent: '최근 업데이트', agDemo: '라이브 데모', agLib: '라이브러리',
+      algoMeta: (n, clicks) => n
+        ? `알고리즘 라이브러리 <b>${n}</b>개 · 데모·사용법` + (clicks != null && clicks !== '0' ? ` · 누적 실행 <b>${clicks}</b>회` : '')
+        : '알고리즘 라이브러리 · 인터랙티브 데모 · 사용법 아카이브',
+      sortAlgoPopular: '인기순', sortAlgoLatest: '최신 업데이트순',
+      noneAlgoTitle: '알고리즘 라이브러리 · 데모 준비 중',
+      noneAlgoDesc: '직접 구현한 알고리즘 라이브러리, 브라우저 인터랙티브 데모, 바로 복사해 쓰는 사용법과 코드 예제가 이곳에 순차적으로 업로드됩니다.',
+      algoPillLib: '📦 라이브러리', algoPillDemo: '▶ 라이브 데모', algoPillUsage: '📖 사용법 · 코드',
+      algoDemoRun: '라이브 데모', algoUsageBtn: '라이브러리 · 사용법', copyCmd: '복사',
+      xtabAlgorithms: (q, n) => `🧩 알고리즘 탭에 “${q}” 일치 결과 ${n}개 보기 →`,
       thinksSearch: '글 검색…', thinksAll: '전체',
       thinksEmpty: '아직 등록된 글이 없습니다.', thinksNoMatch: '조건에 맞는 글이 없습니다.',
       thinksMeta: (n, agoStr) => `글 <b>${n}</b>편` + (agoStr ? ` · 정보 갱신 ${agoStr}` : ''),
@@ -881,11 +965,21 @@
       meta: (nApps, nTotal, ago, nLive, os) => `<b>${nApps}</b> 款桌面/移动应用（共 <b>${nTotal}</b> 个项目）· 更新于 ${ago}` +
         (nLive ? ` · ${nLive} 条实时更新` : '') + (os ? ` · 当前系统：<b>${os}</b>` : ''),
       loadFail: (m) => `加载项目信息失败（${m}）`, viewGitHub: '前往 GitHub →',
-      tabApps: 'Apps', tabWeb: '网页应用', tabThinks: 'Thinks',
+      tabApps: 'Apps', tabWeb: '网页应用', tabAlgorithms: '算法', tabThinks: 'Thinks',
       webMeta: (n, clicks) => `<b>${n}</b> 款网页应用 · 无需安装` + (clicks != null ? ` · <b>${clicks}</b> 次启动` : ''),
       webTip: (n) => `网页应用启动 ${n} 次`,
       sortWebPopular: '点击最多', sortWebLatest: '最近更新',
       noneWeb: '暂无网页应用。',
+      algoSearch: '搜索算法与库…', agAll: '全部', agRecent: '近期更新', agDemo: '在线演示', agLib: '算法库',
+      algoMeta: (n, clicks) => n
+        ? `<b>${n}</b> 个算法库 · 演示与用法` + (clicks != null && clicks !== '0' ? ` · <b>${clicks}</b> 次运行` : '')
+        : '算法库、交互演示与使用指南',
+      sortAlgoPopular: '热门', sortAlgoLatest: '最近更新',
+      noneAlgoTitle: '算法库与交互演示即将上线',
+      noneAlgoDesc: '算法库下载、浏览器交互演示与示例代码使用指南将陆续发布于此。',
+      algoPillLib: '📦 算法库', algoPillDemo: '▶ 在线演示', algoPillUsage: '📖 用法与代码',
+      algoDemoRun: '在线演示', algoUsageBtn: '库与用法', copyCmd: '复制',
+      xtabAlgorithms: (q, n) => `🧩 算法标签中有 ${n} 个匹配 “${q}” →`,
       thinksSearch: '搜索文章…', thinksAll: '全部',
       thinksEmpty: '暂无文章。', thinksNoMatch: '没有匹配的文章。',
       thinksMeta: (n, agoStr) => `共 <b>${n}</b> 篇文章` + (agoStr ? ` · 更新于 ${agoStr}` : ''),
@@ -932,11 +1026,21 @@
       meta: (nApps, nTotal, ago, nLive, os) => `<b>${nApps}</b> программ (всего <b>${nTotal}</b>) · обновлено ${ago}` +
         (nLive ? ` · ${nLive} свежих` : '') + (os ? ` · ваша ОС: <b>${os}</b>` : ''),
       loadFail: (m) => `Не удалось загрузить данные (${m})`, viewGitHub: 'Открыть GitHub →',
-      tabApps: 'Apps', tabWeb: 'Веб', tabThinks: 'Thinks',
+      tabApps: 'Apps', tabWeb: 'Веб', tabAlgorithms: 'Алгоритмы', tabThinks: 'Thinks',
       webMeta: (n, clicks) => `<b>${n}</b> веб-приложений · без установки` + (clicks != null ? ` · <b>${clicks}</b> запусков` : ''),
       webTip: (n) => `Запусков: ${n}`,
       sortWebPopular: 'По запускам', sortWebLatest: 'По обновлению',
       noneWeb: 'Веб-приложений пока нет.',
+      algoSearch: 'Поиск алгоритмов и библиотек…', agAll: 'Все', agRecent: 'Недавние', agDemo: 'Демо', agLib: 'Библиотека',
+      algoMeta: (n, clicks) => n
+        ? `<b>${n}</b> библиотек алгоритмов · демо и примеры` + (clicks != null && clicks !== '0' ? ` · <b>${clicks}</b> запусков` : '')
+        : 'Библиотеки алгоритмов, интерактивные демо и руководства',
+      sortAlgoPopular: 'Популярные', sortAlgoLatest: 'По обновлению',
+      noneAlgoTitle: 'Библиотеки алгоритмов и демо скоро появятся',
+      noneAlgoDesc: 'Здесь будут публиковаться библиотеки алгоритмов, интерактивные браузерные демо и руководства с примерами кода.',
+      algoPillLib: '📦 Библиотека', algoPillDemo: '▶ Демо', algoPillUsage: '📖 Примеры кода',
+      algoDemoRun: 'Демо', algoUsageBtn: 'Библиотека и код', copyCmd: 'Копировать',
+      xtabAlgorithms: (q, n) => `🧩 В «Алгоритмах» найдено ${n} для «${q}» →`,
       thinksSearch: 'Поиск статей…', thinksAll: 'Все',
       thinksEmpty: 'Статей пока нет.', thinksNoMatch: 'Нет подходящих статей.',
       thinksMeta: (n, agoStr) => `Статей: <b>${n}</b>` + (agoStr ? ` · обновлено ${agoStr}` : ''),
@@ -983,11 +1087,21 @@
       meta: (nApps, nTotal, ago, nLive, os) => `<b>${nApps}</b> apps de escritorio y móvil (<b>${nTotal}</b> proyectos públicos) · actualizado ${ago}` +
         (nLive ? ` · ${nLive} en vivo` : '') + (os ? ` · tu sistema: <b>${os}</b>` : ''),
       loadFail: (m) => `No se pudo cargar la información. (${m})`, viewGitHub: 'Ver en GitHub →',
-      tabApps: 'Apps', tabWeb: 'Web', tabThinks: 'Thinks',
+      tabApps: 'Apps', tabWeb: 'Web', tabAlgorithms: 'Algoritmos', tabThinks: 'Thinks',
       webMeta: (n, clicks) => `<b>${n}</b> apps web · sin instalación` + (clicks != null ? ` · <b>${clicks}</b> aperturas` : ''),
       webTip: (n) => `${n} apertura${n === '1' ? '' : 's'} de la app web`,
       sortWebPopular: 'Más usados', sortWebLatest: 'Recién actualizados',
       noneWeb: 'Aún no hay apps web.',
+      algoSearch: 'Buscar algoritmos y librerías…', agAll: 'Todos', agRecent: 'Recientes', agDemo: 'Demo en vivo', agLib: 'Librería',
+      algoMeta: (n, clicks) => n
+        ? `<b>${n}</b> librería${n === 1 ? '' : 's'} de algoritmos · demo y uso` + (clicks != null && clicks !== '0' ? ` · <b>${clicks}</b> ejecuciones` : '')
+        : 'Librerías de algoritmos, demos interactivas y guías de uso',
+      sortAlgoPopular: 'Más populares', sortAlgoLatest: 'Recién actualizados',
+      noneAlgoTitle: 'Librerías de algoritmos y demos próximamente',
+      noneAlgoDesc: 'Aquí se publicarán librerías de algoritmos, demos interactivas en el navegador y guías con ejemplos de código.',
+      algoPillLib: '📦 Librería', algoPillDemo: '▶ Demo en vivo', algoPillUsage: '📖 Uso y código',
+      algoDemoRun: 'Demo en vivo', algoUsageBtn: 'Librería y uso', copyCmd: 'Copiar',
+      xtabAlgorithms: (q, n) => `🧩 ${n} algoritmo${n === 1 ? '' : 's'} para «${q}» →`,
       thinksSearch: 'Buscar artículos…', thinksAll: 'Todos',
       thinksEmpty: 'Aún no hay artículos.', thinksNoMatch: 'Ningún artículo coincide con tu búsqueda.',
       thinksMeta: (n, agoStr) => `<b>${n}</b> artículo${n === 1 ? '' : 's'}` + (agoStr ? ` · actualizado ${agoStr}` : ''),
@@ -1034,11 +1148,21 @@
       meta: (nApps, nTotal, ago, nLive, os) => `<b>${nApps}</b> apps para PC e celular (<b>${nTotal}</b> projetos públicos) · atualizado ${ago}` +
         (nLive ? ` · ${nLive} ao vivo` : '') + (os ? ` · seu sistema: <b>${os}</b>` : ''),
       loadFail: (m) => `Não foi possível carregar os projetos. (${m})`, viewGitHub: 'Ver no GitHub →',
-      tabApps: 'Apps', tabWeb: 'Web', tabThinks: 'Thinks',
+      tabApps: 'Apps', tabWeb: 'Web', tabAlgorithms: 'Algoritmos', tabThinks: 'Thinks',
       webMeta: (n, clicks) => `<b>${n}</b> apps web · sem instalação` + (clicks != null ? ` · <b>${clicks}</b> acessos` : ''),
       webTip: (n) => `${n} acesso${n === '1' ? '' : 's'} ao app web`,
       sortWebPopular: 'Mais acessados', sortWebLatest: 'Recém-atualizados',
       noneWeb: 'Nenhum app web ainda.',
+      algoSearch: 'Buscar algoritmos e bibliotecas…', agAll: 'Todos', agRecent: 'Recentes', agDemo: 'Demo ao vivo', agLib: 'Biblioteca',
+      algoMeta: (n, clicks) => n
+        ? `<b>${n}</b> biblioteca${n === 1 ? '' : 's'} de algoritmos · demo e uso` + (clicks != null && clicks !== '0' ? ` · <b>${clicks}</b> execuções` : '')
+        : 'Bibliotecas de algoritmos, demos interativas e guias de uso',
+      sortAlgoPopular: 'Mais populares', sortAlgoLatest: 'Recém-atualizados',
+      noneAlgoTitle: 'Bibliotecas de algoritmos e demos em breve',
+      noneAlgoDesc: 'Bibliotecas de algoritmos, demos interativas no navegador e guias com exemplos de código serão publicados aqui.',
+      algoPillLib: '📦 Biblioteca', algoPillDemo: '▶ Demo ao vivo', algoPillUsage: '📖 Uso e código',
+      algoDemoRun: 'Demo ao vivo', algoUsageBtn: 'Biblioteca e uso', copyCmd: 'Copiar',
+      xtabAlgorithms: (q, n) => `🧩 ${n} algoritmo${n === 1 ? '' : 's'} para “${q}” →`,
       thinksSearch: 'Buscar artigos…', thinksAll: 'Todos',
       thinksEmpty: 'Nenhum artigo ainda.', thinksNoMatch: 'Nenhum artigo corresponde à busca.',
       thinksMeta: (n, agoStr) => `<b>${n}</b> artigo${n === 1 ? '' : 's'}` + (agoStr ? ` · atualizado ${agoStr}` : ''),
@@ -1539,15 +1663,17 @@
   } catch {}
   const persistSaved = () => { try { localStorage.setItem(SAVED_KEY, JSON.stringify([...savedSet])); } catch {} };
 
-  // 설치 파일 없이 웹 링크로만 쓰는 앱은 Web 탭, 나머지(다운로드·소스)는 Apps 탭 (관리자 tab 지정 시 우선)
-  const isWebApp = (r) => r.tab === 'web' ? true : r.tab === 'apps' ? false : !!r.web && !(r.release?.assets?.length);
+  // 알고리즘 탭(tab === 'algorithms'), 웹 탭(설치 파일 없이 웹 링크만), 데스크톱/모바일 Apps 탭
+  const isAlgoApp = (r) => r.tab === 'algorithms';
+  const isWebApp = (r) => r.tab === 'algorithms' ? false : r.tab === 'web' ? true : r.tab === 'apps' ? false : !!r.web && !(r.release?.assets?.length);
+  const isDesktopApp = (r) => !isAlgoApp(r) && !isWebApp(r);
 
   let recencyMap = new Map();
   function computeRecency(list, nowMs = Date.now()) {
     const DAY = 86400000, MAX_TAB = 6;
     const map = new Map();
-    for (const webTab of [false, true]) {
-      const group = list.filter((r) => isWebApp(r) === webTab);
+    for (const pred of [isDesktopApp, isWebApp, isAlgoApp]) {
+      const group = list.filter(pred);
       const newOnes = group
         .filter((r) => {
           if (!r.createdAt) return false;
@@ -1603,6 +1729,7 @@
 
   function card(r, idx = 0) {
     const rel = r.release;
+    const algo = isAlgoApp(r);
     let dl = '';
     const web = r.web ? `<div class="dl"><a class="btn primary" href="${esc(r.web)}" title="${t('webTitle')}" data-file="web" target="_blank" rel="noopener">
       <span class="l">${ICONS.web}<span class="fname">${t('webRun')}</span></span><span class="sz">${t('noInstall')}</span></a></div>` : '';
@@ -1627,25 +1754,41 @@
     } else if (pageHref) {
       ctaMeta = { href: pageHref, label: t('lbDetails'), ext: false };
     }
-    if (rel && rel.assets.length) {
-      // 기기(iOS·macOS 등)에 일치하는 빌드가 없어도 항상 대표 버튼 1개를 보여 주어 빈 .dl 버그와 카드 높이 들쭉날쭉함을 제거
-      const mainBtn = picked.best
-        ? assetBtn(picked.best, true)
-        : assetBtn(picked.main, false, true);
-      dl = `<div class="dl">${mainBtn}`;
-      if (picked.others.length) {
-        dl += `<details class="more"><summary>${t('moreShort', picked.others.length)}</summary><div class="dl">${picked.others.map((a) => assetBtn(a, false)).join('')}</div></details>`;
+    const algoCmdHtml = algo && r.installCmd
+      ? `<div class="algo-cmd"><code title="${esc(r.installCmd)}">${esc(r.installCmd)}</code><button type="button" class="algo-cmd-copy" data-copy-text="${esc(r.installCmd)}">${esc(t('copyCmd'))}</button></div>`
+      : '';
+    if (algo) {
+      const parts = [];
+      if (r.web) {
+        parts.push(`<a class="btn primary" href="${esc(r.web)}" title="${esc(t('algoDemoRun'))}" data-file="web" target="_blank" rel="noopener"><span class="l">${ICONS.web}<span class="fname">${esc(t('algoDemoRun'))}</span></span><span class="sz">${esc(t('noInstall'))}</span></a>`);
       }
-      dl += '</div>';
-    } else if (rel) {
-      dl = `<div class="dl"><div class="norel">${t('noAssets')}</div></div>`;
-    } else if (!web) {
-      dl = `<div class="dl"><div class="norel">${t('noBuild')}</div></div>`;
+      if (pageHref) {
+        parts.push(`<a class="btn${r.web ? '' : ' primary'}" href="${pageHref}"><span class="l"><span class="fname">${esc(t('algoUsageBtn'))}</span></span><span class="sz">→</span></a>`);
+      } else if (rel && rel.assets.length) {
+        parts.push(picked.best ? assetBtn(picked.best, !r.web) : assetBtn(picked.main, !r.web, true));
+      }
+      dl = parts.length ? `<div class="dl">${parts.join('')}</div>` : `<div class="dl"><div class="norel">${t('noBuild')}</div></div>`;
+    } else {
+      if (rel && rel.assets.length) {
+        // 기기(iOS·macOS 등)에 일치하는 빌드가 없어도 항상 대표 버튼 1개를 보여 주어 빈 .dl 버그와 카드 높이 들쭉날쭉함을 제거
+        const mainBtn = picked.best
+          ? assetBtn(picked.best, true)
+          : assetBtn(picked.main, false, true);
+        dl = `<div class="dl">${mainBtn}`;
+        if (picked.others.length) {
+          dl += `<details class="more"><summary>${t('moreShort', picked.others.length)}</summary><div class="dl">${picked.others.map((a) => assetBtn(a, false)).join('')}</div></details>`;
+        }
+        dl += '</div>';
+      } else if (rel) {
+        dl = `<div class="dl"><div class="norel">${t('noAssets')}</div></div>`;
+      } else if (!web) {
+        dl = `<div class="dl"><div class="norel">${t('noBuild')}</div></div>`;
+      }
+      dl = web + dl;
     }
-    dl = web + dl;
     // 검색은 두 언어 이름·부제·설명 모두에서
     const q = [name, r.name, r.displayName, r.displayNameEn, r.displayNameKo, subtitle, r.subtitleEn, r.subtitleKo, desc, r.description, r.descriptionEn, r.descriptionKo,
-      r.language, ...(r.topics || [])].filter(Boolean).join(' ').toLowerCase();
+      r.language, r.installCmd, ...(r.topics || [])].filter(Boolean).join(' ').toLowerCase();
     const shareHref = pageHref ? new URL(pageHref, ROOT_URL).href : (r.web || r.url || location.href);
     const shareBtn = `<button class="share-mini" type="button" data-share-url="${esc(shareHref)}" data-share-title="${esc(name)}" title="${esc(t('share'))}" aria-label="${esc(t('share'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>`;
     const isSaved = savedSet.has(r.name);
@@ -1666,18 +1809,36 @@
       ? t('released', isRecent7d ? ago(rel.publishedAt) : fmtDate(rel.publishedAt))
       : r.pushedAt ? t('updated', isRecent7d ? ago(r.pushedAt) : fmtDate(r.pushedAt)) : '';
     const footTimeHtml = `<span${rec ? ' class="rec-time"' : ''}${updAt ? ` title="${esc(fmtDate(updAt))}"` : ''}>${esc(footTimeText)}</span>`;
-    const osStripItems = isWebApp(r)
-      ? `<span class="os-pill web-p" title="${esc(t('noInstall'))}">${ICONS.web}</span>`
-      : osTags.map((o) => `<span class="os-pill${o === userOS ? ' me' : ''}" title="${esc(osLabel(o))}">${ICONS[o]}</span>`).join('');
-    const osStripHtml = osStripItems ? `<span class="os-strip">${osStripItems}</span>` : '';
-    const topicBtns = (r.topics || []).slice(0, 2).map((tp) => `<button type="button" class="tag tag-btn" data-topic="${esc(tp)}">${esc(tp)}</button>`).join('');
-    return `<article class="card" data-app="${esc(r.name)}" data-idx="${idx}" data-ts="${updTs}" data-rec="${rec}" data-rel="${rel ? 1 : 0}" data-os="${esc(osTags.join(' '))}" data-wg="${webGroupOf(r)}" data-detail="${esc(pageHref)}" data-q="${esc(q)}">
+    const hasLib = !!(rel?.assets?.length || r.installCmd);
+    const hasDemo = !!r.web;
+    const hasDocs = !!(r.hasUsage || pageHref);
+    let cardMetaHtml = '';
+    if (algo) {
+      const langDot = r.language ? `<span class="tag lang" style="--dot:${LANG_COLORS[r.language] || '#8b949e'}">${esc(r.language)}</span>` : '';
+      const caps = [
+        hasDemo ? `<span class="algo-cap is-demo">${esc(t('agDemo'))}</span>` : '',
+        hasLib ? `<span class="algo-cap">${esc(t('agLib'))}</span>` : '',
+        hasDocs ? `<span class="algo-cap is-docs">Docs</span>` : '',
+      ].filter(Boolean).join('');
+      const topicBtns = (r.topics || []).slice(0, 2).map((tp) => `<button type="button" class="tag tag-btn" data-topic="${esc(tp)}">${esc(tp)}</button>`).join('');
+      cardMetaHtml = `<div class="card-meta">${langDot}${caps}<div class="tags">${topicBtns}</div></div>`;
+    } else {
+      const osStripItems = isWebApp(r)
+        ? `<span class="os-pill web-p" title="${esc(t('noInstall'))}">${ICONS.web}</span>`
+        : osTags.map((o) => `<span class="os-pill${o === userOS ? ' me' : ''}" title="${esc(osLabel(o))}">${ICONS[o]}</span>`).join('');
+      const osStripHtml = osStripItems ? `<span class="os-strip">${osStripItems}</span>` : '';
+      const topicBtns = (r.topics || []).slice(0, 2).map((tp) => `<button type="button" class="tag tag-btn" data-topic="${esc(tp)}">${esc(tp)}</button>`).join('');
+      cardMetaHtml = `<div class="card-meta">${osStripHtml}<div class="tags">${topicBtns}</div></div>`;
+    }
+    const topicAttr = (r.topics || []).map((x) => String(x).toLowerCase()).join('|');
+    return `<article class="card" data-app="${esc(r.name)}" data-idx="${idx}" data-ts="${updTs}" data-rec="${rec}" data-rel="${rel ? 1 : 0}" data-os="${esc(osTags.join(' '))}" data-wg="${webGroupOf(r)}" data-has-demo="${hasDemo ? 1 : 0}" data-has-lib="${hasLib ? 1 : 0}" data-lang-key="${esc((r.language || '').toLowerCase())}" data-topics="${esc(topicAttr)}" data-detail="${esc(pageHref)}" data-q="${esc(q)}">
       ${shotsHtml(r, ctaMeta)}
       <div class="card-body">
         <div class="card-top"><div class="ttl">${r.icon ? `<img class="app-ico" src="${esc(r.icon)}" alt="" width="44" height="44" loading="lazy">` : `<span class="app-ico ph">${esc((name || '?')[0])}</span>`}<div class="ttl-text"><h2>${pageHref ? `<a href="${pageHref}">${esc(name)}</a>` : esc(name)}</h2>${subtitle ? `<p class="card-sub" title="${esc(subtitle)}">${esc(subtitle)}</p>` : ''}</div></div>
           ${badgesHtml}</div>
         <p class="desc${desc ? '' : ' empty'}">${esc(desc || t('noDesc'))}</p>
-        <div class="card-meta">${osStripHtml}<div class="tags">${topicBtns}</div></div>
+        ${cardMetaHtml}
+        ${algoCmdHtml}
         ${dl}
         <div class="foot">${footTimeHtml}
           <div class="foot-r">${pageHref ? `<a class="detail-link" href="${pageHref}">${esc(t('details'))}</a>` : ''}<span class="dcount" data-app="${esc(r.name)}" data-kind="${isWebApp(r) ? 'web' : 'app'}"${r.web ? ' data-web="1"' : ''} hidden></span>${saveBtn}${shareBtn}${!SHOW_STARS || r.external ? '' : `<button class="star" type="button" data-repo="${esc(r.name)}" aria-pressed="false" title="${t('starGive')}"><span class="si">☆</span><span class="sn">${Number(r.stars) || 0}</span></button>`}</div></div>
@@ -1860,7 +2021,44 @@
   let dlToastTimer = 0;
   const dlToast = $('#dlToast'), dlToastMsg = $('#dlToastMsg');
   $('#dlToastClose')?.addEventListener('click', () => { if (dlToast) dlToast.hidden = true; });
+  const copyTextToClipboard = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+  };
   document.addEventListener('click', async (e) => {
+    const cpy = e.target.closest('[data-copy-text]');
+    if (cpy) {
+      const txt = cpy.dataset.copyText || '';
+      if (!txt) return;
+      const ok = await copyTextToClipboard(txt);
+      if (ok) {
+        if (!cpy.dataset.origLabel) cpy.dataset.origLabel = cpy.textContent;
+        cpy.textContent = '✓ ' + t('copied');
+        cpy.classList.add('ok');
+        clearTimeout(cpy._copyTimer);
+        cpy._copyTimer = setTimeout(() => {
+          cpy.textContent = cpy.dataset.origLabel || t('copyCmd');
+          cpy.classList.remove('ok');
+        }, 1600);
+      }
+      return;
+    }
     const save = e.target.closest('.save-btn');
     if (save) {
       const appName = save.dataset.saveApp || '';
@@ -1878,12 +2076,13 @@
       syncSavedChips();
       if (osFilter === 'saved' && activeTab === 'apps') applyFilter();
       if (webGroup === 'saved' && activeTab === 'web') applyWebFilter();
+      if (algoGroup === 'saved' && activeTab === 'algorithms') applyAlgoFilter();
       return;
     }
     const tp = e.target.closest('.tag-btn[data-topic]');
     if (tp) {
       const topic = tp.dataset.topic || '';
-      const input = activeTab === 'web' ? $('#wq') : $('#q');
+      const input = activeTab === 'web' ? $('#wq') : activeTab === 'algorithms' ? $('#aq') : $('#q');
       if (!input) return;
       input.value = input.value.trim().toLowerCase() === topic.toLowerCase() ? '' : topic;
       if (activeTab === 'web') {
@@ -1892,6 +2091,12 @@
           document.querySelectorAll('#wchips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.wg === 'all')));
         }
         applyWebFilter();
+      } else if (activeTab === 'algorithms') {
+        if (algoGroup !== 'all') {
+          algoGroup = 'all';
+          document.querySelectorAll('#achips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.ag === 'all')));
+        }
+        applyAlgoFilter();
       } else {
         if (osFilter !== 'all') {
           osFilter = 'all';
@@ -1909,6 +2114,7 @@
       input.value = '';
       if (input.id === 'q') applyFilter();
       else if (input.id === 'wq') applyWebFilter();
+      else if (input.id === 'aq') applyAlgoFilter();
       else if (input.id === 'tq') applyThinkFilter();
       input.focus();
       return;
@@ -1924,6 +2130,10 @@
         if ($('#wq')) $('#wq').value = ''; webGroup = 'all';
         document.querySelectorAll('#wchips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.wg === 'all')));
         applyWebFilter();
+      } else if (target === 'algorithms') {
+        if ($('#aq')) $('#aq').value = ''; algoGroup = 'all';
+        document.querySelectorAll('#achips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.ag === 'all')));
+        applyAlgoFilter();
       } else if (target === 'thinks') {
         $('#tq').value = ''; thinkTag = 'all';
         document.querySelectorAll('#tchips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.tag === 'all')));
@@ -1943,6 +2153,10 @@
         if ($('#wq')) $('#wq').value = qv; webGroup = 'all';
         document.querySelectorAll('#wchips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.wg === 'all')));
         applyWebFilter();
+      } else if (tb === 'algorithms') {
+        if ($('#aq')) $('#aq').value = qv; algoGroup = 'all';
+        document.querySelectorAll('#achips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.ag === 'all')));
+        applyAlgoFilter();
       } else if (tb === 'thinks') {
         $('#tq').value = qv; thinkTag = 'all';
         document.querySelectorAll('#tchips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.tag === 'all')));
@@ -1999,7 +2213,7 @@
     const tag = (document.activeElement?.tagName || '').toLowerCase();
     const editing = tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable;
     if ((e.key === '/' && !editing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
-      const input = activeTab === 'web' ? $('#wq') : activeTab === 'thinks' ? $('#tq') : $('#q');
+      const input = activeTab === 'web' ? $('#wq') : activeTab === 'algorithms' ? $('#aq') : activeTab === 'thinks' ? $('#tq') : $('#q');
       if (input) { e.preventDefault(); input.focus(); input.select(); }
     } else if (e.key === 'Escape' && editing && document.activeElement?.classList?.contains('search')) {
       const input = document.activeElement;
@@ -2007,6 +2221,7 @@
         input.value = '';
         if (input.id === 'q') applyFilter();
         else if (input.id === 'wq') applyWebFilter();
+        else if (input.id === 'aq') applyAlgoFilter();
         else if (input.id === 'tq') applyThinkFilter();
       } else {
         input.blur();
@@ -2033,6 +2248,10 @@
     if (currentTab !== 'web') {
       const n = [...document.querySelectorAll('#webGrid .card')].filter((el) => (el.dataset.q || '').includes(q)).length;
       if (n) btns.push(`<button type="button" class="xtab-btn" data-xtab="web" data-q="${esc(qRaw)}">${esc(t('xtabWeb', qRaw, n))}</button>`);
+    }
+    if (currentTab !== 'algorithms') {
+      const n = [...document.querySelectorAll('#algoGrid .card')].filter((el) => (el.dataset.q || '').includes(q)).length;
+      if (n) btns.push(`<button type="button" class="xtab-btn" data-xtab="algorithms" data-q="${esc(qRaw)}">${esc(t('xtabAlgorithms', qRaw, n))}</button>`);
     }
     if (currentTab !== 'thinks') {
       const n = [...document.querySelectorAll('#thinksList .think-card')].filter((el) => (el.dataset.q || '').includes(q)).length;
@@ -2109,6 +2328,73 @@
     if (!shown && cards.length) {
       const msg = webGroup === 'saved' && !q ? t('noSaved') : t('noMatch');
       grid.insertAdjacentHTML('beforeend', `<div class="state" id="webEmpty"><div>${esc(msg)}</div><div class="empty-acts"><button type="button" class="xtab-btn" data-reset-filter="web">${esc(t('resetFilter'))}</button>${xbtns}</div></div>`);
+    }
+    syncSpotlights();
+  }
+
+  let algoGroup = 'all';
+  function emptyAlgoHtml() {
+    return `<div class="state"><div class="algo-empty"><div class="algo-empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><h2>${esc(t('noneAlgoTitle'))}</h2><p>${esc(t('noneAlgoDesc'))}</p><div class="algo-empty-pills"><span>${esc(t('algoPillLib'))}</span><span>${esc(t('algoPillDemo'))}</span><span>${esc(t('algoPillUsage'))}</span></div></div></div>`;
+  }
+  function renderAlgoChips(algoApps) {
+    const host = $('#achips');
+    if (!host) return;
+    const langCounts = new Map();
+    for (const r of algoApps) {
+      if (r.language) {
+        const k = `lang:${r.language.toLowerCase()}`;
+        const prev = langCounts.get(k);
+        langCounts.set(k, { label: prev?.label || r.language, n: (prev?.n || 0) + 1 });
+      }
+    }
+    const topDyn = [...langCounts.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 5);
+    const validKeys = new Set(['all', 'recent', 'saved', 'demo', 'lib', ...topDyn.map(([k]) => k)]);
+    if (!validKeys.has(algoGroup)) algoGroup = 'all';
+    const hasDemoAny = algoApps.some((r) => !!r.web);
+    const hasLibAny = algoApps.some((r) => !!(r.release?.assets?.length || r.installCmd));
+    host.innerHTML =
+      `<button class="chip" type="button" data-ag="all" aria-pressed="${algoGroup === 'all'}">${esc(t('agAll'))}</button>` +
+      `<button class="chip" type="button" data-ag="recent" aria-pressed="${algoGroup === 'recent'}" hidden>${esc(t('agRecent'))}</button>` +
+      `<button class="chip" type="button" data-ag="saved" aria-pressed="${algoGroup === 'saved'}" hidden>${esc(t('savedChip'))}</button>` +
+      (hasDemoAny ? `<button class="chip" type="button" data-ag="demo" aria-pressed="${algoGroup === 'demo'}">${esc(t('agDemo'))}</button>` : '') +
+      (hasLibAny ? `<button class="chip" type="button" data-ag="lib" aria-pressed="${algoGroup === 'lib'}">${esc(t('agLib'))}</button>` : '') +
+      topDyn.map(([k, v]) => `<button class="chip" type="button" data-ag="${esc(k)}" aria-pressed="${algoGroup === k}">${esc(v.label)}</button>`).join('');
+  }
+  function applyAlgoFilter() {
+    const qRaw = ($('#aq')?.value || '').trim();
+    const q = qRaw.toLowerCase();
+    syncSearchWrap('aq');
+    const grid = $('#algoGrid');
+    $('#algoEmpty')?.remove();
+    const prev = [...grid.querySelectorAll('.card')];
+    const cards = [...prev].sort((a, b) => algoGroup === 'recent'
+      ? ((b.dataset.rec === 'new') - (a.dataset.rec === 'new')) || (Number(b.dataset.ts) - Number(a.dataset.ts))
+      : Number(a.dataset.idx) - Number(b.dataset.idx));
+    if (cards.some((el, i) => el !== prev[i])) for (const el of cards) grid.appendChild(el);
+    let shown = 0;
+    for (const el of cards) {
+      let matchChip = true;
+      if (algoGroup === 'recent') matchChip = !!el.dataset.rec;
+      else if (algoGroup === 'saved') matchChip = savedSet.has(el.dataset.app);
+      else if (algoGroup === 'demo') matchChip = el.dataset.hasDemo === '1';
+      else if (algoGroup === 'lib') matchChip = el.dataset.hasLib === '1';
+      else if (algoGroup.startsWith('lang:')) matchChip = el.dataset.langKey === algoGroup.slice(5);
+      const ok = matchChip && (!q || el.dataset.q.includes(q));
+      el.hidden = !ok; if (ok) shown++;
+    }
+    const filtered = algoGroup !== 'all' || !!q;
+    const xbtns = crossTabButtons(qRaw, 'algorithms');
+    const fb = $('#algoFilterBar');
+    if (fb) {
+      fb.hidden = !cards.length || (!filtered && !xbtns);
+      if (!fb.hidden) {
+        fb.innerHTML = `<span>${esc(t('showing', shown, cards.length))}</span>` +
+          `<button type="button" class="filter-reset" data-reset-filter="algorithms">${esc(t('resetFilter'))}</button>${xbtns}`;
+      }
+    }
+    if (!shown && cards.length) {
+      const msg = algoGroup === 'saved' && !q ? t('noSaved') : t('noMatch');
+      grid.insertAdjacentHTML('beforeend', `<div class="state" id="algoEmpty"><div>${esc(msg)}</div><div class="empty-acts"><button type="button" class="xtab-btn" data-reset-filter="algorithms">${esc(t('resetFilter'))}</button>${xbtns}</div></div>`);
     }
     syncSpotlights();
   }
@@ -2259,6 +2545,7 @@
   function syncLinks() {
     $('#tabApps').href = tabHref(lang, 'apps');
     $('#tabWeb').href = tabHref(lang, 'web');
+    $('#tabAlgorithms').href = tabHref(lang, 'algorithms');
     $('#tabThinks').href = tabHref(lang, 'thinks');
     document.querySelectorAll('#langSw a[data-lang]').forEach((a) => {
       const target = a.dataset.lang;
@@ -2271,9 +2558,11 @@
     const isThinks = activeTab === 'thinks';
     $('#tabApps').setAttribute('aria-selected', String(activeTab === 'apps'));
     $('#tabWeb').setAttribute('aria-selected', String(activeTab === 'web'));
+    $('#tabAlgorithms').setAttribute('aria-selected', String(activeTab === 'algorithms'));
     $('#tabThinks').setAttribute('aria-selected', String(isThinks));
     $('#panelApps').hidden = activeTab !== 'apps';
     $('#panelWeb').hidden = activeTab !== 'web';
+    $('#panelAlgorithms').hidden = activeTab !== 'algorithms';
     $('#panelThinks').hidden = !isThinks;
     syncLinks();
     syncHeader();
@@ -2355,18 +2644,31 @@
         document.querySelectorAll('#wchips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.wg === 'all')));
       }
     }
+    const agChip = $('#achips .chip[data-ag="recent"]');
+    if (agChip) {
+      const n = recentCounts ? recentCounts.algorithms : 0;
+      agChip.hidden = !n;
+      agChip.textContent = '🔥 ' + t('agRecent') + (n ? ` ${n}` : '');
+      if (!n && algoGroup === 'recent') {
+        algoGroup = 'all';
+        document.querySelectorAll('#achips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.ag === 'all')));
+      }
+    }
   }
   const WG_KEY = { all: 'wgAll', recent: 'wgRecent', saved: 'savedChip', earth: 'wgEarth', science: 'wgScience', eng: 'wgEng', creative: 'wgCreative' };
+  const AG_KEY = { all: 'agAll', recent: 'agRecent', saved: 'savedChip', demo: 'agDemo', lib: 'agLib' };
   function applyLang() {
     document.documentElement.lang = lang;
     $('#tabAppsLbl').textContent = t('tabApps');
     $('#tabWebLbl').textContent = t('tabWeb');
+    $('#tabAlgorithmsLbl').textContent = t('tabAlgorithms');
     $('#tabThinksLbl').textContent = t('tabThinks');
     const ib = $('#installBtn'); if (ib) ib.textContent = t('installApp');
     const tb = $('#themeBtn'); if (tb) { tb.setAttribute('aria-label', t('themeToggle')); tb.title = t('themeToggle'); }
     const tr = $('#trustPill'); if (tr) tr.textContent = t('trustBadge');
     $('#q').placeholder = t('search'); $('#q').setAttribute('aria-label', t('search').replace('…', ''));
     const wq = $('#wq'); if (wq) { wq.placeholder = t('webSearch'); wq.setAttribute('aria-label', t('webSearch').replace('…', '')); }
+    const aq = $('#aq'); if (aq) { aq.placeholder = t('algoSearch'); aq.setAttribute('aria-label', t('algoSearch').replace('…', '')); }
     $('#tq').placeholder = t('thinksSearch'); $('#tq').setAttribute('aria-label', t('thinksSearch').replace('…', ''));
     document.querySelectorAll('.search-clear').forEach((c) => c.setAttribute('aria-label', t('clearSearch')));
     document.querySelectorAll('#chips .chip').forEach((c) => {
@@ -2376,6 +2678,10 @@
     document.querySelectorAll('#wchips .chip').forEach((c) => {
       if (c.dataset.wg === 'recent' || c.dataset.wg === 'saved') return;
       c.textContent = t(WG_KEY[c.dataset.wg] || 'wgAll');
+    });
+    document.querySelectorAll('#achips .chip').forEach((c) => {
+      if (c.dataset.ag === 'recent' || c.dataset.ag === 'saved' || (c.dataset.ag || '').startsWith('lang:')) return;
+      c.textContent = t(AG_KEY[c.dataset.ag] || 'agAll');
     });
     syncRecentChips();
     syncSavedChips();
@@ -2399,11 +2705,22 @@
       if (oPop) oPop.textContent = t('sortWebPopular');
       if (oLat) oLat.textContent = t('sortWebLatest');
     }
+    const algoSortEl = $('#algoSort');
+    if (algoSortEl) {
+      algoSortEl.setAttribute('aria-label', t('sortLabel'));
+      const oFeat = algoSortEl.querySelector('option[value="featured"]');
+      const oPop = algoSortEl.querySelector('option[value="popular"]');
+      const oLat = algoSortEl.querySelector('option[value="latest"]');
+      if (oFeat) oFeat.textContent = t('sortFeatured');
+      if (oPop) oPop.textContent = t('sortAlgoPopular');
+      if (oLat) oLat.textContent = t('sortAlgoLatest');
+    }
     $('#footNote').textContent = t('footNote');
     const wt = $('#wipText'); if (wt) wt.textContent = t('wipNote');
     const wb = $('#wipBtn'); if (wb) wb.textContent = t('wipBtn');
     const ld = $('#loading'); if (ld) ld.textContent = t('loading');
     const wld = $('#webLoading'); if (wld) wld.textContent = t('loading');
+    const ald = $('#algoLoading'); if (ald && !ald.querySelector('.algo-empty')) ald.textContent = t('loading');
     const tld = $('#thinksLoading'); if (tld) tld.textContent = t('loading');
     const sp = $('#sponsorBtn .lbl'); if (sp) sp.textContent = { ko: '후원하기', zh: '赞助', ru: 'Поддержать', es: 'Patrocinar', pt: 'Apoiar' }[lang] || 'Sponsor';
     const af = $('#adminFootLink'); if (af) af.textContent = { ko: '관리자', zh: '管理', ru: 'Админ', es: 'Admin', pt: 'Admin' }[lang] || 'Admin';
@@ -2476,7 +2793,7 @@
       fetch('data/regional.json').then((r) => r.ok ? r.json() : {}).catch(() => ({})),
     ]);
 
-    let repos = null, repoData = null, lastLive = 0, appSort = 'featured', webSort = 'featured';
+    let repos = null, repoData = null, lastLive = 0, appSort = 'featured', webSort = 'featured', algoSort = 'featured';
 
     const applyHeader = () => {
       const title = loc(cfg, 'title') || 'Minary Studio';
@@ -2515,6 +2832,18 @@
         $('#meta').innerHTML = posts.length
           ? t('thinksMeta', posts.length, thinksData.generatedAt ? ago(thinksData.generatedAt) : '')
           : '';
+      } else if (activeTab === 'algorithms') {
+        document.title = `${title} · ${t('tabAlgorithms')}`;
+        $('#tagline').textContent = taglineText;
+        if (repos) {
+          const algoList = repos.filter(isAlgoApp);
+          const totalRuns = webCountsLoaded
+            ? fmtN(algoList.reduce((sum, r) => sum + (webCounts[r.name] || 0) + (dlCounts[r.name] || 0), 0))
+            : null;
+          $('#meta').innerHTML = t('algoMeta', algoList.length, totalRuns);
+        } else {
+          $('#meta').innerHTML = t('algoMeta', 0, null);
+        }
       } else if (activeTab === 'web') {
         document.title = `${title} · ${t('tabWeb')}`;
         $('#tagline').textContent = taglineText;
@@ -2531,7 +2860,7 @@
         document.title = headline ? `${title} · ${headline}` : title;
         $('#tagline').textContent = taglineText;
         if (repos && repoData) {
-          const nApps = repos.filter((r) => !isWebApp(r)).length;
+          const nApps = repos.filter(isDesktopApp).length;
           $('#meta').innerHTML = t('meta', nApps, repos.length, ago(repoData.generatedAt), lastLive, userOS !== 'other' ? osLabel(userOS) : '');
         } else {
           $('#meta').innerHTML = '';
@@ -2563,7 +2892,8 @@
         const ovs = cfg.overrides || {};
         repos = repos.filter((r) => isAllowed(r.name)).map((r) => {
           const o = ovs[r.name] || {};
-          const rawWeb = o.web || (o.tab === 'web' ? (o.homepage || r.homepage) : '');
+          const rawWeb = o.web || (o.tab === 'web' || o.tab === 'algorithms' ? (o.homepage || r.homepage) : '');
+          const installCmd = o.install || (Array.isArray(o.installCmds) ? (typeof o.installCmds[0] === 'string' ? o.installCmds[0] : o.installCmds[0]?.cmd) : '');
           return {
             ...r,
             displayName: o.displayName || r.displayName,
@@ -2572,6 +2902,8 @@
             web: rawWeb ? `${ROOT_URL}webapps/${slugOf(r.name)}/` : '',
             ...(rawWeb ? { webOrigin: rawWeb } : {}),
             tab: o.tab || undefined,
+            ...(installCmd ? { installCmd } : {}),
+            ...((o.usageEn || o.usageKo) ? { hasUsage: true } : {}),
             ...(o.version || r.version ? { version: o.version || r.version } : {}),
             ...i18nFields(o),
           };
@@ -2581,10 +2913,11 @@
       for (const a of cfg.apps || []) {
         if (!a.name || repos.some((r) => r.name.toLowerCase() === a.name.toLowerCase()) || !isAllowed(a.name)) continue;
         const rawWeb = a.web || '';
+        const installCmd = a.install || (Array.isArray(a.installCmds) ? (typeof a.installCmds[0] === 'string' ? a.installCmds[0] : a.installCmds[0]?.cmd) : '');
         repos.push({ name: a.name, displayName: a.displayName || a.name, description: a.description || '',
           url: a.url || rawWeb || '', homepage: a.homepage || rawWeb || '', web: rawWeb ? `${ROOT_URL}webapps/${slugOf(a.name)}/` : '', ...(rawWeb ? { webOrigin: rawWeb } : {}), tab: a.tab || undefined, language: a.language || null,
           repo: a.repo || null, topics: a.topics || [], stars: null, createdAt: a.created || null, pushedAt: a.updated || null, external: true,
-          icon: a.icon || null, screenshots: a.screenshots || [], release: null, ...(a.version ? { version: a.version } : {}), ...i18nFields(a) });
+          icon: a.icon || null, screenshots: a.screenshots || [], release: null, ...(installCmd ? { installCmd } : {}), ...((a.usageEn || a.usageKo) ? { hasUsage: true } : {}), ...(a.version ? { version: a.version } : {}), ...i18nFields(a) });
       }
       const orderIdx = new Map((cfg.order || []).map((n, i) => [String(n).toLowerCase(), i]));
       const sortApps = (list) => {
@@ -2615,6 +2948,20 @@
           return ia !== ib ? ia - ib : new Date(b.pushedAt || b.release?.publishedAt || 0) - new Date(a.pushedAt || a.release?.publishedAt || 0);
         });
       };
+      const sortAlgoApps = (list) => {
+        const arr = [...list];
+        if (algoSort === 'popular') {
+          return arr.sort((a, b) => ((webCounts[b.name] || 0) + (dlCounts[b.name] || 0)) - ((webCounts[a.name] || 0) + (dlCounts[a.name] || 0)) || new Date(b.release?.publishedAt || b.pushedAt || 0) - new Date(a.release?.publishedAt || a.pushedAt || 0));
+        }
+        if (algoSort === 'latest') {
+          return arr.sort((a, b) => new Date(b.release?.publishedAt || b.pushedAt || 0) - new Date(a.release?.publishedAt || a.pushedAt || 0));
+        }
+        return arr.sort((a, b) => {
+          const ia = orderIdx.has(a.name.toLowerCase()) ? orderIdx.get(a.name.toLowerCase()) : 1e9;
+          const ib = orderIdx.has(b.name.toLowerCase()) ? orderIdx.get(b.name.toLowerCase()) : 1e9;
+          return ia !== ib ? ia - ib : new Date(b.release?.publishedAt || b.pushedAt || 0) - new Date(a.release?.publishedAt || a.pushedAt || 0);
+        });
+      };
       const heroOsPill = $('#heroOsPill');
       const heroXtabBtn = $('#heroXtabBtn');
       const applyHeroStrip = () => {
@@ -2636,10 +2983,15 @@
             heroXtabBtn.textContent = t('heroWebCta', nWeb);
             heroXtabBtn.dataset.goTab = 'web';
           } else if (repos && activeTab === 'web') {
-            const nApps = repos.filter((r) => !isWebApp(r)).length;
+            const nApps = repos.filter(isDesktopApp).length;
             heroXtabBtn.hidden = !nApps;
             heroXtabBtn.textContent = t('heroAppsCta', nApps);
             heroXtabBtn.dataset.goTab = 'apps';
+          } else if (repos && activeTab === 'algorithms') {
+            const nWeb = repos.filter(isWebApp).length;
+            heroXtabBtn.hidden = !nWeb;
+            heroXtabBtn.textContent = t('heroWebCta', nWeb);
+            heroXtabBtn.dataset.goTab = 'web';
           } else {
             heroXtabBtn.hidden = true;
           }
@@ -2657,10 +3009,12 @@
       });
 
       syncSavedChips = () => {
-        const dlSet = repos ? new Set(repos.filter((r) => !isWebApp(r)).map((r) => r.name)) : null;
+        const dlSet = repos ? new Set(repos.filter(isDesktopApp).map((r) => r.name)) : null;
         const wSet = repos ? new Set(repos.filter(isWebApp).map((r) => r.name)) : null;
+        const agSet = repos ? new Set(repos.filter(isAlgoApp).map((r) => r.name)) : null;
         const nApps = dlSet ? [...savedSet].filter((x) => dlSet.has(x)).length : 0;
         const nWeb = wSet ? [...savedSet].filter((x) => wSet.has(x)).length : 0;
+        const nAlgo = agSet ? [...savedSet].filter((x) => agSet.has(x)).length : 0;
         const aSaved = $('#chips .chip[data-os="saved"]');
         if (aSaved) {
           aSaved.hidden = nApps === 0 && osFilter !== 'saved';
@@ -2670,6 +3024,11 @@
         if (wSaved) {
           wSaved.hidden = nWeb === 0 && webGroup !== 'saved';
           wSaved.textContent = '★ ' + t('savedChip') + (nWeb ? ` ${nWeb}` : '');
+        }
+        const agSaved = $('#achips .chip[data-ag="saved"]');
+        if (agSaved) {
+          agSaved.hidden = nAlgo === 0 && algoGroup !== 'saved';
+          agSaved.textContent = '★ ' + t('savedChip') + (nAlgo ? ` ${nAlgo}` : '');
         }
       };
 
@@ -2808,6 +3167,8 @@
         if (as) as.hidden = !as.innerHTML || osFilter !== 'all' || !!$('#q').value.trim();
         const ws = $('#webSpotlight');
         if (ws) ws.hidden = !ws.innerHTML || webGroup !== 'all' || !!($('#wq')?.value || '').trim();
+        const ags = $('#algoSpotlight');
+        if (ags) ags.hidden = !ags.innerHTML || algoGroup !== 'all' || !!($('#aq')?.value || '').trim();
       };
 
       document.addEventListener('click', (e) => {
@@ -2824,12 +3185,15 @@
       const render = (nLive) => {
         lastLive = nLive;
         recencyMap = computeRecency(repos);
-        const dlApps = sortApps(repos.filter((r) => !isWebApp(r)));
+        const dlApps = sortApps(repos.filter(isDesktopApp));
         const webApps = sortWebApps(repos.filter(isWebApp));
+        const algoApps = sortAlgoApps(repos.filter(isAlgoApp));
         recentCounts = {
           apps: dlApps.filter((r) => recencyMap.has(r.name)).length,
           web: webApps.filter((r) => recencyMap.has(r.name)).length,
+          algorithms: algoApps.filter((r) => recencyMap.has(r.name)).length,
         };
+        renderAlgoChips(algoApps);
         syncRecentChips();
         syncSavedChips();
         const cntEl = $('#cntApps');
@@ -2838,12 +3202,22 @@
         const cntW = $('#cntWeb');
         cntW.textContent = String(webApps.length);
         cntW.hidden = !webApps.length;
+        const cntAg = $('#cntAlgorithms');
+        if (cntAg) {
+          cntAg.textContent = String(algoApps.length);
+          cntAg.hidden = !algoApps.length;
+        }
         syncHeader();
         renderSpotlights(dlApps, webApps);
         $('#grid').innerHTML = dlApps.length ? dlApps.map(card).join('') : `<div class="state">${t('none')}</div>`;
         $('#webGrid').innerHTML = webApps.length ? webApps.map(card).join('') : `<div class="state">${t('noneWeb')}</div>`;
+        const agGrid = $('#algoGrid');
+        if (agGrid) agGrid.innerHTML = algoApps.length ? algoApps.map(card).join('') : emptyAlgoHtml();
+        const agToolbar = $('#panelAlgorithms .toolbar');
+        if (agToolbar) agToolbar.hidden = !algoApps.length;
         if (dlApps.length) applyFilter();
         if (webApps.length) applyWebFilter();
+        if (algoApps.length) applyAlgoFilter();
         paintStars();
         paintCounts();
       };
@@ -2886,11 +3260,11 @@
       onCountsLoaded = (kind) => {
         if (kind === 'web') syncHeader();
         if (repos) {
-          const dlApps = sortApps(repos.filter((r) => !isWebApp(r)));
+          const dlApps = sortApps(repos.filter(isDesktopApp));
           const webApps = sortWebApps(repos.filter(isWebApp));
           renderSpotlights(dlApps, webApps);
         }
-        if ((kind === 'dl' && appSort === 'popular') || (kind === 'web' && webSort === 'popular')) render(lastLive);
+        if ((kind === 'dl' && (appSort === 'popular' || algoSort === 'popular')) || (kind === 'web' && (webSort === 'popular' || algoSort === 'popular'))) render(lastLive);
       };
       loadCounts();
       rerender = () => { syncHeader(); render(lastLive); renderThinks(); paintAuth(); };
@@ -2911,6 +3285,10 @@
         webSort = e.target.value;
         render(lastLive);
       });
+      $('#algoSort')?.addEventListener('change', (e) => {
+        algoSort = e.target.value;
+        render(lastLive);
+      });
       $('#wq')?.addEventListener('input', applyWebFilter);
       $('#wchips')?.addEventListener('click', (e) => {
         const b = e.target.closest('.chip'); if (!b) return;
@@ -2918,6 +3296,14 @@
         document.querySelectorAll('#wchips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
         if (window.innerWidth <= 640) b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         applyWebFilter();
+      });
+      $('#aq')?.addEventListener('input', applyAlgoFilter);
+      $('#achips')?.addEventListener('click', (e) => {
+        const b = e.target.closest('.chip'); if (!b) return;
+        algoGroup = b.dataset.ag;
+        document.querySelectorAll('#achips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+        if (window.innerWidth <= 640) b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        applyAlgoFilter();
       });
     } catch (e) {
       const fail = () => {

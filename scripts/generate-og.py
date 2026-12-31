@@ -116,7 +116,14 @@ def slug_of(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", str(name).lower()).strip("-")
 
 
+def is_algo_app(r: dict, ov: dict) -> bool:
+    tab = r.get("tab") or ov.get("tab")
+    return tab == "algorithms"
+
+
 def is_web_app(r: dict, ov: dict) -> bool:
+    if is_algo_app(r, ov):
+        return False
     tab = r.get("tab") or ov.get("tab")
     if tab == "web":
         return True
@@ -186,6 +193,7 @@ def build_tasks(data: dict, cfg: dict) -> List[dict]:
         ov = {**app_map.get(name, {}), **overrides.get(name, {})}
         slug = slug_of(name)
         icon_url = r.get("icon") or ov.get("icon") or ""
+        algo_app = is_algo_app(r, ov)
         web_app = is_web_app(r, ov)
         oses = os_list_of(r)
 
@@ -194,7 +202,7 @@ def build_tasks(data: dict, cfg: dict) -> List[dict]:
             sub = app_subtitle(r, ov, lang)
             shot_url = pick_shot_url(r, lang)
             rel = f"og/app-{slug}-{lang}.png"
-            h = item_hash({
+            payload = {
                 "v": SCRIPT_VER,
                 "k": "app",
                 "lang": lang,
@@ -204,7 +212,10 @@ def build_tasks(data: dict, cfg: dict) -> List[dict]:
                 "shot": shot_url,
                 "web": web_app,
                 "oses": oses,
-            })
+            }
+            if algo_app:
+                payload["algo"] = True
+            h = item_hash(payload)
             tasks.append({
                 "kind": "app",
                 "rel": rel,
@@ -574,7 +585,10 @@ def render_app_card(r: dict, ov: dict, lang: str, logo_im, img_cache: dict):
     free_txt = "무료 · 회원가입 없음" if lang == "ko" else "100% Free · No Sign-up"
     px_end = draw_pill(draw, 56, 518, free_txt, pill_font, bg=(20, 58, 42), fg=(92, 224, 152), border=(42, 118, 82))
 
-    if is_web_app(r, ov):
+    if is_algo_app(r, ov):
+        mode_txt = "알고리즘 · 라이브러리 & 데모" if lang == "ko" else "Algorithm · Library & Demo"
+        draw_pill(draw, px_end + 12, 518, mode_txt, pill_font, bg=(38, 42, 96), fg=(182, 198, 255), border=(92, 114, 240))
+    elif is_web_app(r, ov):
         mode_txt = "브라우저 바로 실행" if lang == "ko" else "Try in Browser"
         draw_pill(draw, px_end + 12, 518, mode_txt, pill_font, bg=(30, 52, 108), fg=(146, 186, 255), border=(59, 108, 255))
     else:

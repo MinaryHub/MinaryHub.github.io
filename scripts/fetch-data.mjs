@@ -45,11 +45,15 @@ async function listRepos() {
 
 const SKIP_ASSET = /\.(sha256|sha512|sig|asc|blockmap|ya?ml|txt|json|cer|aab|nupkg)$|^releases(-[\w.-]+)?$|[-._]debug\.apk$|checksums?|sha\d+sums?/i;
 const BIN_EXT = /\.(?:apk|exe|msi|msixbundle|msix|appx|dmg|pkg|deb|rpm|AppImage|flatpak|snap|tar\.gz|tar\.xz|tar\.bz2|zip)$/i;
+const ALGO_SKIP_ASSET = /\.(sha256|sha512|sig|asc|blockmap|cer)$|^releases(-[\w.-]+)?$|[-._]debug\.apk$|checksums?|sha\d+sums?/i;
+const ALGO_BIN_EXT = /\.(?:tgz|whl|wasm|jar|crate|nupkg|h|hpp|js|mjs|cjs|d\.ts|py|rs|apk|exe|msi|msixbundle|msix|appx|dmg|pkg|deb|rpm|AppImage|flatpak|snap|tar\.gz|tar\.xz|tar\.bz2|zip)$/i;
 const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-function extractBodyAssets(repoName, rel, treeSizes = null) {
+function extractBodyAssets(repoName, rel, treeSizes = null, isAlgo = false) {
   const body = String(rel?.body || '');
   if (!body || !repoName) return [];
+  const skipRe = isAlgo ? ALGO_SKIP_ASSET : SKIP_ASSET;
+  const binRe = isAlgo ? ALGO_BIN_EXT : BIN_EXT;
   const orgRe = escRe(ORG);
   const repoRe = escRe(repoName);
   const patterns = [
@@ -67,7 +71,7 @@ function extractBodyAssets(repoName, rel, treeSizes = null) {
       let decodedPath = rawPath;
       try { decodedPath = decodeURIComponent(rawPath); } catch {}
       const name = decodedPath.split('/').pop() || '';
-      if (!name || !BIN_EXT.test(name) || SKIP_ASSET.test(name)) continue;
+      if (!name || !binRe.test(name) || skipRe.test(name)) continue;
       const key = name.toLowerCase();
       if (seen.has(key)) continue;
       seen.add(key);
@@ -254,9 +258,10 @@ async function changelogSections(name, branch, treePaths) {
   } catch { return {}; }
 }
 const PLAT_TAG = /^(v?\d+(?:\.\d+)+)-(?:windows|win|android|macos|mac|osx|linux|ios)$/i;
-function pickLatest(list) {
+function pickLatest(list, isAlgo = false) {
+  const skipRe = isAlgo ? ALGO_SKIP_ASSET : SKIP_ASSET;
   // 설치 파일이 붙은 정식 릴리스를 우선 (파일 없는 릴리스·빌드 중인 릴리스는 건너뜀)
-  const hasFiles = (x) => (x.assets || []).some((a) => !SKIP_ASSET.test(a.name));
+  const hasFiles = (x) => (x.assets || []).some((a) => !skipRe.test(a.name));
   const best = list.find((x) => !x.prerelease && hasFiles(x)) || list.find((x) => !x.prerelease) || list[0] || null;
   if (!best) return null;
   const m = String(best.tag_name || '').match(PLAT_TAG);
@@ -280,6 +285,151 @@ function pickLatest(list) {
   return { ...best, tag_name: baseTag, name: baseTag, assets };
 }
 
+function detectAlgoDemoSubdir(treePaths, o) {
+  if (typeof o?.demoSubdir === 'string') return o.demoSubdir.replace(/^\/+|\/+$/g, '');
+  if (!treePaths) return null;
+  const candidates = [
+    ['demo/index.html', 'demo'],
+    ['examples/demo/index.html', 'examples/demo'],
+    ['docs/index.html', 'docs'],
+    ['web_build/index.html', 'web_build'],
+    ['dist/index.html', 'dist'],
+  ];
+  for (const [file, dir] of candidates) {
+    if (treePaths.has(file)) return dir;
+  }
+  const hasBundler = ['vite.config.ts', 'vite.config.js', 'vite.config.mjs', 'next.config.js', 'next.config.mjs', 'webpack.config.js']
+    .some((f) => treePaths.has(f));
+  if (treePaths.has('index.html') && !hasBundler) return '';
+  return null;
+}
+
+function detectPkgLabel(cmd) {
+  const s = String(cmd || '').trim().toLowerCase();
+  if (/^npm\b/.test(s)) return 'npm';
+  if (/^pnpm\b/.test(s)) return 'pnpm';
+  if (/^yarn\b/.test(s)) return 'yarn';
+  if (/^bun\b/.test(s)) return 'bun';
+  if (/^pip3?\b/.test(s)) return 'pip';
+  if (/^uv\b/.test(s)) return 'uv';
+  if (/^cargo\b/.test(s)) return 'cargo';
+  if (/^go\b/.test(s)) return 'go';
+  if (/^dotnet\b/.test(s)) return 'dotnet';
+  if (/^vcpkg\b/.test(s)) return 'vcpkg';
+  if (/^conan\b/.test(s)) return 'conan';
+  return 'CLI';
+}
+
+const INSTALL_CMD_RE = /^(?:\$\s*)?((?:npm\s+(?:install|i)|pnpm\s+add|yarn\s+add|bun\s+add|pip3?\s+install|uv\s+add|cargo\s+add|go\s+get|dotnet\s+add\s+package|vcpkg\s+install|conan\s+install)\s+[^\n#]+)/i;
+
+function extractInstallCmds(md, o) {
+  if (Array.isArray(o?.installCmds) && o.installCmds.length) {
+    return o.installCmds
+      .filter((x) => x && (typeof x === 'string' || x.cmd))
+      .map((x) => (typeof x === 'string'
+        ? { label: detectPkgLabel(x), cmd: x.trim() }
+        : { label: String(x.label || detectPkgLabel(x.cmd)).trim(), cmd: String(x.cmd).trim() }))
+      .filter((x) => x.cmd)
+      .slice(0, 6);
+  }
+  if (typeof o?.install === 'string' && o.install.trim()) {
+    const cmd = o.install.trim();
+    return [{ label: detectPkgLabel(cmd), cmd }];
+  }
+  const src = String(md || '');
+  if (!src) return [];
+  const seen = new Set();
+  const out = [];
+  const fenceRe = /```[^\n]*\n([\s\S]*?)```/g;
+  let m;
+  while ((m = fenceRe.exec(src)) !== null && out.length < 4) {
+    for (const line of m[1].split(/\r?\n/)) {
+      const hit = line.trim().match(INSTALL_CMD_RE);
+      if (!hit) continue;
+      const cmd = hit[1].trim();
+      const key = cmd.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ label: detectPkgLabel(cmd), cmd });
+      if (out.length >= 4) break;
+    }
+  }
+  return out;
+}
+
+function cleanAlgoReadme(md, repoName, branch) {
+  let text = String(md || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim();
+  if (!text) return '';
+  const lines = text.split('\n');
+  let i = 0;
+  while (i < lines.length && !lines[i].trim()) i++;
+  if (i < lines.length && /^#\s+/.test(lines[i].trim())) {
+    i++;
+    while (i < lines.length) {
+      const t = lines[i].trim();
+      if (!t) { i++; continue; }
+      if (/^(?:!\[[^\]]*\]\([^)]*shields\.io[^)]*\)|\[!\[[^\]]*\]\([^)]*(?:shields\.io|badge|actions\/workflows)[^)]*\)\]\([^)]*\)|<img[^>]+shields\.io[^>]*>|\s)+$/i.test(t)) {
+        i++;
+        continue;
+      }
+      break;
+    }
+  }
+  text = lines.slice(i).join('\n').trim();
+  if (!repoName || !branch) return text;
+  const rawBase = `https://raw.githubusercontent.com/${ORG}/${repoName}/${branch}/`;
+  const blobBase = `https://github.com/${ORG}/${repoName}/blob/${branch}/`;
+  const resolveRel = (base, u) => {
+    const clean = String(u || '').trim().replace(/^\.\//, '');
+    if (!clean || /^(https?:|mailto:|#|data:)/i.test(clean)) return u;
+    return base + clean.replace(/^\/+/, '');
+  };
+  text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)([^)]*)\)/g, (_, alt, u, tail) => `![${alt}](${resolveRel(rawBase, u)}${tail})`);
+  text = text.replace(/(?<!!)\[([^\]]+)\]\(([^)\s]+)([^)]*)\)/g, (_, lbl, u, tail) => `[${lbl}](${resolveRel(blobBase, u)}${tail})`);
+  return text;
+}
+
+async function fetchRawFile(repoName, branch, filePath) {
+  try {
+    const res = await fetch(`https://raw.githubusercontent.com/${ORG}/${repoName}/${branch}/${filePath.split('/').map(encodeURIComponent).join('/')}`);
+    if (!res.ok) return '';
+    return await res.text();
+  } catch { return ''; }
+}
+
+async function collectAlgoDocs(repoName, branch, o, treePaths) {
+  const findPath = (cands) => {
+    if (!treePaths) return null;
+    const byLower = new Map([...treePaths].map((p) => [p.toLowerCase(), p]));
+    for (const c of cands) {
+      const hit = byLower.get(c.toLowerCase());
+      if (hit) return hit;
+    }
+    return null;
+  };
+  const basePath = findPath(['README.md', 'readme.md']);
+  const koPath = findPath(['README.ko.md', 'README_ko.md', 'docs/README.ko.md', 'README.kr.md']);
+  const enPath = findPath(['README.en.md', 'README_en.md', 'docs/README.en.md']);
+  const [baseMd, koMd, enMd] = await Promise.all([
+    basePath && !(o?.usageEn && o?.usageKo) ? fetchRawFile(repoName, branch, basePath) : '',
+    koPath && !o?.usageKo ? fetchRawFile(repoName, branch, koPath) : '',
+    enPath && !o?.usageEn ? fetchRawFile(repoName, branch, enPath) : '',
+  ]);
+  const cleanBase = cleanAlgoReadme(baseMd, repoName, branch);
+  const cleanKo = cleanAlgoReadme(koMd, repoName, branch);
+  const cleanEn = cleanAlgoReadme(enMd, repoName, branch);
+  const baseIsKo = /[\uAC00-\uD7A3]/.test(cleanBase.slice(0, 800));
+  const usageEn = String(o?.usageEn || cleanEn || (!baseIsKo ? cleanBase : '') || cleanBase || '').trim();
+  const usageKo = String(o?.usageKo || cleanKo || (baseIsKo ? cleanBase : '') || '').trim();
+  const installCmds = extractInstallCmds(usageEn || usageKo || cleanBase, o);
+  if (!installCmds.length && !usageEn && !usageKo) return null;
+  return {
+    installCmds,
+    ...(usageEn ? { usageEn } : {}),
+    ...(usageKo ? { usageKo } : {}),
+  };
+}
+
 const repos = (await listRepos()).filter(
   (r) =>
     !r.private &&
@@ -293,20 +443,23 @@ const repos = (await listRepos()).filter(
 const result = [];
 const downloads = [];   // 앱별·버전별 누적 다운로드 (GitHub 릴리스 파일의 download_count)
 const changelogs = {};  // 앱별 버전 변경 내용 (사전 렌더링 전용 data/changelogs.json)
+const algos = {};       // 알고리즘 탭용 설치 명령·사용법 마크다운 (사전 렌더링 전용 data/algos.json)
 for (const r of repos) {
   const o = overrides[r.name] || {};
+  const isAlgo = o.tab === 'algorithms';
+  const skipRe = isAlgo ? ALGO_SKIP_ASSET : SKIP_ASSET;
   const branch = o.branch || r.default_branch;
   const { _treePaths, _treeSizes, ...media } = await repoMedia({ ...r, default_branch: branch }, o);
   const all = (await releasesOf(r.name)).map((x) => {
-    const hasFiles = (x.assets || []).some((a) => !SKIP_ASSET.test(a.name));
+    const hasFiles = (x.assets || []).some((a) => !skipRe.test(a.name));
     if (hasFiles) return x;
-    const fallback = extractBodyAssets(r.name, x, _treeSizes);
+    const fallback = extractBodyAssets(r.name, x, _treeSizes, isAlgo);
     return fallback.length ? { ...x, assets: fallback } : x;
   });
-  const rel = pickLatest(all);
+  const rel = pickLatest(all, isAlgo);
   if (rel?.assets?.length) {
     for (const a of rel.assets) {
-      if (SKIP_ASSET.test(a.name) || a.size || !a.browser_download_url) continue;
+      if (skipRe.test(a.name) || a.size || !a.browser_download_url) continue;
       try {
         const head = await fetch(a.browser_download_url, { method: 'HEAD', redirect: 'follow' });
         const len = Number(head.headers.get('content-length') || 0);
@@ -316,7 +469,7 @@ for (const r of repos) {
   }
   const webVersion = !rel?.tag_name ? await detectWebVersion(`${ORG}/${r.name}`, o, _treePaths) : '';
   const versions = all.map((x) => {
-    const assets = (x.assets || []).filter((a) => !SKIP_ASSET.test(a.name))
+    const assets = (x.assets || []).filter((a) => !skipRe.test(a.name))
       .map((a) => ({ name: a.name, size: a.size, downloads: a.download_count || 0 }));
     return { tag: x.tag_name, name: x.name || x.tag_name, publishedAt: x.published_at, prerelease: !!x.prerelease,
       url: x.html_url, total: assets.reduce((n, a) => n + a.downloads, 0), assets };
@@ -338,6 +491,10 @@ for (const r of repos) {
     .filter((x) => x.body)
     .slice(0, 15);
   if (notes.length) changelogs[r.name] = notes;
+  const algoDoc = (isAlgo || o.usageEn || o.usageKo || o.install || o.installCmds)
+    ? await collectAlgoDocs(r.name, branch, o, _treePaths)
+    : null;
+  if (algoDoc) algos[r.name] = algoDoc;
   result.push({
     name: r.name,
     displayName: o.displayName || r.name,
@@ -345,11 +502,18 @@ for (const r of repos) {
     url: r.html_url,
     homepage: o.homepage || r.homepage || '',
     ...(() => {
-      const rawWeb = o.web || (o.tab === 'web' ? (o.homepage || r.homepage || '') : '');
-      return { web: rawWeb ? webappUrl(r.name) : '', ...(rawWeb ? { webOrigin: rawWeb } : {}) };
+      const rawWeb = o.web || (o.tab === 'web' || isAlgo ? (o.homepage || r.homepage || '') : '');
+      if (rawWeb) return { web: webappUrl(r.name), webOrigin: rawWeb };
+      const nativeDemoSubdir = isAlgo ? detectAlgoDemoSubdir(_treePaths, o) : null;
+      if (nativeDemoSubdir !== null) {
+        return { web: webappUrl(r.name), nativeDemoSubdir, ...(o.coi ? { coi: true } : {}) };
+      }
+      return { web: '' };
     })(),
     tab: o.tab || undefined,
     ...i18nFields(o),
+    ...(algoDoc?.installCmds?.[0]?.cmd ? { installCmd: algoDoc.installCmds[0].cmd } : {}),
+    ...((algoDoc?.usageEn || algoDoc?.usageKo) ? { hasUsage: true } : {}),
     ...(webVersion ? { version: webVersion } : {}),
     branch,
     category: o.category || undefined,   // schema.org applicationCategory (검색엔진용 앱 소개 페이지)
@@ -366,7 +530,7 @@ for (const r of repos) {
       publishedAt: rel.published_at,
       prerelease: rel.prerelease,
       assets: (rel.assets || [])
-        .filter((a) => !SKIP_ASSET.test(a.name))
+        .filter((a) => !skipRe.test(a.name))
         .map((a) => ({
           name: a.name,
           label: formatAssetLabel(r.name, rel.tag_name, a.name),
@@ -394,6 +558,18 @@ for (const a of config.apps || []) {
         .map((f) => f.download_url);
     }
   }
+  const extInstallCmds = extractInstallCmds(a.usageEn || a.usageKo || '', a);
+  const extUsageEn = String(a.usageEn || '').trim();
+  const extUsageKo = String(a.usageKo || '').trim();
+  if (a.tab === 'algorithms' || extInstallCmds.length || extUsageEn || extUsageKo) {
+    if (extInstallCmds.length || extUsageEn || extUsageKo) {
+      algos[a.name] = {
+        installCmds: extInstallCmds,
+        ...(extUsageEn ? { usageEn: extUsageEn } : {}),
+        ...(extUsageKo ? { usageKo: extUsageKo } : {}),
+      };
+    }
+  }
   result.push({
     name: a.name,
     displayName: a.displayName || a.name,
@@ -406,6 +582,8 @@ for (const a of config.apps || []) {
     })(),
     tab: a.tab || undefined,
     ...i18nFields(a),
+    ...(extInstallCmds[0]?.cmd ? { installCmd: extInstallCmds[0].cmd } : {}),
+    ...((extUsageEn || extUsageKo) ? { hasUsage: true } : {}),
     ...(extVersion ? { version: extVersion } : {}),
     repo: a.repo || null,
     category: a.category || undefined,
@@ -439,4 +617,6 @@ const DL_OUT = OUT.replace(/[^/]*$/, 'downloads.json');
 await writeFile(DL_OUT, JSON.stringify({ org: ORG, generatedAt, apps: downloads }, null, 2));
 const CL_OUT = OUT.replace(/[^/]*$/, 'changelogs.json');
 await writeFile(CL_OUT, JSON.stringify({ org: ORG, generatedAt, apps: changelogs }, null, 2));
-console.log(`✓ ${result.length} repos → ${OUT} (releases: ${result.filter((r) => r.release).length}), downloads → ${DL_OUT}, changelogs (${Object.keys(changelogs).length} apps) → ${CL_OUT}`);
+const ALGO_OUT = OUT.replace(/[^/]*$/, 'algos.json');
+await writeFile(ALGO_OUT, JSON.stringify({ org: ORG, generatedAt, apps: algos }, null, 2));
+console.log(`✓ ${result.length} repos → ${OUT} (releases: ${result.filter((r) => r.release).length}), downloads → ${DL_OUT}, changelogs (${Object.keys(changelogs).length} apps) → ${CL_OUT}, algos (${Object.keys(algos).length} apps) → ${ALGO_OUT}`);

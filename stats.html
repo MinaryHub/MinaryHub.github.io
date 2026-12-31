@@ -216,7 +216,7 @@
   <main id="main"><div class="state">불러오는 중…</div></main>
   <section class="panel" id="rel" style="margin-top:16px"><h2>앱 버전별 다운로드</h2><div class="state" style="padding:24px 0">불러오는 중…</div></section>
   <section class="panel" id="thinks" style="margin-top:16px" hidden><h2>Thinks 현황</h2></section>
-  <footer>모든 지표·표·버전별 다운로드·Thinks 현황은 상단에서 선택한 기간 기준으로만 표시됩니다. 방문자는 브라우저별 익명 ID로 셉니다(IP 미저장). 국가는 접속 IP로 서버가 판별한 값입니다. "사이트 다운로드 클릭"은 설치 파일 버튼을 누른 횟수, "웹 앱 실행"은 Web 탭 앱의 실행 버튼을 누른 횟수이며, 추이 막대에는 둘이 함께 표시됩니다. · <a href="./">Apps</a> · <a href="web/">웹</a> · <a href="thinks/">Thinks</a> · <a href="settings.html?view=apps">앱 공개 설정</a></footer>
+  <footer>모든 지표·표·버전별 다운로드·Thinks 현황은 상단에서 선택한 기간 기준으로만 표시됩니다. 방문자는 브라우저별 익명 ID로 셉니다(IP 미저장). 국가는 접속 IP로 서버가 판별한 값입니다. "사이트 다운로드 클릭"은 설치 파일 버튼을 누른 횟수, "웹 앱 실행"은 Web 탭 앱의 실행 버튼을 누른 횟수이며, 추이 막대에는 둘이 함께 표시됩니다. · <a href="./">Apps</a> · <a href="web/">웹</a> · <a href="algorithms/">알고리즘</a> · <a href="thinks/">Thinks</a> · <a href="settings.html?view=apps">앱 공개 설정</a></footer>
 </div>
 <script>
 (() => {
@@ -826,10 +826,13 @@
       <td>${chips || '<span class="zero">—</span>'}${files}</td></tr>`;
   }
 
-  // 웹 앱 줄: Web 탭의 모든 웹 앱(실행 0회 포함) + 목록에 없어도 웹 실행 클릭만 있는 앱
+  // 웹 앱 줄: Web 탭의 모든 웹 앱(실행 0회 포함) + 데모 실행 클릭이 있는 알고리즘/기타 앱
   function webAppRows(s) {
     const byApp = Object.fromEntries((s?.apps || []).map((a) => [a.app, a]));
-    const names = new Set([...Object.keys(meta).filter(isWebApp), ...(s?.apps || []).filter(isWebOnlyClick).map((a) => a.app)]);
+    const names = new Set([
+      ...Object.keys(meta).filter((n) => isWebApp(n) || (meta[n]?.hasWeb && webClicks(byApp[n]) > 0)),
+      ...(s?.apps || []).filter(isWebOnlyClick).map((a) => a.app),
+    ]);
     return [...names].map((n) => {
       const a = byApp[n];
       const runs = webClicks(a);
@@ -933,7 +936,11 @@
     ]);
     if (d.status === 'fulfilled') dl = d.value; else dlErr = d.reason;
     if (r.status === 'fulfilled') meta = Object.fromEntries((r.value.repos || []).map((x) =>
-      [x.name, { displayName: x.displayNameKo || x.displayName || x.name, isWeb: x.tab === 'web' ? true : x.tab === 'apps' ? false : !!x.web && !(x.release?.assets?.length) }]));
+      [x.name, {
+        displayName: x.displayNameKo || x.displayName || x.name,
+        hasWeb: Boolean(x.web),
+        isWeb: x.tab === 'algorithms' ? false : x.tab === 'web' ? true : x.tab === 'apps' ? false : !!x.web && !(x.release?.assets?.length),
+      }]));
     if (th.status === 'fulfilled') thinks = th.value;
     renderThinks();
     if (cur) renderMain(cur, curDays);   // 표시 이름·웹 앱 목록까지 맞춰 위쪽을 다시 그린다

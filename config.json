@@ -75,6 +75,7 @@
     "netpulse-globe-3d",
     "NetworkScanner",
     "origami-3d-studio",
+    "panelcraft-ai",
     "realpolitik-globe",
     "relativity-cosmos",
     "RobotEmulator",
@@ -2714,6 +2715,10 @@
           "a": "출발지 1곳에서 전체 지점 거리표가 필요하면 APEX-SSSP(준비 0초), 실시간 교통·장애물이 바뀌는 동적 지도 P2P 길찾기에는 APEX-BiSP(준비 0초, 최대 130.4배), 동일 지도에서 수만 건을 처리하는 내비게이션 서버에는 APEX-BiALT+(등대 8개 약 0.6초 준비, 0.972ms 응답)를 권장합니다."
         }
       ]
+    },
+    "global-topic-pulse-3d": {
+      "tab": "web",
+      "web": "https://global-topic-pulse-3d.vercel.app"
     }
   },
   "adminGoogle": {

@@ -2673,7 +2673,47 @@
       "icon": "icons/cosmic-scale-3d.webp"
     },
     "apex-sp": {
-      "tab": "algorithms"
+      "tab": "algorithms",
+      "displayName": "APEX-SP",
+      "displayNameEn": "APEX-SP",
+      "displayNameKo": "APEX-SP",
+      "category": "DeveloperApplication",
+      "subtitleEn": "Ultra-Fast 100% Exact Shortest-Path Engine & Visual Simulator (Up to 130x Faster)",
+      "subtitleKo": "249칸 거리 사서함 · 99.9% 무정렬 안전구역 기반 초고속 100% 정확 최단 경로 엔진 & 시뮬레이터",
+      "descriptionEn": "Next-generation shortest-path library (C++20 single-header, C99 FFI, Python SDK) and zero-dependency interactive web simulator that computes 100% exact shortest paths on non-negative IEEE-754 double graphs up to 36x–130x faster without heap sorting.",
+      "descriptionKo": "내비게이션·게임·물류·통신망에서 오차 0%(100% Exact, IEEE-754 실수 가중치)로 가장 빠른 길을 최대 36~130배 빠르게 계산하는 차세대 최단 경로 라이브러리(C++20 단일 헤더 · C99 FFI · Python SDK) 및 실시간 인터랙티브 웹 시뮬레이터.",
+      "featuresEn": [
+        "249 Distance Mailboxes (4-Bit Nibble XOR-Radix) — Buckets IEEE-754 double distances without precision loss and pops the closest frontier bucket in O(1) CPU bit operations instead of Ω(n log n) heap re-sorting.",
+        "Safe-Zone Batch Settlement (99.9% Sort-Free) — Settles 99.9% of vertices within the causal safe-window in batches with zero sorting and 0% error vs Dijkstra.",
+        "Bidirectional + 8-Landmark Register Tunneling — Expands from start and target simultaneously and streams directly through CPU registers, bypassing the queue for 69.7% of nodes (0.972 ms / 36.2x on 202.5K-node urban grids; up to 130.4x on large networks).",
+        "3 Engines + Interactive Web Simulator — Includes APEX-SSSP, zero-prep APEX-BiSP, sub-millisecond APEX-BiALT+ Router, C++20 single-header, C99 ABI, Python wheel, and side-by-side browser visualizer vs Dijkstra, A*, and STOC 2025 BMSSP."
+      ],
+      "featuresKo": [
+        "249칸 거리 사서함 (4-Bit Nibble XOR-Radix) — 수만 개 후보를 매번 줄 세우지 않고 IEEE-754 실수 거리를 249개 사서함에 분류해 CPU 비트 연산 O(1)로 즉시 추출.",
+        "99.9% 무정렬 안전구역 일괄 확정 (Causal Safe-Window) — 최소 도로 가중치 이내 후보들의 순서 불변성을 이용해 정점의 99.9%를 정렬 없이 일괄 확정하면서도 다익스트라 대비 오차 0% 보장.",
+        "양방향 탐색 + 8개 등대 레지스터 직통 터널링 — 출발·목적지 동시 탐색과 8개 랜드마크 유도로 대기열의 69.7%를 생략, 20만 교차로 도심망 평균 0.972 ms(36.2배)·대형망 최대 130.4배 가속.",
+        "3종 엔진 & 실시간 웹 시뮬레이터 — APEX-SSSP · 무전처리 APEX-BiSP · 초고속 APEX-BiALT+ 라우터와 C++20 단일 헤더·C99 FFI·Python 패키지 및 다익스트라·A*·STOC 2025 비교 시뮬레이터 제공."
+      ],
+      "faqEn": [
+        {
+          "q": "Does APEX-SP guarantee 100% exact shortest-path distances?",
+          "a": "Yes. Unlike heuristic approximations, APEX-SP guarantees mathematically exact shortest paths matching Dijkstra with zero error across arbitrary non-negative IEEE-754 double edge weights, verified across 124 torture graphs and 200 P2P audits."
+        },
+        {
+          "q": "Which engine should I choose: APEX-SSSP, APEX-BiSP, or APEX-BiALT+?",
+          "a": "Use APEX-SSSP for one-to-all distance tables (0s prep), APEX-BiSP for dynamic maps with changing traffic or obstacles (0s prep, up to 130.4x faster), and APEX-BiALT+ for high-throughput navigation servers on static road networks (~0.6s 8-landmark prep, 0.972 ms queries)."
+        }
+      ],
+      "faqKo": [
+        {
+          "q": "근사치가 아니라 다익스트라와 100% 동일한 정확한 최단 경로를 보장하나요?",
+          "a": "네. 휴리스틱 근사가 아닌 인과 안전구역(Causal Safe-Window) 정리에 기반해 임의의 비음수 실수(IEEE-754 double) 가중치 그래프에서 다익스트라와 오차 0%로 100% 일치하는 최단 경로를 보장합니다."
+        },
+        {
+          "q": "APEX-SSSP, APEX-BiSP, APEX-BiALT+ 중 어떤 엔진을 선택하면 되나요?",
+          "a": "출발지 1곳에서 전체 지점 거리표가 필요하면 APEX-SSSP(준비 0초), 실시간 교통·장애물이 바뀌는 동적 지도 P2P 길찾기에는 APEX-BiSP(준비 0초, 최대 130.4배), 동일 지도에서 수만 건을 처리하는 내비게이션 서버에는 APEX-BiALT+(등대 8개 약 0.6초 준비, 0.972ms 응답)를 권장합니다."
+        }
+      ]
     }
   },
   "adminGoogle": {

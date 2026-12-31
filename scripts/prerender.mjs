@@ -1071,6 +1071,8 @@ const APP_CSS = `
   .demo-stage.is-fs .demo-frame-wrap { flex: 1; aspect-ratio: auto; min-height: 0; height: auto; }
   .demo-frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; background: #0b0e18; }
   .algo-usage { max-width: 820px; }
+  .algo-usage .prose img { cursor: default; }
+  .algo-usage .prose td img { margin: 4px auto; width: 100%; min-width: 180px; }
   .algo-usage .code-blk { margin: 1.25em 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-2); }
   .algo-usage .code-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px;
     border-bottom: 1px solid var(--border); font: 600 11.5px "JetBrains Mono", monospace; color: var(--muted);
@@ -1770,6 +1772,7 @@ function renderAlgoInline(raw) {
   };
   let s = esc(raw);
   s = s.replace(/`([^`\n]+)`/g, (_, c) => hold(`<code>${c}</code>`));
+  s = s.replace(/\\([\\`*_{}[\]()#+\-.!|])/g, (_, ch) => hold(ch));
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, (_, alt, url) => {
     const su = safeAlgoUrl(url.replace(/&amp;/g, '&'));
     return su ? hold(`<img src="${esc(su)}" alt="${alt}" loading="lazy">`) : alt;
@@ -1784,11 +1787,16 @@ function renderAlgoInline(raw) {
   s = s.replace(/__([^_]+)__/g, '<strong>$1</strong>');
   s = s.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
   s = s.replace(/~~([^~]+)~~/g, '<s>$1</s>');
-  return s.replace(/\x00A(\d+)\x00/g, (_, i) => tokens[Number(i)]);
+  for (let pass = 0; pass < 4 && /\x00A\d+\x00/.test(s); pass++) {
+    s = s.replace(/\x00A(\d+)\x00/g, (_, idx) => tokens[Number(idx)]);
+  }
+  return s;
 }
 
 function renderAlgoMd(md, copyLbl = 'Copy') {
   const lines = String(md || '').replace(/\r\n?/g, '\n').split('\n');
+  const isTableSep = (ln) => /^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)+\|?\s*$/.test(ln || '');
+  const splitRow = (r) => r.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.replace(/\\\|/g, '|').trim());
   const out = [];
   let i = 0;
   while (i < lines.length) {
@@ -1825,17 +1833,22 @@ function renderAlgoMd(md, copyLbl = 'Copy') {
       out.push(`<blockquote>${renderAlgoMd(qLines.join('\n'), copyLbl)}</blockquote>`);
       continue;
     }
-    if (line.includes('|') && i + 1 < lines.length && /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i + 1])) {
-      const splitRow = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+    if (line.includes('|') && i + 1 < lines.length && isTableSep(lines[i + 1])) {
       const head = splitRow(line);
+      const aligns = splitRow(lines[i + 1]).map((cell) => {
+        const s = cell.trim();
+        if (/^:-+:$/.test(s)) return ' style="text-align:center"';
+        if (/^-+:$/.test(s)) return ' style="text-align:right"';
+        return '';
+      });
       i += 2;
       const bodyRows = [];
       while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
         bodyRows.push(splitRow(lines[i]));
         i++;
       }
-      const thead = `<thead><tr>${head.map((c) => `<th>${renderAlgoInline(c)}</th>`).join('')}</tr></thead>`;
-      const tbody = `<tbody>${bodyRows.map((r) => `<tr>${r.map((c) => `<td>${renderAlgoInline(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+      const thead = `<thead><tr>${head.map((c, ci) => `<th${aligns[ci] || ''}>${renderAlgoInline(c)}</th>`).join('')}</tr></thead>`;
+      const tbody = `<tbody>${bodyRows.map((r) => `<tr>${r.map((c, ci) => `<td${aligns[ci] || ''}>${renderAlgoInline(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
       out.push(`<div class="tbl-wrap"><table>${thead}${tbody}</table></div>`);
       continue;
     }
@@ -1866,7 +1879,8 @@ function renderAlgoMd(md, copyLbl = 'Copy') {
       !/^\s*>\s?/.test(lines[i]) &&
       !/^\s*[-*+]\s+/.test(lines[i]) &&
       !/^\s*\d+\.\s+/.test(lines[i]) &&
-      !/^\s*(?:[-*_]\s*){3,}$/.test(lines[i])
+      !/^\s*(?:[-*_]\s*){3,}$/.test(lines[i]) &&
+      !(i + 1 < lines.length && lines[i].includes('|') && isTableSep(lines[i + 1]))
     ) {
       pLines.push(lines[i]);
       i++;

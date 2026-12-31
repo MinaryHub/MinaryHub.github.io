@@ -149,7 +149,7 @@ async function detectWebVersion(repoFull, o, treePaths) {
 // 아이콘·스크린샷: config.overrides → 이 사이트의 screenshots/<저장소>/ → 앱 저장소의 screenshots/, docs/images/ 등
 const IMG = /\.(png|jpe?g|webp|gif)$/i;
 const SHOT_PATH = /(^|\/)(screenshots?|docs\/(images|img|screenshots?)|\.github\/screenshots?)\/[^/]+$|(^|\/)screenshot[^/]*$/i;
-const ICON_GUESS = [/(^|\/)(app[_-]?)?icon(-?(512|256)(x(512|256))?)?\.png$/i, /(^|\/)(app[_-]?)?icon([_-]?(512|256)(x(512|256))?)?\.png$/i, /(^|\/)[\w-]+-icon-(512|256)\.png$/i, /(^|\/)logo\.png$/i, /targetsize-256_altform-unplated\.png$/i, /Square310x310Logo\.png$/i, /(^|\/)apple-touch-icon\.png$/i, /mipmap-xxxhdpi\/ic_launcher\.png$/i];
+const ICON_GUESS = [/(^|\/)(app[_-]?)?icon(-?(512|256)(x(512|256))?)?\.png$/i, /(^|\/)(app[_-]?)?icon([_-]?(512|256)(x(512|256))?)?\.png$/i, /(^|\/)(app[_-]?)?icon([_-]?(rounded[_-]?)?(1024|512|256)(x(1024|512|256))?)?\.png$/i, /(^|\/)[\w-]+-icon-(512|256)\.png$/i, /(^|\/)logo\.png$/i, /targetsize-256_altform-unplated\.png$/i, /Square310x310Logo\.png$/i, /(^|\/)apple-touch-icon\.png$/i, /mipmap-xxxhdpi\/ic_launcher\.png$/i];
 // 언어별 표시 이름·부제·설명 (displayNameEn, subtitleKo, descriptionKo …) — 페이지의 한/영 전환 및 SEO에서 사용
 // (featuresEn / featuresKo: 앱 소개 페이지의 '주요 기능' 목록, faqEn / faqKo: 자주 묻는 질문)
 const i18nFields = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => /^(displayName|subtitle|description|features|faq)(En|Ko)$/.test(k)));
@@ -360,33 +360,67 @@ function extractInstallCmds(md, o) {
 function cleanAlgoReadme(md, repoName, branch) {
   let text = String(md || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim();
   if (!text) return '';
-  const lines = text.split('\n');
-  let i = 0;
-  while (i < lines.length && !lines[i].trim()) i++;
-  if (i < lines.length && /^#\s+/.test(lines[i].trim())) {
-    i++;
-    while (i < lines.length) {
-      const t = lines[i].trim();
-      if (!t) { i++; continue; }
-      if (/^(?:!\[[^\]]*\]\([^)]*shields\.io[^)]*\)|\[!\[[^\]]*\]\([^)]*(?:shields\.io|badge|actions\/workflows)[^)]*\)\]\([^)]*\)|<img[^>]+shields\.io[^>]*>|\s)+$/i.test(t)) {
-        i++;
-        continue;
-      }
-      break;
+
+  // Strip a leading centered hero <p>...</p> or <div>...</div> block before the top # Title heading (within first 20 lines)
+  const preLines = text.split('\n');
+  const h1Idx = preLines.slice(0, 20).findIndex((l) => /^#\s+/.test(l.trim()));
+  if (h1Idx >= 0) {
+    const before = preLines.slice(0, h1Idx).join('\n').trim();
+    if (!before || /^(?:<(?:p|div|center)\b[^>]*>[\s\S]*?<\/(?:p|div|center)>\s*)+$/i.test(before)) {
+      text = preLines.slice(h1Idx + 1).join('\n');
     }
   }
-  text = lines.slice(i).join('\n').trim();
-  if (!repoName || !branch) return text;
-  const rawBase = `https://raw.githubusercontent.com/${ORG}/${repoName}/${branch}/`;
-  const blobBase = `https://github.com/${ORG}/${repoName}/blob/${branch}/`;
+
+  const rawBase = repoName && branch ? `https://raw.githubusercontent.com/${ORG}/${repoName}/${branch}/` : '';
+  const blobBase = repoName && branch ? `https://github.com/${ORG}/${repoName}/blob/${branch}/` : '';
+  const treeBase = repoName && branch ? `https://github.com/${ORG}/${repoName}/tree/${branch}/` : '';
   const resolveRel = (base, u) => {
     const clean = String(u || '').trim().replace(/^\.\//, '');
-    if (!clean || /^(https?:|mailto:|#|data:)/i.test(clean)) return u;
+    if (!base || !clean || /^(https?:|mailto:|#|data:)/i.test(clean)) return u;
     return base + clean.replace(/^\/+/, '');
   };
-  text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)([^)]*)\)/g, (_, alt, u, tail) => `![${alt}](${resolveRel(rawBase, u)}${tail})`);
-  text = text.replace(/(?<!!)\[([^\]]+)\]\(([^)\s]+)([^)]*)\)/g, (_, lbl, u, tail) => `[${lbl}](${resolveRel(blobBase, u)}${tail})`);
-  return text;
+
+  const BADGE_LINE_RE = /^(?:!\[[^\]]*\]\([^)]*(?:shields\.io|badgen\.net|codecov|actions\/workflows)[^)]*\)|\[!\[[^\]]*\]\([^)]*(?:shields\.io|badgen\.net|badge|codecov|actions\/workflows)[^)]*\)\]\([^)]*\)|<img[^>]+(?:shields\.io|badgen\.net)[^>]*>|\s)+$/i;
+
+  const segments = text.split(/(```[\s\S]*?```)/g);
+  for (let si = 0; si < segments.length; si += 2) {
+    let seg = segments[si];
+    // Convert raw HTML <img> tags into Markdown images (skip badges and small app icons width <= 160)
+    seg = seg.replace(/<img\b([^>]*?)\/?>/gi, (_, attrs) => {
+      const srcM = attrs.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+      if (!srcM) return '';
+      const src = srcM[1].trim();
+      if (/shields\.io|badgen\.net|badge|codecov|actions\/workflows/i.test(src)) return '';
+      const wM = attrs.match(/\bwidth\s*=\s*["']?(\d+)/i);
+      const w = wM ? Number(wM[1]) : 0;
+      if (/app[_-]?icon/i.test(src) && w > 0 && w <= 160) return '';
+      const altM = attrs.match(/\balt\s*=\s*["']([^"']*)["']/i);
+      const alt = altM ? altM[1].trim() : '';
+      return `![${alt}](${src})`;
+    });
+    // Strip layout-only HTML wrapper tags so raw tags never leak as escaped text
+    seg = seg.replace(/<\/?(?:p|div|center)(?:\s[^>]*)?>/gi, '');
+    seg = seg.replace(/<br\s*\/?>/gi, '\n');
+    // Remove badge-only lines
+    seg = seg
+      .split('\n')
+      .filter((ln) => !BADGE_LINE_RE.test(ln.trim()))
+      .join('\n');
+    // Resolve relative Markdown images and links
+    if (rawBase) {
+      seg = seg.replace(/!\[([^\]]*)\]\(([^)\s]+)([^)]*)\)/g, (_, alt, u, tail) => `![${alt}](${resolveRel(rawBase, u)}${tail})`);
+      seg = seg.replace(/(?<!!)\[([^\]]+)\]\(([^)\s]+)([^)]*)\)/g, (_, lbl, u, tail) => {
+        const isDir = /\/$/.test(u.trim());
+        return `[${lbl}](${resolveRel(isDir ? treeBase : blobBase, u)}${tail})`;
+      });
+    }
+    segments[si] = seg;
+  }
+
+  return segments
+    .join('')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 async function fetchRawFile(repoName, branch, filePath) {

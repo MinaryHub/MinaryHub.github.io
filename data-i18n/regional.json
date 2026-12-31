@@ -2505,6 +2505,24 @@
         "subtitle": "Simulador 3D em tempo real de geopolítica e grande estratégia (236 países)",
         "description": "Escolha entre 236 países reais e gerencie macroeconomia, orçamento, aprovação popular, diplomacia, espionagem e estratégia militar em um globo 3D em tempo real."
       }
+    },
+    "apex-sp": {
+      "zh": {
+        "subtitle": "最高提速 130 倍的 100% 精确最短路径引擎与可视化模拟器",
+        "description": "无需堆排序即可在非负实数权重图上实现 0 误差（100% 精确）最短路径计算的下一代算法库（C++20 单头文件 · C99 FFI · Python SDK）与零依赖交互式网页模拟器。"
+      },
+      "ru": {
+        "subtitle": "Точный (100%) движок поиска кратчайшего пути до 130x быстрее и веб-симулятор",
+        "description": "Библиотека нового поколения (C++20 single-header, C99 FFI, Python SDK) и интерактивный веб-симулятор для 100% точного поиска кратчайших путей на графах с вещественными весами без сортировки в куче."
+      },
+      "es": {
+        "subtitle": "Motor de ruta más corta 100% exacto hasta 130x más rápido y simulador visual",
+        "description": "Librería de próxima generación (C++20 single-header, C99 FFI, Python SDK) y simulador web interactivo sin dependencias que calcula rutas más cortas 100% exactas sin ordenamiento en heap."
+      },
+      "pt": {
+        "subtitle": "Motor de caminho mínimo 100% exato até 130x mais rápido e simulador visual",
+        "description": "Biblioteca de nova geração (C++20 single-header, C99 FFI, Python SDK) e simulador web interativo sem dependências que calcula caminhos mínimos 100% exatos sem ordenação em heap."
+      }
     }
   }
 }

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256" fill="none">
+  <defs>
+    <linearGradient id="ms-wave" x1="14" y1="12" x2="112" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a3e635"/>
+      <stop offset="46%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="ms-stem" x1="50" y1="36" x2="88" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <linearGradient id="ms-leaf-a" x1="0" y1="-30" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#84cc16"/>
+      <stop offset="100%" stop-color="#16a34a"/>
+    </linearGradient>
+    <linearGradient id="ms-leaf-b" x1="0" y1="-30" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <!-- Sculpted C-crescent water wave -->
+  <path d="M68 9 C31 8 7 34 7 68 C7 102 34 121 68 120 C91 119 109 106 119 86 C106 100 88 107 67 106 C45 105 27 93 21 74 C17 60 19 41 32 27 C42 17 55 11 68 9 Z" fill="url(#ms-wave)"/>
+  <path d="M16 93 C28 82 47 83 64 93 C76 100 88 103 102 99 C86 111 66 117 45 113 C31 110 21 102 16 93 Z" fill="#0f766e"/>
+  <path d="M26 95 C38 89 51 90 65 97 C51 93 38 92 26 95 Z" fill="#5eead4" opacity="0.65"/>
+  <!-- 3 graceful tapered stems -->
+  <path d="M74 103 C70 84 74 62 82 44 Q84 43 86 45 C79 63 76 84 80 103 Z" fill="url(#ms-stem)"/>
+  <path d="M74 101 C68 83 60 69 49 58 Q50 56 52 57 C65 67 73 82 78 100 Z" fill="url(#ms-stem)"/>
+  <path d="M79 102 C82 88 89 80 98 75 Q100 75 100 78 C91 83 86 90 83 102 Z" fill="url(#ms-stem)"/>
+  <!-- Center crown: 3 botanical Minari leaflets -->
+  <g transform="translate(84 46) rotate(14) scale(1.06)">
+    <path d="M 0 0 C -3.8 -3.2 -8.6 -6.2 -11.4 -12.6 C -13.0 -16.2 -9.8 -19.2 -6.0 -16.2 C -6.8 -22.2 -3.6 -28.0 0 -29.8 C 3.6 -28.0 6.8 -22.2 6.0 -16.2 C 9.8 -19.2 13.0 -16.2 11.4 -12.6 C 8.6 -6.2 3.8 -3.2 0 0 Z" fill="url(#ms-leaf-a)"/>
+    <path d="M 0 -2.5 L 0 -20.5" stroke="#dcfce7" stroke-width="1.35" stroke-linecap="round" opacity="0.45"/>
+  </g>
+  <g transform="translate(79 51) rotate(-36) scale(0.88)">
+    <path d="M 0 0 C -3.8 -3.2 -8.6 -6.2 -11.4 -12.6 C -13.0 -16.2 -9.8 -19.2 -6.0 -16.2 C -6.8 -22.2 -3.6 -28.0 0 -29.8 C 3.6 -28.0 6.8 -22.2 6.0 -16.2 C 9.8 -19.2 13.0 -16.2 11.4 -12.6 C 8.6 -6.2 3.8 -3.2 0 0 Z" fill="url(#ms-leaf-b)"/>
+    <path d="M 0 -2.5 L 0 -20.5" stroke="#dcfce7" stroke-width="1.35" stroke-linecap="round" opacity="0.45"/>
+  </g>
+  <g transform="translate(86 51) rotate(62) scale(0.92)">
+    <path d="M 0 0 C -3.8 -3.2 -8.6 -6.2 -11.4 -12.6 C -13.0 -16.2 -9.8 -19.2 -6.0 -16.2 C -6.8 -22.2 -3.6 -28.0 0 -29.8 C 3.6 -28.0 6.8 -22.2 6.0 -16.2 C 9.8 -19.2 13.0 -16.2 11.4 -12.6 C 8.6 -6.2 3.8 -3.2 0 0 Z" fill="url(#ms-leaf-a)"/>
+    <path d="M 0 -2.5 L 0 -20.5" stroke="#dcfce7" stroke-width="1.35" stroke-linecap="round" opacity="0.45"/>
+  </g>
+  <!-- Left branch: 3 botanical Minari leaflets -->
+  <g transform="translate(51 59) rotate(-52) scale(0.90)">
+    <path d="M 0 0 C -3.8 -3.2 -8.6 -6.2 -11.4 -12.6 C -13.0 -16.2 -9.8 -19.2 -6.0 -16.2 C -6.8 -22.2 -3.6 -28.0 0 -29.8 C 3.6 -28.0 6.8 -22.2 6.0 -16.2 C 9.8 -19.2 13.0 -16.2 11.4 -12.6 C 8.6 -6.2 3.8 -3.2 0 0 Z" fill="url(#ms-leaf-b)"/>
+    <path d="M 0 -2.5 L 0 -20.5" stroke="#dcfce7" stroke-width="1.35" stroke-linecap="round" opacity="0.45"/>
+  </g>
+  <g transform="translate(56 59) rotate(-6) scale(0.78)">
+    <path d="M 0 0 C -3.8 -3.2 -8.6 -6.2 -11.4 -12.6 C -13.0 -16.2 -9.8 -19.2 -6.0 -16.2 C -6.8 -22.2 -3.6 -28.0 0 -29.8 C 3.6 -28.0 6.8 -22.2 6.0 -16.2 C 9.8 -19.2 13.0 -16.2 11.4 -12.6 C 8.6 -6.2 3.8 -3.2 0 0 Z" fill="url(#ms-leaf-a)"/>
+    <path d="M 0 -2.5 L 0 -20.5" stroke="#dcfce7" stroke-width="1.35" stroke-linecap="round" opacity="0.45"/>
+  </g>
+  <g transform="translate(55 65) rotate(-104) scale(0.76)">
+    <path d="M 0 0 C -3.8 -3.2 -8.6 -6.2 -11.4 -12.6 C -13.0 -16.2 -9.8 -19.2 -6.0 -16.2 C -6.8 -22.2 -3.6 -28.0 0 -29.8 C 3.6 -28.0 6.8 -22.2 6.0 -16.2 C 9.8 -19.2 13.0 -16.2 11.4 -12.6 C 8.6 -6.2 3.8 -3.2 0 0 Z" fill="url(#ms-leaf-b)"/>
+    <path d="M 0 -2.5 L 0 -20.5" stroke="#dcfce7" stroke-width="1.35" stroke-linecap="round" opacity="0.45"/>
+  </g>
+  <!-- Lower-right branch: 2 botanical Minari leaflets -->
+  <g transform="translate(97 77) rotate(22) scale(0.70)">
+    <path d="M 0 0 C -3.8 -3.2 -8.6 -6.2 -11.4 -12.6 C -13.0 -16.2 -9.8 -19.2 -6.0 -16.2 C -6.8 -22.2 -3.6 -28.0 0 -29.8 C 3.6 -28.0 6.8 -22.2 6.0 -16.2 C 9.8 -19.2 13.0 -16.2 11.4 -12.6 C 8.6 -6.2 3.8 -3.2 0 0 Z" fill="url(#ms-leaf-a)"/>
+    <path d="M 0 -2.5 L 0 -20.5" stroke="#dcfce7" stroke-width="1.35" stroke-linecap="round" opacity="0.45"/>
+  </g>
+  <g transform="translate(99 79) rotate(78) scale(0.76)">
+    <path d="M 0 0 C -3.8 -3.2 -8.6 -6.2 -11.4 -12.6 C -13.0 -16.2 -9.8 -19.2 -6.0 -16.2 C -6.8 -22.2 -3.6 -28.0 0 -29.8 C 3.6 -28.0 6.8 -22.2 6.0 -16.2 C 9.8 -19.2 13.0 -16.2 11.4 -12.6 C 8.6 -6.2 3.8 -3.2 0 0 Z" fill="url(#ms-leaf-b)"/>
+    <path d="M 0 -2.5 L 0 -20.5" stroke="#dcfce7" stroke-width="1.35" stroke-linecap="round" opacity="0.45"/>
+  </g>
+</svg>

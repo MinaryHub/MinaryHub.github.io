@@ -546,7 +546,7 @@ const T = {
   },
 };
 
-// Google asks for an organization logo of at least 112 px: logo.webp is 96 px, so the 180 px icon stands in
+// Google asks for an organization logo of at least 112 px: apple-touch-icon.png (180 px PNG) provides an opaque high-res icon alongside logo.webp (256 px)
 const org = { '@type': 'Organization', '@id': siteUrl + '#org', name: title, alternateName: cfg.alternateNames || undefined, url: siteUrl, logo: siteUrl + 'apple-touch-icon.png', sameAs: ['https://github.com/MinaryHub'] };
 // name / alternateName feed the "site name" Google shows above the result
 const website = { '@type': 'WebSite', '@id': siteUrl + '#website', name: title, alternateName: cfg.alternateNames || undefined, url: siteUrl, inLanguage: ALT_LANGS.map((l) => HREFLANG[l] || l), publisher: { '@id': siteUrl + '#org' } };
@@ -2137,6 +2137,7 @@ function appPage(r, lang, idx = 0) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${headTags({ lang, path, pageTitle, desc: metaDesc, image, alt, keywords: appKeywords })}
 ${ld({ '@context': 'https://schema.org', '@graph': graph })}
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/webp" href="logo.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2310,6 +2311,7 @@ function collectionPage(c, lang) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${headTags({ lang, path, pageTitle, desc: clip(desc), image, alt, keywords })}
 ${ld({ '@context': 'https://schema.org', '@graph': graph })}
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/webp" href="logo.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2405,6 +2407,7 @@ function collectionHubPage(lang) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${headTags({ lang, path, pageTitle, desc: clip(desc), image: ogImage, alt })}
 ${ld({ '@context': 'https://schema.org', '@graph': graph })}
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/webp" href="logo.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2565,6 +2568,7 @@ function alternativePage(a, lang) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${headTags({ lang, path, pageTitle, desc: clip(desc), image, alt, keywords })}
 ${ld({ '@context': 'https://schema.org', '@graph': graph })}
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/webp" href="logo.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2673,6 +2677,7 @@ function alternativeHubPage(lang) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${headTags({ lang, path, pageTitle, desc: clip(desc), image: ogImage, alt })}
 ${ld({ '@context': 'https://schema.org', '@graph': graph })}
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/webp" href="logo.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -3177,6 +3182,7 @@ ${headTags({
     robots, includeHreflang: false, keywords: (p.tags || []).join(', '), extraMeta,
   })}
 ${ld({ '@context': 'https://schema.org', '@graph': graph })}
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/webp" href="logo.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -3396,6 +3402,7 @@ ${headTags({
     robots, includeHreflang: false, keywords: (p.tags || []).join(', '), extraMeta,
   })}
 ${ld({ '@context': 'https://schema.org', '@graph': graph })}
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/webp" href="logo.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -3547,6 +3554,7 @@ ${headTags({
     robots, includeHreflang: false, keywords: [p.title, ch.title, ...(p.tags || [])].join(', '), extraMeta,
   })}
 ${ld({ '@context': 'https://schema.org', '@graph': graph })}
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/webp" href="logo.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -3710,6 +3718,7 @@ for (const r of repos) {
 <title>${esc(dName)} — ${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(canon)}">
+<link rel="icon" type="image/svg+xml" href="../../logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(title)}">
@@ -3976,6 +3985,7 @@ await writeFile(`${SITE_DIR}/404.html`, `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Page not found · ${esc(title)}</title>
 <meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 ${THEME_INIT_SCRIPT}
 <style>${style}

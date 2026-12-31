@@ -1,8 +1,9 @@
 // Minary Studio PWA Service Worker — network-first for pages/data, cache-fallback for offline
-const CACHE = 'minary-studio-pwa-v14';
+const CACHE = 'minary-studio-pwa-v15';
 const CORE = [
   './',
   './manifest.webmanifest',
+  './logo.svg',
   './logo.webp',
   './icon-192.png',
   './icon-512.png',

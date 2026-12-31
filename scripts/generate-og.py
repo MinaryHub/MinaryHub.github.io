@@ -204,6 +204,7 @@ def build_tasks(data: dict, cfg: dict) -> List[dict]:
             rel = f"og/app-{slug}-{lang}.png"
             payload = {
                 "v": SCRIPT_VER,
+                "lv": 2,
                 "k": "app",
                 "lang": lang,
                 "name": disp,
@@ -267,6 +268,7 @@ def build_tasks(data: dict, cfg: dict) -> List[dict]:
             rel = f"og/col-{slug}-{lang}.png"
             h = item_hash({
                 "v": SCRIPT_VER,
+                "lv": 2,
                 "k": "col",
                 "lang": lang,
                 "title": title,
@@ -298,6 +300,7 @@ def build_tasks(data: dict, cfg: dict) -> List[dict]:
             rel = f"og/alt-{slug}-{lang}.png"
             h = item_hash({
                 "v": SCRIPT_VER,
+                "lv": 2,
                 "k": "alt",
                 "lang": lang,
                 "title": title,

@@ -21,7 +21,7 @@ on:
         type: boolean
         default: true
       app:
-        description: '특정 앱 슬러그 지정 (선택 사항, 예: cosmic-scale-3d)'
+        description: '특정 앱 슬러그 지정 (전체 48개 허브 소개는 hub, 개별 앱 예: cosmic-scale-3d)'
         type: string
         required: false
         default: ''

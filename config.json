@@ -34,6 +34,7 @@
     "baidu": ""
   },
   "publish": [
+    "apex-sp",
     "BangDB",
     "BangDB.Manager",
     "BarkTranslator",
@@ -2670,6 +2671,9 @@
         "webgl"
       ],
       "icon": "icons/cosmic-scale-3d.webp"
+    },
+    "apex-sp": {
+      "tab": "algorithms"
     }
   },
   "adminGoogle": {

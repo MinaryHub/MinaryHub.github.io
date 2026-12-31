@@ -34,6 +34,7 @@
     "baidu": ""
   },
   "publish": [
+    "apex-search",
     "apex-sp",
     "BangDB",
     "BangDB.Manager",
@@ -2719,6 +2720,9 @@
     "global-topic-pulse-3d": {
       "tab": "web",
       "web": "https://global-topic-pulse-3d.vercel.app"
+    },
+    "apex-search": {
+      "tab": "algorithms"
     }
   },
   "adminGoogle": {

@@ -1,6 +1,6 @@
 // Minary Studio 홍보 자동화 스크립트 (의존성 0, Node.js 22 내장 API만 사용)
 // 모드:
-//   --mode=social  신규 릴리스 또는 48개 앱 순환 스포트라이트를 설정된 공식 API 채널로 자동 발행
+//   --mode=social  신규 릴리스 또는 공개 앱 전체 순환 스포트라이트를 설정된 공식 API 채널로 자동 발행
 //   --mode=weekly  GeekNews · Reddit · V2EX · Habr · 동남아 복붙용 주간 브리핑 GitHub Issue 생성
 // 옵션:
 //   --dry-run      외부 쓰기(SNS 발행, Issue 생성/수정) 없이 생성 결과만 출력
@@ -64,12 +64,17 @@ const pubSet = new Set((cfg.publish || []).map((s) => String(s).toLowerCase()));
 const allRepos = (reposData.repos || []).filter((r) => r?.name && pubSet.has(r.name.toLowerCase()));
 if (!allRepos.length) throw new Error('No published apps found in repos.json');
 
+const isAlgoApp = (r) => {
+  const ov = cfg.overrides?.[r.name] || {};
+  return (ov.tab || r.tab) === 'algorithms';
+};
+
 const isWebApp = (r) => {
+  if (isAlgoApp(r)) return false;
   const ov = cfg.overrides?.[r.name] || {};
   const tab = ov.tab || r.tab;
   if (tab === 'web') return true;
   if (tab === 'apps') return false;
-  if (tab === 'algorithms') return Boolean((ov.web || r.web) && !(r.release?.assets?.length));
   return Boolean((ov.web || r.web) && !(r.release?.assets?.length));
 };
 
@@ -86,10 +91,25 @@ const appMeta = (r) => {
   const regEs = regional.apps?.[r.name]?.es || null;
   const regPt = regional.apps?.[r.name]?.pt || null;
   const displayName = ov.displayName || r.displayName || r.name;
-  const subtitleEn = cleanLine(ov.subtitleEn || r.subtitleEn || ov.descriptionEn || r.descriptionEn || ov.description || r.description || '');
-  const descEn = cleanLine(ov.descriptionEn || r.descriptionEn || ov.description || r.description || subtitleEn || displayName);
-  const subtitleKo = cleanLine(ov.subtitleKo || r.subtitleKo || ov.descriptionKo || r.descriptionKo || subtitleEn);
-  const descKo = cleanLine(ov.descriptionKo || r.descriptionKo || subtitleKo || descEn);
+
+  // "한국어 설명 | English description" 형태가 r.description에 섞여 있으면 언어별로 분리
+  const rawDesc = cleanLine(ov.description || r.description || '');
+  let splitEn = '';
+  let splitKo = '';
+  if (!ov.descriptionEn && !r.descriptionEn && rawDesc.includes(' | ')) {
+    const parts = rawDesc.split(' | ').map(cleanLine).filter(Boolean);
+    const koParts = parts.filter((p) => /[가-힣]/.test(p));
+    const enParts = parts.filter((p) => !/[가-힣]/.test(p));
+    if (koParts.length && enParts.length) {
+      splitKo = koParts.join(' — ');
+      splitEn = enParts.join(' — ');
+    }
+  }
+
+  const subtitleEn = cleanLine(ov.subtitleEn || r.subtitleEn || ov.descriptionEn || r.descriptionEn || splitEn || rawDesc || '');
+  const descEn = cleanLine(ov.descriptionEn || r.descriptionEn || splitEn || rawDesc || subtitleEn || displayName);
+  const subtitleKo = cleanLine(ov.subtitleKo || r.subtitleKo || ov.descriptionKo || r.descriptionKo || splitKo || subtitleEn);
+  const descKo = cleanLine(ov.descriptionKo || r.descriptionKo || splitKo || subtitleKo || descEn);
   const titleRu = regRu?.displayName || displayName;
   const descRu = cleanLine(regRu?.description || regRu?.subtitle || descEn);
   const descZh = cleanLine(regZh?.description || regZh?.subtitle || descEn);
@@ -99,20 +119,35 @@ const appMeta = (r) => {
   const descPt = cleanLine(regPt?.description || regPt?.subtitle || descEn);
   const tag = r.release?.tag || r.version || '';
   const publishedAt = r.release?.publishedAt || r.pushedAt || reposData.generatedAt || new Date().toISOString();
+  const isAlgo = isAlgoApp(r);
   const web = isWebApp(r);
-  const webappUrl = (web || ov.web || r.web) ? `${siteUrl}webapps/${slug}/` : '';
+  const rawWeb = cleanLine(ov.web || r.web || '');
+  const webappUrl = (web || rawWeb) ? `${siteUrl}webapps/${slug}/` : '';
   const topics = [...new Set([...(ov.topics || []), ...(r.topics || [])].map((t) => String(t).toLowerCase().trim()).filter(Boolean))];
   const platforms = [];
   const assets = r.release?.assets || [];
-  if (assets.some((a) => /\.(exe|msi|zip)$/i.test(a.name) && /win/i.test(a.name) || /\.exe$|\.msi$/i.test(a.name))) platforms.push('Windows');
-  if (assets.some((a) => /\.dmg$|\.pkg$/i.test(a.name) || /mac|darwin/i.test(a.name))) platforms.push('macOS');
-  if (assets.some((a) => /\.AppImage$|\.deb$|\.rpm$/i.test(a.name) || /linux/i.test(a.name))) platforms.push('Linux');
-  if (assets.some((a) => /\.apk$/i.test(a.name))) platforms.push('Android');
-  if (web || r.web) platforms.push('Web');
+  if (isAlgo) {
+    const langStr = cleanLine(r.language || '');
+    const assetNames = assets.map((a) => String(a.name || ''));
+    if (assetNames.some((n) => /\.(hpp|h|hh)$/i.test(n) || /(?:^|[-_.])(c-cpp|cpp|cxx)(?:[-_.]|$)/i.test(n)) || /^(c|c\+\+)$/i.test(langStr) || topics.includes('cpp') || topics.includes('cpp20')) platforms.push('C++');
+    if (assetNames.some((n) => /\.crate$/i.test(n)) || /^rust$/i.test(langStr) || topics.includes('rust')) platforms.push('Rust');
+    if (assetNames.some((n) => /\.whl$|python/i.test(n)) || /^python$/i.test(langStr) || topics.includes('python')) platforms.push('Python');
+    if (assetNames.some((n) => /\.jar$|java/i.test(n)) || /^java$/i.test(langStr)) platforms.push('Java');
+    if (assetNames.some((n) => /\.nupkg$|csharp|dotnet/i.test(n))) platforms.push('C#/.NET');
+    if (assetNames.some((n) => /\.(tgz|mjs)$/i.test(n)) || /^(javascript|typescript)$/i.test(langStr)) platforms.push('JS/TS');
+    if (webappUrl) platforms.push('Web Demo');
+  } else {
+    if (assets.some((a) => /\.(exe|msi|zip)$/i.test(a.name) && /win/i.test(a.name) || /\.exe$|\.msi$/i.test(a.name))) platforms.push('Windows');
+    if (assets.some((a) => /\.dmg$|\.pkg$/i.test(a.name) || /mac|darwin/i.test(a.name))) platforms.push('macOS');
+    if (assets.some((a) => /\.AppImage$|\.deb$|\.rpm$/i.test(a.name) || /linux/i.test(a.name))) platforms.push('Linux');
+    if (assets.some((a) => /\.apk$/i.test(a.name))) platforms.push('Android');
+    if (web || rawWeb) platforms.push('Web');
+  }
+  const kind = isAlgo ? 'algo' : (web ? 'web' : 'desktop');
   return {
     name: r.name, slug, displayName, subtitleEn, descEn, subtitleKo, descKo,
     titleRu, descRu, descZh, titleEs, descEs, titlePt, descPt,
-    tag, publishedAt, isWeb: web, webUrl: ov.web || r.web || '', webappUrl,
+    tag, publishedAt, isAlgo, isWeb: web, kind, webUrl: rawWeb, webappUrl,
     topics, platforms: [...new Set(platforms)], raw: r,
   };
 };
@@ -206,28 +241,38 @@ async function resolveImageUrl(slug) {
 }
 
 function buildHubMeta() {
+  const metas = allRepos.map(appMeta);
+  const totalCnt = metas.length;
+  const desktopCnt = metas.filter((m) => m.kind === 'desktop').length;
+  const webCnt = metas.filter((m) => m.kind === 'web').length;
+  const algoCnt = metas.filter((m) => m.kind === 'algo').length;
+  const algoList = metas.filter((m) => m.kind === 'algo');
   return {
     name: 'MinaryHub.github.io',
     slug: 'hub',
     displayName: 'Minary Studio',
-    subtitleEn: '48 free local-first desktop utilities & zero-install 3D WebGL simulators',
-    descEn: 'An open catalog of 48 free local-first desktop utilities (Rust 3D CAD, 7-step guided FEA, CFD, thermal, multi-vendor industrial robot emulator, SSH/SFTP client, LAN scanner, DB GUI) and 24 instant browser 3D WebGL simulators (735 submarine cables, cosmic scale, wind tunnel, live ADS-B & AIS globes) — zero ads, zero login, no paywall.',
-    subtitleKo: '광고·로그인 없는 무료 데스크톱 유틸리티 & 무설치 3D 웹 시뮬레이터 48종',
-    descKo: '광고·로그인·결제 없이 바로 쓰는 무료 데스크톱 유틸리티 24종과 무설치 3D WebGL 시뮬레이터 24종 모음입니다.',
-    titleRu: 'Minary Studio — 48 бесплатных программ и 3D веб-симуляторов',
-    descRu: 'Каталог из 48 бесплатных локальных утилит (3D CAD, FEA, CFD, SSH/SFTP, сканер LAN) и 24 браузерных 3D WebGL-симуляторов без рекламы и регистрации.',
-    descZh: '收录 48 款零广告、免注册的免费本地桌面工具（3D CAD/FEA/CFD、SSH、局域网扫描）与 24 款免安装 3D WebGL 网页仿真器。',
-    titleEs: 'Minary Studio — 48 apps gratuitas de escritorio y simuladores 3D web',
-    descEs: 'Catálogo gratuito de 48 herramientas locales (CAD 3D, FEA, CFD, SSH/SFTP, escáner LAN) y 24 simuladores 3D WebGL en el navegador sin anuncios ni registro.',
-    titlePt: 'Minary Studio — 48 apps gratuitos para PC e simuladores 3D no navegador',
-    descPt: 'Catálogo gratuito com 48 utilitários locais (CAD 3D, FEA, CFD, SSH/SFTP, scanner LAN) e 24 simuladores 3D WebGL direto no navegador sem anúncios nem cadastro.',
+    counts: { totalCnt, desktopCnt, webCnt, algoCnt },
+    algoList,
+    subtitleEn: `${totalCnt} local-first desktop utilities, 3D WebGL simulators & algorithm libraries`,
+    descEn: `An open catalog of ${desktopCnt} local-first desktop utilities (Rust 3D CAD, 7-step guided FEA, CFD, thermal, multi-vendor industrial robot emulator, SSH/SFTP client, LAN scanner, DB GUI), ${webCnt} browser 3D WebGL simulators (735 submarine cables, cosmic scale, wind tunnel, live ADS-B & AIS globes), and ${algoCnt} high-performance algorithm libraries with interactive demos.`,
+    subtitleKo: `데스크톱 유틸리티 · 3D 웹 시뮬레이터 · 알고리즘 라이브러리 ${totalCnt}종`,
+    descKo: `바로 쓰는 데스크톱 유틸리티 ${desktopCnt}종, 무설치 3D WebGL 시뮬레이터 ${webCnt}종, 고성능 알고리즘 라이브러리·데모 ${algoCnt}종 모음입니다.`,
+    titleRu: `Minary Studio — ${totalCnt} десктоп-инструментов, 3D веб-симуляторов и библиотек алгоритмов`,
+    descRu: `Каталог из ${desktopCnt} локальных утилит (3D CAD, FEA, CFD, SSH/SFTP, сканер LAN), ${webCnt} браузерных 3D WebGL-симуляторов и ${algoCnt} библиотек алгоритмов с интерактивными демо.`,
+    descZh: `收录 ${desktopCnt} 款本地桌面工具（3D CAD/FEA/CFD、SSH、局域网扫描）、${webCnt} 款免安装 3D WebGL 网页仿真器与 ${algoCnt} 款高性能算法库及交互演示。`,
+    titleEs: `Minary Studio — ${totalCnt} apps de escritorio, simuladores 3D web y librerías de algoritmos`,
+    descEs: `Catálogo abierto con ${desktopCnt} herramientas locales (CAD 3D, FEA, CFD, SSH/SFTP, escáner LAN), ${webCnt} simuladores 3D WebGL en el navegador y ${algoCnt} librerías de algoritmos con demos interactivas.`,
+    titlePt: `Minary Studio — ${totalCnt} apps para PC, simuladores 3D web e bibliotecas de algoritmos`,
+    descPt: `Catálogo aberto com ${desktopCnt} utilitários locais (CAD 3D, FEA, CFD, SSH/SFTP, scanner LAN), ${webCnt} simuladores 3D WebGL direto no navegador e ${algoCnt} bibliotecas de algoritmos com demos interativas.`,
     tag: '',
     publishedAt: new Date().toISOString(),
+    isAlgo: false,
     isWeb: true,
+    kind: 'hub',
     isHub: true,
     webUrl: siteUrl,
     webappUrl: `${siteUrl}web/`,
-    topics: ['showdev', 'opensource', 'webdev', 'webgl'],
+    topics: ['showdev', 'opensource', 'webdev', 'algorithms'],
     platforms: ['WebGL Browser', 'Windows', 'macOS', 'Linux', 'Android'],
     raw: { name: 'hub', release: null },
   };
@@ -252,7 +297,7 @@ function selectTargetApp(state) {
     .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
   if (newReleases.length) return { app: newReleases[0], reason: 'release' };
 
-  // 우선순위 2: 30일 쿨다운 순환 스포트라이트 (웹/데스크톱 교차)
+  // 우선순위 2: 30일 쿨다운 순환 스포트라이트 (데스크톱 -> 웹 -> 알고리즘 교차)
   const orderIdx = new Map((cfg.order || []).map((n, i) => [String(n).toLowerCase(), i]));
   const ordered = [...metas].sort((a, b) => {
     const ia = orderIdx.has(a.name.toLowerCase()) ? orderIdx.get(a.name.toLowerCase()) : 9999;
@@ -270,9 +315,14 @@ function selectTargetApp(state) {
     const tb = new Date(state.apps[b.slug]?.lastPromotedAt || 0).getTime();
     return ta - tb;
   });
-  const preferredWeb = state.lastKind === 'desktop';
-  const alt = pool.find((m) => m.isWeb === preferredWeb);
-  return { app: alt || pool[0], reason: 'spotlight' };
+  const kinds = ['desktop', 'web', 'algo'];
+  const startIdx = (kinds.indexOf(state.lastKind) + 1) % kinds.length;
+  for (let step = 0; step < kinds.length; step++) {
+    const want = kinds[(startIdx + step) % kinds.length];
+    const picked = pool.find((m) => m.kind === want);
+    if (picked) return { app: picked, reason: 'spotlight' };
+  }
+  return { app: pool[0], reason: 'spotlight' };
 }
 
 // ── Bluesky UTF-8 바이트 오프셋 facet 생성 ─────────────────────
@@ -318,75 +368,99 @@ function buildOAuth1Header({ method, url, apiKey, apiSecret, accessToken, access
 // ── 채널별 카피 빌더 ──────────────────────────────────────────
 function buildChannelCopy(app, reason, imageUrl) {
   const isHub = Boolean(app.isHub);
+  const isAlgo = Boolean(app.isAlgo);
+  const totalCnt = app.counts?.totalCnt || allRepos.length;
+  const desktopCnt = app.counts?.desktopCnt || 0;
+  const webCnt = app.counts?.webCnt || 0;
+  const algoCnt = app.counts?.algoCnt || 0;
   const enBase = isHub ? siteUrl : appUrl(app.raw, 'en');
   const ruBase = isHub ? `${siteUrl}ru/` : (regional.apps?.[app.name]?.ru ? appUrl(app.raw, 'ru') : `${siteUrl}ru/`);
   const zhBase = isHub ? `${siteUrl}zh/` : (regional.apps?.[app.name]?.zh ? appUrl(app.raw, 'zh') : `${siteUrl}zh/`);
   const esBase = isHub ? `${siteUrl}es/` : (regional.apps?.[app.name]?.es ? appUrl(app.raw, 'es') : `${siteUrl}es/`);
   const ptBase = isHub ? `${siteUrl}pt/` : (regional.apps?.[app.name]?.pt ? appUrl(app.raw, 'pt') : `${siteUrl}pt/`);
-  const kindBadge = isHub ? '48 Free Desktop & 3D Web Apps' : (app.isWeb ? 'No-Install 3D Web App' : 'Free Desktop App');
+  const kindBadge = isHub
+    ? `${totalCnt} Desktop Tools, 3D Web Apps & Algorithms`
+    : isAlgo
+      ? (app.webappUrl ? 'Algorithm Library & Live Demo' : 'Algorithm Library & SDK')
+      : (app.isWeb ? 'Interactive 3D Web App' : 'Desktop & Mobile App');
   const reasonHead = isHub
-    ? 'Minary Studio — 48 Free Desktop Tools & 3D Web Simulators'
+    ? `Minary Studio — ${totalCnt} Desktop Tools, 3D Web Simulators & Algorithms`
     : (reason === 'release' && app.tag ? `New release: ${app.displayName} ${app.tag}` : `Featured: ${app.displayName}`);
-  const platText = app.platforms.length ? app.platforms.join(' · ') : (app.isWeb ? 'Browser' : 'Desktop');
+  const platText = app.platforms.length ? app.platforms.join(' · ') : (isAlgo ? 'SDK' : app.isWeb ? 'Browser' : 'Desktop');
 
   const shortLine = (utm, maxTotal = 260) => {
     const link = withUtm(enBase, utm);
-    const tail = `\n\n${kindBadge} · Zero ads · No login\n${link}`;
+    const tail = `\n\n${kindBadge} · ${platText}\n${link}`;
     const headBudget = Math.max(40, maxTotal - tail.length - 2);
     const head = isHub ? reasonHead : `${reasonHead} — ${app.subtitleEn || app.descEn}`;
     return `${truncate(head, headBudget)}${tail}`;
   };
 
   const telegramEnUrl = withUtm(enBase, 'telegram');
+  const telegramEnDemoLine = (isAlgo && app.webappUrl)
+    ? `Live Demo: <a href="${escHtml(withUtm(app.webappUrl, 'telegram'))}">${escHtml(withUtm(app.webappUrl, 'telegram'))}</a>`
+    : null;
   const telegramEnCaption = [
     `<b>${escHtml(reasonHead)}</b>`,
     `${escHtml(kindBadge)} · ${escHtml(platText)}`,
     '',
     escHtml(truncate(app.descEn, 450)),
     '',
-    `Free · Zero ads · No login`,
     `<a href="${escHtml(telegramEnUrl)}">${escHtml(telegramEnUrl)}</a>`,
-  ].join('\n');
+    telegramEnDemoLine,
+  ].filter((l) => l !== null).join('\n');
 
   const telegramRuUrl = withUtm(ruBase, 'telegram_ru');
   const telegramRuHead = isHub
     ? app.titleRu
-    : (reason === 'release' && app.tag ? `Обновление: ${app.titleRu} ${app.tag}` : `Бесплатный инструмент: ${app.titleRu}`);
+    : (reason === 'release' && app.tag ? `Обновление: ${app.titleRu} ${app.tag}` : `${isAlgo ? 'Алгоритм' : 'Инструмент'}: ${app.titleRu}`);
+  const telegramRuKind = isHub
+    ? `${totalCnt} программ, 3D веб-приложений и алгоритмов`
+    : isAlgo
+      ? 'Библиотека алгоритмов и SDK'
+      : (app.isWeb ? '3D веб-приложение без установки' : 'Десктоп-приложение');
   const telegramRuCaption = [
     `<b>${escHtml(telegramRuHead)}</b>`,
-    `${escHtml(isHub ? '48 бесплатных программ и 3D веб-приложений' : (app.isWeb ? '3D веб-приложение без установки' : 'Бесплатная программа'))} · ${escHtml(platText)}`,
+    `${escHtml(telegramRuKind)} · ${escHtml(platText)}`,
     '',
     escHtml(truncate(app.descRu, 450)),
     '',
-    `Без рекламы и регистрации`,
     `<a href="${escHtml(telegramRuUrl)}">${escHtml(telegramRuUrl)}</a>`,
   ].join('\n');
 
   const telegramEsUrl = withUtm(esBase, 'telegram_es');
   const telegramEsHead = isHub
     ? app.titleEs
-    : (reason === 'release' && app.tag ? `Nueva versión: ${app.titleEs} ${app.tag}` : `Herramienta gratuita: ${app.titleEs}`);
+    : (reason === 'release' && app.tag ? `Nueva versión: ${app.titleEs} ${app.tag}` : `${isAlgo ? 'Algoritmo' : 'Herramienta'}: ${app.titleEs}`);
+  const telegramEsKind = isHub
+    ? `${totalCnt} apps de escritorio, web 3D y algoritmos`
+    : isAlgo
+      ? 'Librería de algoritmos y SDK'
+      : (app.isWeb ? 'App web 3D sin instalación' : 'Software de escritorio');
   const telegramEsCaption = [
     `<b>${escHtml(telegramEsHead)}</b>`,
-    `${escHtml(isHub ? '48 apps gratuitas de escritorio y web 3D' : (app.isWeb ? 'App web 3D sin instalación' : 'Software gratuito'))} · ${escHtml(platText)}`,
+    `${escHtml(telegramEsKind)} · ${escHtml(platText)}`,
     '',
     escHtml(truncate(app.descEs, 450)),
     '',
-    `100% gratis · Sin anuncios ni registro`,
     `<a href="${escHtml(telegramEsUrl)}">${escHtml(telegramEsUrl)}</a>`,
   ].join('\n');
 
   const telegramPtUrl = withUtm(ptBase, 'telegram_pt');
   const telegramPtHead = isHub
     ? app.titlePt
-    : (reason === 'release' && app.tag ? `Nova versão: ${app.titlePt} ${app.tag}` : `Ferramenta gratuita: ${app.titlePt}`);
+    : (reason === 'release' && app.tag ? `Nova versão: ${app.titlePt} ${app.tag}` : `${isAlgo ? 'Algoritmo' : 'Ferramenta'}: ${app.titlePt}`);
+  const telegramPtKind = isHub
+    ? `${totalCnt} apps para PC, web 3D e algoritmos`
+    : isAlgo
+      ? 'Biblioteca de algoritmos e SDK'
+      : (app.isWeb ? 'App web 3D sem instalação' : 'Programa para PC');
   const telegramPtCaption = [
     `<b>${escHtml(telegramPtHead)}</b>`,
-    `${escHtml(isHub ? '48 apps gratuitos para PC e web 3D' : (app.isWeb ? 'App web 3D sem instalação' : 'Programa gratuito'))} · ${escHtml(platText)}`,
+    `${escHtml(telegramPtKind)} · ${escHtml(platText)}`,
     '',
     escHtml(truncate(app.descPt, 450)),
     '',
-    `100% grátis · Sem anúncios nem cadastro`,
     `<a href="${escHtml(telegramPtUrl)}">${escHtml(telegramPtUrl)}</a>`,
   ].join('\n');
 
@@ -395,32 +469,35 @@ function buildChannelCopy(app, reason, imageUrl) {
   const bskyFacets = buildUrlFacets(bskyText, bskyUrl);
   const xText = shortLine('x', 260);
   const mastoHead = `${reasonHead} (${kindBadge} · ${platText})`;
-  const mastoTags = ['#minarystudio', '#freeapps', ...app.topics.slice(0, 3).map((t) => '#' + t.replace(/[^a-z0-9_]/gi, '')).filter((h) => h.length > 1)].join(' ');
-  const mastoTail = `\n\nZero ads · No login · Free\n${withUtm(enBase, 'mastodon')}\n\n${mastoTags}`;
+  const mastoBaseTag = isAlgo ? '#algorithms' : '#opensource';
+  const mastoTags = ['#minarystudio', mastoBaseTag, ...app.topics.slice(0, 3).map((t) => '#' + t.replace(/[^a-z0-9_]/gi, '')).filter((h) => h.length > 1 && h.toLowerCase() !== mastoBaseTag)].join(' ');
+  const mastoTail = `\n\n${withUtm(enBase, 'mastodon')}\n\n${mastoTags}`;
   const mastoDescBudget = Math.max(60, 480 - mastoHead.length - mastoTail.length - 2);
   const rawMastoText = `${mastoHead}\n\n${truncate(app.descEn, mastoDescBudget)}${mastoTail}`.trim();
   const mastoText = rawMastoText.length > 495 ? truncate(rawMastoText, 495) : rawMastoText;
 
   const devtoUrl = withUtm(enBase, 'devto');
   const devtoTags = isHub
-    ? ['showdev', 'opensource', 'webdev', 'programming']
-    : [...new Set(['opensource', ...app.topics.map((t) => t.replace(/[^a-z0-9]/g, '')).filter((t) => t.length >= 2 && t.length <= 20)])].slice(0, 4);
-  const devtoKind = kindBadge.replace(/^Free\s+/i, '');
+    ? ['showdev', 'opensource', 'webdev', 'algorithms']
+    : [...new Set([isAlgo ? 'algorithms' : 'opensource', ...app.topics.map((t) => t.replace(/[^a-z0-9]/g, '')).filter((t) => t.length >= 2 && t.length <= 20)])].slice(0, 4);
   const devtoTitle = isHub
-    ? 'I Built 48 Free Desktop Tools & Zero-Install 3D WebGL Simulators (Zero Ads, No Login)'
+    ? `I Built ${totalCnt} Desktop Tools, 3D WebGL Simulators & Algorithm Libraries`
     : truncate(
       reason === 'release' && app.tag
-        ? `${app.displayName} ${app.tag} — Free ${devtoKind} (No Ads, No Login)`
-        : `${app.displayName}: ${truncate(app.subtitleEn || `Free ${devtoKind}`, 65)}`,
+        ? `${app.displayName} ${app.tag} — ${kindBadge}`
+        : `${app.displayName}: ${truncate(app.subtitleEn || kindBadge, 65)}`,
       125,
     );
   const devtoWebappUrl = app.webappUrl ? withUtm(app.webappUrl, 'devto') : '';
+  const hubAlgoBullets = (app.algoList || []).map((a) =>
+    `- **[${a.displayName}](${withUtm(appUrl(a.raw, 'en'), 'devto')})** — ${truncate(a.subtitleEn || a.descEn, 130)}`
+  );
   const devtoBody = isHub ? [
-    `> **[Minary Studio](${devtoUrl})** is a personal catalog of **48 free desktop utilities and browser-instant 3D WebGL simulators** — all with **zero ads, zero sign-up, and no paywall**.`,
+    `> **[Minary Studio](${devtoUrl})** is a personal catalog of **${totalCnt} local-first desktop utilities, browser 3D WebGL simulators, and high-performance algorithm libraries**.`,
     '',
     `![Minary Studio](${imageUrl})`,
     '',
-    `## 24 Zero-Install 3D WebGL Simulators (Run Directly in Browser)`,
+    `## ${webCnt} Browser 3D WebGL Simulators (No Install)`,
     '',
     `- **[NetPulse Globe 3D](${withUtm(`${siteUrl}webapps/netpulse-globe-3d/`, 'devto')})** — Explore 735 real submarine fiber optic cables & fault rerouting`,
     `- **[Cosmic Scale 3D](${withUtm(`${siteUrl}webapps/cosmic-scale-3d/`, 'devto')})** — Scroll seamlessly from subatomic particles to the observable universe`,
@@ -428,14 +505,22 @@ function buildChannelCopy(app, reason, imageUrl) {
     `- **[Room Cooling Simulator 3D](${withUtm(`${siteUrl}webapps/room-cooling-simulator-3d/`, 'devto')})** — Live 3D AC airflow & HVAC cooling simulation`,
     `- **[AeroGlobe 3D](${withUtm(`${siteUrl}webapps/flight-tracker-3d/`, 'devto')})** · **[MarineGlobe 3D](${withUtm(`${siteUrl}webapps/global-ship-tracker-3d/`, 'devto')})** · **[TerraPulse 3D](${withUtm(`${siteUrl}webapps/terra-pulse-3d/`, 'devto')})** — Live ADS-B aircraft, open AIS ships, and USGS earthquakes`,
     '',
-    `Browse all 24 browser apps: [${withUtm(`${siteUrl}web/`, 'devto')}](${withUtm(`${siteUrl}web/`, 'devto')})`,
+    `Browse all ${webCnt} browser apps: [${withUtm(`${siteUrl}web/`, 'devto')}](${withUtm(`${siteUrl}web/`, 'devto')})`,
     '',
-    `## 24 Free Local-First Desktop Utilities (Rust · Flutter · Go · C++)`,
+    ...(algoCnt ? [
+      `## ${algoCnt} Algorithm Libraries & Interactive Demos`,
+      '',
+      ...hubAlgoBullets,
+      '',
+      `Browse all algorithms, SDKs & live demos: [${withUtm(`${siteUrl}algorithms/`, 'devto')}](${withUtm(`${siteUrl}algorithms/`, 'devto')})`,
+      '',
+    ] : []),
+    `## ${desktopCnt} Local-First Desktop Utilities (Rust · Flutter · Go · C++)`,
     '',
     `- **Engineering & CAE:** [Kreate](${withUtm(`${siteUrl}apps/kreate/`, 'devto')}) (3D CAD in Rust/wgpu), [KStruct](${withUtm(`${siteUrl}apps/kstruct/`, 'devto')}) (7-step guided FEA for STEP/STL), [KFlow](${withUtm(`${siteUrl}apps/kflow/`, 'devto')}) (CFD), [KThermo](${withUtm(`${siteUrl}apps/kthermo/`, 'devto')}) (thermal FEA/FVM), [BIM StressSim 3D](${withUtm(`${siteUrl}apps/bim-stress-sim-3d/`, 'devto')}), [RobotEmulator](${withUtm(`${siteUrl}apps/robotemulator/`, 'devto')}) (93 industrial robots across 7 vendors + Modbus TCP / OPC UA)`,
-    `- **Dev & Network Ops:** [Kerminal](${withUtm(`${siteUrl}apps/kerminal/`, 'devto')}) (cross-platform SSH/SFTP/serial with no cloud account), [KetworkScanner](${withUtm(`${siteUrl}apps/networkscanner/`, 'devto')}) (clean LAN IP/port scanner), [NetEye](${withUtm(`${siteUrl}apps/neteye/`, 'devto')}) (passive OT/ICS security monitor), [BangDB Manager](${withUtm(`${siteUrl}apps/bangdb-manager/`, 'devto')}) (SQL, MongoDB & Redis GUI)`,
+    `- **Dev & Network Ops:** [Kerminal](${withUtm(`${siteUrl}apps/kerminal/`, 'devto')}) (local-first cross-platform SSH/SFTP/serial client), [KetworkScanner](${withUtm(`${siteUrl}apps/networkscanner/`, 'devto')}) (clean LAN IP/port scanner), [NetEye](${withUtm(`${siteUrl}apps/neteye/`, 'devto')}) (passive OT/ICS security monitor), [BangDB Manager](${withUtm(`${siteUrl}apps/bangdb-manager/`, 'devto')}) (SQL, MongoDB & Redis GUI)`,
     '',
-    `## Free Alternatives Comparison Guides`,
+    `## Alternatives Comparison Guides`,
     '',
     `Comparing against commercial tools (ANSYS, SketchUp, PuTTY/Termius, Advanced IP Scanner, Flightradar24, Hancom Office): [${withUtm(`${siteUrl}alternatives/`, 'devto')}](${withUtm(`${siteUrl}alternatives/`, 'devto')})`,
     '',
@@ -445,11 +530,11 @@ function buildChannelCopy(app, reason, imageUrl) {
     `- **Português:** [${withUtm(ptBase, 'devto')}](${withUtm(ptBase, 'devto')}) — ${app.descPt}`,
     `- **简体中文:** [${withUtm(zhBase, 'devto')}](${withUtm(zhBase, 'devto')}) — ${app.descZh}`,
     `- **Русский:** [${withUtm(ruBase, 'devto')}](${withUtm(ruBase, 'devto')}) — ${app.descRu}`,
-    `- **Tiếng Việt / Bahasa Indonesia:** [Free Alternatives (VI)](${withUtm(`${siteUrl}vi/alternatives/`, 'devto')}) · [Alternatif Gratis (ID)](${withUtm(`${siteUrl}id/alternatives/`, 'devto')})`,
+    `- **Tiếng Việt / Bahasa Indonesia:** [Alternatives (VI)](${withUtm(`${siteUrl}vi/alternatives/`, 'devto')}) · [Alternatif (ID)](${withUtm(`${siteUrl}id/alternatives/`, 'devto')})`,
     '',
-    `Everything is built transparently via GitHub Actions with zero ads and zero mandatory sign-up. There are still plenty of rough edges — honest feedback and bug reports are always welcome!`,
+    `Everything is built transparently via GitHub Actions. There are still plenty of rough edges — honest feedback and bug reports are always welcome!`,
   ].join('\n') : [
-    `> **${app.displayName}** is part of [Minary Studio](${withUtm(siteUrl, 'devto')}) — a collection of free desktop utilities and zero-install 3D web simulators with **zero ads, no sign-up, and no paywall**.`,
+    `> **${app.displayName}** is part of [Minary Studio](${withUtm(siteUrl, 'devto')}) — an open collection of desktop tools, 3D web simulators, and algorithm libraries.`,
     '',
     `![${app.displayName}](${imageUrl})`,
     '',
@@ -461,10 +546,9 @@ function buildChannelCopy(app, reason, imageUrl) {
     '',
     `- **Category:** ${kindBadge}`,
     app.tag ? `- **Latest version:** \`${app.tag}\`` : null,
-    `- **Platforms:** ${platText}`,
-    `- **Price:** Free (no ads, no account required)`,
-    `- **Try / Download:** [${devtoUrl}](${devtoUrl})`,
-    devtoWebappUrl ? `- **Launch in Browser (No Install):** [${devtoWebappUrl}](${devtoWebappUrl})` : null,
+    isAlgo ? `- **SDKs & Targets:** ${platText}` : `- **Platforms:** ${platText}`,
+    isAlgo ? `- **Docs & Releases:** [${devtoUrl}](${devtoUrl})` : `- **Try / Download:** [${devtoUrl}](${devtoUrl})`,
+    devtoWebappUrl ? (isAlgo ? `- **Interactive Browser Demo:** [${devtoWebappUrl}](${devtoWebappUrl})` : `- **Launch in Browser (No Install):** [${devtoWebappUrl}](${devtoWebappUrl})`) : null,
     '',
     `## Multilingual Editions`,
     '',
@@ -472,11 +556,13 @@ function buildChannelCopy(app, reason, imageUrl) {
     `- **Português:** [${withUtm(ptBase, 'devto')}](${withUtm(ptBase, 'devto')}) — ${truncate(app.descPt, 160)}`,
     `- **简体中文:** [${withUtm(zhBase, 'devto')}](${withUtm(zhBase, 'devto')}) — ${truncate(app.descZh, 140)}`,
     `- **Русский:** [${withUtm(ruBase, 'devto')}](${withUtm(ruBase, 'devto')}) — ${truncate(app.descRu, 160)}`,
-    `- **Tiếng Việt / Bahasa Indonesia:** [Free Alternatives (VI)](${withUtm(`${siteUrl}vi/alternatives/`, 'devto')}) · [Alternatif Gratis (ID)](${withUtm(`${siteUrl}id/alternatives/`, 'devto')})`,
+    `- **Tiếng Việt / Bahasa Indonesia:** [Alternatives (VI)](${withUtm(`${siteUrl}vi/alternatives/`, 'devto')}) · [Alternatif (ID)](${withUtm(`${siteUrl}id/alternatives/`, 'devto')})`,
     '',
-    `## More free tools`,
+    `## More on Minary Studio`,
     '',
-    `Explore all free desktop & 3D web apps at [minary.studio](${withUtm(siteUrl, 'devto')}). Feedback and bug reports are always welcome!`,
+    isAlgo
+      ? `Explore more algorithm libraries, benchmarks, and browser demos at [minary.studio/algorithms](${withUtm(`${siteUrl}algorithms/`, 'devto')}). Feedback and bug reports are always welcome!`
+      : `Explore all desktop tools, 3D web simulators, and algorithms at [minary.studio](${withUtm(siteUrl, 'devto')}). Feedback and bug reports are always welcome!`,
   ].filter((l) => l !== null).join('\n');
 
   const discordPayload = {
@@ -485,14 +571,14 @@ function buildChannelCopy(app, reason, imageUrl) {
       title: reasonHead,
       description: truncate(app.descEn, 400),
       url: withUtm(enBase, 'discord'),
-      color: 0x2f5bea,
+      color: isAlgo ? 0x6366f1 : 0x2f5bea,
       image: { url: imageUrl },
       fields: [
         { name: 'Type', value: kindBadge, inline: true },
         { name: 'Version', value: app.tag || 'Live', inline: true },
-        { name: 'Platforms', value: platText, inline: true },
+        { name: isAlgo ? 'SDKs & Targets' : 'Platforms', value: platText, inline: true },
       ],
-      footer: { text: 'Minary Studio · Free · Zero Ads · No Login' },
+      footer: { text: 'Minary Studio · minary.studio' },
       timestamp: new Date().toISOString(),
     }],
   };
@@ -673,12 +759,14 @@ async function runSocial() {
   if (DRY_RUN) {
     console.log('\n--- EN Short (X / Bluesky) ---\n' + copy.xText);
     console.log('\n--- Mastodon ---\n' + copy.mastoText);
+    console.log('\n--- Telegram EN ---\n' + copy.telegramEnCaption);
     console.log('\n--- Telegram RU ---\n' + copy.telegramRuCaption);
     console.log('\n--- Telegram ES ---\n' + copy.telegramEsCaption);
     console.log('\n--- Telegram PT ---\n' + copy.telegramPtCaption);
     console.log('\n--- Dev.to Title / Tags ---\n' + copy.devtoTitle + ' | ' + copy.devtoTags.join(', '));
   }
 
+  const totalCnt = app.counts?.totalCnt || allRepos.length;
   const adapters = [
     {
       name: 'telegram',
@@ -689,7 +777,11 @@ async function runSocial() {
         caption: copy.telegramEnCaption,
         imageUrl,
         buttonUrl: copy.telegramEnUrl,
-        buttonLabel: app.isHub ? 'Explore All 48 Apps →' : (app.isWeb ? 'Launch 3D App →' : 'Download Free →'),
+        buttonLabel: app.isHub
+          ? `Explore All ${totalCnt} Apps →`
+          : app.isAlgo
+            ? (app.webappUrl ? 'Live Demo & SDK →' : 'View SDK & Docs →')
+            : (app.isWeb ? 'Launch 3D App →' : 'Download App →'),
       }),
     },
     {
@@ -701,7 +793,9 @@ async function runSocial() {
         caption: copy.telegramRuCaption,
         imageUrl,
         buttonUrl: copy.telegramRuUrl,
-        buttonLabel: app.isWeb ? 'Открыть бесплатно →' : 'Скачать бесплатно →',
+        buttonLabel: app.isAlgo
+          ? (app.webappUrl ? 'Демо и SDK →' : 'SDK и документация →')
+          : (app.isWeb ? 'Открыть 3D-приложение →' : 'Скачать →'),
       }),
     },
     {
@@ -713,7 +807,9 @@ async function runSocial() {
         caption: copy.telegramEsCaption,
         imageUrl,
         buttonUrl: copy.telegramEsUrl,
-        buttonLabel: app.isWeb ? 'Abrir gratis →' : 'Descargar gratis →',
+        buttonLabel: app.isAlgo
+          ? (app.webappUrl ? 'Demo y SDK →' : 'Ver SDK y docs →')
+          : (app.isWeb ? 'Abrir app 3D →' : 'Descargar →'),
       }),
     },
     {
@@ -725,7 +821,9 @@ async function runSocial() {
         caption: copy.telegramPtCaption,
         imageUrl,
         buttonUrl: copy.telegramPtUrl,
-        buttonLabel: app.isWeb ? 'Abrir grátis →' : 'Baixar grátis →',
+        buttonLabel: app.isAlgo
+          ? (app.webappUrl ? 'Demo e SDK →' : 'Ver SDK e docs →')
+          : (app.isWeb ? 'Abrir app 3D →' : 'Baixar →'),
       }),
     },
     {
@@ -791,7 +889,7 @@ async function runSocial() {
       lastTag: app.raw.release?.tag || prev.lastTag || '',
       count: (prev.count || 0) + 1,
     };
-    if (!app.isHub) state.lastKind = app.isWeb ? 'web' : 'desktop';
+    if (!app.isHub) state.lastKind = app.kind;
     await saveState(state, issueNumber);
     console.log(`✓ State updated (${okCount} channel(s) posted)`);
   }
@@ -800,6 +898,11 @@ async function runSocial() {
 // ── 모드 2: Weekly Human-Approval Digest Issue ───────────────
 function pickSubreddits(app) {
   const t = new Set(app.topics);
+  if (app.isAlgo) {
+    if (app.platforms.includes('C++') && !app.platforms.includes('Rust')) return ['cpp', 'algorithms'];
+    if (String(app.raw.language || '').toLowerCase() === 'rust') return ['rust', 'algorithms'];
+    return ['algorithms', 'programming'];
+  }
   if (app.isWeb && (t.has('3d-globe') || t.has('astronomy') || t.has('webgl') || t.has('submarine-cable'))) return ['InternetIsBeautiful', 'threejs'];
   if (app.isWeb) return ['webdev', 'SideProject'];
   if (t.has('cfd') || t.has('wind-tunnel') || t.has('hvac')) return ['CFD', 'engineering'];
@@ -811,6 +914,7 @@ function pickSubreddits(app) {
 async function runWeekly() {
   const { state, issueNumber } = await loadState();
   const metas = allRepos.map(appMeta);
+  const totalCnt = metas.length;
   let target = null;
   if (TARGET_APP) {
     target = metas.find((m) => m.name.toLowerCase() === TARGET_APP.toLowerCase() || m.slug === TARGET_APP.toLowerCase());
@@ -831,21 +935,21 @@ async function runWeekly() {
   if (altGuide && !alts.some((a) => !state.weeklyAltUsed.includes(a.slug))) state.weeklyAltUsed = [];
 
   const [sub, sub2] = pickSubreddits(target);
-  const redditTitle = target.isWeb
-    ? `${target.displayName} — ${truncate(target.subtitleEn || target.descEn, 85)} (free, no login)`
-    : `${target.displayName}: ${truncate(target.subtitleEn || target.descEn, 85)} (free, no ads)`;
+  const redditTitle = target.isAlgo
+    ? `${target.displayName} — ${truncate(target.subtitleEn || target.descEn, 85)} (${target.platforms.slice(0, 3).join(', ') || 'SDK'})`
+    : `${target.displayName} — ${truncate(target.subtitleEn || target.descEn, 92)}`;
   const redditUrl = withUtm(appUrl(target.raw, 'en'), 'reddit');
   const redditSubmit = sub === 'InternetIsBeautiful'
     ? `https://www.reddit.com/r/${sub}/submit?title=${encodeURIComponent(redditTitle)}&url=${encodeURIComponent(target.webappUrl ? withUtm(target.webappUrl, 'reddit') : redditUrl)}`
     : `https://www.reddit.com/r/${sub}/submit?title=${encodeURIComponent(redditTitle)}`;
   const redditSubmit2 = `https://www.reddit.com/r/${sub2}/submit?title=${encodeURIComponent(redditTitle)}`;
 
-  const hubHnTitle = 'Show HN: Minary Studio – 48 free desktop tools and no-install 3D web simulators';
+  const hubHnTitle = `Show HN: Minary Studio – ${totalCnt} desktop tools, 3D web apps & algorithms`;
   const hubHnUrl = withUtm(siteUrl, 'hn');
   const hubHnSubmit = `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(hubHnUrl)}&t=${encodeURIComponent(hubHnTitle)}`;
-  const hubRedditTitle = 'I built 48 free desktop & 3D web apps with zero ads, zero login, and no paywall — feedback welcome';
+  const hubRedditTitle = `I built ${totalCnt} local-first desktop tools, 3D WebGL simulators & algorithm libraries — feedback welcome`;
   const hubRedditSide = `https://www.reddit.com/r/SideProject/submit?title=${encodeURIComponent(hubRedditTitle)}`;
-  const hubRedditOss = `https://www.reddit.com/r/opensource/submit?title=${encodeURIComponent('Minary Studio: 48 free desktop utilities & zero-install 3D WebGL simulators (built via GitHub Actions)')}`;
+  const hubRedditOss = `https://www.reddit.com/r/opensource/submit?title=${encodeURIComponent(`Minary Studio: ${totalCnt} desktop utilities, 3D WebGL simulators & algorithm libraries (built via GitHub Actions)`)}`;
   const hubPhUrl = withUtm(siteUrl, 'producthunt');
   const hubIhUrl = withUtm(siteUrl, 'indiehackers');
 
@@ -854,7 +958,7 @@ async function runWeekly() {
   const appHnUrl = withUtm((target.isWeb && target.webappUrl) ? target.webappUrl : appUrl(target.raw, 'en'), 'hn');
   const appHnSubmit = `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(appHnUrl)}&t=${encodeURIComponent(appHnTitle)}`;
   const altToUrl = withUtm(appUrl(target.raw, 'en'), 'alternativeto');
-  const altToTags = [...new Set([...target.topics.slice(0, 5), 'free'])].join(', ');
+  const altToTags = [...new Set([...target.topics.slice(0, 5), target.isAlgo ? 'algorithms' : 'opensource'])].join(', ');
 
   const today = new Date().toISOString().slice(0, 10);
   const gnUrl = withUtm(appUrl(target.raw, 'ko'), 'geeknews');
@@ -866,11 +970,16 @@ async function runWeekly() {
   const esUrlReddit = withUtm(esBase, 'reddit_es');
   const ptUrlTabnews = withUtm(ptBase, 'tabnews');
   const ptUrlReddit = withUtm(ptBase, 'reddit_br');
-  const esTitle = `${target.titleEs} — ${truncate(regional.apps?.[target.name]?.es?.subtitle || target.descEs, 85)} (gratis, sin registro)`;
-  const ptTitle = `${target.titlePt} — ${truncate(regional.apps?.[target.name]?.pt?.subtitle || target.descPt, 85)} (grátis, sem cadastro)`;
+  const esTitle = `${target.titleEs} — ${truncate(regional.apps?.[target.name]?.es?.subtitle || target.descEs, 92)}`;
+  const ptTitle = `${target.titlePt} — ${truncate(regional.apps?.[target.name]?.pt?.subtitle || target.descPt, 92)}`;
   const viUrl = withUtm(altGuide ? `${siteUrl}vi/alternatives/${altGuide.slug}/` : `${siteUrl}vi/alternatives/`, 'fb_vn');
   const idUrl = withUtm(altGuide ? `${siteUrl}id/alternatives/${altGuide.slug}/` : `${siteUrl}id/alternatives/`, 'fb_id');
   const imgUrl = await resolveImageUrl(target.slug);
+  const targetRoleEn = target.isAlgo
+    ? `algorithm library (${target.platforms.join(', ') || 'SDK'})`
+    : target.isWeb
+      ? 'interactive 3D web app'
+      : `local-first desktop app for ${target.platforms.join(', ') || 'Desktop'}`;
 
   const issueTitle = `[주간 홍보 브리핑] ${today} — ${target.displayName}`;
   const body = [
@@ -878,22 +987,22 @@ async function runWeekly() {
     `첨부 권장 이미지: \`${imgUrl}\``,
     target.webappUrl ? `브라우저 바로 체험 URL: ${target.webappUrl}` : '',
     '',
-    '## 0. 🇺🇸🇬🇧 영미권 48개 전체 포트폴리오 허브 런칭 (`minary.studio` — 미홍보 채널에 3~5일 간격 1회씩)',
+    `## 0. 🇺🇸🇬🇧 영미권 ${totalCnt}개 전체 포트폴리오 허브 런칭 (\`minary.studio\` — 미홍보 채널에 3~5일 간격 1회씩)`,
     `- [ ] **Hacker News (\`Show HN:\` 허브):** \`${hubHnTitle}\``,
     `  - **URL:** ${hubHnUrl}`,
     `  - [Show HN 프리필 제출 열기](${hubHnSubmit}) · 권장 시간: **화~목 22:00~24:00 KST** (미 동부 08:00~10:00 ET / 영국 13:00~15:00 GMT)`,
-    `- [ ] **Reddit 48개 허브:** [r/SideProject 글쓰기](${hubRedditSide}) (${withUtm(siteUrl, 'reddit_sideproject')}) · [r/opensource 글쓰기](${hubRedditOss}) (${withUtm(siteUrl, 'reddit_opensource')})`,
-    `- [ ] **Product Hunt & Indie Hackers:** Tagline \`48 free desktop tools & zero-install 3D WebGL simulators\``,
+    `- [ ] **Reddit ${totalCnt}개 허브:** [r/SideProject 글쓰기](${hubRedditSide}) (${withUtm(siteUrl, 'reddit_sideproject')}) · [r/opensource 글쓰기](${hubRedditOss}) (${withUtm(siteUrl, 'reddit_opensource')})`,
+    `- [ ] **Product Hunt & Indie Hackers:** Tagline \`${totalCnt} desktop tools, 3D WebGL simulators & algorithm libraries\``,
     `  - [Product Hunt 등록 열기](https://www.producthunt.com/posts/new) (${hubPhUrl}, 권장: **화~목 17:01 KST** = 미 서부 00:01 PT 리셋 직후) · [Indie Hackers 글쓰기](https://www.indiehackers.com/new-post) (${hubIhUrl})`,
     '',
     `## 1. 🇺🇸🇬🇧 이번 주 앱 영미권 집중 홍보 — ${target.displayName}`,
     `- [ ] **Hacker News (\`Show HN:\` 단일 앱):** \`${appHnTitle}\``,
     `  - **URL:** ${appHnUrl} · [Show HN 프리필 제출 열기](${appHnSubmit})`,
-    `  > Hi HN! I built ${target.displayName} (${target.isWeb ? 'zero-install 3D web app' : `free local desktop app for ${target.platforms.join(', ') || 'Desktop'}`}) as part of Minary Studio (${withUtm(siteUrl, 'hn')}). ${truncate(target.descEn, 240)} Zero ads, zero login, no paywall — honest technical & UX feedback is very welcome!`,
+    `  > Hi HN! I built ${target.displayName} (${targetRoleEn}) as part of Minary Studio (${withUtm(siteUrl, 'hn')}). ${truncate(target.descEn, 240)} Honest technical & UX feedback is very welcome!`,
     `- [ ] **Reddit (\`r/${sub}\` · 보조 \`r/${sub2}\`):** \`${redditTitle}\``,
     `  - **URL:** ${redditUrl}`,
     `  - [r/${sub} 프리필 글쓰기 열기](${redditSubmit}) · [r/${sub2} 프리필 글쓰기 열기](${redditSubmit2})`,
-    `  > Free, zero ads, zero login (${target.platforms.join(', ') || 'Browser'}). ${truncate(target.descEn, 260)} Feedback welcome!`,
+    `  > ${target.platforms.join(', ') || 'Browser'} · ${truncate(target.descEn, 260)} Feedback welcome!`,
     `- [ ] **AlternativeTo.net & SaaSHub (영구 구글 검색 유입):** [AlternativeTo 등록](https://alternativeto.net/manage-apps/) · [SaaSHub 등록](https://www.saashub.com/services/submit)`,
     `  - **Name:** \`${target.displayName}\` | **URL:** ${altToUrl}`,
     `  - **Tagline:** \`${truncate(target.subtitleEn || target.descEn, 110)}\``,
@@ -904,7 +1013,7 @@ async function runWeekly() {
     `- [ ] **제목:** \`Show GN: ${target.displayName} — ${truncate(target.subtitleKo || target.descKo, 70)}\``,
     `- **URL:** ${gnUrl}`,
     `- [글쓰기 바로 열기](https://news.hada.io/write)`,
-    `> ${truncate(target.descKo, 300)} 광고·로그인·구독 없이 무료로 사용할 수 있습니다. 개선 의견 남겨 주시면 반영하겠습니다.`,
+    `> ${truncate(target.descKo, 300)} 개선 의견 남겨 주시면 반영하겠습니다.`,
     '',
     '## 3. 🇪🇸 스페인어권 (`Menéame` · `r/programacion` — `/es/`)',
     `- [ ] **Título:** \`${esTitle}\``,
@@ -923,7 +1032,7 @@ async function runWeekly() {
     '## 5. 🇨🇳 중국 (`V2EX / 知乎` — `/zh/`)',
     `- [ ] **URL:** ${zhUrl}`,
     `- [V2EX 分享创造 열기](https://www.v2ex.com/new/share)`,
-    `> ${truncate(target.descZh, 240)}（免费、无广告、免注册）`,
+    `> ${truncate(target.descZh, 240)}`,
     '',
     '## 6. 🇰🇿 중앙아 / 러시아어권 (`Habr / Telegram` — `/ru/`)',
     `- [ ] **URL:** ${ruUrl}`,

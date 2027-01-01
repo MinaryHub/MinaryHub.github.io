@@ -77,6 +77,7 @@
     "NetworkScanner",
     "origami-3d-studio",
     "panelcraft-ai",
+    "PRISM",
     "realpolitik-globe",
     "relativity-cosmos",
     "RobotEmulator",
@@ -2722,6 +2723,9 @@
       "web": "https://global-topic-pulse-3d.vercel.app"
     },
     "apex-search": {
+      "tab": "algorithms"
+    },
+    "PRISM": {
       "tab": "algorithms"
     }
   },

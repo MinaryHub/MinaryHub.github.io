@@ -115,10 +115,10 @@
   .tagline { color: var(--muted); margin: 12px 0 0; max-width: 720px; font-size: 15.5px; line-height: 1.6; }
 
   .hero-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .hero-strip:not(:has(> :not([hidden]):not(:empty))) { display: none; }
   .hero-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
     font-size: 12.5px; font-weight: 500; border: 1px solid var(--border); background: var(--surface);
     color: var(--muted); text-decoration: none; white-space: nowrap; }
-  .hero-pill.trust { color: var(--ok); background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 25%, var(--border)); }
   button.hero-pill { cursor: pointer; transition: border-color .15s, color .15s, background .15s, transform .15s; }
   button.hero-pill:hover { border-color: var(--accent); color: var(--text); }
   button.hero-pill.cta { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); font-weight: 600; }
@@ -623,7 +623,6 @@
       <div class="head-r"><button type="button" class="install-btn" id="installBtn" hidden>Install app</button><button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle color theme" title="Toggle theme"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><nav class="lang-sw" id="langSw" aria-label="Language"><details class="lang-dd"><summary class="lang-btn"><svg class="lang-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 0 1 0 18 14.5 14.5 0 0 1 0-18"/></svg><span class="lang-cur">EN</span><svg class="lang-caret" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></summary><div class="lang-menu"><a href="./" data-lang="en" lang="en" hreflang="en"><span>English</span><span class="lang-code">EN</span></a><a href="ko/" data-lang="ko" lang="ko" hreflang="ko"><span>한국어</span><span class="lang-code">KO</span></a><a href="zh/" data-lang="zh" lang="zh-Hans" hreflang="zh-Hans"><span>简体中文</span><span class="lang-code">中文</span></a><a href="ru/" data-lang="ru" lang="ru" hreflang="ru"><span>Русский</span><span class="lang-code">RU</span></a><a href="es/" data-lang="es" lang="es" hreflang="es"><span>Español</span><span class="lang-code">ES</span></a><a href="pt/" data-lang="pt" lang="pt" hreflang="pt"><span>Português</span><span class="lang-code">PT</span></a></div></details></nav></div></div>
     <p class="tagline" id="tagline"></p>
     <div class="hero-strip" id="heroStrip">
-      <span class="hero-pill trust" id="trustPill">✓ 100% Free · No sign-up</span>
       <button type="button" class="hero-pill" id="heroOsPill" hidden></button>
       <button type="button" class="hero-pill cta" id="heroXtabBtn" hidden></button>
       <div class="meta" id="meta"></div>
@@ -862,7 +861,7 @@
       thinksMeta: (n, agoStr) => `<b>${n}</b> post${n === 1 ? '' : 's'}` + (agoStr ? ` · updated ${agoStr}` : ''),
       readMin: (m) => `${m} min read`, pages: (n) => `~${Number(n).toLocaleString('en-US')} page${n === 1 ? '' : 's'}`, details: 'Details →', installApp: 'Install app',
       wipNote: 'These apps are still a work in progress. Your feedback and suggestions help make them better with every update.', wipBtn: 'Send feedback →',
-      trustBadge: '✓ 100% Free · No sign-up', themeToggle: 'Theme: Auto day/night (click to switch)', clearSearch: 'Clear search',
+      themeToggle: 'Theme: Auto day/night (click to switch)', clearSearch: 'Clear search',
       savedChip: 'Saved', saveAdd: 'Save to bookmarks', saveRemove: 'Remove bookmark',
       heroWebCta: (n) => `⚡ Try ${n} no-install 3D web apps →`, heroAppsCta: (n) => `Browse ${n} desktop & mobile apps →`,
       heroOs: (os) => `Your device: ${os}`, heroOsAll: (os) => `Filtering ${os} · Clear`,
@@ -923,7 +922,7 @@
       thinksMeta: (n, agoStr) => `글 <b>${n}</b>편` + (agoStr ? ` · 정보 갱신 ${agoStr}` : ''),
       readMin: (m) => `약 ${m}분`, pages: (n) => `약 ${Number(n).toLocaleString('ko-KR')}쪽`, details: '자세히 →', installApp: '앱 설치',
       wipNote: '이곳의 앱들은 아직 부족한 점이 많습니다. 사용하시면서 느낀 불편이나 소중한 의견을 남겨 주시면 꾸준히 개선해 나가겠습니다.', wipBtn: '의견 남기기 →',
-      trustBadge: '✓ 100% 무료 · 회원가입 없음', themeToggle: '낮/밤 자동 테마 (클릭하여 전환)', clearSearch: '검색어 지우기',
+      themeToggle: '낮/밤 자동 테마 (클릭하여 전환)', clearSearch: '검색어 지우기',
       savedChip: '관심', saveAdd: '관심 앱으로 저장', saveRemove: '관심 해제',
       heroWebCta: (n) => `⚡ 설치 없이 3D 웹 앱 ${n}개 바로 실행 →`, heroAppsCta: (n) => `데스크톱·모바일 앱 ${n}개 보기 →`,
       heroOs: (os) => `내 환경: ${os}`, heroOsAll: (os) => `${os}만 보는 중 · 해제`,
@@ -984,7 +983,7 @@
       thinksMeta: (n, agoStr) => `共 <b>${n}</b> 篇文章` + (agoStr ? ` · 更新于 ${agoStr}` : ''),
       readMin: (m) => `约 ${m} 分钟`, pages: (n) => `约 ${Number(n).toLocaleString('zh-CN')} 页`, details: '详情 →', installApp: '安装应用',
       wipNote: '这些应用仍在持续完善中，欢迎留下您的意见和建议帮助我们不断改进。', wipBtn: '提交反馈 →',
-      trustBadge: '✓ 100% 免费 · 无需注册', themeToggle: '日/夜自动主题（点击切换）', clearSearch: '清除搜索',
+      themeToggle: '日/夜自动主题（点击切换）', clearSearch: '清除搜索',
       savedChip: '收藏', saveAdd: '收藏应用', saveRemove: '取消收藏',
       heroWebCta: (n) => `⚡ 立即体验 ${n} 款免安装 3D 网页应用 →`, heroAppsCta: (n) => `浏览 ${n} 款桌面/移动应用 →`,
       heroOs: (os) => `当前设备：${os}`, heroOsAll: (os) => `仅显示 ${os} · 清除`,
@@ -1045,7 +1044,7 @@
       thinksMeta: (n, agoStr) => `Статей: <b>${n}</b>` + (agoStr ? ` · обновлено ${agoStr}` : ''),
       readMin: (m) => `~${m} мин`, pages: (n) => `~${Number(n).toLocaleString('ru-RU')} стр.`, details: 'Подробнее →', installApp: 'Установить',
       wipNote: 'Эти приложения постоянно дорабатываются. Ваши отзывы и идеи помогают делать их лучше.', wipBtn: 'Оставить отзыв →',
-      trustBadge: '✓ 100% бесплатно · Без регистрации', themeToggle: 'Автотема день/ночь (нажмите для смены)', clearSearch: 'Очистить',
+      themeToggle: 'Автотема день/ночь (нажмите для смены)', clearSearch: 'Очистить',
       savedChip: 'Избранное', saveAdd: 'В избранное', saveRemove: 'Убрать из избранного',
       heroWebCta: (n) => `⚡ ${n} 3D веб-приложений онлайн →`, heroAppsCta: (n) => `Смотреть ${n} программ →`,
       heroOs: (os) => `Ваша ОС: ${os}`, heroOsAll: (os) => `Фильтр ${os} · Сбросить`,
@@ -1106,7 +1105,7 @@
       thinksMeta: (n, agoStr) => `<b>${n}</b> artículo${n === 1 ? '' : 's'}` + (agoStr ? ` · actualizado ${agoStr}` : ''),
       readMin: (m) => `${m} min de lectura`, pages: (n) => `~${Number(n).toLocaleString('es-ES')} pág.`, details: 'Detalles →', installApp: 'Instalar app',
       wipNote: 'Estas aplicaciones siguen en desarrollo continuo. Tus comentarios y sugerencias ayudan a mejorarlas con cada actualización.', wipBtn: 'Enviar comentarios →',
-      trustBadge: '✓ 100% Gratis · Sin registro', themeToggle: 'Tema automático día/noche (clic para cambiar)', clearSearch: 'Limpiar búsqueda',
+      themeToggle: 'Tema automático día/noche (clic para cambiar)', clearSearch: 'Limpiar búsqueda',
       savedChip: 'Guardados', saveAdd: 'Guardar en favoritos', saveRemove: 'Quitar de favoritos',
       heroWebCta: (n) => `⚡ Probar ${n} apps web 3D sin instalar →`, heroAppsCta: (n) => `Ver ${n} apps de escritorio y móvil →`,
       heroOs: (os) => `Tu dispositivo: ${os}`, heroOsAll: (os) => `Filtrando ${os} · Limpiar`,
@@ -1167,7 +1166,7 @@
       thinksMeta: (n, agoStr) => `<b>${n}</b> artigo${n === 1 ? '' : 's'}` + (agoStr ? ` · atualizado ${agoStr}` : ''),
       readMin: (m) => `${m} min de leitura`, pages: (n) => `~${Number(n).toLocaleString('pt-BR')} pág.`, details: 'Detalhes →', installApp: 'Instalar app',
       wipNote: 'Estes aplicativos estão em evolução contínua. Seu feedback e sugestões ajudam a melhorá-los a cada atualização.', wipBtn: 'Enviar feedback →',
-      trustBadge: '✓ 100% Grátis · Sem cadastro', themeToggle: 'Tema automático dia/noite (clique para alternar)', clearSearch: 'Limpar busca',
+      themeToggle: 'Tema automático dia/noite (clique para alternar)', clearSearch: 'Limpar busca',
       savedChip: 'Salvos', saveAdd: 'Salvar nos favoritos', saveRemove: 'Remover dos favoritos',
       heroWebCta: (n) => `⚡ Testar ${n} apps web 3D sem instalar →`, heroAppsCta: (n) => `Explorar ${n} apps para PC e celular →`,
       heroOs: (os) => `Seu dispositivo: ${os}`, heroOsAll: (os) => `Filtrando ${os} · Limpar`,
@@ -2664,7 +2663,6 @@
     $('#tabThinksLbl').textContent = t('tabThinks');
     const ib = $('#installBtn'); if (ib) ib.textContent = t('installApp');
     const tb = $('#themeBtn'); if (tb) { tb.setAttribute('aria-label', t('themeToggle')); tb.title = t('themeToggle'); }
-    const tr = $('#trustPill'); if (tr) tr.textContent = t('trustBadge');
     $('#q').placeholder = t('search'); $('#q').setAttribute('aria-label', t('search').replace('…', ''));
     const wq = $('#wq'); if (wq) { wq.placeholder = t('webSearch'); wq.setAttribute('aria-label', t('webSearch').replace('…', '')); }
     const aq = $('#aq'); if (aq) { aq.placeholder = t('algoSearch'); aq.setAttribute('aria-label', t('algoSearch').replace('…', '')); }

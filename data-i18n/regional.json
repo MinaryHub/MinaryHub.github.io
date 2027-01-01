@@ -2,19 +2,19 @@
   "site": {
     "zh": {
       "headline": "免费桌面应用与3D网页模拟器",
-      "tagline": "无需注册、无广告的免费工程 CAD/CAE/CFD 工具、开发者实用程序与浏览器即开即用的 3D 模拟器。"
+      "tagline": "免费工程 CAD/CAE/CFD 工具、开发者实用程序与浏览器即开即用的 3D 模拟器。"
     },
     "ru": {
       "headline": "Бесплатные программы и 3D веб-симуляторы",
-      "tagline": "Бесплатные инженерные CAD/CAE/CFD программы, утилиты для разработчиков и интерактивные 3D-симуляторы в браузере — без рекламы и регистрации."
+      "tagline": "Бесплатные инженерные CAD/CAE/CFD программы, утилиты для разработчиков и интерактивные 3D-симуляторы в браузере."
     },
     "es": {
       "headline": "Software de escritorio gratuito y simuladores web 3D",
-      "tagline": "Herramientas gratuitas de ingeniería CAD/CAE/CFD, utilidades para desarrolladores y simuladores interactivos 3D en el navegador — sin anuncios ni registro."
+      "tagline": "Herramientas gratuitas de ingeniería CAD/CAE/CFD, utilidades para desarrolladores y simuladores interactivos 3D en el navegador."
     },
     "pt": {
       "headline": "Programas gratuitos para PC e simuladores web 3D",
-      "tagline": "Ferramentas gratuitas de engenharia CAD/CAE/CFD, utilitários para desenvolvedores e simuladores 3D interativos direto no navegador — sem anúncios e sem cadastro."
+      "tagline": "Ferramentas gratuitas de engenharia CAD/CAE/CFD, utilitários para desenvolvedores e simuladores 3D interativos direto no navegador."
     }
   },
   "collections": {

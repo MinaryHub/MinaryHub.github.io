@@ -101,9 +101,9 @@ const UI_MSG = {
     colHubDesc: 'Browse Minary Studio apps grouped by topic: 3D science simulators, free engineering CAD/CAE/CFD tools, live 3D globes, developer & network tools, creative studios, and productivity utilities.',
     altHubTitle: 'Free Alternatives to Paid Software',
     altHubPageTitle: 'Free Alternatives to Paid Software',
-    altHubDesc: 'Compare free, no-sign-up alternatives to Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner, and Flightradar24.',
-    freeBadge: (n) => `✓ 100% Free · No sign-up · ${n} apps`,
-    altFreeBadge: (n) => `✓ 100% Free · No sign-up · ${n} alternatives`,
+    altHubDesc: 'Compare free alternatives to Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner, and Flightradar24.',
+    freeBadge: (n) => `📦 ${n} apps`,
+    altFreeBadge: (n) => `📦 ${n} alternatives`,
     webBadge: (n) => `🌐 ${n} in browser`, dlBadge: (n) => `⬇ ${n} desktop/mobile`,
     exploreCol: (n) => `Explore ${n} free apps →`, compareAlt: (n) => `Compare ${n} free apps →`,
     browseCols: (n) => `Browse ${n} App Collections →`, browseAlts: (n) => `Browse ${n} Free Alternative Guides →`,
@@ -123,9 +123,9 @@ const UI_MSG = {
     colHubDesc: '과학·우주 3D 시뮬레이터, 무료 CAD/CAE/CFD 공학 도구, 실시간 지구본, 개발자·네트워크 유틸리티, 창작·게임, Windows 생산성 도구까지 주제별로 묶어 탐색하세요.',
     altHubTitle: '무료 대안 비교 가이드',
     altHubPageTitle: '무료 대안 비교 — 유료 상용 툴 대신 쓰는 Minary Studio',
-    altHubDesc: '한컴오피스 한글(HWP), SketchUp, ANSYS, PuTTY·Termius, Advanced IP Scanner, Flightradar24 대신 회원가입·구독 없이 바로 쓰는 무료 대안을 비교하세요.',
-    freeBadge: (n) => `✓ 100% 무료 · 회원가입 없음 · 총 ${n}개 앱`,
-    altFreeBadge: (n) => `✓ 100% 무료 · 회원가입 없음 · 대안 앱 ${n}종`,
+    altHubDesc: '한컴오피스 한글(HWP), SketchUp, ANSYS, PuTTY·Termius, Advanced IP Scanner, Flightradar24 대신 바로 쓰는 무료 대안을 비교하세요.',
+    freeBadge: (n) => `📦 총 ${n}개 앱`,
+    altFreeBadge: (n) => `📦 대안 앱 ${n}종`,
     webBadge: (n) => `🌐 브라우저 즉시 실행 ${n}종`, dlBadge: (n) => `⬇ 설치형 앱 ${n}종`,
     exploreCol: (n) => `무료 앱 ${n}종 보기 →`, compareAlt: (n) => `비교표 & 대안 앱 ${n}종 보기 →`,
     browseCols: (n) => `주제별 무료 앱 모음 ${n}종 보기 →`, browseAlts: (n) => `무료 대안 비교 가이드 ${n}종 보기 →`,
@@ -145,9 +145,9 @@ const UI_MSG = {
     colHubDesc: '按主题浏览 Minary Studio 免费应用：3D 科学模拟器、CAD/CAE/CFD 工程工具、实时 3D 地球仪、开发者与网络工具、创意游戏与效率工具。',
     altHubTitle: '付费软件免费替代方案对比',
     altHubPageTitle: '付费软件免费替代方案 — Minary Studio',
-    altHubDesc: '对比 Hancom HWP、SketchUp/Fusion 360、ANSYS/SimScale、PuTTY/Termius、Advanced IP Scanner 与 Flightradar24 的免注册免费替代方案。',
-    freeBadge: (n) => `✓ 100% 免费 · 无需注册 · 共 ${n} 款应用`,
-    altFreeBadge: (n) => `✓ 100% 免费 · 无需注册 · ${n} 款替代应用`,
+    altHubDesc: '对比 Hancom HWP、SketchUp/Fusion 360、ANSYS/SimScale、PuTTY/Termius、Advanced IP Scanner 与 Flightradar24 的免费替代方案。',
+    freeBadge: (n) => `📦 共 ${n} 款应用`,
+    altFreeBadge: (n) => `📦 ${n} 款替代应用`,
     webBadge: (n) => `🌐 浏览器直接运行 ${n} 款`, dlBadge: (n) => `⬇ 桌面/移动应用 ${n} 款`,
     exploreCol: (n) => `浏览 ${n} 款免费应用 →`, compareAlt: (n) => `查看对比表与 ${n} 款替代应用 →`,
     browseCols: (n) => `浏览 ${n} 个精选合集 →`, browseAlts: (n) => `浏览 ${n} 份免费替代方案 →`,
@@ -167,9 +167,9 @@ const UI_MSG = {
     colHubDesc: 'Подборки Minary Studio по темам: 3D-симуляторы науки, CAD/CAE/CFD инженерия, живые 3D-глобусы, инструменты разработчика и сети, творчество и утилиты.',
     altHubTitle: 'Бесплатные аналоги платных программ',
     altHubPageTitle: 'Бесплатные аналоги платного ПО — Minary Studio',
-    altHubDesc: 'Сравните бесплатные альтернативы Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner и Flightradar24 без регистрации.',
-    freeBadge: (n) => `✓ 100% бесплатно · Без регистрации · ${n} прил.`,
-    altFreeBadge: (n) => `✓ 100% бесплатно · Без регистрации · ${n} аналогов`,
+    altHubDesc: 'Сравните бесплатные альтернативы Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner и Flightradar24.',
+    freeBadge: (n) => `📦 ${n} прил.`,
+    altFreeBadge: (n) => `📦 ${n} аналогов`,
     webBadge: (n) => `🌐 В браузере: ${n}`, dlBadge: (n) => `⬇ Программы: ${n}`,
     exploreCol: (n) => `Смотреть ${n} бесплатных прил. →`, compareAlt: (n) => `Сравнить ${n} бесплатных аналога →`,
     browseCols: (n) => `Смотреть ${n} подборок →`, browseAlts: (n) => `Смотреть ${n} сравнений аналогов →`,
@@ -185,10 +185,10 @@ const UI_MSG = {
     moreCols: 'Bộ sưu tập khác', moreAlts: 'So sánh thay thế miễn phí khác',
     colHubTitle: 'Bộ sưu tập ứng dụng miễn phí', colHubPageTitle: 'Bộ sưu tập ứng dụng miễn phí', colHubDesc: '',
     altHubTitle: 'Phần mềm thay thế miễn phí',
-    altHubPageTitle: 'Phần mềm thay thế miễn phí không cần crack — Minary Studio',
-    altHubDesc: 'So sánh giải pháp thay thế miễn phí, không đăng ký cho Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner và Flightradar24.',
-    freeBadge: (n) => `✓ Miễn phí 100% · Không đăng ký · ${n} ứng dụng`,
-    altFreeBadge: (n) => `✓ Miễn phí 100% · Không đăng ký · ${n} lựa chọn`,
+    altHubPageTitle: 'Phần mềm thay thế miễn phí — Minary Studio',
+    altHubDesc: 'So sánh giải pháp thay thế miễn phí cho Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner và Flightradar24.',
+    freeBadge: (n) => `📦 ${n} ứng dụng`,
+    altFreeBadge: (n) => `📦 ${n} lựa chọn`,
     webBadge: (n) => `🌐 Trình duyệt: ${n}`, dlBadge: (n) => `⬇ Máy tính/Di động: ${n}`,
     exploreCol: (n) => `Xem ${n} ứng dụng →`, compareAlt: (n) => `Xem bảng so sánh & ${n} ứng dụng →`,
     browseCols: (n) => `Xem ${n} bộ sưu tập →`, browseAlts: (n) => `Xem ${n} hướng dẫn thay thế →`,
@@ -204,10 +204,10 @@ const UI_MSG = {
     moreCols: 'Koleksi lainnya', moreAlts: 'Alternatif gratis lainnya',
     colHubTitle: 'Koleksi Aplikasi Gratis', colHubPageTitle: 'Koleksi Aplikasi Gratis', colHubDesc: '',
     altHubTitle: 'Alternatif Gratis Software Berbayar',
-    altHubPageTitle: 'Alternatif Gratis Tanpa Crack & Login — Minary Studio',
-    altHubDesc: 'Bandingkan alternatif gratis tanpa registrasi untuk Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner, dan Flightradar24.',
-    freeBadge: (n) => `✓ 100% Gratis · Tanpa login · ${n} aplikasi`,
-    altFreeBadge: (n) => `✓ 100% Gratis · Tanpa login · ${n} alternatif`,
+    altHubPageTitle: 'Alternatif Gratis Software Berbayar — Minary Studio',
+    altHubDesc: 'Bandingkan alternatif gratis untuk Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner, dan Flightradar24.',
+    freeBadge: (n) => `📦 ${n} aplikasi`,
+    altFreeBadge: (n) => `📦 ${n} alternatif`,
     webBadge: (n) => `🌐 Browser: ${n}`, dlBadge: (n) => `⬇ Desktop/Mobile: ${n}`,
     exploreCol: (n) => `Lihat ${n} aplikasi →`, compareAlt: (n) => `Bandingkan ${n} aplikasi gratis →`,
     browseCols: (n) => `Lihat ${n} koleksi →`, browseAlts: (n) => `Lihat ${n} panduan alternatif →`,
@@ -227,9 +227,9 @@ const UI_MSG = {
     colHubDesc: 'Explora aplicaciones gratuitas de Minary Studio por tema: simuladores científicos 3D, ingeniería CAD/CAE/CFD, globos 3D en vivo, herramientas de red y desarrollador, estudios creativos y utilidades.',
     altHubTitle: 'Alternativas gratuitas a software de pago',
     altHubPageTitle: 'Alternativas gratuitas a software de pago — Minary Studio',
-    altHubDesc: 'Compara alternativas gratuitas y sin registro para Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner y Flightradar24.',
-    freeBadge: (n) => `✓ 100% Gratis · Sin registro · ${n} apps`,
-    altFreeBadge: (n) => `✓ 100% Gratis · Sin registro · ${n} alternativas`,
+    altHubDesc: 'Compara alternativas gratuitas para Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner y Flightradar24.',
+    freeBadge: (n) => `📦 ${n} apps`,
+    altFreeBadge: (n) => `📦 ${n} alternativas`,
     webBadge: (n) => `🌐 ${n} en navegador`, dlBadge: (n) => `⬇ ${n} escritorio/móvil`,
     exploreCol: (n) => `Explorar ${n} apps gratis →`, compareAlt: (n) => `Comparar ${n} apps gratis →`,
     browseCols: (n) => `Ver ${n} colecciones de apps →`, browseAlts: (n) => `Ver ${n} guías de alternativas →`,
@@ -249,9 +249,9 @@ const UI_MSG = {
     colHubDesc: 'Explore aplicativos gratuitos do Minary Studio por tema: simuladores científicos 3D, engenharia CAD/CAE/CFD, globos 3D ao vivo, ferramentas de rede e dev, estúdios criativos e utilitários.',
     altHubTitle: 'Alternativas gratuitas a softwares pagos',
     altHubPageTitle: 'Alternativas gratuitas a softwares pagos — Minary Studio',
-    altHubDesc: 'Compare alternativas gratuitas e sem cadastro para Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner e Flightradar24.',
-    freeBadge: (n) => `✓ 100% Grátis · Sem cadastro · ${n} apps`,
-    altFreeBadge: (n) => `✓ 100% Grátis · Sem cadastro · ${n} alternativas`,
+    altHubDesc: 'Compare alternativas gratuitas para Hancom HWP, SketchUp/Fusion 360, ANSYS/SimScale, PuTTY/Termius, Advanced IP Scanner e Flightradar24.',
+    freeBadge: (n) => `📦 ${n} apps`,
+    altFreeBadge: (n) => `📦 ${n} alternativas`,
     webBadge: (n) => `🌐 ${n} no navegador`, dlBadge: (n) => `⬇ ${n} PC/mobile`,
     exploreCol: (n) => `Explorar ${n} apps grátis →`, compareAlt: (n) => `Comparar ${n} apps grátis →`,
     browseCols: (n) => `Ver ${n} coleções de apps →`, browseAlts: (n) => `Ver ${n} guias de alternativas →`,
@@ -1905,7 +1905,7 @@ function faqItemsFor(r, lang) {
   if (lang === 'ko') {
     list.push({
       q: `${name}은(는) 무료로 사용할 수 있나요?`,
-      a: `네. ${name}은(는) ${title}에서 제공하는 무료 ${algoApp ? '알고리즘 라이브러리' : webApp ? '웹 앱' : '소프트웨어'}로, 별도의 유료 구독이나 회원가입 없이 바로 ${algoApp ? '설치하거나 브라우저 데모로 체험' : webApp ? '브라우저에서 실행' : '다운로드해 사용'}할 수 있습니다.`,
+      a: `네. ${name}은(는) ${title}에서 무료로 제공하는 ${algoApp ? '알고리즘 라이브러리' : webApp ? '웹 앱' : '소프트웨어'}로, 바로 ${algoApp ? '설치하거나 브라우저 데모로 체험' : webApp ? '브라우저에서 실행' : '다운로드해 사용'}할 수 있습니다.`,
     });
     if (platforms.length) {
       const envText = webApp
@@ -1928,7 +1928,7 @@ function faqItemsFor(r, lang) {
   } else {
     list.push({
       q: `Is ${name} free to use?`,
-      a: `Yes. ${name} is completely free from ${title} with no paid subscription or account required${algoApp ? ' — try the interactive demo in your browser or install the library directly' : webApp ? ' — just open it in your browser' : ' — download the latest build directly from this page'}.`,
+      a: `Yes. ${name} is available for free from ${title}${algoApp ? ' — try the interactive demo in your browser or install the library directly' : webApp ? ' — open and run it directly in your browser' : ' — download the latest build directly from this page'}.`,
     });
     if (platforms.length) {
       const envText = webApp
@@ -2053,7 +2053,7 @@ function appPage(r, lang, idx = 0) {
   const facts = [rel ? t.latest(rel.tag, fmtDate(rel.publishedAt, lang)) : [r.version, r.pushedAt && t.updated(fmtDate(r.pushedAt, lang))].filter(Boolean).join(' · '),
     platforms.length && `${t.platforms}: ${platforms.join(', ')}`, r.language].filter(Boolean).join(' · ');
   const provenanceHtml = rel?.assets?.length
-    ? `<div class="provenance">${lang === 'ko' ? '✓ GitHub Actions 오픈소스 자동 빌드 · 무료 · 회원가입 없음' : '✓ Built transparently from open-source via GitHub Actions · Free & no sign-up'}</div>`
+    ? `<div class="provenance">${lang === 'ko' ? '✓ GitHub Actions 오픈소스 자동 빌드' : '✓ Built transparently from open-source via GitHub Actions'}</div>`
     : '';
   const installGuideItems = [];
   if (hasWin && (!algoApp || hasDesktopInstallers)) {
@@ -2338,7 +2338,7 @@ ${THEME_INIT_SCRIPT}
       <h1>${esc(colTitle)}</h1>
       <p class="lead">${esc(desc)}</p>
       <div class="col-meta">
-        <span class="hero-pill trust">${esc(msg.freeBadge(members.length))}</span>
+        <span class="hero-pill">${esc(msg.freeBadge(members.length))}</span>
         ${webCount ? `<span class="hero-pill">${esc(msg.webBadge(webCount))}</span>` : ''}
         ${dlCount ? `<span class="hero-pill">${esc(msg.dlBadge(dlCount))}</span>` : ''}
       </div>
@@ -2597,7 +2597,7 @@ ${THEME_INIT_SCRIPT}
       <h1>${esc(altTitle)}</h1>
       <p class="lead">${esc(desc)}</p>
       <div class="col-meta">
-        <span class="hero-pill trust">${esc(msg.altFreeBadge(members.length))}</span>
+        <span class="hero-pill">${esc(msg.altFreeBadge(members.length))}</span>
         ${webCount ? `<span class="hero-pill">${esc(msg.webBadge(webCount))}</span>` : ''}
         ${dlCount ? `<span class="hero-pill">${esc(msg.dlBadge(dlCount))}</span>` : ''}
       </div>

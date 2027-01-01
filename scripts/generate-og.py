@@ -204,7 +204,7 @@ def build_tasks(data: dict, cfg: dict) -> List[dict]:
             rel = f"og/app-{slug}-{lang}.png"
             payload = {
                 "v": SCRIPT_VER,
-                "lv": 2,
+                "lv": 3,
                 "k": "app",
                 "lang": lang,
                 "name": disp,
@@ -300,7 +300,7 @@ def build_tasks(data: dict, cfg: dict) -> List[dict]:
             rel = f"og/alt-{slug}-{lang}.png"
             h = item_hash({
                 "v": SCRIPT_VER,
-                "lv": 2,
+                "lv": 3,
                 "k": "alt",
                 "lang": lang,
                 "title": title,
@@ -585,19 +585,17 @@ def render_app_card(r: dict, ov: dict, lang: str, logo_im, img_cache: dict):
         sy += 34
 
     pill_font = get_font(17, bold=True)
-    free_txt = "무료 · 회원가입 없음" if lang == "ko" else "100% Free · No Sign-up"
-    px_end = draw_pill(draw, 56, 518, free_txt, pill_font, bg=(20, 58, 42), fg=(92, 224, 152), border=(42, 118, 82))
-
     if is_algo_app(r, ov):
         mode_txt = "알고리즘 · 라이브러리 & 데모" if lang == "ko" else "Algorithm · Library & Demo"
-        draw_pill(draw, px_end + 12, 518, mode_txt, pill_font, bg=(38, 42, 96), fg=(182, 198, 255), border=(92, 114, 240))
+        px_end = draw_pill(draw, 56, 518, mode_txt, pill_font, bg=(38, 42, 96), fg=(182, 198, 255), border=(92, 114, 240))
     elif is_web_app(r, ov):
         mode_txt = "브라우저 바로 실행" if lang == "ko" else "Try in Browser"
-        draw_pill(draw, px_end + 12, 518, mode_txt, pill_font, bg=(30, 52, 108), fg=(146, 186, 255), border=(59, 108, 255))
+        px_end = draw_pill(draw, 56, 518, mode_txt, pill_font, bg=(30, 52, 108), fg=(146, 186, 255), border=(59, 108, 255))
     else:
         oses = os_list_of(r)
         os_txt = " · ".join(oses[:3]) if oses else ("무료 다운로드" if lang == "ko" else "Free Download")
-        draw_pill(draw, px_end + 12, 518, os_txt, pill_font, bg=(30, 44, 72), fg=(214, 226, 248), border=(58, 78, 122))
+        px_end = draw_pill(draw, 56, 518, os_txt, pill_font, bg=(30, 44, 72), fg=(214, 226, 248), border=(58, 78, 122))
+    draw_pill(draw, px_end + 12, 518, "minary.studio", pill_font, bg=(30, 44, 72), fg=(214, 226, 248), border=(58, 78, 122))
 
     shot_url = pick_shot_url(r, lang)
     shot_im = img_cache.get(shot_url)
@@ -725,8 +723,8 @@ def render_alternative_card(alt: dict, members: List[dict], lang: str, logo_im, 
         sy += 30
 
     pill_font = get_font(17, bold=True)
-    free_txt = "100% 무료 · 회원가입 없음" if lang == "ko" else "100% Free · No Sign-up"
-    px_end = draw_pill(draw, 56, 518, free_txt, pill_font, bg=(20, 58, 42), fg=(92, 224, 152), border=(42, 118, 82))
+    cnt_txt = f"대안 앱 {len(members)}종" if lang == "ko" else f"{len(members)} Alternatives"
+    px_end = draw_pill(draw, 56, 518, cnt_txt, pill_font, bg=(20, 58, 42), fg=(92, 224, 152), border=(42, 118, 82))
     draw_pill(draw, px_end + 12, 518, "minary.studio", pill_font, bg=(30, 44, 72), fg=(214, 226, 248), border=(58, 78, 122))
 
     shots = [img_cache.get(pick_shot_url(m, lang)) for m in members]

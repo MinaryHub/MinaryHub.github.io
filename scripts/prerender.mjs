@@ -286,7 +286,7 @@ const abs = (u) => (!u ? '' : /^https?:/.test(u) ? u : siteUrl + u.replace(/^\.?
 const home = (lang) => (lang === 'en' ? '' : `${lang}/`);
 const appHasLang = (r, lang) => lang === 'en' || lang === 'ko' || Boolean(regAppOf(r, lang));
 const appPath = (r, lang) => `${appHasLang(r, lang) ? home(lang) : ''}apps/${slugOf(r.name)}/`;
-const thinksHome = (lang) => `${lang === 'ko' ? 'ko/' : ''}thinks/`;
+const thinksHome = (lang) => `${hubHome(lang)}thinks/`;
 const webHome = (lang) => `${home(lang)}web/`;
 const algoHome = (lang) => `${home(lang)}algorithms/`;
 const postPathDisk = (p, lang) => `${home(lang)}thinks/${p.slug}/`;
@@ -552,10 +552,35 @@ const org = { '@type': 'Organization', '@id': siteUrl + '#org', name: title, alt
 const website = { '@type': 'WebSite', '@id': siteUrl + '#website', name: title, alternateName: cfg.alternateNames || undefined, url: siteUrl, inLanguage: ALT_LANGS.map((l) => HREFLANG[l] || l), publisher: { '@id': siteUrl + '#org' } };
 
 const postLangOf = (p) => {
-  if (p?.lang === 'ko' || p?.lang === 'en') return p.lang;
-  return /[\uAC00-\uD7A3]/.test(`${p?.title || ''} ${p?.excerpt || ''}`) ? 'ko' : 'en';
+  if (HUB_LANGS.includes(p?.lang)) return p.lang;
+  const sample = `${p?.title || ''} ${p?.excerpt || ''}`;
+  if (/[\uAC00-\uD7A3]/.test(sample)) return 'ko';
+  if (/[\u0400-\u04FF]/.test(sample)) return 'ru';
+  if (/[\u4E00-\u9FFF]/.test(sample)) return 'zh';
+  return 'en';
 };
 const postCanonicalPath = (p) => postPathUrl(p, postLangOf(p));
+
+// 번역 그룹 매핑 (최신순 그룹 순서를 유지하면서 언어별 대표 번역본 선택)
+const postBySlug = new Map(posts.map((p) => [p.slug, p]));
+const postGroups = new Map();
+for (const p of posts) {
+  const gKey = p.group || p.slug;
+  const pLang = postLangOf(p);
+  let g = postGroups.get(gKey);
+  if (!g) {
+    g = { key: gKey, editionsByLang: {}, list: [] };
+    postGroups.set(gKey, g);
+  }
+  if (!g.editionsByLang[pLang]) g.editionsByLang[pLang] = p;
+  g.list.push(p);
+}
+const pickEditionForLang = (groupObj, targetLang) =>
+  groupObj.editionsByLang[targetLang]
+  || groupObj.editionsByLang.en
+  || groupObj.editionsByLang.ko
+  || groupObj.list[0];
+const postsForLang = (targetLang) => [...postGroups.values()].map((g) => pickEditionForLang(g, targetLang));
 
 const appLd = (r, lang) => {
   const subtitle = loc(r, 'subtitle', lang);
@@ -603,6 +628,7 @@ function headTags({
   const url = siteUrl + path;
   const canonicalUrl = siteUrl + canonicalPath;
   const v = cfg.verification || {};
+  const xDefaultHref = alt ? (alt.en !== undefined ? alt.en : Object.values(alt)[0]) : undefined;
   return [
     `<title>${esc(pageTitle)}</title>`,
     `<meta name="description" content="${esc(desc)}">`,
@@ -611,7 +637,7 @@ function headTags({
     `<link rel="canonical" href="${esc(canonicalUrl)}">`,
     ...(includeHreflang && alt ? [
       ...Object.entries(alt).map(([l, href]) => `<link rel="alternate" hreflang="${HREFLANG[l] || l}" href="${esc(siteUrl + href)}">`),
-      alt.en !== undefined && `<link rel="alternate" hreflang="x-default" href="${esc(siteUrl + alt.en)}">`,
+      xDefaultHref !== undefined && `<link rel="alternate" hreflang="x-default" href="${esc(siteUrl + xDefaultHref)}">`,
     ] : []),
     `<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS" href="${esc(siteUrl)}rss.xml">`,
     ...(lang === 'en' ? [`<link rel="alternate" type="application/rss+xml" title="${esc(title)} RSS (EN)" href="${esc(siteUrl)}rss-en.xml">`] : []),
@@ -675,7 +701,7 @@ function syncHubChrome(html, lang, tab) {
   const colStripHtml = (collections.length || alternatives.length)
     ? `<nav class="col-strip" id="colStrip" aria-label="${esc(T[lang].collections)}"${tab === 'thinks' ? ' hidden' : ''}><span class="col-strip-lbl">${esc(T[lang].collections)}</span>${collections.map((c) => `<a class="col-chip" href="${esc(colPath(c, lang))}" data-col="${esc(c.slug)}">${esc(loc(c, 'title', lang))}</a>`).join('')}${collections.length ? `<a class="col-chip all" href="${esc(colHome(lang))}" data-col-all>${esc(m.viewAll)}</a>` : ''}${alternatives.length ? `<a class="col-chip alt" href="${esc(altHome(lang))}">⚖️ ${esc(m.altChip)}</a>` : ''}</nav>`
     : '';
-  const swLangs = tab === 'thinks' ? LANGS : HUB_LANGS;
+  const swLangs = HUB_LANGS;
   const swAlt = Object.fromEntries(swLangs.map((l) => [l, tabPathFor(l, tab)]));
   return html
     .replace('href="./" role="tab" id="tabApps"', `href="${esc(home(lang) || './')}" role="tab" id="tabApps"`)
@@ -711,12 +737,22 @@ const appsStaticList = (lang, items = dlRepos, heading = '', loadingId = 'loadin
   return `<div class="state" id="${loadingId}"><h2 style="font-size:16px;margin:0 0 8px">${esc(h2)}</h2><ul style="text-align:left;margin:0;padding-left:20px">${list}</ul></div>`;
 };
 
+const hubThinksHeading = {
+  en: `${title} Thinks — Essays, Technical Notes & Books`,
+  ko: `${title} Thinks — 기술 에세이 · 단행본 아카이브`,
+  zh: `${title} Thinks — 技术随笔与在线书籍档案`,
+  ru: `${title} Thinks — Эссе, технические заметки и книги`,
+  es: `${title} Thinks — Ensayos, notas técnicas y libros`,
+  pt: `${title} Thinks — Ensaios, notas técnicas e livros`,
+};
 const thinksStaticList = (lang) => {
-  if (!posts.length) return '';
-  const list = posts.map((p) =>
-    `<li><a href="${esc(postCanonicalPath(p))}"><strong>${esc(p.title)}</strong></a>${p.excerpt ? ` — ${esc(p.excerpt)}` : ''}</li>`
-  ).join('');
-  const h2 = lang === 'ko' ? `${title} Thinks — 기술 에세이 · 단행본 아카이브` : `${title} Thinks — Essays, Technical Notes & Books`;
+  const langPosts = postsForLang(lang);
+  if (!langPosts.length) return '';
+  const list = langPosts.map((p) => {
+    const href = postLangOf(p) === lang ? postPathUrl(p, lang) : postCanonicalPath(p);
+    return `<li><a href="${esc(href)}"><strong>${esc(p.title)}</strong></a>${p.excerpt ? ` — ${esc(p.excerpt)}` : ''}</li>`;
+  }).join('');
+  const h2 = hubThinksHeading[lang] || hubThinksHeading.en;
   return `<div class="state" id="thinksLoading"><h2 style="font-size:16px;margin:0 0 8px">${esc(h2)}</h2><ul style="text-align:left;margin:0;padding-left:20px">${list}</ul></div>`;
 };
 
@@ -755,31 +791,48 @@ for (const lang of HUB_LANGS) {
 }
 pages.push({ alt: hubAppsAlt, lastmod: appsLastmod, priority: '1.0' });
 
-// ── Thinks 탭 첫 페이지 (영어 /thinks/, 한국어 /ko/thinks/) ──
-for (const lang of LANGS) {
-  const t = T[lang], path = thinksHome(lang);
-  const tagline = loc(cfg.thinks, 'tagline', lang) || loc(cfg, 'tagline', lang);
-  const pageTitle = lang === 'ko'
-    ? `Thinks — 기술 에세이·생각·단행본 아카이브 | ${title}`
-    : `Thinks — Essays, Technical Notes & Books | ${title}`;
-  const desc = clip(
-    lang === 'ko'
-      ? `${tagline ? tagline + ' — ' : ''}AI·소프트웨어·개발에 대한 에세이와 단행본을 웹에서 바로 읽을 수 있는 ${title} Thinks 아카이브입니다.`
-      : `${tagline ? tagline + ' — ' : ''}Read essays, technical notes, and long-form books on AI and software directly in the browser on ${title} Thinks.`,
-  );
-  const thinksKeywords = lang === 'ko'
-    ? `${title}, MinaryHub, Thinks, 기술 에세이, AI, 단행본, 소프트웨어 개발, 아카이브`
-    : `${title}, MinaryHub, Thinks, essays, AI, books, software engineering, archive`;
+// ── Thinks 탭 첫 페이지 (en /thinks/, ko /ko/thinks/, zh /zh/thinks/, ru /ru/thinks/, es /es/thinks/, pt /pt/thinks/) ──
+const hubThinksAlt = Object.fromEntries(HUB_LANGS.map((l) => [l, thinksHome(l)]));
+const hubThinksTitle = {
+  en: `Thinks — Essays, Technical Notes & Books | ${title}`,
+  ko: `Thinks — 기술 에세이·생각·단행본 아카이브 | ${title}`,
+  zh: `Thinks — 技术随笔、思考与在线书籍 | ${title}`,
+  ru: `Thinks — Эссе, технические заметки и книги | ${title}`,
+  es: `Thinks — Ensayos, notas técnicas y libros | ${title}`,
+  pt: `Thinks — Ensaios, notas técnicas e livros | ${title}`,
+};
+const hubThinksKeywords = {
+  en: `${title}, MinaryHub, Thinks, essays, AI, books, software engineering, archive`,
+  ko: `${title}, MinaryHub, Thinks, 기술 에세이, AI, 단행본, 소프트웨어 개발, 아카이브`,
+  zh: `${title}, MinaryHub, Thinks, 技术随笔, AI, 人工智能, 在线书籍, 软件工程`,
+  ru: `${title}, MinaryHub, Thinks, эссе, ИИ, книги, разработка ПО, архив`,
+  es: `${title}, MinaryHub, Thinks, ensayos, IA, libros, ingeniería de software, archivo`,
+  pt: `${title}, MinaryHub, Thinks, ensaios, IA, livros, engenharia de software, arquivo`,
+};
+for (const lang of HUB_LANGS) {
+  const path = thinksHome(lang);
+  const tagline = (lang === 'en' || lang === 'ko' ? loc(cfg.thinks, 'tagline', lang) : '') || siteLoc('tagline', lang);
+  const pageTitle = hubThinksTitle[lang] || hubThinksTitle.en;
+  const desc = clip({
+    en: `${tagline ? tagline + ' — ' : ''}Read essays, technical notes, and long-form books on AI and software directly in the browser on ${title} Thinks.`,
+    ko: `${tagline ? tagline + ' — ' : ''}AI·소프트웨어·개발에 대한 에세이와 단행본을 웹에서 바로 읽을 수 있는 ${title} Thinks 아카이브입니다.`,
+    zh: `${tagline ? tagline + ' — ' : ''}在 ${title} Thinks 浏览器中直接阅读关于人工智能、软件工程与思想的深度随笔与长篇书籍。`,
+    ru: `${tagline ? tagline + ' — ' : ''}Читайте эссе, технические заметки и книги об ИИ и разработке ПО прямо в браузере в архиве ${title} Thinks.`,
+    es: `${tagline ? tagline + ' — ' : ''}Lee ensayos, notas técnicas y libros sobre IA y software directamente en el navegador en ${title} Thinks.`,
+    pt: `${tagline ? tagline + ' — ' : ''}Leia ensaios, notas técnicas e livros sobre IA e software diretamente no navegador no ${title} Thinks.`,
+  }[lang] || '');
+  const thinksKeywords = hubThinksKeywords[lang] || hubThinksKeywords.en;
+  const langPosts = postsForLang(lang);
   const graph = [org, website, {
-    '@type': 'CollectionPage', '@id': siteUrl + path + '#page', url: siteUrl + path, name: pageTitle, description: desc, inLanguage: lang,
+    '@type': 'CollectionPage', '@id': siteUrl + path + '#page', url: siteUrl + path, name: pageTitle, description: desc, inLanguage: HREFLANG[lang] || lang,
     isPartOf: { '@id': siteUrl + '#website' },
-    mainEntity: { '@type': 'ItemList', itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: siteUrl + postCanonicalPath(p), name: p.title })) },
+    mainEntity: { '@type': 'ItemList', itemListElement: langPosts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: siteUrl + (postLangOf(p) === lang ? postPathUrl(p, lang) : postCanonicalPath(p)), name: p.title })) },
   }];
   let html = indexSrc
-    .replace(/<html lang="[^"]*"/, `<html lang="${lang}" data-lang="${lang}" data-tab="thinks" data-prerendered="1"`)
+    .replace(/<html lang="[^"]*"/, `<html lang="${HREFLANG[lang] || lang}" data-lang="${lang}" data-tab="thinks" data-prerendered="1"`)
     .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<base href="${baseFor(path)}">`)
     .replace(/<title>[\s\S]*?<\/title>\s*(<meta name="description"[^>]*>)?/,
-      headTags({ lang, path, pageTitle, desc, image: ogImage, alt: { en: thinksHome('en'), ko: thinksHome('ko') }, keywords: thinksKeywords }) + '\n' + ld({ '@context': 'https://schema.org', '@graph': graph }))
+      headTags({ lang, path, pageTitle, desc, image: ogImage, alt: hubThinksAlt, keywords: thinksKeywords }) + '\n' + ld({ '@context': 'https://schema.org', '@graph': graph }))
     .replace('<script src="contact.js" defer>', `<script src="contact.js?v=${ver}" defer>`)
     .replace(/(<h1 id="title">)[\s\S]*?(<\/h1>)/, `$1${esc(title)}$2`)
     .replace(/(<p class="tagline" id="tagline">)[\s\S]*?(<\/p>)/, `$1${esc(tagline)}$2`)
@@ -792,11 +845,11 @@ for (const lang of LANGS) {
     .replace('<section id="panelThinks" role="tabpanel" aria-labelledby="tabThinks" hidden>',
       '<section id="panelThinks" role="tabpanel" aria-labelledby="tabThinks">');
   html = syncHubChrome(html, lang, 'thinks');
-  if (posts.length) html = html.replace(/<div class="state" id="thinksLoading">[^<]*<\/div>/, thinksStaticList(lang));
+  if (langPosts.length) html = html.replace(/<div class="state" id="thinksLoading">[^<]*<\/div>/, thinksStaticList(lang));
   await mkdir(`${SITE_DIR}/${path}`, { recursive: true });
   await writeFile(`${SITE_DIR}/${path}index.html`, html);
 }
-pages.push({ alt: { en: thinksHome('en'), ko: thinksHome('ko') }, lastmod: thinksLastmod, priority: '0.9' });
+pages.push({ alt: hubThinksAlt, lastmod: thinksLastmod, priority: '0.9' });
 
 // ── Web 탭 첫 페이지 (en /web/, ko /ko/web/, zh /zh/web/, ru /ru/web/, es /es/web/, pt /pt/web/) ──
 const hubWebAlt = Object.fromEntries(HUB_LANGS.map((l) => [l, webHome(l)]));
@@ -2887,6 +2940,15 @@ const POST_CSS = `
   .ch-ttl { font-size: 15.5px; font-weight: 600; color: var(--text); line-height: 1.4; }
   .ch-meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
   .ch-exc { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+  .post-editions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; font-size: 12.5px; }
+  .post-editions-lbl { color: var(--muted); font-weight: 500; margin-right: 2px; }
+  .post-ed-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); text-decoration: none; transition: border-color .15s, color .15s, background .15s; }
+  .post-ed-pill:hover { border-color: var(--accent); color: var(--accent); }
+  .post-ed-pill[aria-current="page"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .post-orig-note { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+    font-size: 12px; color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); }
   @media (max-width: 640px) {
     .article-head { margin: 4px 0 20px; padding-bottom: 18px; }
     .article-head h1 { font-size: 24px; }
@@ -2988,6 +3050,73 @@ const postLightboxScript = (closeLabel) => `<script>
 })();
 </script>`;
 
+const POST_UI = {
+  en: {
+    readTools: 'Reading tools', fsDecLbl: 'Decrease font size', fsRstLbl: 'Reset font size', fsIncLbl: 'Increase font size',
+    fsDecTxt: 'A-', fsIncTxt: 'A+', share: '🔗 Share', readProg: 'Reading progress',
+    resumeTpl: 'Resume where you left off ({pct}%)?', resumeBtn: 'Resume', close: 'Close',
+    chaptersCount: (n) => `${n} chapters`, startReading: 'Start reading →', chaptersHeading: (n) => `Chapters (${n})`,
+    prevChapter: 'Previous chapter', nextChapter: 'Next chapter', bookToc: 'Book contents', allChapters: 'All chapters',
+    editionsLbl: 'Languages', origIn: (ln) => `Original in ${ln}`,
+  },
+  ko: {
+    readTools: '읽기 도구', fsDecLbl: '글자 작게', fsRstLbl: '기본 글자 크기', fsIncLbl: '글자 크게',
+    fsDecTxt: '가-', fsIncTxt: '가+', share: '🔗 공유', readProg: '읽기 진행률',
+    resumeTpl: '마지막으로 읽던 위치({pct}%)가 있습니다.', resumeBtn: '이어보기', close: '닫기',
+    chaptersCount: (n) => `총 ${n}장`, startReading: '처음부터 읽기 →', chaptersHeading: (n) => `장별 목차 (${n})`,
+    prevChapter: '이전 장', nextChapter: '다음 장', bookToc: '책 목차', allChapters: '전체 목차',
+    editionsLbl: '언어판', origIn: (ln) => `${ln} 원문`,
+  },
+  zh: {
+    readTools: '阅读工具', fsDecLbl: '缩小字体', fsRstLbl: '默认字体', fsIncLbl: '放大字体',
+    fsDecTxt: 'A-', fsIncTxt: 'A+', share: '🔗 分享', readProg: '阅读进度',
+    resumeTpl: '继续从上次阅读的位置（{pct}%）开始？', resumeBtn: '继续阅读', close: '关闭',
+    chaptersCount: (n) => `共 ${n} 章`, startReading: '从头开始阅读 →', chaptersHeading: (n) => `章节目录（${n}）`,
+    prevChapter: '上一章', nextChapter: '下一章', bookToc: '全书目录', allChapters: '全部章节',
+    editionsLbl: '语言版本', origIn: (ln) => `原文语言：${ln}`,
+  },
+  ru: {
+    readTools: 'Инструменты чтения', fsDecLbl: 'Уменьшить шрифт', fsRstLbl: 'Обычный шрифт', fsIncLbl: 'Увеличить шрифт',
+    fsDecTxt: 'А-', fsIncTxt: 'А+', share: '🔗 Поделиться', readProg: 'Прогресс чтения',
+    resumeTpl: 'Продолжить с места остановки ({pct}%)?', resumeBtn: 'Продолжить', close: 'Закрыть',
+    chaptersCount: (n) => `Глав: ${n}`, startReading: 'Начать чтение →', chaptersHeading: (n) => `Содержание (${n})`,
+    prevChapter: 'Предыдущая глава', nextChapter: 'Следующая глава', bookToc: 'Оглавление', allChapters: 'Все главы',
+    editionsLbl: 'Языки', origIn: (ln) => `Оригинал: ${ln}`,
+  },
+  es: {
+    readTools: 'Herramientas de lectura', fsDecLbl: 'Reducir fuente', fsRstLbl: 'Tamaño predeterminado', fsIncLbl: 'Aumentar fuente',
+    fsDecTxt: 'A-', fsIncTxt: 'A+', share: '🔗 Compartir', readProg: 'Progreso de lectura',
+    resumeTpl: '¿Continuar donde lo dejaste ({pct}%)?', resumeBtn: 'Continuar', close: 'Cerrar',
+    chaptersCount: (n) => `${n} capítulos`, startReading: 'Empezar a leer →', chaptersHeading: (n) => `Capítulos (${n})`,
+    prevChapter: 'Capítulo anterior', nextChapter: 'Siguiente capítulo', bookToc: 'Índice del libro', allChapters: 'Todos los capítulos',
+    editionsLbl: 'Idiomas', origIn: (ln) => `Original en ${ln}`,
+  },
+  pt: {
+    readTools: 'Ferramentas de leitura', fsDecLbl: 'Diminuir fonte', fsRstLbl: 'Tamanho padrão', fsIncLbl: 'Aumentar fonte',
+    fsDecTxt: 'A-', fsIncTxt: 'A+', share: '🔗 Compartilhar', readProg: 'Progresso da leitura',
+    resumeTpl: 'Continuar de onde você parou ({pct}%)?', resumeBtn: 'Continuar', close: 'Fechar',
+    chaptersCount: (n) => `${n} capítulos`, startReading: 'Começar a ler →', chaptersHeading: (n) => `Capítulos (${n})`,
+    prevChapter: 'Capítulo anterior', nextChapter: 'Próximo capítulo', bookToc: 'Sumário do livro', allChapters: 'Todos os capítulos',
+    editionsLbl: 'Idiomas', origIn: (ln) => `Original em ${ln}`,
+  },
+};
+const postUi = (lang) => POST_UI[lang] || POST_UI.en;
+
+const editionsBarHtml = (p, lang, realAlt) => {
+  const pu = postUi(lang);
+  const postLang = postLangOf(p);
+  const realEntries = HUB_LANGS.filter((l) => realAlt && realAlt[l]).map((l) => [l, realAlt[l]]);
+  const hasMulti = realEntries.length > 1;
+  const origNote = lang !== postLang
+    ? `<span class="post-orig-note">${esc(pu.origIn(LANG_FULL[postLang] || postLang.toUpperCase()))}</span>`
+    : '';
+  if (!hasMulti && !origNote) return '';
+  if (!hasMulti) return `<div class="post-editions">${origNote}</div>`;
+  return `<div class="post-editions" aria-label="${esc(pu.editionsLbl)}"><span class="post-editions-lbl">${esc(pu.editionsLbl)}</span>${realEntries.map(([l, href]) =>
+    `<a class="post-ed-pill" href="${esc(href)}" hreflang="${esc(HREFLANG[l] || l)}"${l === postLang ? ' aria-current="page"' : ''}>${esc(LANG_LABEL[l] || l.toUpperCase())}</a>`
+  ).join('')}${origNote}</div>`;
+};
+
 const postReaderScript = (slug, lang) => `<script>
 (() => {
   const prose = document.querySelector('.article-wrap .prose');
@@ -3001,6 +3130,7 @@ const postReaderScript = (slug, lang) => `<script>
 
   const SCALE_KEY = 'mh-font-scale';
   const POS_KEY = 'mh-read-pos:' + ${JSON.stringify(slug)};
+  const RESUME_TPL = ${JSON.stringify(postUi(lang).resumeTpl)};
   const MIN = 0.85, MAX = 1.4, STEP = 0.1;
   let scale = 1;
   try {
@@ -3031,7 +3161,7 @@ const postReaderScript = (slug, lang) => `<script>
     if (resBox && !location.hash && saved && saved.r >= 0.05 && saved.r <= 0.96) {
       const p = Math.round(saved.r * 100);
       const txt = resBox.querySelector('.rr-txt');
-      if (txt) txt.textContent = ${lang === 'ko' ? '`마지막으로 읽던 위치(${p}%)가 있습니다.`' : '`Resume where you left off (${p}%)?`'};
+      if (txt) txt.textContent = RESUME_TPL.replace('{pct}', String(p));
       resBox.hidden = false;
       resBox.querySelector('.go')?.addEventListener('click', () => {
         const top = prose.getBoundingClientRect().top + window.scrollY;
@@ -3108,11 +3238,43 @@ const postFontLinks = (fonts) => {
     .join('\n');
 };
 
-function postPage(p, idx, lang, prepared) {
+function buildPostAlts(p) {
+  const groupObj = postGroups.get(p.group || p.slug) || { editionsByLang: { [postLangOf(p)]: p }, list: [p] };
+  const realAlt = {};
+  for (const l of HUB_LANGS) {
+    if (groupObj.editionsByLang[l]) realAlt[l] = postPathUrl(groupObj.editionsByLang[l], l);
+  }
+  const swAlt = {};
+  for (const l of HUB_LANGS) {
+    const target = groupObj.editionsByLang[l] || pickEditionForLang(groupObj, l);
+    swAlt[l] = postPathUrl(target, l);
+  }
+  return { realAlt, swAlt };
+}
+
+function buildChapterAlts(p, chIdx, bookBySlug) {
+  const groupObj = postGroups.get(p.group || p.slug) || { editionsByLang: { [postLangOf(p)]: p }, list: [p] };
+  const realAlt = {};
+  for (const l of HUB_LANGS) {
+    const sib = groupObj.editionsByLang[l];
+    const sibCh = sib ? bookBySlug.get(sib.slug)?.chapters?.[chIdx] : null;
+    if (sib && sibCh) realAlt[l] = chapterPathUrl(sib, sibCh, l);
+  }
+  const swAlt = {};
+  for (const l of HUB_LANGS) {
+    const target = groupObj.editionsByLang[l] || pickEditionForLang(groupObj, l);
+    const tCh = bookBySlug.get(target.slug)?.chapters?.[chIdx];
+    swAlt[l] = tCh ? chapterPathUrl(target, tCh, l) : postPathUrl(target, l);
+  }
+  return { realAlt, swAlt };
+}
+
+function postPage(p, lang, prepared) {
   const t = T[lang];
+  const pu = postUi(lang);
   const pathUrl = postPathUrl(p, lang);
   const pathDisk = postPathDisk(p, lang);
-  const alt = { en: postPathUrl(p, 'en'), ko: postPathUrl(p, 'ko') };
+  const { realAlt, swAlt } = buildPostAlts(p);
   const pageTitle = `${p.title} · ${t.thinks} | ${title}`;
   const desc = clip(p.excerpt || p.title);
   const imgOk = (u) => /\.(png|jpe?g|gif|webp)(\?|$)/i.test(u || '');
@@ -3134,6 +3296,7 @@ function postPage(p, idx, lang, prepared) {
   const tagsHtml = (p.tags || []).length
     ? `<div class="article-tags">${p.tags.map((tg) => `<span class="tag">${esc(tg)}</span>`).join('')}</div>`
     : '';
+  const editionsHtml = editionsBarHtml(p, lang, realAlt);
 
   const { html: bodyHtml, toc } = prepared;
   const hasToc = toc.length > 0;
@@ -3148,9 +3311,11 @@ function postPage(p, idx, lang, prepared) {
     ? `<aside class="toc-side" aria-label="${esc(t.toc)}"><p class="toc-head">${esc(t.toc)}</p><ul class="toc-list">${tocItemsHtml}</ul></aside>`
     : '';
 
-  // 최신순 정렬이므로 idx + 1 이 이전 글(더 오래된 글), idx - 1 이 다음 글(더 최신 글)
-  const prev = posts[idx + 1] || null;
-  const next = posts[idx - 1] || null;
+  // 최신순 그룹 정렬 기준으로 이전 글(더 오래된 작품) / 다음 글(더 최신 작품) 연결
+  const langPosts = postsForLang(lang);
+  const gIdx = langPosts.findIndex((x) => (x.group || x.slug) === (p.group || p.slug));
+  const prev = gIdx !== -1 ? (langPosts[gIdx + 1] || null) : null;
+  const next = gIdx !== -1 ? (langPosts[gIdx - 1] || null) : null;
   const navHtml = (prev || next)
     ? `<nav class="post-nav" aria-label="Post navigation">
         ${prev ? `<a href="${esc(postPathUrl(prev, lang))}"><span class="pn-lbl">← ${esc(t.prevPost)}</span><span class="pn-ttl">${esc(prev.title)}</span></a>` : '<span></span>'}
@@ -3161,6 +3326,7 @@ function postPage(p, idx, lang, prepared) {
   const postLang = postLangOf(p);
   const canonicalPath = postPathUrl(p, postLang);
   const isCanonical = lang === postLang;
+  const hasMultiEditions = Object.keys(realAlt).length > 1;
   const robots = isCanonical ? 'index, follow, max-image-preview:large' : 'noindex, follow';
   const fontStack = postFontStack(p.font);
   const extraFontLinks = postFontLinks([p.font, ...(p.fonts || [])]);
@@ -3184,7 +3350,7 @@ function postPage(p, idx, lang, prepared) {
     timeRequired: p.readingMinutes ? `PT${p.readingMinutes}M` : undefined,
     author: { '@id': siteUrl + '#org' },
     publisher: { '@id': siteUrl + '#org' },
-    inLanguage: postLang,
+    inLanguage: HREFLANG[postLang] || postLang,
   };
   const graph = [org, website, blogLd, {
     '@type': 'BreadcrumbList',
@@ -3196,14 +3362,14 @@ function postPage(p, idx, lang, prepared) {
   }];
 
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${HREFLANG[lang] || lang}">
 <head>
 <meta charset="utf-8">
 <base href="${baseFor(pathDisk)}">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${headTags({
-    lang: postLang, path: pathUrl, canonicalPath, pageTitle, desc, image, type: 'article', alt,
-    robots, includeHreflang: false, keywords: (p.tags || []).join(', '), extraMeta,
+    lang: isCanonical ? postLang : lang, path: pathUrl, canonicalPath, pageTitle, desc, image, type: 'article',
+    alt: realAlt, robots, includeHreflang: isCanonical && hasMultiEditions, keywords: (p.tags || []).join(', '), extraMeta,
   })}
 ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -3230,29 +3396,30 @@ ${extraFontLinks}
       <a href="${algoHome(lang)}">${esc(t.algorithms)}</a>
       <a href="${thinksHome(lang)}" aria-current="section">${esc(t.thinks)}</a>
     </nav>
-    <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(alt, lang)}</div>
+    <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(swAlt, lang)}</div>
   </header>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${thinksHome(lang)}">${esc(t.thinks)}</a> › ${esc(p.title)}</nav>
   <div class="post-layout${hasToc ? ' has-toc' : ''}">
     <main class="article-wrap">
-      <article lang="${postLang}">
+      <article lang="${HREFLANG[postLang] || postLang}">
         <div class="article-head">
           <h1>${esc(p.title)}</h1>
           ${metaParts ? `<div class="article-meta">${metaParts}</div>` : ''}
           ${tagsHtml}
-          <div class="read-tools" aria-label="${lang === 'ko' ? '읽기 도구' : 'Reading tools'}">
-            <button type="button" class="read-btn" id="fsDec" aria-label="${lang === 'ko' ? '글자 작게' : 'Decrease font size'}">${lang === 'ko' ? '가-' : 'A-'}</button>
-            <button type="button" class="read-btn" id="fsRst" aria-label="${lang === 'ko' ? '기본 글자 크기' : 'Reset font size'}">100%</button>
-            <button type="button" class="read-btn" id="fsInc" aria-label="${lang === 'ko' ? '글자 크게' : 'Increase font size'}">${lang === 'ko' ? '가+' : 'A+'}</button>
-            <button type="button" class="read-btn" data-share="${esc(siteUrl + canonicalPath)}">${lang === 'ko' ? '🔗 공유' : '🔗 Share'}</button>
-            <span class="read-pct" id="readPct" aria-label="${lang === 'ko' ? '읽기 진행률' : 'Reading progress'}">0%</span>
+          ${editionsHtml}
+          <div class="read-tools" aria-label="${esc(pu.readTools)}">
+            <button type="button" class="read-btn" id="fsDec" aria-label="${esc(pu.fsDecLbl)}">${esc(pu.fsDecTxt)}</button>
+            <button type="button" class="read-btn" id="fsRst" aria-label="${esc(pu.fsRstLbl)}">100%</button>
+            <button type="button" class="read-btn" id="fsInc" aria-label="${esc(pu.fsIncLbl)}">${esc(pu.fsIncTxt)}</button>
+            <button type="button" class="read-btn" data-share="${esc(siteUrl + canonicalPath)}">${esc(pu.share)}</button>
+            <span class="read-pct" id="readPct" aria-label="${esc(pu.readProg)}">0%</span>
           </div>
         </div>
         <div class="read-resume" id="readResume" hidden>
           <span class="rr-txt"></span>
           <span class="read-resume-acts">
-            <button type="button" class="go">${lang === 'ko' ? '이어보기' : 'Resume'}</button>
-            <button type="button" class="x" aria-label="${lang === 'ko' ? '닫기' : 'Dismiss'}">×</button>
+            <button type="button" class="go">${esc(pu.resumeBtn)}</button>
+            <button type="button" class="x" aria-label="${esc(pu.close)}">×</button>
           </span>
         </div>
         ${tocMobileHtml}
@@ -3272,9 +3439,9 @@ ${extraFontLinks}
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
-${appScript(lang, alt, null, null, { slug: p.slug, part: 'post' })}
+${appScript(lang, swAlt, null, null, { slug: p.slug, part: 'post' })}
 ${hasToc ? postTocScript() : ''}
-${postLightboxScript(lang === 'ko' ? '닫기' : 'Close')}
+${postLightboxScript(pu.close)}
 ${postReaderScript(p.slug, lang)}
 ${commentsApi ? `<script src="comments.js?v=${ver}" defer></script>` : ''}
 <script src="contact.js?v=${ver}" defer></script>
@@ -3283,7 +3450,7 @@ ${commentsApi ? `<script src="comments.js?v=${ver}" defer></script>` : ''}
 `;
 }
 
-const CHAPTER_RE = /^(서론|결론|에필로그|프롤로그|제\s*\d+\s*장|부록\s*[A-Za-z0-9]|Chapter\s+\d+|Part\s+\d+|Appendix\s+[A-Za-z0-9])/i;
+const CHAPTER_RE = /^(?:(?:서론|결론|에필로그|프롤로그|제\s*\d+\s*[장편부]|부록(?:\s*[A-Za-z0-9가-힣]+)?)|(?:Prologue|Epilogue|Introduction|Conclusion|Chapter\s+[0-9IVXLCDM]+|Part\s+[0-9IVXLCDM]+|Appendix(?:\s+[A-Za-z0-9]+)?)|(?:序言|序章|前言|导言|结语|尾声|后记|第\s*[0-9一二三四五六七八九十百零〇]+\s*[章篇节節部回]|附录(?:\s*[A-Za-z0-9一二三四五六七八九十]+)?)|(?:Введение|Пролог|Эпилог|Заключение|Глава\s+[0-9IVXLCDM]+|Часть\s+[0-9IVXLCDM]+|Приложение(?:\s+[A-Za-zА-Яа-я0-9]+)?)|(?:Pr[oó]logo|Ep[ií]logo|Introducci[oó]n|Introdu[cç][aã]o|Conclusi[oó]n|Conclus[aã]o|Cap[ií]tulo\s+[0-9IVXLCDM]+|Parte\s+[0-9IVXLCDM]+|Ap[eéê]ndice(?:\s+[A-Za-z0-9]+)?))(?=$|[\s:：.·—\-–()[\]「『])/i;
 const chapterPathDisk = (p, ch, lang) => `${postPathDisk(p, lang)}${ch.slug}/`;
 const chapterPathUrl = (p, ch, lang) => `${postPathUrl(p, lang)}${ch.slug}/`;
 
@@ -3302,8 +3469,8 @@ function splitPostChapters(rawHtml) {
   if (matches.length < 4) return null;
 
   let preamble = html.slice(0, matches[0].index).trim();
-  // 원문 앞부분에 단순 텍스트 '차례' 블록이 있으면 중복 목차를 피하기 위해 그 이전(표지/부제)만 남김
-  const tocMark = preamble.search(/<p[^>]*>\s*(?:<span[^>]*>\s*)?(?:<strong[^>]*>\s*)?차례\s*(?:<\/strong>\s*)?(?:<\/span>\s*)?<\/p>/i);
+  // 원문 앞부분에 단순 텍스트 '차례'/'Contents' 등 블록이 있으면 중복 목차를 피하기 위해 그 이전(표지/부제)만 남김
+  const tocMark = preamble.search(/<p[^>]*>\s*(?:<span[^>]*>\s*)?(?:<strong[^>]*>\s*)?(?:차례|목차|Contents|Table of Contents|目录|Содержание|Contenido|Índice|Sumário)\s*(?:<\/strong>\s*)?(?:<\/span>\s*)?<\/p>/i);
   if (tocMark !== -1) preamble = preamble.slice(0, tocMark).trim();
 
   const chapters = matches.map((cur, i) => {
@@ -3327,11 +3494,12 @@ function splitPostChapters(rawHtml) {
   return { preamble, chapters };
 }
 
-function bookHubPage(p, idx, lang, book) {
+function bookHubPage(p, lang, book) {
   const t = T[lang];
+  const pu = postUi(lang);
   const pathUrl = postPathUrl(p, lang);
   const pathDisk = postPathDisk(p, lang);
-  const alt = { en: postPathUrl(p, 'en'), ko: postPathUrl(p, 'ko') };
+  const { realAlt, swAlt } = buildPostAlts(p);
   const pageTitle = `${p.title} · ${t.thinks} | ${title}`;
   const desc = clip(p.excerpt || `${p.title} — ${book.chapters.map((c) => c.title).slice(0, 3).join(', ')}`);
   const imgOk = (u) => /\.(png|jpe?g|gif|webp)(\?|$)/i.test(u || '');
@@ -3343,7 +3511,7 @@ function bookHubPage(p, idx, lang, book) {
 
   const pubDay = p.publishedAt ? p.publishedAt.slice(0, 10) : '';
   const updDay = p.updatedAt ? p.updatedAt.slice(0, 10) : '';
-  const chCountLabel = lang === 'ko' ? `총 ${book.chapters.length}장` : `${book.chapters.length} chapters`;
+  const chCountLabel = pu.chaptersCount(book.chapters.length);
   const metaParts = [
     p.publishedAt && `<time datetime="${esc(p.publishedAt)}">${esc(fmtDate(p.publishedAt, lang))}</time>`,
     updDay && pubDay && updDay > pubDay && `<span>${esc(t.postUpdated(fmtDate(p.updatedAt, lang)))}</span>`,
@@ -3355,10 +3523,12 @@ function bookHubPage(p, idx, lang, book) {
   const tagsHtml = (p.tags || []).length
     ? `<div class="article-tags">${p.tags.map((tg) => `<span class="tag">${esc(tg)}</span>`).join('')}</div>`
     : '';
+  const editionsHtml = editionsBarHtml(p, lang, realAlt);
 
   const postLang = postLangOf(p);
   const canonicalPath = postPathUrl(p, postLang);
   const isCanonical = lang === postLang;
+  const hasMultiEditions = Object.keys(realAlt).length > 1;
   const robots = isCanonical ? 'index, follow, max-image-preview:large' : 'noindex, follow';
   const fontStack = postFontStack(p.font);
   const extraFontLinks = postFontLinks([p.font, ...(p.fonts || [])]);
@@ -3377,8 +3547,10 @@ function bookHubPage(p, idx, lang, book) {
     </a>
   </li>`).join('\n');
 
-  const prev = posts[idx + 1] || null;
-  const next = posts[idx - 1] || null;
+  const langPosts = postsForLang(lang);
+  const gIdx = langPosts.findIndex((x) => (x.group || x.slug) === (p.group || p.slug));
+  const prev = gIdx !== -1 ? (langPosts[gIdx + 1] || null) : null;
+  const next = gIdx !== -1 ? (langPosts[gIdx - 1] || null) : null;
   const navHtml = (prev || next)
     ? `<nav class="post-nav" aria-label="Post navigation">
         ${prev ? `<a href="${esc(postPathUrl(prev, lang))}"><span class="pn-lbl">← ${esc(t.prevPost)}</span><span class="pn-ttl">${esc(prev.title)}</span></a>` : '<span></span>'}
@@ -3396,7 +3568,7 @@ function bookHubPage(p, idx, lang, book) {
     dateModified: p.updatedAt || p.publishedAt || undefined,
     image,
     numberOfPages: p.pageCount || undefined,
-    inLanguage: postLang,
+    inLanguage: HREFLANG[postLang] || postLang,
     author: { '@id': siteUrl + '#org' },
     publisher: { '@id': siteUrl + '#org' },
     hasPart: book.chapters.map((ch) => ({
@@ -3416,14 +3588,14 @@ function bookHubPage(p, idx, lang, book) {
   }];
 
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${HREFLANG[lang] || lang}">
 <head>
 <meta charset="utf-8">
 <base href="${baseFor(pathDisk)}">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${headTags({
-    lang: postLang, path: pathUrl, canonicalPath, pageTitle, desc, image, type: 'article', alt,
-    robots, includeHreflang: false, keywords: (p.tags || []).join(', '), extraMeta,
+    lang: isCanonical ? postLang : lang, path: pathUrl, canonicalPath, pageTitle, desc, image, type: 'article',
+    alt: realAlt, robots, includeHreflang: isCanonical && hasMultiEditions, keywords: (p.tags || []).join(', '), extraMeta,
   })}
 ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -3449,23 +3621,24 @@ ${extraFontLinks}
       <a href="${algoHome(lang)}">${esc(t.algorithms)}</a>
       <a href="${thinksHome(lang)}" aria-current="section">${esc(t.thinks)}</a>
     </nav>
-    <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(alt, lang)}</div>
+    <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(swAlt, lang)}</div>
   </header>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${thinksHome(lang)}">${esc(t.thinks)}</a> › ${esc(p.title)}</nav>
   <div class="post-layout">
     <main class="article-wrap">
-      <article lang="${postLang}">
+      <article lang="${HREFLANG[postLang] || postLang}">
         <div class="article-head">
           <h1>${esc(p.title)}</h1>
           ${metaParts ? `<div class="article-meta">${metaParts}</div>` : ''}
           ${tagsHtml}
+          ${editionsHtml}
         </div>
         ${book.preamble ? `<div class="prose">${book.preamble}</div>` : ''}
         <div class="ch-start">
-          <a class="btn primary" href="${esc(firstChUrl)}"><span class="l">${lang === 'ko' ? '처음부터 읽기 →' : 'Start reading →'}</span><span class="sz">${esc(book.chapters[0].title)}</span></a>
-          <button type="button" class="btn share-act" data-share="${esc(siteUrl + canonicalPath)}"><span class="l">${lang === 'ko' ? '🔗 공유' : '🔗 Share'}</span></button>
+          <a class="btn primary" href="${esc(firstChUrl)}"><span class="l">${esc(pu.startReading)}</span><span class="sz">${esc(book.chapters[0].title)}</span></a>
+          <button type="button" class="btn share-act" data-share="${esc(siteUrl + canonicalPath)}"><span class="l">${esc(pu.share)}</span></button>
         </div>
-        <h2 class="ch-head">${lang === 'ko' ? `장별 목차 (${book.chapters.length})` : `Chapters (${book.chapters.length})`}</h2>
+        <h2 class="ch-head">${esc(pu.chaptersHeading(book.chapters.length))}</h2>
         <ol class="ch-list">${chaptersHtml}</ol>
       </article>
       ${commentsApi ? `<section class="comments" id="comments" data-api="${esc(commentsApi)}" data-slug="${esc(p.slug)}" data-title="${esc(p.title)}"></section>` : ''}
@@ -3481,8 +3654,8 @@ ${extraFontLinks}
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
-${appScript(lang, alt, null, null, { slug: p.slug, part: 'toc' })}
-${postLightboxScript(lang === 'ko' ? '닫기' : 'Close')}
+${appScript(lang, swAlt, null, null, { slug: p.slug, part: 'toc' })}
+${postLightboxScript(pu.close)}
 ${commentsApi ? `<script src="comments.js?v=${ver}" defer></script>` : ''}
 <script src="contact.js?v=${ver}" defer></script>
 </body>
@@ -3490,12 +3663,13 @@ ${commentsApi ? `<script src="comments.js?v=${ver}" defer></script>` : ''}
 `;
 }
 
-function chapterPage(p, book, chIdx, lang, prepared) {
+function chapterPage(p, book, chIdx, lang, prepared, bookBySlug) {
   const t = T[lang];
+  const pu = postUi(lang);
   const ch = book.chapters[chIdx];
   const pathUrl = chapterPathUrl(p, ch, lang);
   const pathDisk = chapterPathDisk(p, ch, lang);
-  const alt = { en: chapterPathUrl(p, ch, 'en'), ko: chapterPathUrl(p, ch, 'ko') };
+  const { realAlt, swAlt } = buildChapterAlts(p, chIdx, bookBySlug);
   const pageTitle = `${ch.title} — ${p.title} | ${title}`;
   const desc = clip(ch.excerpt || `${p.title} · ${ch.title}`);
   const imgOk = (u) => /\.(png|jpe?g|gif|webp)(\?|$)/i.test(u || '');
@@ -3510,6 +3684,7 @@ function chapterPage(p, book, chIdx, lang, prepared) {
     `<span>${esc(t.readMin(ch.readMin))}</span>`,
     p.publishedAt && `<time datetime="${esc(p.publishedAt)}">${esc(fmtDate(p.publishedAt, lang))}</time>`,
   ].filter(Boolean).join(' · ');
+  const editionsHtml = editionsBarHtml(p, lang, realAlt);
 
   const { html: bodyHtml, toc } = prepared;
   const hasToc = toc.length > 0;
@@ -3526,14 +3701,15 @@ function chapterPage(p, book, chIdx, lang, prepared) {
   const prevCh = book.chapters[chIdx - 1] || null;
   const nextCh = book.chapters[chIdx + 1] || null;
   const navHtml = `<nav class="post-nav" aria-label="Chapter navigation">
-    ${prevCh ? `<a href="${esc(chapterPathUrl(p, prevCh, lang))}"><span class="pn-lbl">← ${lang === 'ko' ? '이전 장' : 'Previous chapter'}</span><span class="pn-ttl">${esc(prevCh.title)}</span></a>` : `<a href="${esc(postPathUrl(p, lang))}"><span class="pn-lbl">← ${lang === 'ko' ? '책 목차' : 'Book contents'}</span><span class="pn-ttl">${esc(p.title)}</span></a>`}
-    ${nextCh ? `<a class="pn-next" href="${esc(chapterPathUrl(p, nextCh, lang))}"><span class="pn-lbl">${lang === 'ko' ? '다음 장' : 'Next chapter'} →</span><span class="pn-ttl">${esc(nextCh.title)}</span></a>` : `<a class="pn-next" href="${esc(postPathUrl(p, lang))}"><span class="pn-lbl">${lang === 'ko' ? '전체 목차로' : 'All chapters'} →</span><span class="pn-ttl">${esc(p.title)}</span></a>`}
+    ${prevCh ? `<a href="${esc(chapterPathUrl(p, prevCh, lang))}"><span class="pn-lbl">← ${esc(pu.prevChapter)}</span><span class="pn-ttl">${esc(prevCh.title)}</span></a>` : `<a href="${esc(postPathUrl(p, lang))}"><span class="pn-lbl">← ${esc(pu.bookToc)}</span><span class="pn-ttl">${esc(p.title)}</span></a>`}
+    ${nextCh ? `<a class="pn-next" href="${esc(chapterPathUrl(p, nextCh, lang))}"><span class="pn-lbl">${esc(pu.nextChapter)} →</span><span class="pn-ttl">${esc(nextCh.title)}</span></a>` : `<a class="pn-next" href="${esc(postPathUrl(p, lang))}"><span class="pn-lbl">${esc(pu.allChapters)} →</span><span class="pn-ttl">${esc(p.title)}</span></a>`}
   </nav>`;
 
   const postLang = postLangOf(p);
   const canonicalPath = chapterPathUrl(p, ch, postLang);
   const bookCanonical = postPathUrl(p, postLang);
   const isCanonical = lang === postLang;
+  const hasMultiEditions = Object.keys(realAlt).length > 1;
   const robots = isCanonical ? 'index, follow, max-image-preview:large' : 'noindex, follow';
   const fontStack = postFontStack(p.font);
   const extraFontLinks = postFontLinks([p.font, ...(p.fonts || [])]);
@@ -3552,7 +3728,7 @@ function chapterPage(p, book, chIdx, lang, prepared) {
     dateModified: p.updatedAt || p.publishedAt || undefined,
     image,
     timeRequired: `PT${ch.readMin}M`,
-    inLanguage: postLang,
+    inLanguage: HREFLANG[postLang] || postLang,
     author: { '@id': siteUrl + '#org' },
     publisher: { '@id': siteUrl + '#org' },
     isPartOf: { '@type': 'Book', '@id': siteUrl + bookCanonical + '#book', name: p.title, url: siteUrl + bookCanonical },
@@ -3568,14 +3744,14 @@ function chapterPage(p, book, chIdx, lang, prepared) {
   }];
 
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${HREFLANG[lang] || lang}">
 <head>
 <meta charset="utf-8">
 <base href="${baseFor(pathDisk)}">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${headTags({
-    lang: postLang, path: pathUrl, canonicalPath, pageTitle, desc, image, type: 'article', alt,
-    robots, includeHreflang: false, keywords: [p.title, ch.title, ...(p.tags || [])].join(', '), extraMeta,
+    lang: isCanonical ? postLang : lang, path: pathUrl, canonicalPath, pageTitle, desc, image, type: 'article',
+    alt: realAlt, robots, includeHreflang: isCanonical && hasMultiEditions, keywords: [p.title, ch.title, ...(p.tags || [])].join(', '), extraMeta,
   })}
 ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -3602,28 +3778,29 @@ ${extraFontLinks}
       <a href="${algoHome(lang)}">${esc(t.algorithms)}</a>
       <a href="${thinksHome(lang)}" aria-current="section">${esc(t.thinks)}</a>
     </nav>
-    <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(alt, lang)}</div>
+    <div class="top-r">${THEME_BTN_HTML(lang)}${langSwHtml(swAlt, lang)}</div>
   </header>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${thinksHome(lang)}">${esc(t.thinks)}</a> › <a href="${esc(postPathUrl(p, lang))}">${esc(p.title)}</a> › ${esc(ch.title)}</nav>
   <div class="post-layout${hasToc ? ' has-toc' : ''}">
     <main class="article-wrap">
-      <article lang="${postLang}">
+      <article lang="${HREFLANG[postLang] || postLang}">
         <div class="article-head">
           <h1>${esc(ch.title)}</h1>
           <div class="article-meta">${metaParts}</div>
-          <div class="read-tools" aria-label="${lang === 'ko' ? '읽기 도구' : 'Reading tools'}">
-            <button type="button" class="read-btn" id="fsDec" aria-label="${lang === 'ko' ? '글자 작게' : 'Decrease font size'}">${lang === 'ko' ? '가-' : 'A-'}</button>
-            <button type="button" class="read-btn" id="fsRst" aria-label="${lang === 'ko' ? '기본 글자 크기' : 'Reset font size'}">100%</button>
-            <button type="button" class="read-btn" id="fsInc" aria-label="${lang === 'ko' ? '글자 크게' : 'Increase font size'}">${lang === 'ko' ? '가+' : 'A+'}</button>
-            <button type="button" class="read-btn" data-share="${esc(siteUrl + canonicalPath)}">${lang === 'ko' ? '🔗 공유' : '🔗 Share'}</button>
-            <span class="read-pct" id="readPct" aria-label="${lang === 'ko' ? '읽기 진행률' : 'Reading progress'}">0%</span>
+          ${editionsHtml}
+          <div class="read-tools" aria-label="${esc(pu.readTools)}">
+            <button type="button" class="read-btn" id="fsDec" aria-label="${esc(pu.fsDecLbl)}">${esc(pu.fsDecTxt)}</button>
+            <button type="button" class="read-btn" id="fsRst" aria-label="${esc(pu.fsRstLbl)}">100%</button>
+            <button type="button" class="read-btn" id="fsInc" aria-label="${esc(pu.fsIncLbl)}">${esc(pu.fsIncTxt)}</button>
+            <button type="button" class="read-btn" data-share="${esc(siteUrl + canonicalPath)}">${esc(pu.share)}</button>
+            <span class="read-pct" id="readPct" aria-label="${esc(pu.readProg)}">0%</span>
           </div>
         </div>
         <div class="read-resume" id="readResume" hidden>
           <span class="rr-txt"></span>
           <span class="read-resume-acts">
-            <button type="button" class="go">${lang === 'ko' ? '이어보기' : 'Resume'}</button>
-            <button type="button" class="x" aria-label="${lang === 'ko' ? '닫기' : 'Dismiss'}">×</button>
+            <button type="button" class="go">${esc(pu.resumeBtn)}</button>
+            <button type="button" class="x" aria-label="${esc(pu.close)}">×</button>
           </span>
         </div>
         ${tocMobileHtml}
@@ -3631,7 +3808,7 @@ ${extraFontLinks}
       </article>
       ${commentsApi ? `<section class="comments" id="comments" data-api="${esc(commentsApi)}" data-slug="${esc(p.slug)}" data-title="${esc(`${p.title} · ${ch.title}`)}"></section>` : ''}
       ${navHtml}
-      <a class="back-link" href="${esc(postPathUrl(p, lang))}">← ${esc(p.title)} (${lang === 'ko' ? '전체 목차' : 'All chapters'})</a>
+      <a class="back-link" href="${esc(postPathUrl(p, lang))}">← ${esc(p.title)} (${esc(pu.allChapters)})</a>
     </main>
     ${tocSideHtml}
   </div>
@@ -3643,9 +3820,9 @@ ${extraFontLinks}
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
-${appScript(lang, alt, null, null, { slug: p.slug, part: ch.slug })}
+${appScript(lang, swAlt, null, null, { slug: p.slug, part: ch.slug })}
 ${hasToc ? postTocScript() : ''}
-${postLightboxScript(lang === 'ko' ? '닫기' : 'Close')}
+${postLightboxScript(pu.close)}
 ${postReaderScript(`${p.slug}/${ch.slug}`, lang)}
 ${commentsApi ? `<script src="comments.js?v=${ver}" defer></script>` : ''}
 <script src="contact.js?v=${ver}" defer></script>
@@ -3657,57 +3834,102 @@ ${commentsApi ? `<script src="comments.js?v=${ver}" defer></script>` : ''}
 let totalTocHeadings = 0;
 let totalChapters = 0;
 const postChaptersMap = new Map();
-for (let i = 0; i < posts.length; i++) {
-  const p = posts[i];
-  const pLang = postLangOf(p);
-  const lastmod = (p.updatedAt || p.publishedAt || thinksGenerated).slice(0, 10);
+const bookBySlug = new Map();
+for (const p of posts) {
   const book = splitPostChapters(p.html || '');
+  bookBySlug.set(p.slug, book);
   if (book) {
     postChaptersMap.set(p.slug, book.chapters);
     totalChapters += book.chapters.length;
-    for (const lang of LANGS) {
+  }
+}
+
+for (const p of posts) {
+  const book = bookBySlug.get(p.slug);
+  if (book) {
+    for (const lang of HUB_LANGS) {
       const dirPath = postPathDisk(p, lang);
       await mkdir(`${SITE_DIR}/${dirPath}`, { recursive: true });
-      await writeFile(`${SITE_DIR}/${dirPath}index.html`, bookHubPage(p, i, lang, book));
+      await writeFile(`${SITE_DIR}/${dirPath}index.html`, bookHubPage(p, lang, book));
     }
-    pages.push({
-      singleLang: pLang,
-      loc: postPathUrl(p, pLang),
-      lastmod,
-      priority: '0.8',
-      images: p.cover ? { [pLang]: [abs(p.cover)] } : undefined,
-    });
     for (let c = 0; c < book.chapters.length; c++) {
       const ch = book.chapters[c];
       const chPrepared = extractToc(ch.html);
       totalTocHeadings += chPrepared.toc.length;
-      for (const lang of LANGS) {
+      for (const lang of HUB_LANGS) {
         const chDir = chapterPathDisk(p, ch, lang);
         await mkdir(`${SITE_DIR}/${chDir}`, { recursive: true });
-        await writeFile(`${SITE_DIR}/${chDir}index.html`, chapterPage(p, book, c, lang, chPrepared));
+        await writeFile(`${SITE_DIR}/${chDir}index.html`, chapterPage(p, book, c, lang, chPrepared, bookBySlug));
       }
-      pages.push({
-        singleLang: pLang,
-        loc: chapterPathUrl(p, ch, pLang),
-        lastmod,
-        priority: '0.7',
-      });
     }
   } else {
     const prepared = extractToc(p.html || '');
     totalTocHeadings += prepared.toc.length;
-    for (const lang of LANGS) {
+    for (const lang of HUB_LANGS) {
       const dirPath = postPathDisk(p, lang);
       await mkdir(`${SITE_DIR}/${dirPath}`, { recursive: true });
-      await writeFile(`${SITE_DIR}/${dirPath}index.html`, postPage(p, i, lang, prepared));
+      await writeFile(`${SITE_DIR}/${dirPath}index.html`, postPage(p, lang, prepared));
     }
+  }
+}
+
+// 그룹 단위로 sitemap.xml 엔트리 1회씩 생성 (다국어 번역본은 hreflang 묶음, 단일 언어는 singleLang)
+for (const g of postGroups.values()) {
+  const realPostAlt = {};
+  const postImages = {};
+  let maxChCount = 0;
+  for (const l of HUB_LANGS) {
+    const sib = g.editionsByLang[l];
+    if (!sib) continue;
+    realPostAlt[l] = postPathUrl(sib, l);
+    if (sib.cover) postImages[l] = [abs(sib.cover)];
+    const sibBook = bookBySlug.get(sib.slug);
+    if (sibBook) maxChCount = Math.max(maxChCount, sibBook.chapters.length);
+  }
+  const groupLastmod = maxDate(g.list.map((x) => x.updatedAt || x.publishedAt), thinksGenerated);
+  const altLangs = Object.keys(realPostAlt);
+  if (altLangs.length > 1) {
     pages.push({
-      singleLang: pLang,
-      loc: postPathUrl(p, pLang),
-      lastmod,
+      alt: realPostAlt,
+      xDefault: realPostAlt.en || realPostAlt[altLangs[0]],
+      lastmod: groupLastmod,
       priority: '0.8',
-      images: p.cover ? { [pLang]: [abs(p.cover)] } : undefined,
+      images: Object.keys(postImages).length ? postImages : undefined,
     });
+  } else if (altLangs.length === 1) {
+    const onlyL = altLangs[0];
+    pages.push({
+      singleLang: onlyL,
+      loc: realPostAlt[onlyL],
+      lastmod: groupLastmod,
+      priority: '0.8',
+      images: postImages[onlyL] ? { [onlyL]: postImages[onlyL] } : undefined,
+    });
+  }
+  for (let c = 0; c < maxChCount; c++) {
+    const realChAlt = {};
+    for (const l of HUB_LANGS) {
+      const sib = g.editionsByLang[l];
+      const ch = sib ? bookBySlug.get(sib.slug)?.chapters?.[c] : null;
+      if (sib && ch) realChAlt[l] = chapterPathUrl(sib, ch, l);
+    }
+    const chLangs = Object.keys(realChAlt);
+    if (chLangs.length > 1) {
+      pages.push({
+        alt: realChAlt,
+        xDefault: realChAlt.en || realChAlt[chLangs[0]],
+        lastmod: groupLastmod,
+        priority: '0.7',
+      });
+    } else if (chLangs.length === 1) {
+      const onlyL = chLangs[0];
+      pages.push({
+        singleLang: onlyL,
+        loc: realChAlt[onlyL],
+        lastmod: groupLastmod,
+        priority: '0.7',
+      });
+    }
   }
 }
 
@@ -3824,10 +4046,11 @@ const urlEntries = pages.flatMap((p) => {
   </url>`];
   }
   const pLangs = Object.keys(p.alt);
+  const xDef = p.alt.en !== undefined ? p.alt.en : (p.xDefault !== undefined ? p.xDefault : p.alt[pLangs[0]]);
   return pLangs.map((lang) => `  <url>
     <loc>${esc(siteUrl + p.alt[lang])}</loc>
 ${pLangs.map((l) => `    <xhtml:link rel="alternate" hreflang="${HREFLANG[l] || l}" href="${esc(siteUrl + p.alt[l])}"/>`).join('\n')}
-    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(siteUrl + p.alt.en)}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(siteUrl + xDef)}"/>
     <lastmod>${p.lastmod}</lastmod>
     <priority>${p.priority}</priority>${(p.images?.[lang] || []).map((u) => `
     <image:image><image:loc>${esc(u)}</image:loc></image:image>`).join('')}
@@ -3841,14 +4064,19 @@ await writeFile(`${SITE_DIR}/robots.txt`, `User-agent: *\nAllow: /\n\nSitemap: $
 const RSS_LANG_TAG = { en: 'en', ko: 'ko', zh: 'zh-Hans', ru: 'ru', es: 'es', pt: 'pt' };
 const RSS_CHANNEL_SUFFIX = { en: ' (EN)', ko: ' (KO)', zh: ' (中文)', ru: ' (RU)', es: ' (ES)', pt: ' (PT)' };
 const buildRssItems = ({ lang, includeThinks = false }) => {
-  const thinkItems = includeThinks ? posts.map((p) => ({
+  const thinkSource = includeThinks === 'native'
+    ? posts.filter((p) => postLangOf(p) === lang)
+    : includeThinks
+    ? postsForLang(lang)
+    : [];
+  const thinkItems = thinkSource.map((p) => ({
     title: p.title,
     link: siteUrl + postCanonicalPath(p),
     guid: siteUrl + postCanonicalPath(p),
     pubDate: new Date(p.publishedAt || thinksFull.generatedAt || Date.now()),
     desc: p.excerpt || p.title,
     categories: ['Thinks', ...(p.tags || [])],
-  })) : [];
+  }));
   const appItems = repos.map((r) => {
     const isReg = lang !== 'en' && lang !== 'ko';
     const useLang = isReg ? (appHasLang(r, lang) ? lang : 'en') : lang;
@@ -3900,10 +4128,10 @@ const rssOutputs = [
   { file: 'rss.xml', lang: 'ko', includeThinks: true, channelTitle: title },
   { file: 'rss-en.xml', lang: 'en', includeThinks: true, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.en}` },
   { file: 'ko/rss.xml', lang: 'ko', includeThinks: true, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.ko}` },
-  { file: 'zh/rss.xml', lang: 'zh', includeThinks: false, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.zh}` },
-  { file: 'ru/rss.xml', lang: 'ru', includeThinks: false, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.ru}` },
-  { file: 'es/rss.xml', lang: 'es', includeThinks: false, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.es}` },
-  { file: 'pt/rss.xml', lang: 'pt', includeThinks: false, channelTitle: `${title}${RSS_CHANNEL_SUFFIX.pt}` },
+  { file: 'zh/rss.xml', lang: 'zh', includeThinks: 'native', channelTitle: `${title}${RSS_CHANNEL_SUFFIX.zh}` },
+  { file: 'ru/rss.xml', lang: 'ru', includeThinks: 'native', channelTitle: `${title}${RSS_CHANNEL_SUFFIX.ru}` },
+  { file: 'es/rss.xml', lang: 'es', includeThinks: 'native', channelTitle: `${title}${RSS_CHANNEL_SUFFIX.es}` },
+  { file: 'pt/rss.xml', lang: 'pt', includeThinks: 'native', channelTitle: `${title}${RSS_CHANNEL_SUFFIX.pt}` },
 ];
 let rssItems = { length: 0 };
 for (const out of rssOutputs) {
@@ -3932,7 +4160,7 @@ const llmsLines = [
   ...(algoRepos.length ? [`- Algorithms (EN/KO/ZH/RU/ES/PT): ${siteUrl}algorithms/ · ${siteUrl}ko/algorithms/ · ${siteUrl}zh/algorithms/ · ${siteUrl}ru/algorithms/ · ${siteUrl}es/algorithms/ · ${siteUrl}pt/algorithms/`] : []),
   ...(collections.length ? [`- Collections (EN/KO/ZH/RU/ES/PT): ${siteUrl}collections/ · ${siteUrl}ko/collections/ · ${siteUrl}zh/collections/ · ${siteUrl}ru/collections/ · ${siteUrl}es/collections/ · ${siteUrl}pt/collections/`] : []),
   ...(alternatives.length ? [`- Free Alternatives (EN/KO/ZH/RU/ES/PT/VI/ID): ${siteUrl}alternatives/ · ${siteUrl}ko/alternatives/ · ${siteUrl}zh/alternatives/ · ${siteUrl}ru/alternatives/ · ${siteUrl}es/alternatives/ · ${siteUrl}pt/alternatives/ · ${siteUrl}vi/alternatives/ · ${siteUrl}id/alternatives/`] : []),
-  `- Thinks (EN/KO): ${siteUrl}thinks/ · ${siteUrl}ko/thinks/`,
+  `- Thinks (EN/KO/ZH/RU/ES/PT): ${siteUrl}thinks/ · ${siteUrl}ko/thinks/ · ${siteUrl}zh/thinks/ · ${siteUrl}ru/thinks/ · ${siteUrl}es/thinks/ · ${siteUrl}pt/thinks/`,
   `- Sitemap: ${siteUrl}sitemap.xml`,
   `- RSS Feeds: ${siteUrl}rss.xml · ${siteUrl}rss-en.xml · ${siteUrl}ko/rss.xml · ${siteUrl}zh/rss.xml · ${siteUrl}ru/rss.xml · ${siteUrl}es/rss.xml · ${siteUrl}pt/rss.xml`,
   `- Direct Web App URLs: ${siteUrl}webapps/<app-slug>/ (${nativeWebapps + framedWebapps} unified apps)`,

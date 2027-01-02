@@ -7,7 +7,8 @@
   const TITLE = root.dataset.title || document.title;
   if (!API || !SLUG) return;
 
-  const lang = document.documentElement.lang === 'ko' ? 'ko' : 'en';
+  const rawLang = (document.documentElement.lang || 'en').toLowerCase().split('-')[0];
+  const lang = ['en', 'ko', 'zh', 'ru', 'es', 'pt'].includes(rawLang) ? rawLang : 'en';
   const L = {
     en: {
       heading: 'Feedback & Comments',
@@ -53,15 +54,104 @@
       loadErr: '댓글을 불러오지 못했습니다.',
       sendErr: '등록하지 못했습니다. 잠시 후 다시 시도해 주세요.',
     },
+    zh: {
+      heading: '反馈与评论',
+      subtitle: '欢迎留下感想、问题或建议。',
+      types: [
+        { id: 'thought', label: '读后感' },
+        { id: 'question', label: '提问' },
+        { id: 'suggestion', label: '建议' },
+      ],
+      namePh: '昵称（可选，留空为匿名）',
+      msgPh: '分享您对这篇文章的想法或反馈…',
+      submit: '发表评论',
+      sending: '提交中…',
+      anon: '匿名',
+      loading: '正在加载评论…',
+      empty: '暂无评论，欢迎发表第一条留言！',
+      needMsg: '请先输入内容。',
+      tooLong: '请将内容控制在 2,000 字以内。',
+      okApproved: '感谢！您的评论已发布。',
+      okPending: '感谢！已收到您的评论，审核后将显示。',
+      loadErr: '暂时无法加载评论。',
+      sendErr: '提交失败，请稍后重试。',
+    },
+    ru: {
+      heading: 'Отзывы и комментарии',
+      subtitle: 'Оставьте отзыв, вопрос или предложение.',
+      types: [
+        { id: 'thought', label: 'Мысль' },
+        { id: 'question', label: 'Вопрос' },
+        { id: 'suggestion', label: 'Предложение' },
+      ],
+      namePh: 'Имя (необязательно — иначе Аноним)',
+      msgPh: 'Поделитесь впечатлениями или отзывом…',
+      submit: 'Отправить',
+      sending: 'Отправка…',
+      anon: 'Аноним',
+      loading: 'Загрузка комментариев…',
+      empty: 'Комментариев пока нет. Будьте первым!',
+      needMsg: 'Пожалуйста, введите сообщение.',
+      tooLong: 'Сообщение должно быть короче 2 000 символов.',
+      okApproved: 'Спасибо! Ваш комментарий опубликован.',
+      okPending: 'Спасибо! Комментарий отправлен на проверку.',
+      loadErr: 'Не удалось загрузить комментарии.',
+      sendErr: 'Не удалось отправить комментарий. Попробуйте позже.',
+    },
+    es: {
+      heading: 'Comentarios y sugerencias',
+      subtitle: 'Comparte una opinión, pregunta o sugerencia.',
+      types: [
+        { id: 'thought', label: 'Opinión' },
+        { id: 'question', label: 'Pregunta' },
+        { id: 'suggestion', label: 'Sugerencia' },
+      ],
+      namePh: 'Nombre (opcional — Anónimo si se deja vacío)',
+      msgPh: 'Comparte tus ideas o comentarios sobre este artículo…',
+      submit: 'Enviar comentario',
+      sending: 'Enviando…',
+      anon: 'Anónimo',
+      loading: 'Cargando comentarios…',
+      empty: 'Aún no hay comentarios. ¡Sé el primero en opinar!',
+      needMsg: 'Escribe un mensaje primero.',
+      tooLong: 'Mantén tu mensaje por debajo de 2.000 caracteres.',
+      okApproved: '¡Gracias! Tu comentario ha sido publicado.',
+      okPending: '¡Gracias! Recibimos tu comentario y aparecerá tras revisión.',
+      loadErr: 'No se pudieron cargar los comentarios.',
+      sendErr: 'No se pudo enviar el comentario. Inténtalo de nuevo.',
+    },
+    pt: {
+      heading: 'Comentários e sugestões',
+      subtitle: 'Deixe uma opinião, dúvida ou sugestão.',
+      types: [
+        { id: 'thought', label: 'Opinião' },
+        { id: 'question', label: 'Dúvida' },
+        { id: 'suggestion', label: 'Sugestão' },
+      ],
+      namePh: 'Nome (opcional — Anônimo se vazio)',
+      msgPh: 'Compartilhe suas ideias ou feedback sobre este artigo…',
+      submit: 'Enviar comentário',
+      sending: 'Enviando…',
+      anon: 'Anônimo',
+      loading: 'Carregando comentários…',
+      empty: 'Ainda não há comentários. Seja o primeiro a comentar!',
+      needMsg: 'Escreva uma mensagem primeiro.',
+      tooLong: 'Mantenha a mensagem abaixo de 2.000 caracteres.',
+      okApproved: 'Obrigado! Seu comentário foi publicado.',
+      okPending: 'Obrigado! Recebemos seu comentário e ele aparecerá após revisão.',
+      loadErr: 'Não foi possível carregar os comentários.',
+      sendErr: 'Não foi possível enviar o comentário. Tente novamente.',
+    },
   }[lang];
 
+  const LOCALE_MAP = { en: 'en-US', ko: 'ko-KR', zh: 'zh-CN', ru: 'ru-RU', es: 'es-ES', pt: 'pt-BR' };
   const TYPE_LABEL = Object.fromEntries(L.types.map((t) => [t.id, t.label]));
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmtDate = (iso) => {
     if (!iso) return '';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '';
-    return d.toLocaleDateString(lang === 'ko' ? 'ko-KR' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    return d.toLocaleDateString(LOCALE_MAP[lang] || 'en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   };
 
   let savedName = '';

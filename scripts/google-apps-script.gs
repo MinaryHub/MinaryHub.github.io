@@ -17,9 +17,16 @@
  * - Google Docs 문서, Markdown(.md), 텍스트(.txt) 파일을 모두 자동으로 읽습니다.
  * - 파일 이름이 `_`, `.`, `[draft]`, `[초안]`, `draft:` 로 시작하면 초안으로 간주해 공개하지 않습니다.
  * - 1단계 하위 폴더를 만들면 폴더 이름이 자동으로 태그(tag)로 붙습니다.
+ *   (언어 코드 폴더 `en`, `ko`, `zh`, `ru`, `es`, `pt` 는 태그 대신 해당 글의 언어로 자동 인식됩니다.)
+ * - 다국어 번역본 매칭(선택):
+ *   1) 같은 제목 번역: `[en] The Common Brain` 또는 `publish/en/The Common Brain`
+ *   2) 다른 제목 번역: `[en][노자 도덕경 해설] Commentary on Tao Te Ching`
+ *   3) 문서 첫 줄 지시어: `@lang: es` / `@group: 노자 도덕경 해설` (본문에서 자동 제거)
  * - 문서 맨 앞에 선택적으로 메타데이터를 넣을 수 있습니다 (생략 시 파일명·작성일 자동 사용):
  *     ---
  *     title: 글 제목 (생략 시 파일명)
+ *     lang: en (en|ko|zh|ru|es|pt)
+ *     group: 원문 제목 또는 공통 그룹 ID (번역본 묶음용)
  *     date: 2026-11-21
  *     tags: 생각, 개발, AI
  *     summary: 목록에 표시할 한 줄 요약
@@ -325,6 +332,7 @@ function readTextFile_(file, format, folderTags) {
     id: file.getId(),
     fileName: fileName,
     title: baseTitle,
+    folder: folderTags[0] || '',
     tags: folderTags.slice(),
     publishedAt: file.getDateCreated().toISOString(),
     updatedAt: file.getLastUpdated().toISOString(),
@@ -502,6 +510,9 @@ function readGoogleDoc_(file, folderTags) {
     id: file.getId(),
     fileName: file.getName(),
     title: meta.title || file.getName().trim(),
+    folder: folderTags[0] || '',
+    lang: meta.lang || meta.language || '',
+    group: meta.group || meta.translation_of || meta.work || '',
     slug: meta.slug || '',
     summary: meta.summary || '',
     tags: allTags,

@@ -1753,7 +1753,7 @@
       ctaMeta = { href: pageHref, label: t('lbDetails'), ext: false };
     }
     const algoCmdHtml = algo && r.installCmd
-      ? `<div class="algo-cmd"><code title="${esc(r.installCmd)}">${esc(r.installCmd)}</code><button type="button" class="algo-cmd-copy" data-copy-text="${esc(r.installCmd)}">${esc(t('copyCmd'))}</button></div>`
+      ? `<div class="algo-cmd"><code title="${esc(r.installCmd)}">${esc(r.installCmd)}</code><button type="button" class="algo-cmd-copy" data-copy-text="${esc(r.installCmd)}" data-install-app="${esc(r.name)}" data-install-label="CLI">${esc(t('copyCmd'))}</button></div>`
       : '';
     if (algo) {
       const parts = [];
@@ -2054,6 +2054,10 @@
           cpy.textContent = cpy.dataset.origLabel || t('copyCmd');
           cpy.classList.remove('ok');
         }, 1600);
+        if (cpy.dataset.installApp && !cpy._trackedInstall) {
+          cpy._trackedInstall = true;
+          track({ type: 'download', app: cpy.dataset.installApp, file: 'install:' + (cpy.dataset.installLabel || 'CLI') });
+        }
       }
       return;
     }
@@ -2504,6 +2508,13 @@
       <button type="button" class="rd-close" aria-label="${esc(t('close'))}">×</button>
     </div><div class="rd-body"><div class="prose">${post.html || ''}</div></div>`;
     readerDlg.showModal();
+    try {
+      const tk = 'mh-th:' + slug + ':post';
+      if (sessionStorage.getItem(tk) !== '1') {
+        sessionStorage.setItem(tk, '1');
+        track({ type: 'download', app: 'think:' + slug, file: 'post' });
+      }
+    } catch {}
   }
 
   // ── 탭 전환 & 주소·언어 링크 동기화 ──

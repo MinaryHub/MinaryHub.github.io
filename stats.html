@@ -17,19 +17,22 @@
     color-scheme: light;
     --bg: #f7f7f5; --surface: #ffffff; --surface-2: #f0f0ed; --border: #e3e3de;
     --text: #1b1b19; --muted: #6b6b66; --accent: #2f5bea; --accent-soft: #e8eefe; --ok: #1f8a4c; --visits: #e08610;
+    --algo: #6d4aff; --think: #0d9488;
     --radius: 14px; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
       --bg: #111113; --surface: #19191c; --surface-2: #222226; --border: #2c2c31;
-      --text: #ececee; --muted: #9a9aa3; --accent: #7c9cff; --accent-soft: #1f2640; --ok: #4cc47f; --visits: #f5b342; --shadow: none;
+      --text: #ececee; --muted: #9a9aa3; --accent: #7c9cff; --accent-soft: #1f2640; --ok: #4cc47f; --visits: #f5b342;
+      --algo: #a38cff; --think: #2dd4bf; --shadow: none;
     }
   }
   [data-theme="dark"] {
     color-scheme: dark;
     --bg: #111113; --surface: #19191c; --surface-2: #222226; --border: #2c2c31;
-    --text: #ececee; --muted: #9a9aa3; --accent: #7c9cff; --accent-soft: #1f2640; --ok: #4cc47f; --visits: #f5b342; --shadow: none;
+    --text: #ececee; --muted: #9a9aa3; --accent: #7c9cff; --accent-soft: #1f2640; --ok: #4cc47f; --visits: #f5b342;
+    --algo: #a38cff; --think: #2dd4bf; --shadow: none;
   }
   .theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
     border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted);
@@ -58,7 +61,7 @@
   .range button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
     background: var(--surface); color: var(--text); cursor: pointer; }
   .range button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
   .kpi, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
   .kpi { padding: 14px 16px; min-width: 0; }
   .kpi .l { color: var(--muted); font-size: 13px; }
@@ -133,6 +136,8 @@
   .meter span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
   .meter.m-country span { background: var(--visits); }
   .meter.m-web span { background: var(--ok); }
+  .meter.m-algo span { background: var(--algo); }
+  .meter.m-think span { background: var(--think); }
   .files { color: var(--muted); font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
   .empty { color: var(--muted); font-size: 14px; padding: 12px 0; }
   /* 앱·버전별 다운로드 */
@@ -216,8 +221,7 @@
   </header>
   <main id="main"><div class="state">불러오는 중…</div></main>
   <section class="panel" id="rel" style="margin-top:16px"><h2>앱 버전별 다운로드</h2><div class="state" style="padding:24px 0">불러오는 중…</div></section>
-  <section class="panel" id="thinks" style="margin-top:16px" hidden><h2>Thinks 현황</h2></section>
-  <footer>모든 지표·표·버전별 다운로드·Thinks 현황은 상단에서 선택한 기간 기준으로만 표시됩니다. 방문자는 브라우저별 익명 ID로 셉니다(IP 미저장). 국가는 접속 IP로 서버가 판별한 값입니다. "사이트 다운로드 클릭"은 설치 파일 버튼을 누른 횟수, "웹 앱 실행"은 Web 탭 앱의 실행 버튼을 누른 횟수이며, 추이 막대에는 둘이 함께 표시됩니다. · <a href="./">Apps</a> · <a href="web/">웹</a> · <a href="algorithms/">알고리즘</a> · <a href="thinks/">Thinks</a> · <a href="settings.html?view=apps">앱 공개 설정</a></footer>
+  <footer>모든 지표·표·버전별 다운로드·알고리즘·Thinks 현황은 상단에서 선택한 기간 기준으로만 표시됩니다. 방문자는 브라우저별 익명 ID로 셉니다(IP 미저장). 국가는 접속 IP로 서버가 판별한 값입니다. "앱 다운로드"는 Apps 탭 설치 파일 클릭, "웹 앱 실행"은 Web 탭 실행 클릭, "알고리즘"은 라이브러리 다운로드·설치 명령 복사·데모 실행, "Thinks 열람"은 글·장별 열람 횟수이며 추이 막대에는 4개 탭 합계가 함께 표시됩니다. · <a href="./">Apps</a> · <a href="web/">웹</a> · <a href="algorithms/">알고리즘</a> · <a href="thinks/">Thinks</a> · <a href="settings.html?view=apps">앱 공개 설정</a></footer>
 </div>
 <script>
 (() => {
@@ -253,7 +257,7 @@
   const METRICS = {
     visitors: { label: '방문자', unit: '명', cls: 'bar', color: 'var(--accent)', lblCls: 'c-visitors' },
     visits: { label: '방문 수', unit: '회', cls: 'bar-v', color: 'var(--visits)', lblCls: 'c-visits' },
-    downloads: { label: '다운로드·실행', unit: '회', cls: 'bar2', color: 'var(--ok)', lblCls: 'c-downloads' },
+    downloads: { label: '이용 클릭·열람', unit: '회', cls: 'bar2', color: 'var(--ok)', lblCls: 'c-downloads' },
   };
   const fmtShort = (n) => n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
   const fmtPct = (v, tot) => tot > 0 && v > 0 ? ((v / tot) * 100).toFixed(v / tot < 0.1 ? 1 : 0) + '%' : '';
@@ -369,13 +373,13 @@
       const puv = r0.visitors > 0 ? (r0.visits / r0.visitors).toFixed(1) : '0';
       summaryHtml = `<span class="cs"><i class="dot" style="background:var(--accent)"></i>방문자 <b>${num(r0.visitors)}명</b></span>` +
         `<span class="cs"><i class="dot" style="background:var(--visits)"></i>방문 수 <b>${num(r0.visits)}회</b></span>` +
-        `<span class="cs"><i class="dot" style="background:var(--ok)"></i>다운로드·실행 <b>${num(r0.downloads)}회</b></span>` +
+        `<span class="cs"><i class="dot" style="background:var(--ok)"></i>이용 클릭·열람 <b>${num(r0.downloads)}회</b></span>` +
         `<span class="cs">1인당 평균 방문 <b>${puv}회</b></span>`;
     } else if (chartMetric === 'all') {
       const peakItem = list.reduce((a, b) => (b.visits >= a.visits ? b : a), list[0]);
       summaryHtml = `<span class="cs"><i class="dot" style="background:var(--accent)"></i>방문자 <b>${num(sumU)}명</b></span>` +
         `<span class="cs"><i class="dot" style="background:var(--visits)"></i>방문 수 <b>${num(sumV)}회</b> (일평균 ${(sumV / unitDays).toFixed(1)})</span>` +
-        `<span class="cs"><i class="dot" style="background:var(--ok)"></i>다운로드·실행 <b>${num(sumD)}회</b> (일평균 ${(sumD / unitDays).toFixed(1)})</span>` +
+        `<span class="cs"><i class="dot" style="background:var(--ok)"></i>이용 클릭·열람 <b>${num(sumD)}회</b> (일평균 ${(sumD / unitDays).toFixed(1)})</span>` +
         (peakItem && peakItem.visits > 0 ? `<span class="cs">최고 방문 <b>${num(peakItem.visits)}회</b> (${esc(peakItem.label)})</span>` : '');
     } else {
       const m = METRICS[chartMetric];
@@ -399,7 +403,7 @@
       const items = [
         { key: 'visitors', label: '방문자', val: d.visitors, unit: '명', cls: 'bar', lblCls: 'c-visitors' },
         { key: 'visits', label: '방문 수', val: d.visits, unit: '회', cls: 'bar-v', lblCls: 'c-visits' },
-        { key: 'downloads', label: '다운로드·실행', val: d.downloads, unit: '회', cls: 'bar2', lblCls: 'c-downloads' },
+        { key: 'downloads', label: '이용 클릭·열람', val: d.downloads, unit: '회', cls: 'bar2', lblCls: 'c-downloads' },
       ];
       const yMax = niceMax(Math.max(1, ...items.map((x) => x.val)));
       const y = (v) => H - B - (v / yMax) * plotH;
@@ -552,13 +556,13 @@
       <div class="legend-items">
         <button type="button" data-metric="visitors" class="${chartMetric !== 'all' && chartMetric !== 'visitors' ? 'dim' : ''}"><i style="background:var(--accent)"></i>방문자${isAgg ? '(일 합산)' : ''}</button>
         <button type="button" data-metric="visits" class="${chartMetric !== 'all' && chartMetric !== 'visits' ? 'dim' : ''}"><i style="background:var(--visits)"></i>방문 수</button>
-        <button type="button" data-metric="downloads" class="${chartMetric !== 'all' && chartMetric !== 'downloads' ? 'dim' : ''}"><i style="background:var(--ok)"></i>다운로드·웹 실행 클릭</button>
+        <button type="button" data-metric="downloads" class="${chartMetric !== 'all' && chartMetric !== 'downloads' ? 'dim' : ''}"><i style="background:var(--ok)"></i>다운로드·실행·열람</button>
       </div>
       <span class="legend-note">${esc(legendNote)}</span>
     </div>`;
 
     host.innerHTML = `<div class="chart-stats">${summaryHtml}</div>` +
-      `<div class="chart-wrap"><svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="방문자, 방문 수, 다운로드 추이 그래프">${g}</svg><div class="chart-tip" hidden></div></div>` +
+      `<div class="chart-wrap"><svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="방문자, 방문 수, 이용 클릭·열람 추이 그래프">${g}</svg><div class="chart-tip" hidden></div></div>` +
       legendHtml;
   }
 
@@ -573,7 +577,7 @@
       <button type="button" data-metric="all" aria-pressed="${chartMetric === 'all'}">전체</button>
       <button type="button" data-metric="visitors" aria-pressed="${chartMetric === 'visitors'}"><i class="sd" style="background:var(--accent)"></i>방문자</button>
       <button type="button" data-metric="visits" aria-pressed="${chartMetric === 'visits'}"><i class="sd" style="background:var(--visits)"></i>방문 수</button>
-      <button type="button" data-metric="downloads" aria-pressed="${chartMetric === 'downloads'}"><i class="sd" style="background:var(--ok)"></i>다운로드</button>
+      <button type="button" data-metric="downloads" aria-pressed="${chartMetric === 'downloads'}"><i class="sd" style="background:var(--ok)"></i>이용·열람</button>
     </div>`;
     let bucketSeg = '';
     if (days === 30) {
@@ -602,8 +606,8 @@
     const head = `<div class="chart-head"><h2>앱별 다운로드 <span class="sub">(Apps 탭 · ${fullLbl})</span></h2></div>`;
 
     const merged = dl
-      ? mergeApps(dl, s).filter((a) => !isWebOnly(a))
-      : (s.apps || []).filter((a) => !isWebOnlyClick(a)).map((a) => ({ name: a.app, displayName: labelOf(a.app), total: 0, releases: [], clicks: a }));
+      ? mergeApps(dl, s).filter((a) => !isWebOnly(a) && !isAlgoApp(a.name) && !isThinkKey(a.name))
+      : (s.apps || []).filter((a) => !isWebOnlyClick(a) && !isAlgoClick(a) && !isThinkClick(a)).map((a) => ({ name: a.app, displayName: labelOf(a.app), total: 0, releases: [], clicks: a }));
     const items = merged.map((a) => {
       const wc = webClicks(a.clicks);
       const clickN = Math.max(0, (a.clicks?.downloads || 0) - wc);
@@ -646,11 +650,27 @@
     chartRO.observe(host);
   }
 
+  const slugOf = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const isThinkKey = (name) => String(name || '').startsWith('think:');
+  const isThinkClick = (a) => isThinkKey(a?.app);
+  const thinkSlugOf = (name) => {
+    const raw = String(name || '').slice(6);
+    try { return decodeURIComponent(raw); } catch { return raw; }
+  };
+  const isAlgoApp = (name) => Boolean(meta[name]?.isAlgo);
+  const isAlgoClick = (a) => isAlgoApp(a?.app);
   const labelOf = (name) => meta[name]?.displayName || dl?.apps.find((a) => a.name === name)?.displayName || name || '(알 수 없음)';
-  // 사이트의 Web 탭과 같은 규칙: 웹 링크가 있고 설치 파일(릴리스 asset)이 없는 앱
+  // 사이트의 Web 탭과 같은 규칙: 웹 링크가 있고 설치 파일(릴리스 asset)이 없는 앱 (알고리즘 탭 제외)
   const isWebApp = (name) => !!meta[name]?.isWeb;
   const WEB_FILE = /^(web|웹 앱 실행|open the web app)$/i;
   const webClicks = (a) => (a?.files || []).filter((f) => WEB_FILE.test(f.file)).reduce((n, f) => n + f.n, 0);
+  const nonAppClickSum = (s) => {
+    const list = s?.apps || [];
+    const thinkSum = list.filter(isThinkClick).reduce((n, a) => n + (a.downloads || 0), 0);
+    const algoSum = list.filter(isAlgoClick).reduce((n, a) => n + (a.downloads || 0), 0);
+    const webSum = list.filter((a) => !isThinkClick(a) && !isAlgoClick(a)).reduce((n, a) => n + webClicks(a), 0);
+    return { thinkSum, algoSum, webSum, total: thinkSum + algoSum + webSum };
+  };
 
   async function load(days) {
     const seq = ++loadSeq;
@@ -682,11 +702,19 @@
       const curVisitors = isToday ? todayRec.visitors : s.range.visitors;
       const curVisits = isToday ? todayRec.visits : s.range.visits;
       const curDownloads = isToday ? todayRec.downloads : s.range.downloads;
-      const webSum = s.apps.reduce((n, a) => n + webClicks(a), 0);
-      const dlClickSum = Math.max(0, s.range.downloads - webSum);
+      const split = nonAppClickSum(s);
+      const webSum = split.webSum;
+      const algoRows = algoAppRows(s);
+      const algoLibSum = algoRows.reduce((n, a) => n + a.libDownloads, 0);
+      const algoDemoSum = algoRows.reduce((n, a) => n + a.demoRuns, 0);
+      const algoActSum = split.algoSum;
+      const thinkRows = thinkPanelRows(s, days, todayKey);
+      const thinkReadSum = split.thinkSum;
+      const activeThinkCount = thinkRows.filter((p) => p.reads > 0).length;
+      const dlClickSum = Math.max(0, curDownloads - split.total);
       const activeWeb = webAppRows(s).filter((w) => w.runs > 0);
       const maxW = Math.max(1, ...activeWeb.map((w) => w.runs));
-      const webPanel = `<section class="panel" style="margin-top:16px"><h2>웹 앱 실행 <span class="sub">(Web 탭 · ${fullLbl})</span></h2>${activeWeb.length
+      const webPanel = `<section class="panel" id="webPanel"><h2>웹 앱 실행 <span class="sub">(Web 탭 · ${fullLbl})</span></h2>${activeWeb.length
         ? `<table><thead><tr><th>웹 앱</th><th class="n">실행</th><th class="n">사람</th></tr></thead><tbody>${activeWeb.map((w) => {
           const pct = fmtPct(w.runs, webSum);
           return `<tr><td>${esc(w.label)}<div class="meter m-web"><span style="width:${w.runs / maxW * 100}%"></span></div></td>
@@ -697,9 +725,11 @@
         <section class="kpis">
           <div class="kpi"><div class="l">${isToday ? '오늘 방문자' : '방문자'}</div><div class="v">${num(curVisitors)}</div><div class="s">${isToday ? `오늘 (${todayKey})` : `${shortLbl} · 일평균 ${(s.range.visitors / days).toFixed(1)}명`}</div></div>
           <div class="kpi"><div class="l">${isToday ? '오늘 방문 수' : '방문 수'}</div><div class="v">${num(curVisits)}</div><div class="s">${shortLbl} · 1인당 평균 ${(curVisits / Math.max(1, curVisitors)).toFixed(1)}회</div></div>
-          <div class="kpi"><div class="l">${isToday ? '오늘 다운로드·실행' : '다운로드·실행 클릭'}</div><div class="v">${num(curDownloads)}</div><div class="s">${shortLbl} · 설치 + 웹 실행</div></div>
-          <div class="kpi"><div class="l">사이트 다운로드 클릭</div><div class="v">${num(dlClickSum)}</div><div class="s">${shortLbl} · 설치 파일 버튼</div></div>
+          <div class="kpi"><div class="l">${isToday ? '오늘 총 이용·열람' : '총 이용 클릭·열람'}</div><div class="v">${num(curDownloads)}</div><div class="s">${shortLbl} · 앱·웹·알고리즘·Thinks</div></div>
+          <div class="kpi"><div class="l">앱 다운로드</div><div class="v">${num(dlClickSum)}</div><div class="s">${shortLbl} · Apps 탭 설치 파일</div></div>
           <div class="kpi"><div class="l">웹 앱 실행</div><div class="v">${num(webSum)}</div><div class="s">${shortLbl} · 실행된 웹 앱 ${num(activeWeb.length)}개</div></div>
+          <div class="kpi"><div class="l">알고리즘</div><div class="v">${num(algoActSum)}</div><div class="s">${shortLbl} · 다운 ${num(algoLibSum)} · 데모 ${num(algoDemoSum)}</div></div>
+          <div class="kpi"><div class="l">Thinks 열람</div><div class="v">${num(thinkReadSum)}</div><div class="s">${shortLbl} · 열람 글 ${num(activeThinkCount)}/${num(thinkRows.length)}편</div></div>
           <div class="kpi"><div class="l">접속 국가</div><div class="v">${num(s.countries.filter((c) => c.country !== '??').length)}</div><div class="s">${isToday ? `오늘 (${todayKey})` : shortLbl}</div></div>
         </section>
         ${chartPanelHtml(days, todayKey)}
@@ -712,7 +742,11 @@
                 <td class="n">${num(c.visitors)}${pct ? `<span class="pct">${pct}</span>` : ''}</td><td class="n">${num(c.visits)}</td><td class="n">${num(c.downloads)}</td></tr>`;
             }).join('')}</tbody></table>` : `<div class="empty">${shortLbl} 방문 기록이 없습니다.</div>`}</section>
         </div>
-        ${webPanel}
+        <div class="two" style="margin-top:16px">
+          ${webPanel}
+          ${algoPanelHtml(s, days, algoRows, algoActSum)}
+        </div>
+        ${thinksPanelHtml(s, days, todayKey, thinkRows, thinkReadSum)}
         ${(() => {
           const refs = Array.isArray(s.referrers) ? s.referrers : [];
           const pgs = Array.isArray(s.pages) ? s.pages : [];
@@ -771,7 +805,6 @@
       drawChart(s, days);
       bindChartResize();
       renderReleases();
-      renderThinks();
   }
 
   // ── 앱·버전별 다운로드: GitHub 릴리스 파일의 누적 다운로드 수 (data/downloads.json, 배포 때 갱신) ──
@@ -827,12 +860,12 @@
       <td>${chips || '<span class="zero">—</span>'}${files}</td></tr>`;
   }
 
-  // 웹 앱 줄: Web 탭의 모든 웹 앱(실행 0회 포함) + 데모 실행 클릭이 있는 알고리즘/기타 앱
+  // 웹 앱 줄: Web 탭의 모든 웹 앱(실행 0회 포함, 알고리즘·Thinks 제외)
   function webAppRows(s) {
-    const byApp = Object.fromEntries((s?.apps || []).map((a) => [a.app, a]));
+    const byApp = Object.fromEntries((s?.apps || []).filter((a) => !isThinkClick(a) && !isAlgoClick(a)).map((a) => [a.app, a]));
     const names = new Set([
-      ...Object.keys(meta).filter((n) => isWebApp(n) || (meta[n]?.hasWeb && webClicks(byApp[n]) > 0)),
-      ...(s?.apps || []).filter(isWebOnlyClick).map((a) => a.app),
+      ...Object.keys(meta).filter((n) => !isAlgoApp(n) && (isWebApp(n) || (meta[n]?.hasWeb && webClicks(byApp[n]) > 0))),
+      ...(s?.apps || []).filter((a) => !isThinkClick(a) && !isAlgoClick(a) && isWebOnlyClick(a)).map((a) => a.app),
     ]);
     return [...names].map((n) => {
       const a = byApp[n];
@@ -840,15 +873,159 @@
       return { name: n, label: labelOf(n), runs, people: runs && runs === (a?.downloads || 0) ? a.people : (runs ? null : 0) };
     }).sort((a, b) => b.runs - a.runs || a.label.localeCompare(b.label, 'ko'));
   }
-  const isWebOnlyClick = (a) => isWebApp(a.app) || (a.downloads > 0 && webClicks(a) === a.downloads && !dl?.apps.some((x) => x.name === a.app));
+  const isWebOnlyClick = (a) => !isThinkClick(a) && !isAlgoClick(a) && (isWebApp(a.app) || (a.downloads > 0 && webClicks(a) === a.downloads && !dl?.apps.some((x) => x.name === a.app)));
   const isWebOnly = (a) => !a.releases.length && (isWebApp(a.name) || (a.clicks && isWebOnlyClick(a.clicks)));
+
+  // 알고리즘 줄: Algorithms 탭의 모든 알고리즘(다운로드·설치 명령 복사·라이브 데모 실행 분리)
+  const formatAlgoFile = (file) => String(file || '').startsWith('install:')
+    ? `설치 명령 복사(${String(file).slice(8) || 'CLI'})`
+    : String(file || '');
+  function algoAppRows(s) {
+    const byApp = Object.fromEntries((s?.apps || []).filter(isAlgoClick).map((a) => [a.app, a]));
+    const names = new Set([
+      ...Object.keys(meta).filter(isAlgoApp),
+      ...Object.keys(byApp),
+    ]);
+    return [...names].map((n) => {
+      const a = byApp[n];
+      const demoRuns = webClicks(a);
+      const libDownloads = Math.max(0, (a?.downloads || 0) - demoRuns);
+      const totalActs = demoRuns + libDownloads;
+      const libFiles = (a?.files || []).filter((f) => !WEB_FILE.test(f.file));
+      const people = totalActs > 0 ? (a?.people ?? null) : 0;
+      return {
+        name: n,
+        label: labelOf(n),
+        tag: meta[n]?.tag || '',
+        language: meta[n]?.language || '',
+        hasWeb: Boolean(meta[n]?.hasWeb),
+        libDownloads,
+        demoRuns,
+        totalActs,
+        libFiles,
+        people,
+      };
+    }).sort((a, b) => b.totalActs - a.totalActs || b.demoRuns - a.demoRuns || a.label.localeCompare(b.label, 'ko'));
+  }
+
+  function algoPanelHtml(s, days, rows, totalSum) {
+    const shortLbl = rangeShortLabel(days);
+    const fullLbl = rangeFullLabel(days);
+    const head = `<div class="chart-head"><h2>알고리즘 <span class="sub">(Algorithms 탭 · ${fullLbl})</span></h2></div>`;
+    if (!rows.length) return `<section class="panel" id="algoPanel">${head}<div class="empty">등록된 알고리즘이 없습니다.</div></section>`;
+    const maxA = Math.max(1, ...rows.map((r) => r.totalActs));
+    const body = rows.map((r) => {
+      const chips = [r.tag ? `<span class="chip">${esc(r.tag)}</span>` : '', r.language ? `<span class="chip">${esc(r.language)}</span>` : ''].filter(Boolean).join('');
+      const filesLine = r.libFiles.length
+        ? `${r.libFiles.slice(0, 3).map((f) => `${esc(formatAlgoFile(f.file))} ${num(f.n)}`).join(' · ')}${r.libFiles.length > 3 ? ` 외 ${r.libFiles.length - 3}개` : ''}`
+        : '';
+      const pct = fmtPct(r.totalActs, totalSum);
+      return `<tr><td><a href="ko/apps/${encodeURIComponent(slugOf(r.name))}/">${esc(r.label)}</a>${chips ? ` <span style="margin-left:4px">${chips}</span>` : ''}<div class="meter m-algo"><span style="width:${r.totalActs > 0 ? (r.totalActs / maxA) * 100 : 0}%"></span></div>${filesLine ? `<div class="files">${filesLine}</div>` : ''}</td>
+        <td class="n${r.libDownloads ? '' : ' zero'}">${num(r.libDownloads)}</td>
+        <td class="n${r.demoRuns ? '' : ' zero'}">${r.hasWeb || r.demoRuns ? num(r.demoRuns) : '—'}</td>
+        <td class="n${r.people ? '' : ' zero'}">${r.people != null ? num(r.people) : '—'}${pct ? `<span class="pct">${pct}</span>` : ''}</td></tr>`;
+    }).join('');
+    return `<section class="panel" id="algoPanel">${head}<table><thead><tr><th>알고리즘</th><th class="n" title="${shortLbl} SDK 다운로드·설치 명령 복사">다운로드</th><th class="n" title="${shortLbl} 라이브 데모 실행">데모</th><th class="n">사람</th></tr></thead><tbody>${body}</tbody></table></section>`;
+  }
+
+  // Thinks 줄: thinkers.json 전체 글 + 서버 think:<slug> 열람 이벤트 매칭
+  const formatThinkPart = (file) => file === 'post' ? '본문' : file === 'toc' ? '목차' : String(file || '');
+  function thinkPanelRows(s, days, todayKey) {
+    const startKey = kstDateKeyOffset(days - 1);
+    const bySlug = new Map();
+    for (const a of (s?.apps || []).filter(isThinkClick)) {
+      const slug = thinkSlugOf(a.app);
+      const prev = bySlug.get(slug);
+      if (!prev) {
+        bySlug.set(slug, { downloads: a.downloads || 0, people: a.people ?? null, files: [...(a.files || [])] });
+      } else {
+        prev.downloads += a.downloads || 0;
+        prev.people = prev.people != null && a.people != null ? prev.people + a.people : null;
+        prev.files.push(...(a.files || []));
+      }
+    }
+    const posts = thinks?.posts || [];
+    const seen = new Set();
+    const rows = posts.map((p) => {
+      seen.add(p.slug);
+      const rec = bySlug.get(p.slug) || null;
+      const reads = rec?.downloads || 0;
+      const people = reads > 0 ? (rec?.people ?? null) : 0;
+      const ds = p.updatedAt || p.publishedAt;
+      let isUpdatedInPeriod = false;
+      if (ds) {
+        const ts = new Date(ds).getTime();
+        if (Number.isFinite(ts)) {
+          const pt = new Date(new Date(ts).toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+          const pk = `${pt.getFullYear()}-${String(pt.getMonth() + 1).padStart(2, '0')}-${String(pt.getDate()).padStart(2, '0')}`;
+          isUpdatedInPeriod = pk >= startKey && pk <= todayKey;
+        }
+      }
+      const files = rec?.files || [];
+      const showParts = files.length > 1 || files.some((f) => f.file && f.file !== 'post');
+      const partSummary = showParts
+        ? `${files.slice(0, 4).map((f) => `${esc(formatThinkPart(f.file))} ${num(f.n)}`).join(' · ')}${files.length > 4 ? ` 외 ${files.length - 4}개` : ''}`
+        : '';
+      return { ...p, reads, people, partSummary, isUpdatedInPeriod };
+    });
+    for (const [slug, rec] of bySlug.entries()) {
+      if (seen.has(slug)) continue;
+      const files = rec.files || [];
+      const showParts = files.length > 1 || files.some((f) => f.file && f.file !== 'post');
+      const partSummary = showParts
+        ? `${files.slice(0, 4).map((f) => `${esc(formatThinkPart(f.file))} ${num(f.n)}`).join(' · ')}${files.length > 4 ? ` 외 ${files.length - 4}개` : ''}`
+        : '';
+      rows.push({
+        slug,
+        title: slug,
+        lang: 'ko',
+        pageCount: 0,
+        readingMinutes: 0,
+        publishedAt: null,
+        updatedAt: null,
+        reads: rec.downloads || 0,
+        people: rec.downloads > 0 ? (rec.people ?? null) : 0,
+        partSummary,
+        isUpdatedInPeriod: false,
+      });
+    }
+    return rows.sort((a, b) =>
+      b.reads - a.reads
+      || Number(b.isUpdatedInPeriod) - Number(a.isUpdatedInPeriod)
+      || (new Date(b.updatedAt || b.publishedAt || 0) - new Date(a.updatedAt || a.publishedAt || 0))
+    );
+  }
+
+  function thinksPanelHtml(s, days, todayKey, rows, totalReads) {
+    const fullLbl = rangeFullLabel(days, todayKey);
+    const upd = thinks?.generatedAt ? ` · ${ago(thinks.generatedAt)} 갱신` : '';
+    const updCnt = rows.filter((p) => p.isUpdatedInPeriod).length;
+    const head = `<div class="chart-head"><h2>Thinks 현황 <span class="sub">(${fullLbl} · 열람 ${num(totalReads)}회${updCnt ? ` · 발행·수정 ${num(updCnt)}편` : ''}${upd})</span></h2></div>`;
+    if (!rows.length) return `<section class="panel" id="thinksPanel" style="margin-top:16px">${head}<div class="empty">등록된 Thinks 글이 없습니다.</div></section>`;
+    const maxR = Math.max(1, ...rows.map((p) => p.reads));
+    const body = rows.map((p) => {
+      const pct = fmtPct(p.reads, totalReads);
+      const sizeStr = [p.pageCount ? `${num(p.pageCount)}쪽` : '', p.readingMinutes ? `${num(p.readingMinutes)}분` : ''].filter(Boolean).join(' · ') || '—';
+      const badge = p.isUpdatedInPeriod ? ' <span class="chip">신규·수정</span>' : '';
+      return `<tr><td><a href="${p.lang === 'en' ? '' : 'ko/'}thinks/${encodeURIComponent(p.slug)}/">${esc(p.title)}</a>${badge}<div class="meter m-think"><span style="width:${p.reads > 0 ? (p.reads / maxR) * 100 : 0}%"></span></div>${p.partSummary ? `<div class="files">${p.partSummary}</div>` : ''}</td>
+        <td class="n">${esc(sizeStr)}</td>
+        <td class="n${p.reads ? '' : ' zero'}">${num(p.reads)}${pct ? `<span class="pct">${pct}</span>` : ''}</td>
+        <td class="n${p.people ? '' : ' zero'}">${p.people != null ? num(p.people) : '—'}</td></tr>`;
+    }).join('');
+    return `<section class="panel" id="thinksPanel" style="margin-top:16px">${head}<table><thead><tr><th>제목</th><th class="n">분량</th><th class="n">열람</th><th class="n">독자</th></tr></thead><tbody>${body}</tbody></table></section>`;
+  }
 
   // 같은 이름(저장소 이름)으로 두 데이터를 짝짓는다. 릴리스가 없는 앱의 클릭도 빠뜨리지 않는다
   function mergeApps(d, s) {
-    const clicks = Object.fromEntries((s?.apps || []).map((a) => [a.app, a]));
-    const apps = d.apps.map((a) => ({ ...a, displayName: meta[a.name]?.displayName || a.displayName, clicks: clicks[a.name] || null }));
-    for (const a of s?.apps || []) if (!d.apps.some((x) => x.name === a.app))
-      apps.push({ name: a.app, displayName: labelOf(a.app), total: 0, releases: [], clicks: a });
+    const clicks = Object.fromEntries((s?.apps || []).filter((a) => !isThinkClick(a) && !isAlgoClick(a)).map((a) => [a.app, a]));
+    const apps = d.apps
+      .filter((a) => !isAlgoApp(a.name) && !isThinkKey(a.name))
+      .map((a) => ({ ...a, displayName: meta[a.name]?.displayName || a.displayName, clicks: clicks[a.name] || null }));
+    for (const a of (s?.apps || []).filter((x) => !isThinkClick(x) && !isAlgoClick(x))) {
+      if (!d.apps.some((x) => x.name === a.app)) {
+        apps.push({ name: a.app, displayName: labelOf(a.app), total: 0, releases: [], clicks: a });
+      }
+    }
     apps.sort((a, b) => (b.clicks?.downloads || 0) - (a.clicks?.downloads || 0) || a.displayName.localeCompare(b.displayName, 'ko'));
     return apps;
   }
@@ -868,11 +1045,11 @@
       .sort((a, b) => b.clickTot - a.clickTot || a.displayName.localeCompare(b.displayName, 'ko'));
     if (!apps.length) return `<div class="empty">${shortLbl} 버전별 다운로드 클릭 기록이 없습니다.</div>`;
     const clickSum = apps.reduce((n, a) => n + a.clickTot, 0);
-    const kpi = Math.max(0, s.range.downloads - s.apps.reduce((n, a) => n + webClicks(a), 0));
+    const kpi = Math.max(0, s.range.downloads - nonAppClickSum(s).total);
     const tie = clickSum === kpi
-      ? `사이트 클릭 합계 <b>${num(clickSum)}</b>회는 위쪽 "사이트 다운로드 클릭"과 같은 값입니다.`
-      : `사이트 클릭 합계 <b>${num(clickSum)}</b>회 (위쪽 "사이트 다운로드 클릭" ${num(kpi)}회 중 앱별로 집계된 분).`;
-    return `<div class="sub" style="margin:-6px 0 12px">선택한 기간(${fullLbl})에 이 사이트의 다운로드 버튼을 클릭한 앱과 버전만 표시합니다. ${tie} 같은 파일 이름을 쓰는 버전(예: 포터블 exe)의 클릭은 가장 최신 버전에 합쳐 ≈로 표시합니다.</div>` +
+      ? `사이트 클릭 합계 <b>${num(clickSum)}</b>회는 위쪽 "앱 다운로드"와 같은 값입니다.`
+      : `사이트 클릭 합계 <b>${num(clickSum)}</b>회 (위쪽 "앱 다운로드" ${num(kpi)}회 중 앱별로 집계된 분).`;
+    return `<div class="sub" style="margin:-6px 0 12px">선택한 기간(${fullLbl})에 이 사이트의 다운로드 버튼을 클릭한 Apps 탭 앱과 버전만 표시합니다. ${tie} 같은 파일 이름을 쓰는 버전(예: 포터블 exe)의 클릭은 가장 최신 버전에 합쳐 ≈로 표시합니다.</div>` +
       apps.map((a, i) => {
         const att = a.att;
         const clickedVersions = a.releases.filter((v) => (att.byTag[v.tag] || 0) > 0);
@@ -885,37 +1062,6 @@
           <div class="rel-body"><table><thead><tr><th>버전</th><th class="n">사이트 클릭</th><th>플랫폼 · 클릭 파일</th></tr></thead>
             <tbody>${clickedVersions.map((v) => versionRow(v, maxClick, att)).join('')}${otherRow}</tbody></table></div></details>`;
       }).join('');
-  }
-
-  function renderThinks() {
-    const box = $('#thinks');
-    const posts = thinks?.posts || [];
-    if (!posts.length) { box.hidden = true; return; }
-    box.hidden = false;
-    const todayKey = kstTodayKey();
-    const startKey = kstDateKeyOffset(curDays - 1);
-    const shortLbl = rangeShortLabel(curDays);
-    const fullLbl = rangeFullLabel(curDays, todayKey);
-    const filtered = posts.filter((p) => {
-      const ds = p.updatedAt || p.publishedAt;
-      if (!ds) return false;
-      const ts = new Date(ds).getTime();
-      if (!Number.isFinite(ts)) return false;
-      const pt = new Date(new Date(ts).toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
-      const pk = `${pt.getFullYear()}-${String(pt.getMonth() + 1).padStart(2, '0')}-${String(pt.getDate()).padStart(2, '0')}`;
-      return pk >= startKey && pk <= todayKey;
-    });
-    const upd = thinks.generatedAt ? ` · ${ago(thinks.generatedAt)} 갱신` : '';
-    const body = filtered.length
-      ? `<table><thead><tr><th>제목</th><th>태그</th><th class="n">분량</th><th class="n">읽기 시간</th><th class="n">수정일</th></tr></thead><tbody>${filtered.map((p) =>
-          `<tr><td><a href="${p.lang === 'en' ? '' : 'ko/'}thinks/${encodeURIComponent(p.slug)}/">${esc(p.title)}</a></td>
-            <td>${(p.tags || []).map((tg) => `<span class="chip">${esc(tg)}</span>`).join('') || '<span class="zero">—</span>'}</td>
-            <td class="n">${p.pageCount ? `약 ${num(p.pageCount)}쪽` : '—'}</td>
-            <td class="n">${p.readingMinutes ? `약 ${num(p.readingMinutes)}분` : '—'}</td>
-            <td class="n">${esc(day(p.updatedAt || p.publishedAt) || '—')}</td></tr>`).join('')}</tbody></table>`
-      : `<div class="empty">${shortLbl} 새로 발행·수정된 글이 없습니다.</div>`;
-    box.innerHTML = `<h2>Thinks 현황 <span class="sub">(${fullLbl} · 발행·수정 ${num(filtered.length)}편${upd})</span></h2>
-      <div class="sub" style="margin:-6px 0 12px">Thinks 글 방문은 위쪽 전체 방문자·방문 수에 합산됩니다(글별 조회수 분리 집계는 미지원).</div>${body}`;
   }
 
   // 데이터(사이트 클릭, 릴리스 매핑, 앱 메타, Thinks)가 준비되거나 바뀔 때마다 그린다
@@ -936,15 +1082,20 @@
       fetch('data/thinks.json', { cache: 'no-cache' }).then((x) => x.ok ? x.json() : Promise.reject(new Error('HTTP ' + x.status))),
     ]);
     if (d.status === 'fulfilled') dl = d.value; else dlErr = d.reason;
-    if (r.status === 'fulfilled') meta = Object.fromEntries((r.value.repos || []).map((x) =>
-      [x.name, {
+    if (r.status === 'fulfilled') meta = Object.fromEntries((r.value.repos || []).map((x) => {
+      const tab = x.tab === 'algorithms' ? 'algorithms' : x.tab === 'web' ? 'web' : x.tab === 'apps' ? 'apps' : (x.web && !(x.release?.assets?.length) ? 'web' : 'apps');
+      return [x.name, {
         displayName: x.displayNameKo || x.displayName || x.name,
+        tab,
         hasWeb: Boolean(x.web),
-        isWeb: x.tab === 'algorithms' ? false : x.tab === 'web' ? true : x.tab === 'apps' ? false : !!x.web && !(x.release?.assets?.length),
-      }]));
+        isWeb: tab === 'web',
+        isAlgo: tab === 'algorithms',
+        tag: x.release?.tag || x.version || '',
+        language: x.language || '',
+      }];
+    }));
     if (th.status === 'fulfilled') thinks = th.value;
-    renderThinks();
-    if (cur) renderMain(cur, curDays);   // 표시 이름·웹 앱 목록까지 맞춰 위쪽을 다시 그린다
+    if (cur) renderMain(cur, curDays);   // 표시 이름·웹/알고리즘/Thinks 목록까지 맞춰 위쪽을 다시 그린다
     else renderReleases();
   }
   $('#rel').addEventListener('click', (e) => {
@@ -974,7 +1125,7 @@
     tip.innerHTML = `<div class="td">${esc(col.dataset.d)}</div>` +
       `<div class="tr"><span><i class="dot" style="background:var(--accent)"></i>방문자${isAgg ? ' (일 합산)' : ''}</span><b>${num(visitors)}명</b></div>` +
       `<div class="tr"><span><i class="dot" style="background:var(--visits)"></i>방문 수</span><b>${num(visits)}회</b></div>` +
-      `<div class="tr"><span><i class="dot" style="background:var(--ok)"></i>다운로드·실행</span><b>${num(downloads)}회</b></div>` +
+      `<div class="tr"><span><i class="dot" style="background:var(--ok)"></i>이용 클릭·열람</span><b>${num(downloads)}회</b></div>` +
       extra;
     tip.hidden = false;
     const rect = wrap.getBoundingClientRect();

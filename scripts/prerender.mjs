@@ -1199,7 +1199,7 @@ const ALT_CSS = `
   }
 `;
 // 방문·다운로드 통계(첫 페이지와 같은 방식)와, 기억한 언어가 이 페이지와 다르면 그 언어 페이지로 이동
-const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
+const appScript = (lang, alt, liveRepo = null, webAppName = null, thinkTrack = null) => `<script>
 (() => {
   const S = 'https://minaryhub-star.vercel.app/api/track';
   let saved = '';
@@ -1261,7 +1261,13 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
   const track = (ev) => { if (off) return false; const b = JSON.stringify({ ...ev, vid });
     try { if (navigator.sendBeacon && navigator.sendBeacon(S, new Blob([b], { type: 'text/plain' }))) return true; } catch {}
     fetch(S, { method: 'POST', body: b, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {}); return true; };
-  track({ type: 'visit', ref: getRef(), path: (location.pathname || '/').slice(0, 80) });${webAppName ? `
+  track({ type: 'visit', ref: getRef(), path: (location.pathname || '/').slice(0, 80) });${thinkTrack ? `
+  (() => {
+    const tk = ${JSON.stringify(`mh-th:${thinkTrack.slug}:${thinkTrack.part}`)};
+    let seen = false;
+    try { seen = sessionStorage.getItem(tk) === '1'; if (!seen) sessionStorage.setItem(tk, '1'); } catch {}
+    if (!seen) track({ type: 'download', app: ${JSON.stringify(`think:${thinkTrack.slug}`)}, file: ${JSON.stringify(thinkTrack.part)} });
+  })();` : ''}${webAppName ? `
   const WF = /^(web|웹 앱 실행|open the web app)$/i;
   let webClickN = null;
   const paintWebClick = (n) => {
@@ -1577,6 +1583,10 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
         cpy.classList.add('ok');
         clearTimeout(cpy._copyTimer);
         cpy._copyTimer = setTimeout(() => { cpy.textContent = cpy.dataset.origLabel; cpy.classList.remove('ok'); }, 1800);
+        if (cpy.dataset.installApp && !cpy._trackedInstall) {
+          cpy._trackedInstall = true;
+          track({ type: 'download', app: cpy.dataset.installApp, file: 'install:' + (cpy.dataset.installLabel || 'CLI') });
+        }
       }
       return;
     }
@@ -1588,6 +1598,11 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
     }
     const df = e.target.closest('[data-demo-fs]');
     if (df) {
+      if (df.dataset.demoApp && !window.__mhDemoTracked) {
+        window.__mhDemoTracked = true;
+        const sent = track({ type: 'download', app: df.dataset.demoApp, file: 'web' });${webAppName ? `
+        if (sent && webClickN != null) paintWebClick(webClickN + 1);` : ''}
+      }
       const stage = df.closest('.demo-stage');
       if (!stage) return;
       const isPseudo = stage.classList.contains('is-fs');
@@ -1629,6 +1644,15 @@ const appScript = (lang, alt, liveRepo = null, webAppName = null) => `<script>
         clearTimeout(sh._shareTimer);
         sh._shareTimer = setTimeout(() => { lbl.textContent = sh.dataset.origLabel; sh.classList.remove('ok'); }, 1800);
       } catch {}
+      return;
+    }
+    const dj = e.target.closest('a[data-demo-jump]');
+    if (dj) {
+      if (dj.dataset.demoJump && !window.__mhDemoTracked) {
+        window.__mhDemoTracked = true;
+        const sent = track({ type: 'download', app: dj.dataset.demoJump, file: 'web' });${webAppName ? `
+        if (sent && webClickN != null) paintWebClick(webClickN + 1);` : ''}
+      }
       return;
     }
     const a = e.target.closest('a.btn[data-app], a.demo-btn[data-app]');
@@ -2021,12 +2045,12 @@ function appPage(r, lang, idx = 0) {
     : '';
   const algoInstallHtml = algoInstallCmds.length
     ? `<h2 id="install-cmd">${esc(t.installCmdTitle)}</h2><div class="install-box">${algoInstallCmds.map((c) =>
-        `<div class="install-row"><span class="install-lbl">${esc(c.label || 'CLI')}</span><code>${esc(c.cmd)}</code><button type="button" class="copy-btn" data-copy-text="${esc(c.cmd)}">${esc(t.copyBtn)}</button></div>`
+        `<div class="install-row"><span class="install-lbl">${esc(c.label || 'CLI')}</span><code>${esc(c.cmd)}</code><button type="button" class="copy-btn" data-copy-text="${esc(c.cmd)}" data-install-app="${esc(r.name)}" data-install-label="${esc(c.label || 'CLI')}">${esc(t.copyBtn)}</button></div>`
       ).join('')}</div>`
     : '';
   const demoEmbedSrc = r.web ? ((!r.nativeDemoSubdir && r.webOrigin) ? r.webOrigin : webappPath(r)) : '';
   const algoDemoHtml = algoApp && r.web
-    ? `<h2 id="live-demo">${esc(t.liveDemo)}</h2><div class="demo-stage"><div class="demo-bar"><span class="demo-ttl"><span class="demo-dot" aria-hidden="true"></span>${esc(name)} · ${esc(t.liveDemo)}</span><div class="demo-ctrls"><button type="button" class="demo-btn" data-demo-reload>↻ ${esc(t.reloadDemo)}</button><button type="button" class="demo-btn" data-demo-fs data-enter-label="⛶ ${esc(t.fullscreen)}" data-exit-label="✕ ${esc(t.exitFullscreen)}" aria-pressed="false">⛶ ${esc(t.fullscreen)}</button><a class="demo-btn" href="${esc(r.web)}" data-app="${esc(r.name)}" data-file="web" target="_blank" rel="noopener">${esc(t.openDemoTab)} ↗</a></div></div><div class="demo-frame-wrap"><iframe id="algoDemoFrame" src="${esc(demoEmbedSrc)}" title="${esc(name)} ${esc(t.liveDemo)}" loading="lazy" allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>`
+    ? `<h2 id="live-demo">${esc(t.liveDemo)}</h2><div class="demo-stage"><div class="demo-bar"><span class="demo-ttl"><span class="demo-dot" aria-hidden="true"></span>${esc(name)} · ${esc(t.liveDemo)}</span><div class="demo-ctrls"><button type="button" class="demo-btn" data-demo-reload>↻ ${esc(t.reloadDemo)}</button><button type="button" class="demo-btn" data-demo-fs data-demo-app="${esc(r.name)}" data-enter-label="⛶ ${esc(t.fullscreen)}" data-exit-label="✕ ${esc(t.exitFullscreen)}" aria-pressed="false">⛶ ${esc(t.fullscreen)}</button><a class="demo-btn" href="${esc(r.web)}" data-app="${esc(r.name)}" data-file="web" target="_blank" rel="noopener">${esc(t.openDemoTab)} ↗</a></div></div><div class="demo-frame-wrap"><iframe id="algoDemoFrame" src="${esc(demoEmbedSrc)}" title="${esc(name)} ${esc(t.liveDemo)}" loading="lazy" allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>`
     : '';
 
   const platforms = osList(r);
@@ -2037,7 +2061,7 @@ function appPage(r, lang, idx = 0) {
   const shareLabel = m.share;
   const actions = algoApp
     ? [
-        r.web && `<a class="btn primary" href="${path}#live-demo"><span class="l">▶ ${esc(t.liveDemo)}</span></a>`,
+        r.web && `<a class="btn primary" href="${path}#live-demo" data-demo-jump="${esc(r.name)}"><span class="l">▶ ${esc(t.liveDemo)}</span></a>`,
         r.web && `<a class="btn" href="${esc(r.web)}" data-app="${esc(r.name)}" data-file="web" title="${esc(t.openDemoTab)}" target="_blank" rel="noopener"><span class="l">${esc(t.openDemoTab)} ↗</span></a>`,
         rel?.assets?.length && `<a class="btn${r.web ? '' : ' primary'}" href="${path}#downloads"><span class="l">📦 ${esc(t.dl(rel.tag))}</span></a>`,
         algoUsageHtml && `<a class="btn${!r.web && !rel?.assets?.length ? ' primary' : ''}" href="${path}#usage"><span class="l">📖 ${esc(t.usageTitle)}</span></a>`,
@@ -3248,7 +3272,7 @@ ${extraFontLinks}
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
-${appScript(lang, alt)}
+${appScript(lang, alt, null, null, { slug: p.slug, part: 'post' })}
 ${hasToc ? postTocScript() : ''}
 ${postLightboxScript(lang === 'ko' ? '닫기' : 'Close')}
 ${postReaderScript(p.slug, lang)}
@@ -3457,7 +3481,7 @@ ${extraFontLinks}
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
-${appScript(lang, alt)}
+${appScript(lang, alt, null, null, { slug: p.slug, part: 'toc' })}
 ${postLightboxScript(lang === 'ko' ? '닫기' : 'Close')}
 ${commentsApi ? `<script src="comments.js?v=${ver}" defer></script>` : ''}
 <script src="contact.js?v=${ver}" defer></script>
@@ -3619,7 +3643,7 @@ ${extraFontLinks}
     <span class="credit">Produced with <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></span></span>
   </footer>
 </div>
-${appScript(lang, alt)}
+${appScript(lang, alt, null, null, { slug: p.slug, part: ch.slug })}
 ${hasToc ? postTocScript() : ''}
 ${postLightboxScript(lang === 'ko' ? '닫기' : 'Close')}
 ${postReaderScript(`${p.slug}/${ch.slug}`, lang)}

@@ -1003,11 +1003,15 @@
     const head = `<div class="chart-head"><h2>Thinks 현황 <span class="sub">(${fullLbl} · 열람 ${num(totalReads)}회${updCnt ? ` · 발행·수정 ${num(updCnt)}편` : ''}${upd})</span></h2></div>`;
     if (!rows.length) return `<section class="panel" id="thinksPanel" style="margin-top:16px">${head}<div class="empty">등록된 Thinks 글이 없습니다.</div></section>`;
     const maxR = Math.max(1, ...rows.map((p) => p.reads));
+    const hasMultiLang = new Set(rows.map((p) => p.lang || 'ko')).size > 1;
     const body = rows.map((p) => {
       const pct = fmtPct(p.reads, totalReads);
       const sizeStr = [p.pageCount ? `${num(p.pageCount)}쪽` : '', p.readingMinutes ? `${num(p.readingMinutes)}분` : ''].filter(Boolean).join(' · ') || '—';
+      const pLang = ['en', 'ko', 'zh', 'ru', 'es', 'pt'].includes(p.lang) ? p.lang : 'ko';
+      const lPrefix = pLang === 'en' ? '' : `${pLang}/`;
+      const langBadge = (hasMultiLang || pLang !== 'ko') ? ` <span class="chip">${esc(pLang.toUpperCase())}</span>` : '';
       const badge = p.isUpdatedInPeriod ? ' <span class="chip">신규·수정</span>' : '';
-      return `<tr><td><a href="${p.lang === 'en' ? '' : 'ko/'}thinks/${encodeURIComponent(p.slug)}/">${esc(p.title)}</a>${badge}<div class="meter m-think"><span style="width:${p.reads > 0 ? (p.reads / maxR) * 100 : 0}%"></span></div>${p.partSummary ? `<div class="files">${p.partSummary}</div>` : ''}</td>
+      return `<tr><td><a href="${lPrefix}thinks/${encodeURIComponent(p.slug)}/">${esc(p.title)}</a>${langBadge}${badge}<div class="meter m-think"><span style="width:${p.reads > 0 ? (p.reads / maxR) * 100 : 0}%"></span></div>${p.partSummary ? `<div class="files">${p.partSummary}</div>` : ''}</td>
         <td class="n">${esc(sizeStr)}</td>
         <td class="n${p.reads ? '' : ' zero'}">${num(p.reads)}${pct ? `<span class="pct">${pct}</span>` : ''}</td>
         <td class="n${p.people ? '' : ' zero'}">${p.people != null ? num(p.people) : '—'}</td></tr>`;

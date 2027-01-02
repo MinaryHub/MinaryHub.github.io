@@ -305,22 +305,194 @@ function sanitizeHtml(html) {
   return s;
 }
 
-// ── 슬러그·요약·읽기 시간 계산 ──
-function makeSlug(raw, fallbackId, used) {
-  let base = String(raw || '')
+// ── 다국어 코드 정규화 및 지시어 파싱 (en, ko, zh, ru, es, pt) ──
+const THINKS_LANGS = ['en', 'ko', 'zh', 'ru', 'es', 'pt'];
+const LANG_ALIASES = {
+  en: 'en', eng: 'en', 'en-us': 'en', 'en-gb': 'en', english: 'en',
+  ko: 'ko', kor: 'ko', kr: 'ko', 'ko-kr': 'ko', korean: 'ko', '한국어': 'ko', '한글': 'ko',
+  zh: 'zh', 'zh-cn': 'zh', 'zh-hans': 'zh', 'zh-tw': 'zh', 'zh-hant': 'zh', cn: 'zh', chn: 'zh', chinese: 'zh', '中文': 'zh', '简体中文': 'zh',
+  ru: 'ru', rus: 'ru', 'ru-ru': 'ru', russian: 'ru', 'русский': 'ru',
+  es: 'es', esp: 'es', 'es-es': 'es', 'es-mx': 'es', 'es-419': 'es', spanish: 'es', 'español': 'es', espanol: 'es',
+  pt: 'pt', por: 'pt', 'pt-br': 'pt', 'pt-pt': 'pt', portuguese: 'pt', 'português': 'pt', portugues: 'pt',
+};
+const SHORT_LANG_TAGS = {
+  en: 'en', 'en-us': 'en', 'en-gb': 'en',
+  ko: 'ko', kr: 'ko', 'ko-kr': 'ko',
+  zh: 'zh', 'zh-cn': 'zh', 'zh-hans': 'zh', 'zh-tw': 'zh', 'zh-hant': 'zh', cn: 'zh',
+  ru: 'ru', 'ru-ru': 'ru',
+  es: 'es', 'es-es': 'es', 'es-mx': 'es', 'es-419': 'es',
+  pt: 'pt', 'pt-br': 'pt', 'pt-pt': 'pt',
+};
+
+function normalizeThinkLang(raw) {
+  let s = String(raw || '').trim().toLowerCase().replace(/_/g, '-');
+  if (!s) return '';
+  s = s.replace(/^lang(?:uage)?\s*:\s*/i, '').trim();
+  return LANG_ALIASES[s] || '';
+}
+
+function normalizeShortLangTag(raw) {
+  const s = String(raw || '').trim().toLowerCase().replace(/_/g, '-');
+  if (!s) return '';
+  if (/^lang(?:uage)?\s*:\s*/i.test(s)) return normalizeThinkLang(s);
+  return SHORT_LANG_TAGS[s] || '';
+}
+
+function slugifyKey(raw) {
+  return String(raw || '')
     .normalize('NFC')
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 60)
     .replace(/-+$/g, '');
+}
+
+function parseTitleDirectives(rawStr, knownLang = '') {
+  let s = String(rawStr || '').replace(/\.(md|markdown|txt)$/i, '').trim();
+  let lang = '';
+  let group = '';
+
+  // 파일명 끝 확장자 스타일 언어 코드 (예: the-common-brain.en)
+  const dotLang = s.match(/^(.+)\.([a-z]{2}(?:-[a-z0-9]{2,4})?)$/i);
+  if (dotLang && normalizeShortLangTag(dotLang[2])) {
+    lang = normalizeShortLangTag(dotLang[2]);
+    s = dotLang[1].trim();
+  }
+
+  // 명시적 [group:xxx] 어디에 있든 추출
+  s = s.replace(/\[\s*(?:group|translation_of|work)\s*:\s*([^\]]+)\]/gi, (_, g) => {
+    if (!group) group = String(g || '').trim();
+    return ' ';
+  }).replace(/\s+/g, ' ').trim();
+
+  // 선행 이중 대괄호: [en][노자 도덕경 해설] 제목 또는 [노자 도덕경 해설][en] 제목
+  const dbl = s.match(/^\[([^\]]+)\]\s*\[([^\]]+)\]\s*(.+)$/);
+  if (dbl) {
+    const l1 = normalizeShortLangTag(dbl[1]);
+    const l2 = normalizeShortLangTag(dbl[2]);
+    if (l1) {
+      lang = lang || l1;
+      group = group || dbl[2].trim();
+      s = dbl[3].trim();
+    } else if (l2) {
+      lang = lang || l2;
+      group = group || dbl[1].trim();
+      s = dbl[3].trim();
+    }
+  } else {
+    // 선행 단일 대괄호/소괄호: [en] 제목, (es) 제목, 또는 언어 폴더 내 [원문제목] 번역제목
+    const lead = s.match(/^(?:\[([^\]]+)\]|\(([^)]+)\))\s*(.+)$/);
+    if (lead) {
+      const tok = (lead[1] || lead[2] || '').trim();
+      const l = normalizeShortLangTag(tok);
+      if (l) {
+        lang = lang || l;
+        s = lead[3].trim();
+      } else if (knownLang && lead[1]) {
+        group = group || tok;
+        s = lead[3].trim();
+      }
+    }
+  }
+
+  // 후행 언어 태그: 제목 [en] / 제목 (ru)
+  const trail = s.match(/^(.+?)\s+(?:\[([^\]]+)\]|\(([^)]+)\))$/);
+  if (trail) {
+    const l = normalizeShortLangTag(trail[2] || trail[3] || '');
+    if (l) {
+      lang = lang || l;
+      s = trail[1].trim();
+    }
+  }
+
+  return { title: s.trim(), lang, group: group.trim() };
+}
+
+function extractTagDirectives(rawTags, folderField = '') {
+  let lang = normalizeShortLangTag(folderField);
+  let group = '';
+  const cleanTags = [];
+  for (const tag of parseTags(rawTags)) {
+    const lm = tag.match(/^lang(?:uage)?\s*:\s*(.+)$/i);
+    if (lm) {
+      const nl = normalizeThinkLang(lm[1]);
+      if (nl) lang = nl;
+      continue;
+    }
+    const gm = tag.match(/^(?:group|translation_of|work)\s*:\s*(.+)$/i);
+    if (gm) {
+      if (gm[1].trim()) group = gm[1].trim();
+      continue;
+    }
+    const shortLang = normalizeShortLangTag(tag);
+    if (shortLang) {
+      if (!lang) lang = shortLang;
+      continue;
+    }
+    cleanTags.push(tag);
+  }
+  return { tags: uniqueTags(cleanTags), lang, group };
+}
+
+function decodeBasicEntities(s) {
+  return String(s || '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'");
+}
+
+function extractLeadingHtmlMeta(rawHtml) {
+  const meta = {};
+  let rest = String(rawHtml || '');
+  const directiveRe = /^@(lang|language|group|translation_of|work|slug|title|summary|tags|date|updated|draft)\s*:\s*(.+)$/i;
+
+  while (true) {
+    const m = rest.match(/^\s*<p\b[^>]*>([\s\S]*?)<\/p>/i);
+    if (!m) break;
+    const rawInner = m[1];
+    if (/<img\b/i.test(rawInner)) break;
+    const lines = rawInner
+      .split(/<br\s*\/?>/i)
+      .map((line) => decodeBasicEntities(line.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+    if (!lines.length) break;
+    const parsed = [];
+    let allMatch = true;
+    for (const line of lines) {
+      const dm = line.match(directiveRe);
+      if (!dm) {
+        allMatch = false;
+        break;
+      }
+      parsed.push([dm[1].toLowerCase(), dm[2].trim()]);
+    }
+    if (!allMatch) break;
+    for (const [k, v] of parsed) meta[k] = v;
+    rest = rest.slice(m[0].length);
+  }
+  return { meta, html: rest.trimStart() };
+}
+
+// ── 슬러그·요약·읽기 시간 계산 ──
+function makeSlug(raw, fallbackId, used, postLang = '') {
+  let base = slugifyKey(raw);
   if (!base) {
     base = 'post-' + String(fallbackId || Date.now().toString(36)).replace(/[^a-zA-Z0-9]/g, '').slice(0, 8).toLowerCase();
   }
   let slug = base;
-  let n = 2;
-  while (used.has(slug)) {
-    slug = `${base}-${n++}`;
+  if (used.has(slug)) {
+    if (postLang && !used.has(`${base}-${postLang}`)) {
+      slug = `${base}-${postLang}`;
+    } else {
+      let n = 2;
+      while (used.has(slug)) {
+        slug = `${base}-${n++}`;
+      }
+    }
   }
   used.add(slug);
   return slug;
@@ -346,37 +518,62 @@ function clipText(str, max = 165) {
   return s.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
 }
 
-function estimateReadingMinutes(text) {
+function countCjkAndWords(text) {
   const s = String(text || '');
-  // 한글/CJK 글자 수(분당 ~420자) + 영문/숫자 단어 수(분당 ~220단어)
   const cjk = (s.match(/[\uAC00-\uD7A3\u3040-\u30FF\u4E00-\u9FFF]/g) || []).length;
-  const latinWords = (s.replace(/[\uAC00-\uD7A3\u3040-\u30FF\u4E00-\u9FFF]/g, ' ').match(/[a-zA-Z0-9]+/g) || []).length;
-  const mins = cjk / 420 + latinWords / 220;
+  const nonCjk = s.replace(/[\uAC00-\uD7A3\u3040-\u30FF\u4E00-\u9FFF]/g, ' ');
+  const words = (nonCjk.match(/[\p{L}\p{N}]+/gu) || []).length;
+  return { cjk, words };
+}
+
+function estimateReadingMinutes(text) {
+  // 한글/CJK 글자 수(분당 ~420자) + 비CJK 단어 수(분당 ~220단어)
+  const { cjk, words } = countCjkAndWords(text);
+  const mins = cjk / 420 + words / 220;
   return Math.max(1, Math.round(mins));
 }
 
 function countWords(text) {
-  const s = String(text || '');
-  const cjk = (s.match(/[\uAC00-\uD7A3\u3040-\u30FF\u4E00-\u9FFF]/g) || []).length;
-  const latinWords = (s.replace(/[\uAC00-\uD7A3\u3040-\u30FF\u4E00-\u9FFF]/g, ' ').match(/[a-zA-Z0-9]+/g) || []).length;
-  return cjk + latinWords;
+  const { cjk, words } = countCjkAndWords(text);
+  return cjk + words;
 }
 
 function estimatePageCount(text) {
-  const s = String(text || '');
-  // 단행본(A5) 표준 분량 기준: 한글/CJK 공백 제외 ~650자/쪽 + 영문 ~275단어/쪽
-  const cjk = (s.match(/[\uAC00-\uD7A3\u3040-\u30FF\u4E00-\u9FFF]/g) || []).length;
-  const latinWords = (s.replace(/[\uAC00-\uD7A3\u3040-\u30FF\u4E00-\u9FFF]/g, ' ').match(/[a-zA-Z0-9]+/g) || []).length;
-  return Math.max(1, Math.round(cjk / 650 + latinWords / 275));
+  // 단행본(A5) 표준 분량 기준: 한글/CJK 공백 제외 ~650자/쪽 + 비CJK ~275단어/쪽
+  const { cjk, words } = countCjkAndWords(text);
+  return Math.max(1, Math.round(cjk / 650 + words / 275));
 }
 
 function detectPostLang(text, explicit) {
-  const norm = String(explicit || '').trim().toLowerCase();
-  if (norm === 'ko' || norm === 'en') return norm;
+  const exp = normalizeThinkLang(explicit);
+  if (exp) return exp;
   const s = String(text || '');
   const hangul = (s.match(/[\uAC00-\uD7A3]/g) || []).length;
-  const latin = (s.match(/[a-zA-Z]/g) || []).length;
-  if (hangul >= 20 || (hangul > 0 && hangul / Math.max(1, hangul + latin) >= 0.15)) return 'ko';
+  const hanzi = (s.match(/[\u4E00-\u9FFF]/g) || []).length;
+  const cyrillic = (s.match(/[\u0400-\u04FF]/g) || []).length;
+  const latin = (s.match(/[A-Za-z\u00C0-\u024F]/g) || []).length;
+
+  // 한글 우선 판별 (한자 인용이 많은 한국어 고전 해설서가 zh로 오분류되지 않도록)
+  if (hangul >= 20 || (hangul > 0 && hangul / Math.max(1, hangul + latin + cyrillic) >= 0.15)) return 'ko';
+  if (cyrillic >= 15 || (cyrillic > 0 && cyrillic / Math.max(1, cyrillic + latin) >= 0.2)) return 'ru';
+  if (hanzi >= 10 && hanzi / Math.max(1, hanzi + latin + cyrillic) >= 0.15) return 'zh';
+
+  // 라틴 문자권: 포르투갈어 vs 스페인어 vs 영어 휴리스틱
+  const low = s.toLowerCase();
+  const ptUniqueChars = (low.match(/[ãõ]/g) || []).length;
+  const ptStrongWords = (low.match(/(?:^|[^\p{L}])(?:não|são|você|vocês|então|também|através|estão|pelos|pelas|nosso|nossa|[\p{L}]+ç(?:ão|ões))(?=$|[^\p{L}])/gu) || []).length;
+  const ptCommonWords = (low.match(/(?:^|[^\p{L}])(?:está|uma|para|como|mais|com|por|dos|das)(?=$|[^\p{L}])/gu) || []).length;
+  const ptScore = ptUniqueChars * 3 + ptStrongWords * 3 + ptCommonWords;
+
+  const esUniqueChars = (low.match(/[¿¡ñ]/g) || []).length;
+  const esStrongWords = (low.match(/(?:^|[^\p{L}])(?:los|las|del|pero|más|también|están|sobre|entre|hacia|desde|según|nosotros|[\p{L}]+ci(?:ón|ones))(?=$|[^\p{L}])/gu) || []).length;
+  const esCommonWords = (low.match(/(?:^|[^\p{L}])(?:una|está|para|como|con|por|sus|este|esta)(?=$|[^\p{L}])/gu) || []).length;
+  const esScore = esUniqueChars * 3 + esStrongWords * 3 + esCommonWords;
+
+  const enScore = (low.match(/\b(?:the|and|that|with|from|this|which|their|would|about|there|into|have|been|will)\b/g) || []).length;
+
+  if (ptScore >= 5 && ptScore > esScore && ptScore > enScore * 1.5) return 'pt';
+  if (esScore >= 5 && esScore >= ptScore && esScore > enScore * 1.5) return 'es';
   return 'en';
 }
 
@@ -429,22 +626,49 @@ async function main() {
   const combinedRaw = [...drivePosts, ...configPosts];
 
   await rm(ASSETS_DIR, { recursive: true, force: true });
-  const usedSlugs = new Set();
-  const fullPosts = [];
 
+  // Pass 1: 메타·언어·그룹 지시어 파싱 (슬러그 할당 전)
+  const parsedEntries = [];
   for (const item of combinedRaw) {
     if (!item) continue;
     const format = item.format || (item.html ? 'html' : item.markdown ? 'markdown' : 'text');
-    let title = String(item.title || item.fileName || '').replace(/\.(md|markdown|txt)$/i, '').trim();
+    const folderField = String(item.folder || item.path || '').split('/').filter(Boolean)[0] || '';
+    const tagInfo = extractTagDirectives(item.tags, folderField);
+    const knownLangFromMeta = normalizeThinkLang(item.lang || item.language) || tagInfo.lang;
+
+    const fileDir = parseTitleDirectives(item.fileName || '', knownLangFromMeta);
+    const titleDir = parseTitleDirectives(item.title || item.fileName || '', knownLangFromMeta || fileDir.lang);
+
+    let title = titleDir.title;
     let summary = String(item.summary || '').trim();
-    let tags = parseTags(item.tags);
+    let tags = tagInfo.tags;
     let customSlug = String(item.slug || '').trim();
+    let explicitLang = normalizeThinkLang(item.lang || item.language) || titleDir.lang || fileDir.lang || tagInfo.lang;
+    let explicitGroup = String(item.group || item.translation_of || item.work || '').trim()
+      || titleDir.group || fileDir.group || tagInfo.group;
     let publishedAt = parseDateIso(item.publishedAt || item.date, generatedAt);
     let updatedAt = parseDateIso(item.updatedAt || item.updated, publishedAt);
     let html = '';
 
     if (format === 'html') {
-      html = String(item.html || '');
+      const { meta, html: strippedHtml } = extractLeadingHtmlMeta(item.html || '');
+      if (/^(true|yes|1)$/i.test(meta.draft || '')) continue;
+      if (meta.title) title = parseTitleDirectives(meta.title, explicitLang).title || meta.title;
+      if (meta.summary) summary = meta.summary;
+      if (meta.slug) customSlug = meta.slug;
+      if (meta.date) publishedAt = parseDateIso(meta.date, publishedAt);
+      if (meta.updated) updatedAt = parseDateIso(meta.updated, updatedAt);
+      if (meta.tags) {
+        const extraTagInfo = extractTagDirectives(meta.tags);
+        tags = uniqueTags([...tags, ...extraTagInfo.tags]);
+        if (!explicitLang && extraTagInfo.lang) explicitLang = extraTagInfo.lang;
+        if (!explicitGroup && extraTagInfo.group) explicitGroup = extraTagInfo.group;
+      }
+      const metaLang = normalizeThinkLang(meta.lang || meta.language);
+      if (metaLang) explicitLang = metaLang;
+      const metaGroup = String(meta.group || meta.translation_of || meta.work || '').trim();
+      if (metaGroup) explicitGroup = metaGroup;
+      html = strippedHtml;
     } else if (format === 'markdown') {
       const { meta, body } = parseFrontmatter(item.raw ?? item.markdown ?? item.body ?? '');
       if (/^(true|yes|1)$/i.test(meta.draft || '')) continue;
@@ -453,7 +677,16 @@ async function main() {
       if (meta.slug) customSlug = meta.slug;
       if (meta.date) publishedAt = parseDateIso(meta.date, publishedAt);
       if (meta.updated) updatedAt = parseDateIso(meta.updated, updatedAt);
-      if (meta.tags) tags = uniqueTags([...tags, ...parseTags(meta.tags)]);
+      if (meta.tags) {
+        const extraTagInfo = extractTagDirectives(meta.tags);
+        tags = uniqueTags([...tags, ...extraTagInfo.tags]);
+        if (!explicitLang && extraTagInfo.lang) explicitLang = extraTagInfo.lang;
+        if (!explicitGroup && extraTagInfo.group) explicitGroup = extraTagInfo.group;
+      }
+      const metaLang = normalizeThinkLang(meta.lang || meta.language);
+      if (metaLang) explicitLang = metaLang;
+      const metaGroup = String(meta.group || meta.translation_of || meta.work || '').trim();
+      if (metaGroup) explicitGroup = metaGroup;
       html = markdownToHtml(body);
     } else {
       const { meta, body } = parseFrontmatter(item.raw ?? item.body ?? '');
@@ -463,12 +696,55 @@ async function main() {
       if (meta.slug) customSlug = meta.slug;
       if (meta.date) publishedAt = parseDateIso(meta.date, publishedAt);
       if (meta.updated) updatedAt = parseDateIso(meta.updated, updatedAt);
-      if (meta.tags) tags = uniqueTags([...tags, ...parseTags(meta.tags)]);
+      if (meta.tags) {
+        const extraTagInfo = extractTagDirectives(meta.tags);
+        tags = uniqueTags([...tags, ...extraTagInfo.tags]);
+        if (!explicitLang && extraTagInfo.lang) explicitLang = extraTagInfo.lang;
+        if (!explicitGroup && extraTagInfo.group) explicitGroup = extraTagInfo.group;
+      }
+      const metaLang = normalizeThinkLang(meta.lang || meta.language);
+      if (metaLang) explicitLang = metaLang;
+      const metaGroup = String(meta.group || meta.translation_of || meta.work || '').trim();
+      if (metaGroup) explicitGroup = metaGroup;
       html = plainTextToHtml(body);
     }
 
     if (!title) continue;
-    const slug = makeSlug(customSlug || title, item.id, usedSlugs);
+    const prePlain = htmlToPlainText(html);
+    const postLang = detectPostLang(`${title} ${prePlain}`, explicitLang);
+    const cleanFileNameBase = fileDir.title;
+    const rawGroupKey = slugifyKey(explicitGroup || customSlug || cleanFileNameBase || title)
+      || slugifyKey(item.id || '');
+
+    parsedEntries.push({
+      item,
+      title,
+      summary,
+      tags: uniqueTags(tags),
+      customSlug,
+      postLang,
+      rawGroupKey,
+      publishedAt,
+      updatedAt,
+      html,
+    });
+  }
+
+  // 오래된 기존 글의 퍼머링크(slug)를 우선 보존하기 위해 publishedAt 오름차순으로 slug 배정
+  const usedSlugs = new Set();
+  const slugOrder = [...parsedEntries].sort((a, b) =>
+    (new Date(a.publishedAt) - new Date(b.publishedAt))
+    || String(a.item.id || '').localeCompare(String(b.item.id || ''))
+  );
+  for (const entry of slugOrder) {
+    entry.slug = makeSlug(entry.customSlug || entry.title, entry.item.id, usedSlugs, entry.postLang);
+  }
+
+  // Pass 2: 확정된 slug 기준으로 이미지 추출·HTML 안전화·통계 계산
+  const fullPosts = [];
+  for (const entry of parsedEntries) {
+    const { item, slug, title, summary, tags, postLang, rawGroupKey, publishedAt, updatedAt } = entry;
+    let html = entry.html;
 
     // Google Docs 내장 이미지(base64)를 정적 파일로 추출
     const savedImages = [];
@@ -512,7 +788,6 @@ async function main() {
     const wordCount = countWords(plain);
     const explicitPages = Number(item.pageCount || item.pages || 0);
     const pageCount = explicitPages > 0 ? Math.round(explicitPages) : estimatePageCount(plain);
-    const postLang = detectPostLang(`${title} ${plain}`, item.lang);
     const primaryFont = sanitizeFontName(item.font);
     const rawFonts = Array.isArray(item.fonts) ? item.fonts : [];
     const fonts = [...new Set([primaryFont, ...rawFonts.map(sanitizeFontName)].filter(Boolean))];
@@ -524,10 +799,11 @@ async function main() {
     fullPosts.push({
       id: item.id || slug,
       slug,
+      group: rawGroupKey || slug,
       title,
       lang: postLang,
       excerpt,
-      tags: uniqueTags(tags),
+      tags,
       font: primaryFont,
       fonts,
       publishedAt,
@@ -537,8 +813,43 @@ async function main() {
       wordCount,
       cover,
       html,
-      searchText: [title, ...uniqueTags(tags), excerpt, plain.slice(0, 600)].filter(Boolean).join(' ').toLowerCase(),
+      searchText: [title, ...tags, excerpt, plain.slice(0, 600)].filter(Boolean).join(' ').toLowerCase(),
     });
+  }
+
+  // 번역 그룹 매핑 (동일 언어 중복 충돌 시 별도 그룹으로 분리해 글이 가려지지 않도록 보호)
+  const chronoPosts = [...fullPosts].sort((a, b) =>
+    (new Date(a.publishedAt) - new Date(b.publishedAt))
+    || String(a.id || '').localeCompare(String(b.id || ''))
+  );
+  const groupLangMap = new Map();
+  for (const p of chronoPosts) {
+    let gKey = p.group || p.slug;
+    let langMap = groupLangMap.get(gKey);
+    if (!langMap) {
+      langMap = new Map();
+      groupLangMap.set(gKey, langMap);
+    }
+    if (langMap.has(p.lang)) {
+      gKey = p.slug;
+      p.group = gKey;
+      langMap = new Map([[p.lang, p.slug]]);
+      groupLangMap.set(gKey, langMap);
+    } else {
+      p.group = gKey;
+      langMap.set(p.lang, p.slug);
+    }
+  }
+  for (const p of fullPosts) {
+    const langMap = groupLangMap.get(p.group) || new Map([[p.lang, p.slug]]);
+    const translations = {};
+    for (const l of THINKS_LANGS) {
+      if (langMap.has(l)) translations[l] = langMap.get(l);
+    }
+    for (const [l, sl] of langMap.entries()) {
+      if (!(l in translations)) translations[l] = sl;
+    }
+    p.translations = translations;
   }
 
   fullPosts.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt) || new Date(b.updatedAt) - new Date(a.updatedAt));
@@ -551,7 +862,9 @@ async function main() {
 
   const coverCount = fullPosts.filter((p) => p.cover).length;
   const allFonts = [...new Set(fullPosts.flatMap((p) => p.fonts || []))];
-  console.log(`✓ ${fullPosts.length} thinks posts (covers: ${coverCount}${allFonts.length ? `, fonts: ${allFonts.join(', ')}` : ''}) → ${OUT_INDEX} & ${OUT_FULL}`);
+  const groupCount = new Set(fullPosts.map((p) => p.group)).size;
+  const langsSummary = [...new Set(fullPosts.map((p) => p.lang))].join(',');
+  console.log(`✓ ${fullPosts.length} thinks posts (${groupCount} works, langs: ${langsSummary || 'none'}, covers: ${coverCount}${allFonts.length ? `, fonts: ${allFonts.join(', ')}` : ''}) → ${OUT_INDEX} & ${OUT_FULL}`);
 }
 
 main().catch((err) => {

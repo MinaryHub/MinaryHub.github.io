@@ -448,6 +448,11 @@
   .think-body { flex: 1; min-width: 0; max-width: 72ch; }
   .think-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .think-editions { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .think-lang-chip { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; line-height: 1.5; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--muted); }
+  .think-lang-chip.is-cur { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
   .think-title { font-size: 20px; font-weight: 700; line-height: 1.38; letter-spacing: -.015em;
     margin: 0 0 8px; color: var(--text); word-break: keep-all; transition: color .18s; }
   @media (hover: hover) {
@@ -796,8 +801,7 @@
   const LANG_SHORT = { en: 'EN', ko: '한국어', zh: '中文', ru: 'RU', es: 'ES', pt: 'PT' };
   const LANG_SUFFIX = { en: 'En', ko: 'Ko', zh: 'Zh', ru: 'Ru', es: 'Es', pt: 'Pt' };
   const tabHref = (l, tb) => {
-    if (tb === 'thinks') return ((l === 'ko' ? 'ko/' : '') + 'thinks/');
-    const sub = tb === 'web' ? 'web/' : tb === 'algorithms' ? 'algorithms/' : '';
+    const sub = tb === 'thinks' ? 'thinks/' : tb === 'web' ? 'web/' : tb === 'algorithms' ? 'algorithms/' : '';
     return ((l === 'en' ? '' : `${l}/`) + sub) || './';
   };
   let activeTab = detectTab();
@@ -807,7 +811,7 @@
   try {
     const q = new URLSearchParams(location.search).get('lang'), saved = localStorage.getItem('mh-lang');
     if (SUPPORTED_LANGS.includes(q)) lang = q;
-    else if (prerendered && SUPPORTED_LANGS.includes(saved) && saved !== pageLang && !(activeTab === 'thinks' && saved !== 'en' && saved !== 'ko')) {
+    else if (prerendered && SUPPORTED_LANGS.includes(saved) && saved !== pageLang) {
       location.replace(new URL(tabHref(saved, activeTab), ROOT_URL).href + location.hash);
       return;
     }
@@ -2407,18 +2411,58 @@
   let fullThinksCache = null;
   let readerDlg = null;
 
-  const postHref = (slug) => `${lang === 'ko' ? 'ko/' : ''}thinks/${encodeURIComponent(slug)}/`;
+  const postHref = (slug, l = lang) => `${l === 'en' ? '' : `${l}/`}thinks/${encodeURIComponent(slug)}/`;
 
-  function thinkCard(p) {
-    const href = postHref(p.slug);
-    const meta = [fmtDate(p.publishedAt), p.pageCount ? t('pages', p.pageCount) : '', p.readingMinutes ? t('readMin', p.readingMinutes) : ''].filter(Boolean).join(' · ');
-    const tags = (p.tags || []).map((tg) => `<span class="tag">${esc(tg)}</span>`).join('');
-    const q = (p.searchText || [p.title, ...(p.tags || []), p.excerpt].join(' ')).toLowerCase();
-    const tagAttr = (p.tags || []).map((x) => x.toLowerCase()).join('|');
+  function postsForCurrentLang(rawPosts) {
+    const groups = new Map();
+    for (const p of rawPosts || []) {
+      const gKey = p.group || p.slug;
+      let list = groups.get(gKey);
+      if (!list) {
+        list = [];
+        groups.set(gKey, list);
+      }
+      list.push(p);
+    }
+    const out = [];
+    for (const editions of groups.values()) {
+      const chosen = editions.find((x) => x.lang === lang)
+        || editions.find((x) => x.lang === 'en')
+        || editions.find((x) => x.lang === 'ko')
+        || editions[0];
+      const availLangs = SUPPORTED_LANGS.filter((l) => editions.some((x) => x.lang === l));
+      for (const x of editions) {
+        if (x.lang && !availLangs.includes(x.lang)) availLangs.push(x.lang);
+      }
+      const combinedSearch = editions
+        .map((x) => x.searchText || [x.title, ...(x.tags || []), x.excerpt].join(' '))
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      const chosenTags = (chosen.tags || []).length ? chosen.tags : [];
+      const fallbackTags = chosenTags.length
+        ? chosenTags
+        : [...new Set(editions.flatMap((x) => x.tags || []))];
+      out.push({ post: chosen, availLangs, combinedSearch, tags: fallbackTags });
+    }
+    return out;
+  }
+
+  function thinkCard(entry) {
+    const { post: p, availLangs, combinedSearch, tags: postTags } = entry;
+    const href = postHref(p.slug, lang);
+    const metaParts = [fmtDate(p.publishedAt), p.pageCount ? t('pages', p.pageCount) : '', p.readingMinutes ? t('readMin', p.readingMinutes) : ''].filter(Boolean);
+    const metaText = metaParts.join(' · ');
+    const editionsHtml = availLangs.length > 1
+      ? `<span class="think-editions">${availLangs.map((l) => `<span class="think-lang-chip${l === p.lang ? ' is-cur' : ''}">${esc(LANG_SHORT[l] || l.toUpperCase())}</span>`).join('')}</span>`
+      : (p.lang && p.lang !== lang ? `<span class="think-lang-chip">${esc(LANG_SHORT[p.lang] || p.lang.toUpperCase())}</span>` : '');
+    const tags = (postTags || []).map((tg) => `<span class="tag">${esc(tg)}</span>`).join('');
+    const q = combinedSearch || (p.searchText || [p.title, ...(postTags || []), p.excerpt].join(' ')).toLowerCase();
+    const tagAttr = (postTags || []).map((x) => x.toLowerCase()).join('|');
     return `<a class="think-card" href="${esc(href)}" data-slug="${esc(p.slug)}" data-tags="${esc(tagAttr)}" data-q="${esc(q)}">
       ${p.cover ? `<span class="think-cover"><img src="${esc(p.cover)}" alt="" loading="lazy"></span>` : ''}
       <div class="think-body">
-        ${meta ? `<div class="think-meta">${esc(meta)}</div>` : ''}
+        ${(metaText || editionsHtml) ? `<div class="think-meta">${metaText ? `<span>${esc(metaText)}</span>` : ''}${editionsHtml}</div>` : ''}
         <h2 class="think-title">${esc(p.title)}</h2>
         ${p.excerpt ? `<p class="think-excerpt">${esc(p.excerpt)}</p>` : ''}
         ${tags ? `<div class="think-tags">${tags}</div>` : ''}
@@ -2473,16 +2517,16 @@
   }
 
   function renderThinks() {
-    const posts = thinksData.posts || [];
+    const entries = postsForCurrentLang(thinksData.posts || []);
     const cntEl = $('#cntThinks');
-    cntEl.textContent = String(posts.length);
-    cntEl.hidden = !posts.length;
-    renderThinkChips(posts);
-    if (!posts.length) {
+    cntEl.textContent = String(entries.length);
+    cntEl.hidden = !entries.length;
+    renderThinkChips(entries.map((e) => ({ ...e.post, tags: e.tags })));
+    if (!entries.length) {
       $('#thinksList').innerHTML = `<div class="state">${t('thinksEmpty')}</div>`;
       return;
     }
-    $('#thinksList').innerHTML = posts.map(thinkCard).join('');
+    $('#thinksList').innerHTML = entries.map(thinkCard).join('');
     applyThinkFilter();
   }
 
@@ -2537,7 +2581,7 @@
     else if (prefs.some((l) => /^(ru|kk|uz|ky|tg|be)\b/i.test(l))) match = { code: 'ru', msg: 'Открыть страницу на русском?', cta: 'Перейти на русский →', close: 'Закрыть' };
     else if (prefs.some((l) => /^es\b/i.test(l))) match = { code: 'es', msg: '¿Ver esta página en español?', cta: 'Ver en español →', close: 'Cerrar' };
     else if (prefs.some((l) => /^pt\b/i.test(l))) match = { code: 'pt', msg: 'Ver esta página em português?', cta: 'Ver em português →', close: 'Fechar' };
-    if (!match || (activeTab === 'thinks' && match.code !== 'en' && match.code !== 'ko')) { koBanner.hidden = true; return; }
+    if (!match) { koBanner.hidden = true; return; }
     bannerLang = match.code;
     const msgEl = koBanner.querySelector('span');
     if (msgEl) msgEl.textContent = match.msg;
@@ -2558,7 +2602,7 @@
     $('#tabThinks').href = tabHref(lang, 'thinks');
     document.querySelectorAll('#langSw a[data-lang]').forEach((a) => {
       const target = a.dataset.lang;
-      a.href = (activeTab === 'thinks' && target !== 'en' && target !== 'ko') ? tabHref(target, 'apps') : tabHref(target, activeTab);
+      a.href = tabHref(target, activeTab);
     });
     syncKoBanner();
   }
@@ -2630,7 +2674,7 @@
   }
 
   // 화면의 고정 문구를 지금 언어로 바꾸고, 전환 버튼을 누르면 카드까지 다시 그린다
-  let rerender = () => {};
+  let rerender = () => { syncHeader(); renderThinks(); };
   let recentCounts = null;
   function syncRecentChips() {
     const aChip = $('#chips .chip[data-os="recent"]');
@@ -2835,10 +2879,10 @@
       }
       if (activeTab === 'thinks') {
         document.title = `${title} · ${t('tabThinks')}`;
-        $('#tagline').textContent = loc(cfg.thinks, 'tagline') || loc(cfg, 'tagline');
-        const posts = thinksData.posts || [];
-        $('#meta').innerHTML = posts.length
-          ? t('thinksMeta', posts.length, thinksData.generatedAt ? ago(thinksData.generatedAt) : '')
+        $('#tagline').textContent = ((lang === 'en' || lang === 'ko') ? loc(cfg.thinks, 'tagline') : '') || taglineText;
+        const nWorks = postsForCurrentLang(thinksData.posts || []).length;
+        $('#meta').innerHTML = nWorks
+          ? t('thinksMeta', nWorks, thinksData.generatedAt ? ago(thinksData.generatedAt) : '')
           : '';
       } else if (activeTab === 'algorithms') {
         document.title = `${title} · ${t('tabAlgorithms')}`;
